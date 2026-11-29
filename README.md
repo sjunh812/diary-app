@@ -9,36 +9,37 @@ No sign-up. Your entries and photos are backed up only to your own Google Drive.
 
 2.0 rewrote the 1.7.x Java/Kotlin View app in Compose Multiplatform.
 Android and iOS share one codebase and have the same features.
-The app itself is in Korean, English, and Japanese.
+The app is in Korean, English, Japanese, Traditional Chinese, Spanish, Portuguese, German, and French.
 
 <p>
-  <img src="docs/store/screens/phone-1.png" width="19%" alt="Picking a mood" />
-  <img src="docs/store/screens/phone-2.png" width="19%" alt="Diary list" />
-  <img src="docs/store/screens/phone-3.png" width="19%" alt="Calendar" />
-  <img src="docs/store/screens/phone-4.png" width="19%" alt="Mood insights" />
-  <img src="docs/store/screens/phone-5.png" width="19%" alt="Google Drive backup" />
+  <img src="docs/store/screens/en/phone-1.png" width="19%" alt="Diary list" />
+  <img src="docs/store/screens/en/phone-2.png" width="19%" alt="Picking a mood" />
+  <img src="docs/store/screens/en/phone-4.png" width="19%" alt="Mood themes" />
+  <img src="docs/store/screens/en/phone-6.png" width="19%" alt="Mood insights" />
+  <img src="docs/store/screens/en/phone-8.png" width="19%" alt="Google Drive backup" />
 </p>
 
 ## Features
 
 | Feature | Details |
 | --- | --- |
-| Write | Text, photos, 9 moods, 7 weather types, and a place in one entry. Bold, underline, text color, highlight, and lists. Drafts survive the app being closed. |
+| Write | Text, photos, 15 moods, 7 weather types, and a place in one entry. Bold, underline, text color, highlight, and lists. Drafts survive the app being closed. |
 | Look back | Find past entries by list, calendar, search, or favorites. Shared entries include the date and mood. |
 | Insights | See which moods came up most by week, month, or year. |
+| Mood themes | 9 face styles for moods: 5 free, 4 with Plus. |
 | Backup and restore | Backs up entries and photos to your Google Drive once a day, on Android and iOS alike. Restoring merges with the entries already on the phone instead of erasing them. You can also move everything as a single file, without Drive. |
 | Migration from 1.7.x | Moves existing entries, photos, and settings as they are. The original data is never changed or deleted. |
 | Lock and trash | Lock with a PIN or biometrics. Deleted entries stay in the trash for 30 days. |
 | Personalize | 7 app theme colors, 10 diary fonts, body text size, dark mode, and list styles. Tablets show the list and the entry side by side. |
 
 Everything that was free in 1.7.4, including backups with photos, stays free in 2.0.
-2.0 adds ads, but never on the writing and reading screens, lock, backup, or settings.
+2.0 adds ads, but never on the writing and reading screens, lock, backup, or settings. A full-screen ad shows at most once a day, only after saving an entry.
 There are two paid options.
 
 | Product | Price | What you get |
 | --- | --- | --- |
 | Remove ads | ₩9,900, one-time | No ads |
-| Plus | ₩14,900 per year | No ads, 30 photos per entry (10 on free), checklists, advanced insights, a theme color of your own |
+| Plus | ₩14,900 per year | No ads, 30 photos per entry (10 on free), 4 extra mood themes, checklists, advanced insights, a theme color of your own, formatting kept in the list |
 
 ## Principles
 
@@ -60,10 +61,9 @@ All work follows the [constitution](.specify/memory/constitution.md). In short:
 | Editor and media | compose-rich-editor, Coil 3, FileKit, Compottie (Lottie) |
 | Backup | Google Drive REST (Ktor), WorkManager, iOS BGTask, okio |
 | Payments and ads | RevenueCat (Android SDK, KMP SDK on iOS), AdMob, Firebase Remote Config |
-| Operations | Firebase Analytics, Crashlytics |
+| Operations | Firebase Analytics, Crashlytics, Google UMP (ad consent in the EEA, UK, and Switzerland) |
 | Build and checks | AGP 9.3, Spotless (ktlint), detekt, Android Lint, Baseline Profile, GitHub Actions |
 
-Home screen widgets come later.
 Exact versions are in [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
 
 ## Project structure
@@ -145,16 +145,19 @@ The project documents are written in Korean.
 | [`docs/backup.md`](docs/backup.md) | Backup, restore, and sync design |
 | [`docs/design.md`](docs/design.md) | Design system and large-screen rules |
 | [`docs/business.md`](docs/business.md) | Business model and free/paid scope |
-| [`docs/release.md`](docs/release.md) | Store release preparation |
+| [`docs/release.md`](docs/release.md) | Store release preparation and countries |
+| [`docs/store/listing.md`](docs/store/listing.md) | Store copy, keywords, release notes, screenshots |
+| [`docs/marketing-posts.md`](docs/marketing-posts.md) | Promotion post drafts |
+| [`docs/web-review.md`](docs/web-review.md) | Review of a possible web version (not decided) |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Decision log |
 | [`CLAUDE.md`](CLAUDE.md) | Working rules (commits, conventions, checks) |
 
 ## Workflow
 
 - Each feature goes through planning, a Figma prototype, Figma design, a design review, development, and wrap-up. Results go in `specs/<number>-<name>/`.
-- Branches: `main` (release), `develop` (development), and feature branches (`feat/<name>`). Feature branches start from `develop` and merge back into it.
+- Branches: `main` (release), `develop` (development), and feature branches (`feat/<name>`). Feature branches start from `develop` and come back through a pull request.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). A Git hook enabled by the first build checks the format.
-- UI strings go into the Korean, English, and Japanese string resources together.
+- UI strings go into all eight languages' string resources together. `stringResourceCheck` compares them with English.
 
 ## License
 
