@@ -518,7 +518,7 @@ Kotlin / Compose Multiplatformで、AndroidとiOSを1つのコードで作って
 | 2026-11-29 (3차) | @pikomofu_app, @yt_4each, @zenmaiya_note, @jouji_ai, @redsnow_, @eikiicm, @classNobunobu, @MASAX66X, @ninefoldember, @CTRbI0LGXO5571. 받은 답글은 @KangniJian8981, @0kairi_에 하트로 마무리 | @pikomofu_app, @yt_4each, @zenmaiya_note, @jouji_ai, @redsnow_, @classNobunobu, @MASAX66X, @ninefoldember, @CTRbI0LGXO5571 공개·개발 글 | 답글 10명 모두. 맞팔로우 @korokke_tech, @protoduct_ai |
 | 2026-11-29 (4차, 繋がりたい 글) | @Mr_M_Mathlio, @mimiyori_kobo, @hisui98, @Sime_saba2, @takashiryj2, @endooo_san. 받은 답글 @eikiicm에 하트, @hisui98 답장에 하트와 답글 | 없음(자기소개·소식 글) | 답글 6명 모두 |
 | 2026-11-29 (5차, 맞팔 구하는 글) | @Nosunosukawa1, @sumomonga1, @alto__games, @shogo_indiehack, @raitashiro | 답글 5명 모두 | 답글 5명 모두. 새 팔로워 @hana_blob(フォロバ100%), @sugoi_service, @ai_ai_ailover는 맞팔로우 안 함 |
-| 2026-11-30 | 개발자 @Tomap_app, @KCTecraft, @nownay_release, @ebimayo_appli, @mejiro_miru. 일기·수첩 @eeeco_ms88, @asayukiyuri, @koji_natsu. 받은 답글 @noto_forest에 하트와 답글, @alto__games·@takashiryj2에 하트 | @Tomap_app, @KCTecraft 소식 글 | 개발자 5명. 맞팔로우 @kitakitastar |
+| 2026-11-30 | 개발자 @Tomap_app, @KCTecraft, @nownay_release, @ebimayo_appli, @mejiro_miru. 일기·수첩 @eeeco_ms88, @asayukiyuri, @koji_natsu. 일기 앱 찾는 글은 새로 없어, 기분 일기가 작심삼일이라는 @mhlnxy에 고정 글 안내(이름·링크 없음). 받은 답글 @noto_forest에 하트와 답글, @alto__games·@takashiryj2에 하트 | @Tomap_app, @KCTecraft 소식 글 | 개발자 5명. 맞팔로우 @kitakitastar |
 
 ### Zenn / Qiita 기술 글 뼈대
 
