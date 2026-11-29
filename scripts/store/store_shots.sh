@@ -39,7 +39,8 @@ grep -q store-sample "$prefs" 2>/dev/null || python3 -I "$root/scripts/store/see
 
 # 잠금 비밀번호는 키체인에 두어 서명 없는 빌드로는 저장되지 않음. 임시 서명(ad-hoc)으로 만든다
 # testExtra: 맞춤 페이지 장(비눗방울 달력, 사진 격자, 잠금)
-if [ "$kind" = ipad ]; then tests="StoreShots/testIPad"; else tests="StoreShots/testCapture StoreShots/testExtra"; fi
+# TESTS로 시험을 고를 수 있음(예: TESTS="StoreShots/testPromo")
+if [ -n "${TESTS:-}" ]; then tests=$TESTS; elif [ "$kind" = ipad ]; then tests="StoreShots/testIPad"; else tests="StoreShots/testCapture StoreShots/testExtra"; fi
 mkdir -p "$out"
 for t in $tests; do
   rm -rf "$work/r.xcresult"

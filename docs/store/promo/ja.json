@@ -1,0 +1,45 @@
+{
+ "assets": "docs/store/promo/assets",
+ "font": "/System/Library/Fonts/ヒラギノ丸ゴ ProN W4.ttc",
+ "icon": "iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/app-icon-1024.png",
+ "previewAt": [],
+ "out": "docs/store/promo/promo-ja.mp4",
+ "home": "docs/store/promo/assets/home-dark-ja.jpg",
+ "capScale": 0.92,
+ "themeList": "docs/store/source/ios/ja/2.3.0/phone/theme-list.png",
+ "copy": {
+  "line": "忙しい日は\n1行で十分",
+  "lineHl": "1行",
+  "mood": "15種類の気分から\n選べます",
+  "moodHl": "15種類",
+  "top": "今月いちばん多かったのは\n笑顔",
+  "topHl": "笑顔",
+  "theme": "気分テーマを\n好みに変えられます",
+  "themeHl": "気分テーマ",
+  "themeNote": "テーマは9種類・うち4種類はPlus",
+  "photo": "写真も\n一緒に残せます",
+  "photoHl": "写真",
+  "chips": [
+   "会員登録なし",
+   "ロックで自分だけの日記",
+   "写真ごとドライブにバックアップ"
+  ],
+  "typed": "帰り道の夕焼けがきれいだった 🌇",
+  "placeholder": "",
+  "cardDate": "11月8日 日曜日",
+  "cardText": [
+   "久しぶりに海を見に行った。",
+   "波の音を聞きながら歩いた。"
+  ],
+  "name": "1日1日記",
+  "stores": "App Store · Google Play",
+  "hero": [
+   "1日1行で",
+   "続けられる",
+   "日記帳"
+  ],
+  "heroHl": "続けられる"
+ },
+ "writeEmpty": "docs/store/promo/assets/jw-empty.jpg",
+ "writeDone": "docs/store/promo/assets/jw-done.jpg"
+}

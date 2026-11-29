@@ -736,27 +736,30 @@ Play 그래픽 이미지(1024×500), App Store 상품 페이지 맨 위 헤더(2
 
 ## 소개 영상
 
-Threads·Reddit·릴스에 올릴 세로 영상이다(1080×1920, 60fps, 7.5Mbps, 17.3초, 효과음과 배경음 포함). `docs/store/promo/promo-ko.mp4`, `promo-en.mp4`다.
+X·Threads·릴스에 올릴 세로 영상이다(1080×1920, 60fps, 5.8Mbps, 20.5초, 효과음과 배경음 포함). `docs/store/promo/promo-ko.mp4`, `promo-en.mp4`, `promo-ja.mp4`이고 2.3.0 화면 기준이다.
 
 휴대폰 화면 녹화를 틀에 넣지 않고 앱 부품을 꺼내 움직인다. 녹화를 그대로 틀면 스크린샷을 틀어준 느낌이 난다. 레퍼런스는 How We Feel(색 점과 화면 전체 색 덮기), Granola(떠 있는 입력 카드), Bevel(숫자 하나 크게), Superlist(낱말 하나씩 뜨는 자막)다. 쓰기 카드는 앱에 없는 한 줄 입력창이 아니라 실제 쓰기 화면을 잘라 쓴다.
 
 0. 첫 제목 카드(2.3초): 앱 이름, "하루 한 줄로 / 꾸준히 쓰는 / 일기장"(형광펜 "꾸준히"), 아래에서 올라오는 웃음·좋음 얼굴과 오른쪽 가장자리에서 빼꼼 내미는 쿨 얼굴. 요미네코 소개 영상처럼 기능 전에 앱부터 알린다
 1. 바쁜 날엔 / 한 줄이면 충분해요: 실제 쓰기 화면 카드에 "퇴근길에 본 노을이 너무 예뻤다 🌇"가 쳐진다
-2. 그날의 기분을 / 골라봐요: 기분 시트처럼 5개·4개 두 줄로 얼굴이 뜨고, 웃음을 고르면 칩이 "웃음"으로 바뀐다
+2. 15가지 기분 중에 / 골라봐요: 앱 기분 시트 묶음처럼 5·5·2·3개 네 줄로 얼굴이 뜨고, 웃음을 고르면 칩이 "웃음"으로 바뀐다
 3. 이번 달엔 웃음이 / 가장 많았어요: 고른 웃음 얼굴이 그대로 날아가 36% 옆에 앉고 기분 막대가 자란다
-4. 사진도 / 함께 남겨요: 사진 세 장이 일기 카드 위로 날아온다
-5. 회원가입 없이 · 잠금으로 나만 보기 · 사진까지 내 드라이브에 백업: 밝은 바탕에 다크 홈 화면과 흰 칩
-6. 아이콘, 이름, App Store · Google Play(밝은 바탕)
+4. 기분 테마를 / 취향대로 바꿔요(작은 줄 "테마 9가지 · 4가지는 Plus"): 기분 테마 화면의 테마 줄 9개가 하나씩 올라온다
+5. 사진도 / 함께 남겨요: 사진 세 장이 일기 카드 위로 날아온다
+6. 회원가입 없이 · 잠금으로 나만 보기 · 사진까지 내 드라이브에 백업: 밝은 바탕에 다크 홈 화면과 흰 칩
+7. 아이콘, 이름, App Store · Google Play(밝은 바탕)
 
-영어: Busy day? / One line is enough, Pick the mood / of your day, Top mood this month: / Laughing, Add photos / to your day, No sign-up · Lock it, keep it private · Photos back up to your Drive.
+영어: Busy day? / One line is enough, Pick from / 15 moods, Top mood this month: / Laughing, Make your mood theme / your own, Add photos / to your day, No sign-up · Lock it, keep it private · Photos back up to your Drive.
 
-장면마다 자막을 다 읽을 시간을 둔다. 자막은 모두 1.5초 넘게 머문다. 통계 숫자는 시연용이다. 소리는 남의 음원 없이 스크립트에서 합성하고, 첫 제목 카드는 배경음만 둔다. 저장소는 파일 하나를 15MB까지만 받아(저장소 위생 검사) 7.5Mbps로 뽑는다. 올릴 때는 비트레이트만 20Mbps로 바꿔 따로 뽑은 고화질판을 쓴다.
+일본어: 忙しい日は / 1行で十分, 15種類の気分から / 選べます, 今月いちばん多かったのは / 笑顔, 気分テーマを / 好みに変えられます, 写真も / 一緒に残せます, 会員登録なし · ロックで自分だけの日記 · 写真ごとドライブにバックアップ. 글꼴은 히라기노 둥근 고딕(ヒラギノ丸ゴ)이다.
+
+장면마다 자막을 다 읽을 시간을 둔다. 자막은 모두 1.5초 넘게 머문다. 통계 숫자는 시연용이다. 소리는 남의 음원 없이 스크립트에서 합성하고, 첫 제목 카드는 배경음만 둔다. 저장소는 파일 하나를 15MB까지만 받아(저장소 위생 검사) 5.8Mbps로 뽑는다. 올릴 때는 `BITRATE=20000000`으로 따로 뽑은 고화질판을 쓴다.
 
 - 배경음: 둥근 펠트 피아노가 가운데 음역에서 반 박마다 움직이는 장조 아르페지오(Cadd9-G6-Fmaj9-G7, 한 마디 2초)이고 박마다 낮은 뿌리음이 받친다. 높은 칼림바와 너무 처지는 후보 사이로 골랐다.
 - 효과음: 방울 소리와 나무 실로폰(마림바) 소리다. 귀엽고 높지 않게, 배경음보다 조금 위 음역이다. 기분이 뜰 때 방울 셋, 웃음을 고르면 "뿅"과 시-레-솔, 착지, 퍼센트가 오르는 만큼 음계를 따라 오르는 톡, 사진 세 번, 칩 세 음, 로고가 뜰 때 미-솔-도다.
-- 어울림: 효과음의 끝음은 그 순간 배경음 화음의 음이다(Fmaj9 → G7 → C → G → Fmaj9, 마지막 G7은 로고의 도로 풀림). 장면 시각을 바꾸면 효과음 음도 다시 맞춘다. 고르기와 로고 소리에만 배경음을 0.4초 낮추고, 작은 소리는 낮추지 않는다.
+- 어울림: 효과음 음은 스크립트가 그 순간 배경음 화음의 가장 가까운 음으로 옮긴다(`fit`). 장면 시각을 바꿔도 화음이 어긋나지 않는다. 고르기와 로고 소리에만 배경음을 0.4초 낮추고, 작은 소리는 낮추지 않는다.
 
-만드는 법: 문구와 시간은 `docs/store/promo/<언어>.json`, 재료는 `docs/store/promo/assets/`다. 저장소 맨 위에서 `swiftc -O scripts/store/promo/make_promo.swift -o /tmp/make_promo` 뒤 `/tmp/make_promo docs/store/promo/ko.json`. 기분 얼굴은 앱의 벡터 경로(`DiaryMoodFace`)와 기분 색을 그대로 옮겨 그려 크게 키워도 선명하다. 쓰기 카드와 다크 홈은 시뮬레이터 녹화에서 `scripts/store/promo/grab_frame.swift`로 뽑았다.
+만드는 법: 문구와 시간은 `docs/store/promo/<언어>.json`, 재료는 `docs/store/promo/assets/`다. 저장소 맨 위에서 `swiftc -O scripts/store/promo/make_promo.swift -o /tmp/make_promo` 뒤 `/tmp/make_promo docs/store/promo/ko.json`. 기분 얼굴은 앱의 벡터 경로(`DiaryMoodFace`)와 기분 색을 그대로 옮겨 그려 크게 키워도 선명하다. 쓰기 카드와 다크 홈은 견본 시뮬레이터에서 찍는다. 일본어 쓰기 화면은 `TESTS="StoreShots/testPromo" sh scripts/store/store_shots.sh phone <UDID> ja <폴더>`, 다크 홈은 `xcrun simctl ui <UDID> appearance dark` 뒤 `TESTS="StoreShots/testPromoHome"`로 찍는다(라벤더 테마 색, 기본 기분 테마). 한국어·영어 쓰기 카드는 예전 녹화에서 `scripts/store/promo/grab_frame.swift`로 뽑은 것이다. 기분 테마 줄은 `docs/store/source/ios/<언어>/2.3.0/phone/theme-list.png`를 잘라 쓴다.
 
 ## 다른 언어
 
