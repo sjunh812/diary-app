@@ -474,6 +474,14 @@ Kotlin / Compose Multiplatformで、AndroidとiOSを1つのコードで作って
 #個人開発 #Kotlin #ComposeMultiplatform
 ```
 
+### X 답글·팔로우 기록
+
+답글에는 앱 이름과 링크를 넣지 않는다. 고른 것만 사람 손 속도로 하루 몇 개.
+
+| 날짜 | 답글 | 리포스트 | 팔로우 |
+| --- | --- | --- | --- |
+| 2026-11-29 | @potsuri_note, @Nook_Studio, @Fakiocreative, @atsushi_apps, @tokinanashi_mc, @melo0825 | @Nook_Studio, @Fakiocreative, @atsushi_apps 공개·업데이트 글 | @potsuri_note, @Nook_Studio, @Fakiocreative, @atsushi_apps |
+
 ### Zenn / Qiita 기술 글 뼈대
 
 앱 소개가 아니라 **직접 겪은 기술 이야기**여야 한다(두 곳 규칙). 아래는 뼈대이고, 실제 겪은 시행착오와 수치는 사용자가 알려 줘야 채울 수 있다. 지어내지 않는다.
