@@ -8,7 +8,7 @@ disable-model-invocation: false
 
 # 릴리스 준비
 
-규칙의 원본은 `docs/release.md`와 `docs/migration.md` 출시 순서다. 커밋, 푸시, 태그는 사용자가 요청한 때만 한다.
+규칙의 원본은 `docs/release.md`와 `docs/migration.md` "출시와 업데이트"다. 커밋, 푸시, 태그는 사용자가 요청한 때만 한다.
 
 ## 1. 버전
 
@@ -84,5 +84,5 @@ git tag v2.0.0
 릴리스 커밋은 `main`에 만들고, 끝나면 `develop`에도 머지한다. 태그를 푸시하면 `.github/workflows/release.yml`이 돈다. 비밀값은 `docs/release.md` "CD 비밀값"에 있다.
 
 - 변경 기록은 `sh scripts/release/changelog.sh v2.0.0`으로 미리 볼 수 있다. 사람이 읽을 문구는 초안에서 다듬는다.
-- Play 업로드는 내부 트랙으로만 간다. 단계적 출시와 이전 실패 시 멈춤은 `docs/migration.md` 출시 순서를 따른다.
+- Play 업로드는 내부 트랙으로만 간다. 단계적 출시와 이전 실패 시 멈춤은 `docs/migration.md` "출시와 업데이트"를 따른다.
 - 태그를 지우고 다시 쓰지 않는다. 고칠 것이 있으면 다음 빌드 번호로 낸다.

@@ -1,7 +1,23 @@
 # 홍보 글 초안
 
-작성일: 2026-11-19. 올리지 않았다. 올리기 전에 사용자 확인을 받는다.
-기능 설명은 `docs/store/listing.md`와 `docs/DECISIONS.md`에 있는 사실만 썼다. 순위·수상·할인·없는 기능은 쓰지 않았다.
+초안은 2026-11-19에 썼다. 올리기 전에 사용자 확인을 받는다.
+기능 설명은 `docs/store/listing.md`와 `docs/DECISIONS.md`에 있는 사실만 쓴다. 순위·수상·할인·없는 기능은 쓰지 않는다.
+
+## 올린 상태
+
+| 글 | 상태 |
+| --- | --- |
+| 1. 디시 개발자 갤러리 | 올리지 않음 |
+| 1-1. 펨코 디지털 게시판 개발 탭 | 올리지 않음 |
+| 1-2. 디시 앱 개발 마이너 갤러리 | 올리지 않음 |
+| 2. 디시 일기 마이너 갤러리 | 올리지 않음 |
+| 2-1. 긱뉴스 Show GN | **올림**(2026-11-26, https://news.hada.io/topic?id=37882) |
+| 2-2. Show HN | 올리지 못함. 새 계정이라 Show HN 임시 제한에 걸림(2026-11-26) |
+| 3. Product Hunt | 올리지 않음 |
+| 4. Reddit | 올리지 않기로 함(서브레딧 규칙이 홍보 금지) |
+| 5. 일본(X, 보도자료 메일, note, Zenn·Qiita) | 올리지 않음, 보내지 않음 |
+
+아래 초안 가운데 올리지 않은 글의 기분 수·언어 수는 2.3.0 기준(기분 15가지, 여덟 언어)으로 맞췄다.
 
 ## 규칙 확인 결과 (2026-11-19)
 
@@ -9,10 +25,10 @@
 | --- | --- | --- |
 | 디시 마이너 갤러리 공통 운영원칙(`gall.dcinside.com/ajax/minor_ajax/minor_guide`, 직접 읽음) | 이용제한 사유 4번이 "도배, 스팸, 상업적 홍보 및 광고 활동"이고 하위에 "홍보성 타 사이트 링크 포함 및 광고 게시물"이 있다. 8번은 갤러리 주제와 동떨어진 글. 위반하면 글 노출 제한, 이용 정지(일시·영구) | 스토어 링크를 본문에 넣으면 걸릴 수 있다. 무료+광고+구독 앱이라 상업 활동으로 볼 여지도 있다. 일기 갤러리에는 주제 문제도 겹친다. **링크는 뺐다.** 그래도 위험은 남는다 |
 | 디시 일기·개발자 갤러리 공지 | 일기 갤러리 공지에는 홍보 규칙이 없다. 개발자 갤러리는 공지가 없다. 매니저가 개인 판단으로 지울 수 있다 | 개발자 갤러리에는 "앱 만들었는데 피드백 부탁" 글이 실제로 올라와 있다(11-09 그림일기 앱 글 등). 다만 그 글들이 남아 있다고 규칙에 걸리지 않는다는 뜻은 아니다 |
-| 긱뉴스 Show GN(`news.hada.io/blog/show`, 검색으로 확인) | 앱이 대상이다. 직접 만든 것이어야 한다. 글 종류를 Show로 고른다. 지인에게 추천·댓글 부탁 금지, 버전마다 반복 등록 금지, 짧은 기간 재등록 제한. 완성도가 높을 필요는 없다 | **가장 안전하고 맞는 곳.** 2026-11-26 올림(아래 2-1) |
+| 긱뉴스 Show GN(`news.hada.io/blog/show`, 검색으로 확인) | 앱이 대상이다. 직접 만든 것이어야 한다. 글 종류를 Show로 고른다. 지인에게 추천·댓글 부탁 금지, 버전마다 반복 등록 금지, 짧은 기간 재등록 제한. 완성도가 높을 필요는 없다 | **가장 안전하고 맞는 곳.** 올림(아래 2-1) |
 | Product Hunt(공식 도움말, 검색으로 확인) | 모바일 전용 규칙은 없다. 추천(업보트) 부탁 금지, 돈 주고 사기 금지, 업보트 대가 경품 금지. 개인 계정으로. 올리면 검토 후 공개 | 초안에 "upvote 부탁"은 없다. 피드백만 구한다 |
-| Show HN | 2026-11-26에 원문을 읽었다(아래 2-2). 이전 기록: 공식 규칙 원문은 읽지 못했다. 검색된 글들은 스토어 링크를 올리는 게 흔하고, 가입·유료 장벽에는 불만이 붙었다 | 올리기 전에 `news.ycombinator.com/showhn.html`을 직접 읽는다 |
-| Reddit r/journaling | 미러에서 확인: 손글씨 일기 중심이고 자기 홍보 금지. 앱 이야기는 r/digitaljournaling으로 보낸다. r/digitaljournaling은 2026-03 모더레이터 공지로 글과 댓글의 홍보를 금지한다 | **올리지 않는다.** 아래 영어 Reddit 초안은 쓰지 않는 쪽으로 정한다 |
+| Show HN(`news.ycombinator.com/showhn.html`, 2026-11-26 직접 읽음) | 직접 만들어 써 볼 수 있는 것이어야 하고 소개 페이지는 안 된다. 가입 없이 써 볼 수 있어야 한다. 검색된 글들은 스토어 링크를 올리는 게 흔하고, 가입·유료 장벽에는 불만이 붙었다 | 아래 2-2. 새 계정은 임시 제한이 있다 |
+| Reddit r/journaling | 미러에서 확인: 손글씨 일기 중심이고 자기 홍보 금지. 앱 이야기는 r/digitaljournaling으로 보낸다. r/digitaljournaling은 2026-03 모더레이터 공지로 글과 댓글의 홍보를 금지한다 | **올리지 않는다.** 아래 영어 Reddit 초안은 보관만 한다 |
 | 클리앙·블라인드·네이버 카페·에브리타임 | 이번에도 읽지 못했다. 클리앙은 앞서 읽은 이용규칙대로 직접홍보 게시판만 가능 | 미확인이라 올리지 않는다 |
 
 ## 링크
@@ -24,11 +40,11 @@
 
 ## 스크린샷 (올릴 순서)
 
-`docs/store/screens/` 한국어 폰 화면이다. 영어 글에는 `docs/store/screens/en/`을 쓴다.
+`docs/store/screens/` 한국어 폰 화면이다(2.3.0 순서, `docs/store/listing.md` "스크린샷 머리말"). 영어 글에는 `docs/store/screens/en/`을 쓴다.
 
-1. `phone-1.png` 기분 고르기
+1. `phone-2.png` 기분 고르기
 2. `phone-3.png` 달력
-3. `phone-2.png`, `phone-4.png` 중 한 장
+3. `phone-1.png` 목록이나 `phone-4.png` 기분 테마 중 한 장
 4. iPhone 화면은 `docs/store/screens/ios/ko/iphone-1.png`
 
 디시는 글 하나에 사진을 여러 장 올릴 수 있다. 3~4장이 적당하다.
@@ -77,22 +93,10 @@
 
 **올리기 전 확인**
 - 안드로이드는 업데이트이고 iOS는 새 출시라서 "다시 만들어"가 맞는지 한 번 더 읽는다.
-- 기술 목록은 `CLAUDE.md` 아키텍처 절 기준이다. 실제로 쓰는 것만 남기려면 `libs.versions.toml`과 대조한다.
+- 기술 목록은 `CLAUDE.md` 아키텍처 절 기준이다. 실제로 쓰는 것만 남기려면 `gradle/libs.versions.toml`과 대조한다.
 - 광고 문장은 `docs/DECISIONS.md` 광고 규칙과 같다.
 
 ---
-
-## 1-2. 디시 앱 개발 마이너 갤러리 (`gall.dcinside.com/mgallery/board/lists/?id=app`)
-
-2026-11-19 목록 확인: 제목 앞에 `[홍보]`를 단 1인 개발 앱 소개 글이 하루에도 몇 개씩 올라오고 남아 있다. 홍보 글이 이 갤러리의 주제에 맞는다.
-
-**제목**
-
-```text
-[홍보] 기분 하나 고르고 몇 줄이면 끝나는 일기장 앱 (안드/iOS, 1인개발)
-```
-
-본문은 펨코 글(1-1)을 그대로 쓰고, 끝줄만 스토어 링크 두 개로 바꾼다.
 
 ## 1-1. 펨코 디지털 게시판 › 개발 탭 (음슴체)
 
@@ -105,7 +109,7 @@
 기분 하나 고르고 몇 줄이면 끝나는 일기장 앱 만들었음
 ```
 
-**본문** (사진: `docs/store/screens/phone-1.png`)
+**본문** (사진: `docs/store/screens/phone-2.png`)
 
 ```text
 일기 앱 깔았다가 사흘 만에 지운 적이 많아서
@@ -133,6 +137,20 @@ Kotlin + Compose Multiplatform이라 화면 코드 하나로 두 플랫폼 돌�
 **올리기 전 확인**
 - 탭은 "개발"로 고른다. "자유"로 올리면 광고로 보기 쉽다.
 - 처음 쓰는 계정으로 올리면 바이럴로 의심받기 쉽다. 댓글이 달리면 직접 답한다.
+
+---
+
+## 1-2. 디시 앱 개발 마이너 갤러리 (`gall.dcinside.com/mgallery/board/lists/?id=app`)
+
+2026-11-19 목록 확인: 제목 앞에 `[홍보]`를 단 1인 개발 앱 소개 글이 하루에도 몇 개씩 올라오고 남아 있다. 홍보 글이 이 갤러리의 주제에 맞는다.
+
+**제목**
+
+```text
+[홍보] 기분 하나 고르고 몇 줄이면 끝나는 일기장 앱 (안드/iOS, 1인개발)
+```
+
+본문은 펨코 글(1-1)을 그대로 쓰고, 끝줄만 스토어 링크 두 개로 바꾼다.
 
 ---
 
@@ -170,12 +188,12 @@ Kotlin + Compose Multiplatform이라 화면 코드 하나로 두 플랫폼 돌�
 
 ## 2-1. 긱뉴스 Show GN
 
-**2026-11-26에 올렸다: https://news.hada.io/topic?id=37882** (사용자가 직접 올림). 아래는 올라간 글 그대로다. 버전마다 다시 올리지 않는다. 지인에게 추천이나 댓글을 부탁하지 않는다.
+**올림(2026-11-26): https://news.hada.io/topic?id=37882** (사용자가 직접 올림). 아래는 처음 올라간 글 그대로다. 버전마다 다시 올리지 않는다. 지인에게 추천이나 댓글을 부탁하지 않는다.
 
 - 처음에는 일반 글(id=37881)로 올라가 Show 목록에 없었다. 지우고 Show로 다시 올렸다. Show를 고르면 제목 앞에 "Show GN:"이 저절로 붙는다.
 - 초안은 Show 목록의 실제 글(인사, 만든 이유, 주요 기능, 만들면서 겪은 일)을 보고 썼고, 사용자가 문장을 다듬어 올렸다. 소개 영상은 GitHub이 13MB 파일을 미리 보여 주지 않아 링크를 뺐다.
 - 초안에 있던 광고·Plus 안내 문단은 올린 글에서 빠졌다. 광고를 묻는 댓글이 달리면 "일기 쓰는 화면에는 광고가 없고, 저장하고 나올 때 하루 한 번만 뜬다. 광고 제거는 Plus(연 구독)"로 답한다.
-- 띄어쓰기 네 곳("'여유'라는 게", "임시 저장되어", "보이는 데", "해야 했기")은 사용자가 올린 글에서 고쳤다(2026-11-26). 아래 본문은 처음 올린 그대로다.
+- 띄어쓰기 네 곳("'여유'라는 게", "임시 저장되어", "보이는 데", "해야 했기")은 올린 뒤 사용자가 글에서 고쳤다. 아래 본문은 고치기 전 그대로다.
 
 **제목**
 
@@ -229,7 +247,10 @@ Google Play: https://play.google.com/store/apps/details?id=org.sjhstudio.diary
 
 ## 2-2. Show HN
 
-아직 올라가지 않았다. 2026-11-26 사용자 계정으로 올리려 하자 HN이 "Show HN 임시 제한" 화면(`/showlim`)을 띄웠다. 사이트에 익숙하지 않은 새 사용자의 Show HN이 몰려 막아 둔 것이고, 커뮤니티에서 먼저 활동한 뒤 가끔 올리라고 안내한다. 계정이 댓글 등으로 자리를 잡은 뒤 다시 올린다. 제한을 피하려고 "Show HN" 없이 일반 링크로 올리지 않는다. 규칙(`news.ycombinator.com/showhn.html`, 2026-11-26에 읽음): 직접 만들어 써 볼 수 있는 것이어야 하고, 소개 페이지(landing page)는 올리지 않는다. 그래서 URL 칸에는 소개 사이트 대신 App Store 주소를 넣는다. 가입 없이 써 볼 수 있어야 하고, 만든 까닭과 방법을 적는다. 지인에게 추천이나 댓글을 부탁하지 않는다.
+**올리지 못함.** 2026-11-26 사용자 계정으로 올리려 하자 HN이 "Show HN 임시 제한" 화면(`/showlim`)을 띄웠다. 새 사용자의 Show HN이 몰려 막아 둔 것이고, 커뮤니티에서 먼저 활동한 뒤 가끔 올리라고 안내한다. 계정이 댓글 등으로 자리를 잡은 뒤 다시 올린다. 제한을 피하려고 "Show HN" 없이 일반 링크로 올리지 않는다.
+
+- 소개 페이지(landing page)는 올리지 않는 규칙이라 URL 칸에는 소개 사이트 대신 App Store 주소를 넣는다.
+- 만든 까닭과 방법을 적는다. 지인에게 추천이나 댓글을 부탁하지 않는다.
 
 - 광고·Plus는 먼저 밝혔다. HN은 숨긴 수익 모델에 날카롭다.
 - 댓글에 답할 거리: CMP에서 iOS 키보드·한글 입력 문제, 레거시 DB를 Room 대신 날 SQL로 읽은 까닭, 서버 없이 드라이브 `drive.file` 권한만 쓰는 백업.
@@ -257,7 +278,7 @@ A few things that might be interesting here:
 - Surprisingly, shared logic was the easy part. Most of my time went into the rich-text editor and the iOS keyboard, including Korean input composition on hardware keyboards.
 - Backup has no server behind it. The app only uses the drive.file scope, so it can see the files it created and nothing else in the user's Drive.
 
-It's free with ads (a small card in the list and at most one full-screen ad a day, after saving an entry, never while writing). A yearly subscription removes them. The UI is in English, Korean and Japanese.
+It's free with ads (a small card in the list and at most one full-screen ad a day, after saving an entry, never while writing). A yearly subscription removes them. The UI is in eight languages, including English, Korean and Japanese.
 
 Google Play: https://play.google.com/store/apps/details?id=org.sjhstudio.diary
 
@@ -311,11 +332,9 @@ iOS: https://apps.apple.com/kr/app/id6835116731
 
 ---
 
-## 4. 영어 글 (Reddit r/journaling 같은 곳) — 올리지 않는다
+## 4. 영어 글 (Reddit, 올리지 않음)
 
-r/journaling은 자기 홍보 금지이고 앱 이야기는 r/digitaljournaling으로 보내며, 그곳도 홍보 금지다(위 규칙 표). 규칙이 허용하는 다른 서브레딧을 찾기 전까지 초안은 보관용이다.
-
-Reddit 서브레딧마다 홍보 규칙이 다르다. 올리기 전에 해당 서브레딧 규칙을 읽지 못했으니 반드시 직접 본다. 규칙이 막으면 올리지 않는다.
+r/journaling은 자기 홍보 금지이고 앱 이야기는 r/digitaljournaling으로 보내며, 그곳도 홍보 금지다(위 규칙 표). 규칙이 허용하는 다른 서브레딧을 찾기 전까지 초안은 보관만 한다. 다른 서브레딧에 올리려면 그곳 규칙을 먼저 직접 읽고, 막으면 올리지 않는다.
 
 **Title**
 
@@ -340,11 +359,9 @@ iOS: https://apps.apple.com/kr/app/id6835116731
 
 ---
 
----
-
 ## 5. 일본 (일본어 글)
 
-일본 링크는 2026-11-19에 둘 다 200으로 열렸다. App Store 일본 제목은 「1日1日記 - 毎日つける日記アプリ」다.
+일본 링크는 2026-11-19에 둘 다 200으로 열렸다. 일본어 앱 이름은 「1日1日記 - 忙しい人のためのかんたん日記帳」다(`docs/store/listing.md`).
 
 - App Store: https://apps.apple.com/jp/app/id6835116731
 - Google Play: https://play.google.com/store/apps/details?id=org.sjhstudio.diary&hl=ja
@@ -358,7 +375,7 @@ iOS: https://apps.apple.com/kr/app/id6835116731
 | X(트위터) | 규칙 조사 안 함. 개인 개발 후기 글들이 X 알림을 출발점으로 삼는 사례가 많다(검색 결과) | 자기 계정으로 올리는 소개는 일반적인 방법이다. 해시태그 효과는 확인 못 함 |
 | Appliv(앱 소개 매체) | 무료 등록 신청이 있는지 확인 못 함. 확인된 것은 유료 광고(클릭 과금·설치 과금) | 무료 길이 있는지 사이트에서 직접 본다. 유료는 보류 |
 | 5ちゃんねる, はてなブックマーク, note | 이번에 규칙을 읽지 못함 | 확인 전에는 올리지 않는다 |
-| App Store 일본 | 추천 노미네이션을 세 언어로 냈다(11-16). 일본어 문구·스크린샷이 있다 | 심사와 노출은 Apple 몫. 문구는 `docs/store/listing.md` |
+| App Store 일본 | 추천 노미네이션을 냈다(2026-11-16). 일본어 문구·스크린샷이 있다 | 심사와 노출은 Apple 몫. 문구는 `docs/store/listing.md` |
 
 ### X 게시글 (일본어)
 
@@ -395,10 +412,10 @@ Google Play: https://play.google.com/store/apps/details?id=org.sjhstudio.diary&h
 소재가 되는 결정은 `docs/DECISIONS.md`에 날짜와 함께 있다. 쓰기 전에 어떤 것이 일본 개발자에게 쓸모 있을지 함께 고른다.
 
 ### 일본어 글 점검
-- 일본어는 문구를 직접 다듬었다. 원어민 검수는 받지 않았다. 올리기 전에 일본어 표현을 한 번 더 본다.
+- 일본어는 원어민 검수를 받지 않았다. 올리기 전에 일본어 표현을 한 번 더 본다.
 - 스토어 일본어 설명(`docs/store/listing.md`)과 같은 사실만 썼다.
 
-### 일본 추가 후보 (2026-11-19 규칙 확인)
+### 일본 추가 후보 (규칙 확인 2026-11-19)
 
 | 곳 | 판단 | 근거 |
 | --- | --- | --- |
@@ -439,12 +456,12 @@ iPhone Mania 編集部 御中
 忙しい日でも続けやすいよう、シンプルで読みやすく、書きやすい画面を目指しました。
 
 ■ 主な機能
-・9つの気分から1つ選んで記録
+・15の気分から1つ選んで記録
 ・1つの日記に写真を最大10枚(Plusは30枚)
 ・1か月の気分をカレンダーで表示、気分の流れをふりかえり
 ・パスコードと生体認証でロック
 ・会員登録は不要。日記と写真は端末に保存され、バックアップは自分のGoogleドライブへ(写真も含む)
-・日本語、韓国語、英語に対応
+・日本語、韓国語、英語など8言語に対応
 
 ■ 料金
 基本無料(広告あり。日記を書く画面と読む画面には広告は表示されません)
@@ -524,4 +541,4 @@ Google Play:https://play.google.com/store/apps/details?id=org.sjhstudio.diary&hl
 
 - 사실 확인: 기능, 광고 위치, 사진 한도(무료 10장, Plus 30장), 서버 없음, 구글 드라이브 백업은 `docs/store/listing.md`, `CLAUDE.md`, `docs/DECISIONS.md`와 같다.
 - 한국어는 합니다체로 썼고 의존 명사와 보조 용언 띄어쓰기를 직접 봤다. `korean-spell-check`(나라 맞춤법 검사기)는 이 문서에서는 돌리지 않았다.
-- 못 본 것: 디시 일기·개발자 갤러리의 홍보 글 삭제 기준(공지에 없음), Product Hunt와 Reddit의 규칙, Show GN·Show HN의 모바일 앱 허용 여부.
+- 못 본 것: 디시 일기·개발자 갤러리의 홍보 글 삭제 기준(공지에 없음), Product Hunt의 모바일 앱 규칙.
