@@ -500,6 +500,7 @@ Kotlin / Compose Multiplatformで、AndroidとiOSを1つのコードで作って
 | 날짜 | 답글 | 리포스트 | 팔로우 |
 | --- | --- | --- | --- |
 | 2026-11-29 | @potsuri_note, @Nook_Studio, @Fakiocreative, @atsushi_apps, @tokinanashi_mc, @melo0825, @Tanukies_app, @LunonLab, @sharecounterapp, @sashimikurage, @THE_RANRAN, @recklessdev_jp, @0kairi_, @aki_sofuto, @nnk46435612, @risumaru_rs0 | @Nook_Studio, @Fakiocreative, @atsushi_apps, @sharecounterapp, @sashimikurage, @THE_RANRAN, @recklessdev_jp, @0kairi_, @LunonLab 공개·업데이트 글 | @potsuri_note, @Nook_Studio, @Fakiocreative, @atsushi_apps, @Tanukies_app, @LunonLab, @sharecounterapp, @sashimikurage, @THE_RANRAN, @recklessdev_jp, @0kairi_ |
+| 2026-11-29 (2차) | @framereplayapp, @Rit_ap_901, @noto_forest, @itisgooddeal, @stdcoharubiyori, @mork_studio, @TAKEFFS, @Fuku_Tommy_book, @nanashinemos, @KangniJian8981, @enari_fr, @XiyduC, @shunmasa09(일기 앱 추천 질문이라 예외로 고정 글 안내, 이름·링크 없음) | @framereplayapp, @Rit_ap_901, @noto_forest, @itisgooddeal, @stdcoharubiyori, @mork_studio 공개·업데이트 글 | @framereplayapp, @Rit_ap_901, @noto_forest, @itisgooddeal, @stdcoharubiyori, @mork_studio |
 
 ### Zenn / Qiita 기술 글 뼈대
 
