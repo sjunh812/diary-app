@@ -35,6 +35,8 @@
 | `FontSettingsKey`, `TextSizeSettingsKey`, `ThemeSettingsKey`, `MoodThemeSettingsKey`, `ClayLookSettingsKey` | settings | 있음 |
 | `LockSettingsKey`, `PinSetupKey(mode)` | lock | 있음 |
 | `ReminderSettingsKey` | settings | 켜기·시각. 알림 허용이 없으면 "알림이 꺼져 있어요"와 [허용하기](허용 묻기는 004) |
+| `ConvenienceSettingsKey` | settings | 편의 기능(스펙 012). 날씨·장소 자동 입력 스위치와 권한 안내 |
+| `WriteConvenienceKey` | 쓰기 위 전체 화면 | 쓰기 팁 [켜기]로 여는 같은 편의 기능. 뒤로 가면 쓰던 글 |
 | `MigrationReportKey` | migration | 일부만 옮겨진 기기에서만 설정에 보인다. 결과, 원본 파일 내보내기, 문의하기 |
 | `LicensesKey` | settings | 오픈소스 라이선스. 글꼴 10종과 앱에 들어간 라이브러리 |
 | `FontLicenseKey(fontId)` | settings | 글꼴 하나의 라이선스 전문 |
@@ -49,7 +51,7 @@
 | 이벤트 | 값 |
 | --- | --- |
 | `screen_view` | `screen`(화면 키 이름) |
-| `settings_changed` | `name`(`font`·`text_size`·`theme`·`theme_color`·`mood_theme`·`reminder`·`lock`·`biometric`·`relock_after`), `value`(열거형 ID 또는 참·거짓) |
+| `settings_changed` | `name`(`font`·`text_size`·`theme`·`theme_color`·`mood_theme`·`reminder`·`auto_weather`·`auto_place`·`lock`·`biometric`·`relock_after`), `value`(열거형 ID 또는 참·거짓) |
 | `lock_result` | `result`(`ok`·`wrong`·`waiting`·`biometric_ok`·`biometric_cancel`) |
 | `migration_*` | `contracts/migration-flow.md` |
 

@@ -33,6 +33,7 @@ val settingsFeatureModule =
         }
         viewModel { MoodThemeViewModel(get(), get(), telemetry = get()) }
         viewModel { ReminderSettingsViewModel(get(), get(), get(), get()) }
+        viewModel { ConvenienceViewModel(get(), get(), get()) }
         viewModel { FontSettingsViewModel(get(), get(), get()) }
         viewModel { LicensesViewModel() }
         viewModel { FontReplacedNoticeViewModel(get()) }

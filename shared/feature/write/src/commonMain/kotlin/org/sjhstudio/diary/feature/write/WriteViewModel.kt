@@ -15,6 +15,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,6 +34,11 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.sjhstudio.diary.core.data.PlanRepository
 import org.sjhstudio.diary.core.data.SettingsRepository
+import org.sjhstudio.diary.core.data.autofill.AutoField
+import org.sjhstudio.diary.core.data.autofill.AutoFill
+import org.sjhstudio.diary.core.data.autofill.AutoFillFailure
+import org.sjhstudio.diary.core.data.autofill.AutoFillPreferences
+import org.sjhstudio.diary.core.data.autofill.AutoFillUpdate
 import org.sjhstudio.diary.core.data.diary.DraftRepository
 import org.sjhstudio.diary.core.data.diary.canSave
 import org.sjhstudio.diary.core.model.AddPhotosResult
@@ -48,6 +54,8 @@ import org.sjhstudio.diary.core.model.currentDate
 import org.sjhstudio.diary.core.model.orElseOnFailure
 import org.sjhstudio.diary.core.model.richtext.toPlainText
 import org.sjhstudio.diary.core.platform.FontInstaller
+import org.sjhstudio.diary.core.platform.LocationState
+import org.sjhstudio.diary.core.platform.NoLocationState
 import org.sjhstudio.diary.core.platform.NoPlaceFinder
 import org.sjhstudio.diary.core.platform.PlaceFinder
 import org.sjhstudio.diary.core.platform.PlaceLookup
@@ -111,6 +119,12 @@ sealed interface ChecklistPick {
 /** 장소 이름 길이 */
 internal const val MAX_PLACE = 30
 
+/** 장소 이름을 한도로 자름. 이모지가 반쪽만 남지 않게 */
+internal fun clipPlace(name: String): String {
+    val cut = name.take(MAX_PLACE)
+    return if (cut.lastOrNull()?.isHighSurrogate() == true) cut.dropLast(1) else cut
+}
+
 data class WriteUiState(
     val loading: Boolean = true,
     val isEdit: Boolean = false,
@@ -144,7 +158,15 @@ data class WriteUiState(
      */
     val draftKey: String? = null,
     /** 저장을 누름. 끝나고 화면이 닫힐 때까지 다시 누를 수 없음 */
-    val saving: Boolean = false
+    val saving: Boolean = false,
+    /** 자동 입력의 날씨 칸 */
+    val autoWeather: AutoSlot = AutoSlot.Idle,
+    /** 자동 입력의 장소 칸 */
+    val autoPlace: AutoSlot = AutoSlot.Idle,
+    /** 지금 날씨가 자동으로 넣은 값. 날씨 시트에 한 줄로 알림 */
+    val weatherAuto: Boolean = false,
+    /** 칩 줄 아래 자동 입력 팁 */
+    val autoTip: AutoTip? = null
 ) {
     override fun toString(): String = "WriteUiState"
 }
@@ -157,6 +179,21 @@ sealed interface PlaceLocating {
 
     data class Done(val result: PlaceLookup) : PlaceLocating
 }
+
+/**
+ * 자동 입력 칸 하나의 상태
+ * [Finding]은 늦게 보이기가 지난 뒤에만. [Failed]는 시트를 열었을 때만 까닭을 보임
+ */
+sealed interface AutoSlot {
+    data object Idle : AutoSlot
+
+    data object Finding : AutoSlot
+
+    data class Failed(val reason: AutoFillFailure) : AutoSlot
+}
+
+/** 칩 줄 아래 팁. 처음 알리기는 켠 적 없을 때만, 권한 꺼짐은 켜 둔 뒤 권한을 껐을 때만이라 함께 뜨지 않음 */
+enum class AutoTip { INTRO, PERMISSION_OFF }
 
 /** 화면을 닫을 때 한 번 */
 sealed interface WriteEvent {
@@ -186,6 +223,10 @@ class WriteViewModel(
     fonts: FontInstaller,
     private val plans: PlanRepository,
     private val places: PlaceFinder = NoPlaceFinder,
+    /** 날씨·장소 자동 입력. 없으면 받지 않음 */
+    private val autoFill: AutoFill? = null,
+    private val autoFillPreferences: AutoFillPreferences? = null,
+    private val location: LocationState = NoLocationState,
     /** 앱이 종료되거나 잠겼다 돌아와 이어 쓰는 새 일기의 키 */
     private val restoredKey: String? = null
 ) : ViewModel() {
@@ -242,11 +283,25 @@ class WriteViewModel(
     /** [editorChanged]인 동안 저장 버튼을 켤지 정하는 값 */
     private var editorHasText = false
 
-    private var weatherAutoFilled = false
     private var isFavorite = false
     private var pending: Job? = null
     private var photosJob: Job? = null
     private var locatingJob: Job? = null
+
+    /** 날씨·장소 자동 입력. 받은 값은 [fillAuto]로 넣음 */
+    private val auto =
+        AutoFillSession(
+            viewModelScope,
+            autoFill,
+            autoFillPreferences,
+            location,
+            today = { currentDate(clock, timeZone).toString() },
+            state = _state,
+            fill = ::fillAuto
+        )
+
+    /** 자동으로 칸을 채울 때마다 한 번. 칩이 톡 하고 들어오는 움직임 */
+    val autoFilled: SharedFlow<AutoField> = auto.filled
 
     /**
      * 어떤 글을 쓸지 정해짐
@@ -266,7 +321,10 @@ class WriteViewModel(
     private var leaving = false
         set(value) {
             field = value
-            if (value) dropWaitingPicks()
+            if (value) {
+                dropWaitingPicks()
+                auto.end()
+            }
         }
     private var photoWait: Job? = null
 
@@ -341,6 +399,7 @@ class WriteViewModel(
         dirty = false
         _state.update { blank(date).copy(loading = false, draftKey = draftKey.value, bodyVersion = it.bodyVersion + 1) }
         ready.complete(Unit)
+        auto.begin(eligible = target is WriteTarget.New && _state.value.date == currentDate(clock, timeZone))
     }
 
     private fun startBlankIfNotReady(date: LocalDate?) {
@@ -386,11 +445,12 @@ class WriteViewModel(
     }
 
     private fun load(draft: Draft, isEdit: Boolean) {
+        // 수정과 이어 쓰기에서는 위치를 읽지 않음
+        auto.end()
         key = draft.key
         body = draft.bodyHtml
         editorChanged = false
         stored = true
-        weatherAutoFilled = draft.weatherAutoFilled
         isFavorite = draft.isFavorite
         _state.update {
             it.copy(
@@ -400,6 +460,7 @@ class WriteViewModel(
                 time = draft.time,
                 mood = draft.mood,
                 weather = draft.weather,
+                weatherAuto = draft.weatherAutoFilled,
                 placeName = draft.placeName.orEmpty(),
                 bodyVersion = it.bodyVersion + 1,
                 photos = draft.photos,
@@ -481,22 +542,29 @@ class WriteViewModel(
         changed()
     }
 
-    fun selectWeather(weather: Weather?) {
-        weatherAutoFilled = false
-        _state.update { it.copy(weather = if (it.weather == weather) null else weather) }
+    /**
+     * 같은 날씨를 다시 누르면 해제. [선택 안 함]은 null
+     * 시트([fromSheet])는 자동으로 넣은 날씨를 다시 누르면 그대로 둠
+     * 태블릿 옆 칸은 [선택 안 함]이 없어 다시 누르기가 유일한 해제라 시트 규칙을 쓰지 않음
+     */
+    fun selectWeather(weather: Weather?, fromSheet: Boolean = false) {
+        val now = _state.value
+        if (fromSheet && now.weatherAuto && weather == now.weather) return
+        auto.touched(AutoField.WEATHER)
+        _state.update { it.copy(weather = if (it.weather == weather) null else weather, weatherAuto = false) }
         changed()
     }
 
     fun setPlace(name: String) {
-        // 한도에서 자를 때 이모지가 반쪽만 남지 않게
-        val cut = name.take(MAX_PLACE)
-        _state.update { it.copy(placeName = if (cut.lastOrNull()?.isHighSurrogate() == true) cut.dropLast(1) else cut) }
+        auto.touched(AutoField.PLACE)
+        _state.update { it.copy(placeName = clipPlace(name)) }
         changed()
     }
 
     /** 찾은 이름은 시트 입력 칸에 넣음. 완료를 눌러야 일기에 들어감 */
     fun findPlace() {
         if (_state.value.locating == PlaceLocating.Finding) return
+        auto.touched(AutoField.PLACE)
         _state.update { it.copy(locating = PlaceLocating.Finding) }
         locatingJob =
             viewModelScope.launchSafely {
@@ -512,12 +580,21 @@ class WriteViewModel(
         _state.update { it.copy(locating = PlaceLocating.Idle) }
     }
 
-    /** 오늘이 아닌 날로 바꾸면 자동으로 채운 날씨만 지움 */
+    /** 장소 시트 입력 칸에 글자를 침. 받는 중이던 장소는 더 넣지 않음 */
+    fun placeTyped() = auto.touched(AutoField.PLACE)
+
+    /** 오늘이 아닌 날로 바꾸면 자동으로 채운 날씨만 지우고 받기를 멈춤 */
     fun setDate(date: LocalDate) {
         val today = currentDate(clock, timeZone)
-        val clearWeather = weatherAutoFilled && date != today
-        if (clearWeather) weatherAutoFilled = false
-        _state.update { it.copy(date = date, weather = if (clearWeather) null else it.weather) }
+        if (date != today) auto.end()
+        _state.update {
+            val clearWeather = it.weatherAuto && date != today
+            it.copy(
+                date = date,
+                weather = if (clearWeather) null else it.weather,
+                weatherAuto = it.weatherAuto && !clearWeather
+            )
+        }
         changed()
     }
 
@@ -646,6 +723,21 @@ class WriteViewModel(
     /** iCloud에서 받지 못했거나 카메라를 열지 못함. 말없이 넘어가면 왜 사진이 없는지 모름 */
     fun photoPickFailed() = _state.update { it.copy(photoNotice = PhotoNotice.Unreadable) }
 
+    /**
+     * 쓰기 화면이 보이기 시작함. 설정에서 권한을 켰거나 멈춘 칸을 다시 받음
+     * 잠금이 화면을 치우면 [onHidden]이 와서, 잠금 중에는 위치를 읽지 않음
+     */
+    fun onShown() {
+        auto.visible = true
+        if (!leaving) auto.refresh()
+    }
+
+    /** 쓰기 화면이 가려짐(앱 내림, 잠금, 회전). 늦게 온 결과는 넣지 않음 */
+    fun onHidden() {
+        auto.visible = false
+        auto.stop()
+    }
+
     /** 앱이 백그라운드로 갈 때 바로 씀 */
     fun onStop() {
         // 닫히는 중이면 버린 글을 임시 저장본으로 되살리지 않음
@@ -753,6 +845,28 @@ class WriteViewModel(
         }
     }
 
+    /** 자동 입력이 받은 값을 넣음. 빈 칸인지는 [AutoFillSession]이 이미 봄 */
+    private fun fillAuto(update: AutoFillUpdate) {
+        when (update) {
+            is AutoFillUpdate.PlaceFound -> _state.update { it.copy(placeName = clipPlace(update.name)) }
+
+            is AutoFillUpdate.WeatherFound -> {
+                _state.update { it.copy(weather = update.weather, weatherAuto = true) }
+            }
+
+            is AutoFillUpdate.Failed -> return
+        }
+        changed()
+    }
+
+    /** 날씨 시트의 [다시 시도] */
+    fun retryAutoFill() {
+        if (!leaving) auto.refresh(retryFailed = true)
+    }
+
+    /** 칩 줄 아래 권한 꺼짐 팁을 닫음. 이 화면에서는 다시 띄우지 않음 */
+    fun closeAutoTip() = auto.closeTip()
+
     private fun changed(contentChanged: Boolean = true) {
         if (contentChanged) dirty = true
         refreshCanSave()
@@ -817,7 +931,7 @@ class WriteViewModel(
             weather = s.weather,
             placeName = s.placeName.trim().ifEmpty { null },
             isFavorite = isFavorite,
-            weatherAutoFilled = weatherAutoFilled,
+            weatherAutoFilled = s.weatherAuto,
             updatedAt = clock.now(),
             photos = s.photos
         )

@@ -30,7 +30,7 @@ import org.sjhstudio.diary.core.designsystem.theme.DiaryWriteSize
 /**
  * 맥락 팁 한 줄(Apple TipKit의 줄 안 팁)
  * 화면을 막지 않고, 닫으면 다시 뜨지 않음
- * 토스트와 같은 색이라 강조를 늘리지 않음
+ * 옅은 바탕이라 화면에서 가장 센 요소가 되지 않음
  */
 @Composable
 fun DiaryTip(
@@ -48,15 +48,14 @@ fun DiaryTip(
             .widthIn(max = DiaryWriteSize.bodyMax)
             .fillMaxWidth()
             .clip(DiaryShapes.r12)
-            .background(colors.toast),
+            .background(colors.sunken),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // 글 앞의 안내 아이콘으로 실패 토스트와 생김새 구분(Apple TipKit 팁처럼)
-        // 색은 토스트 위 강조색이라 빨간 경고로 읽히지 않으면서 눈이 먼저 감
+        // 글 앞의 안내 아이콘으로 실패 안내와 생김새 구분(Apple TipKit 팁처럼)
         DiaryIcon(
             DiaryIcons.Info,
             contentDescription = null,
-            tint = colors.toastAction,
+            tint = colors.accentIcon,
             size = DiaryIconSize.i16,
             modifier = Modifier.padding(start = DiarySpacing.x4, end = DiarySpacing.x2)
         )
@@ -64,7 +63,7 @@ fun DiaryTip(
         // 상태 상자 머리처럼 그릴 때만 붙임 글자를 넣고, 화면 읽기와 시험에는 원래 글을 줌
         BasicText(
             keepWords(text),
-            style = DiaryTheme.typography.caption.copy(color = colors.onToast),
+            style = DiaryTheme.typography.caption.copy(color = colors.textPrimary),
             modifier =
                 Modifier
                     .weight(1f)
@@ -85,11 +84,11 @@ fun DiaryTip(
                 ) {
                     BasicText(
                         action,
-                        style = DiaryTheme.typography.captionStrong.copy(color = colors.toastAction),
+                        style = DiaryTheme.typography.captionStrong.copy(color = colors.accentText),
                         maxLines = 1,
                         modifier =
                             Modifier
-                                .diaryPress(actionPress, colors.onToast, DiaryShapes.r10)
+                                .diaryPress(actionPress, colors.textPrimary, DiaryShapes.r10)
                                 .padding(horizontal = DiarySpacing.x2, vertical = DiarySpacing.x1_5)
                     )
                 }
@@ -98,11 +97,11 @@ fun DiaryTip(
                 Modifier
                     .diaryTouchOutset(horizontal = DiarySpacing.x2)
                     .size(DiarySpacing.minTouchTarget)
-                    .diaryPress(interaction, colors.onToast, DiaryShapes.full)
+                    .diaryPress(interaction, colors.textPrimary, DiaryShapes.full)
                     .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClose),
                 contentAlignment = Alignment.Center
             ) {
-                DiaryIcon(DiaryIcons.Close, closeLabel, colors.onToast, size = DiaryIconSize.i16)
+                DiaryIcon(DiaryIcons.Close, closeLabel, colors.textSecondary, size = DiaryIconSize.i16)
             }
         }
     }

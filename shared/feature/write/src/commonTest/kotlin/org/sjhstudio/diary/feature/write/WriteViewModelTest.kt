@@ -34,6 +34,7 @@ import org.sjhstudio.diary.core.data.PlanRepository
 import org.sjhstudio.diary.core.model.AddPhotosResult
 import org.sjhstudio.diary.core.model.Draft
 import org.sjhstudio.diary.core.model.DraftKey
+import org.sjhstudio.diary.core.model.GeoPoint
 import org.sjhstudio.diary.core.model.Mood
 import org.sjhstudio.diary.core.model.PickedImage
 import org.sjhstudio.diary.core.model.Plan
@@ -657,14 +658,14 @@ class WriteViewModelTest {
 
     @Test
     fun found_place_waits_for_done_and_is_not_saved_by_itself() = runTest(dispatcher) {
-        val finder = OnePlace(PlaceLookup.Found("마포구 망원동"))
+        val finder = OnePlace(PlaceLookup.Found("마포구 망원동", SPOT))
         val viewModel = testWriteViewModel(WriteTarget.New(), FakeDraftRepository(), clock, TimeZone.UTC, places = finder)
         advanceUntilIdle()
 
         viewModel.findPlace()
         advanceUntilIdle()
 
-        assertEquals(PlaceLocating.Done(PlaceLookup.Found("마포구 망원동")), viewModel.state.value.locating)
+        assertEquals(PlaceLocating.Done(PlaceLookup.Found("마포구 망원동", SPOT)), viewModel.state.value.locating)
         assertEquals("", viewModel.state.value.placeName)
     }
 
@@ -722,3 +723,5 @@ class WriteViewModelTest {
         }
     }
 }
+
+private val SPOT = GeoPoint(37.55, 126.9)

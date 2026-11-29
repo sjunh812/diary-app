@@ -66,6 +66,7 @@ import org.sjhstudio.diary.core.platform.AndroidDeviceName
 import org.sjhstudio.diary.core.platform.AndroidDriveAuthorizer
 import org.sjhstudio.diary.core.platform.AndroidFontInstaller
 import org.sjhstudio.diary.core.platform.AndroidFreeSpace
+import org.sjhstudio.diary.core.platform.AndroidLocationState
 import org.sjhstudio.diary.core.platform.AndroidNetworkState
 import org.sjhstudio.diary.core.platform.AndroidNotificationPermission
 import org.sjhstudio.diary.core.platform.AndroidPlaceFinder
@@ -78,6 +79,7 @@ import org.sjhstudio.diary.core.platform.DriveAuthorizer
 import org.sjhstudio.diary.core.platform.FontInstaller
 import org.sjhstudio.diary.core.platform.FreeSpace
 import org.sjhstudio.diary.core.platform.ImageDecoder
+import org.sjhstudio.diary.core.platform.LocationState
 import org.sjhstudio.diary.core.platform.NetworkState
 import org.sjhstudio.diary.core.platform.NotificationPermission
 import org.sjhstudio.diary.core.platform.PlaceFinder
@@ -110,6 +112,7 @@ internal actual val platformModule: Module =
         single<ReminderScheduler> { AndroidReminderScheduler(androidContext()) }
         single<NotificationPermission> { AndroidNotificationPermission(androidContext()) }
         single<PlaceFinder> { AndroidPlaceFinder(androidContext()) }
+        single<LocationState> { AndroidLocationState(androidContext()) }
         single<FontInstaller> { AndroidFontInstaller(androidContext(), get()) }
         single<FontWarmup> { AndroidFontWarmup(androidContext()) { font -> get<FontInstaller>().installedPath(font.id) } }
         single { DatabaseFactory(androidContext(), get()) }

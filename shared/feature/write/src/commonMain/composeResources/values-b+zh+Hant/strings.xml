@@ -72,4 +72,16 @@
     <string name="write_checklist_plus_title">核取清單是 Plus 功能</string>
     <string name="write_checklist_plus_body">你寫的內容都還在，已經有的核取清單也能繼續使用。</string>
     <string name="tip_photo_reorder">按住照片後拖曳，即可變更順序。</string>
+    <string name="write_weather_fetching">正在取得目前的天氣</string>
+    <string name="write_weather_auto">這是自動填入的天氣</string>
+    <string name="write_weather_failed">無法取得天氣</string>
+    <string name="write_place_fetching">正在尋找目前的位置</string>
+    <string name="write_auto_offline">尚未連上網路</string>
+    <string name="write_auto_location_off">這部裝置的定位服務已關閉</string>
+    <string name="write_auto_permission_off">位置權限已關閉</string>
+    <string name="write_auto_retry">再試一次</string>
+    <string name="write_auto_finding">正在取得</string>
+    <string name="tip_auto_fill">可以自動填入天氣和地點。</string>
+    <string name="tip_auto_fill_on">開啟</string>
+    <string name="tip_location_off">位置權限已關閉。</string>
 </resources>

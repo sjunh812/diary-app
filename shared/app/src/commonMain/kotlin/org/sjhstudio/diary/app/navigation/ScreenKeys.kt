@@ -50,6 +50,14 @@ data object ClayLookSettingsKey : Screen
 @Serializable
 data object ReminderSettingsKey : Screen
 
+/** 설정 > 편의 기능(날씨·장소 자동 입력) */
+@Serializable
+data object ConvenienceSettingsKey : Screen
+
+/** 쓰기 화면 팁의 [켜기]로 여는 편의 기능. 쓰기 위에 전체 화면으로 덮고 뒤로 가면 쓰던 글로 돌아감 */
+@Serializable
+data object WriteConvenienceKey : Screen
+
 @Serializable
 data object LockSettingsKey : Screen
 

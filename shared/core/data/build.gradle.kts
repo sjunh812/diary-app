@@ -13,6 +13,8 @@ kotlin {
             implementation(projects.shared.core.database)
             api(projects.shared.core.datastore)
             implementation(projects.shared.core.platform)
+            // 자동 입력의 지금 날씨(AutoFill)
+            api(projects.shared.core.weather)
             // 썸네일 파일(ThumbnailRepository)
             implementation(libs.okio)
             // 매일 알림 다음 시각(ReminderRepository)

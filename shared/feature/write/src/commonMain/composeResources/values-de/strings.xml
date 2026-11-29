@@ -72,4 +72,16 @@
     <string name="write_checklist_plus_title">Checklisten gehören zu Plus</string>
     <string name="write_checklist_plus_body">Dein Text ist noch da, und vorhandene Checklisten funktionieren weiter.</string>
     <string name="tip_photo_reorder">Halte ein Foto gedrückt und zieh es, um die Reihenfolge zu ändern.</string>
+    <string name="write_weather_fetching">Aktuelles Wetter wird abgerufen</string>
+    <string name="write_weather_auto">Automatisch eingetragenes Wetter</string>
+    <string name="write_weather_failed">Wetter konnte nicht abgerufen werden</string>
+    <string name="write_place_fetching">Aktueller Standort wird gesucht</string>
+    <string name="write_auto_offline">Keine Internetverbindung</string>
+    <string name="write_auto_location_off">Die Standortermittlung ist auf diesem Gerät aus</string>
+    <string name="write_auto_permission_off">Der Standortzugriff ist aus</string>
+    <string name="write_auto_retry">Erneut versuchen</string>
+    <string name="write_auto_finding">Wird abgerufen</string>
+    <string name="tip_auto_fill">Wetter und Ort lassen sich automatisch eintragen.</string>
+    <string name="tip_auto_fill_on">Einschalten</string>
+    <string name="tip_location_off">Der Standortzugriff ist aus.</string>
 </resources>

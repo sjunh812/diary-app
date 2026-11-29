@@ -213,4 +213,17 @@
     <string name="mood_theme_preview_body">With Plus, your moods show in this theme.</string>
     <string name="mood_theme_sticker_body">Adds a white border and shadow.</string>
     <string name="clay_look_value">%1$s · %2$s</string>
+    <string name="settings_convenience">Handy features</string>
+    <string name="auto_weather">Add weather automatically</string>
+    <string name="auto_weather_body">Adds the current weather to new entries</string>
+    <string name="auto_place">Add place automatically</string>
+    <string name="auto_place_body">Adds your current location to new entries</string>
+    <string name="auto_denied">Location access is off, so it wasn't turned on</string>
+    <string name="auto_cannot_ask">Allow location access to turn this on</string>
+    <string name="auto_permission_off">Location access is off</string>
+    <string name="auto_location_off">Location is turned off on this device</string>
+    <string name="auto_open_settings">Open Settings</string>
+    <string name="licenses_group_data">Data</string>
+    <string name="licenses_weather_source">Weather data: MET Norway</string>
+    <string name="licenses_weather_license">CC BY 4.0</string>
 </resources>

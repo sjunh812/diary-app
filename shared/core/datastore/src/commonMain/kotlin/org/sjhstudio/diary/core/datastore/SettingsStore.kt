@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import okio.IOException
 import org.sjhstudio.diary.core.model.AppSettings
+import org.sjhstudio.diary.core.model.AutoFillSettings
 import org.sjhstudio.diary.core.model.BodyTextSize
 import org.sjhstudio.diary.core.model.DiaryFont
 import org.sjhstudio.diary.core.model.LegacyBackupLink
@@ -55,6 +56,7 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
                 ),
             askLocationAgain = this[Keys.ASK_LOCATION_AGAIN] ?: true,
             reminderEnabled = this[Keys.REMINDER_ENABLED] ?: false,
+            autoFill = toAutoFill(),
             reminderMinuteOfDay =
                 this[Keys.REMINDER_MINUTE_OF_DAY]?.takeIf { it in MINUTES_OF_DAY }
                     ?: AppSettings.DEFAULT_REMINDER_MINUTE_OF_DAY,
@@ -71,6 +73,14 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
                 )
         )
     }
+
+    private fun Preferences.toAutoFill() = AutoFillSettings(
+        weather = this[Keys.AUTO_WEATHER] ?: false,
+        place = this[Keys.AUTO_PLACE] ?: false,
+        everOn = this[Keys.AUTO_FILL_EVER_ON] ?: false,
+        locationAsked = this[Keys.LOCATION_ASKED] ?: false,
+        permissionTipDay = this[Keys.LOCATION_TIP_DAY]
+    )
 
     private fun MutablePreferences.write(settings: AppSettings) {
         this[Keys.FONT] = settings.font.id
@@ -92,6 +102,12 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
         setOrRemove(Keys.SHAPE_STICKER, settings.moodLook.shapeSticker)
         this[Keys.ASK_LOCATION_AGAIN] = settings.askLocationAgain
         this[Keys.REMINDER_ENABLED] = settings.reminderEnabled
+        // 자동 입력은 기본값(꺼짐)이면 키를 두지 않음. 기분 테마 키와 같음
+        setOrRemove(Keys.AUTO_WEATHER, settings.autoFill.weather.takeIf { it })
+        setOrRemove(Keys.AUTO_PLACE, settings.autoFill.place.takeIf { it })
+        setOrRemove(Keys.AUTO_FILL_EVER_ON, settings.autoFill.everOn.takeIf { it })
+        setOrRemove(Keys.LOCATION_ASKED, settings.autoFill.locationAsked.takeIf { it })
+        setOrRemove(Keys.LOCATION_TIP_DAY, settings.autoFill.permissionTipDay)
         this[Keys.REMINDER_MINUTE_OF_DAY] = settings.reminderMinuteOfDay
         setOrRemove(Keys.FONT_REPLACED_FROM, settings.fontReplacedFrom)
         setOrRemove(Keys.LEGACY_BACKUP_ACCOUNT, settings.legacyBackup?.account)
@@ -117,6 +133,11 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val ASK_LOCATION_AGAIN = booleanPreferencesKey("ask_location_again")
         val REMINDER_ENABLED = booleanPreferencesKey("reminder_enabled")
+        val AUTO_WEATHER = booleanPreferencesKey("auto_weather")
+        val AUTO_PLACE = booleanPreferencesKey("auto_place")
+        val AUTO_FILL_EVER_ON = booleanPreferencesKey("auto_fill_ever_on")
+        val LOCATION_ASKED = booleanPreferencesKey("location_asked")
+        val LOCATION_TIP_DAY = stringPreferencesKey("location_tip_day")
         val REMINDER_MINUTE_OF_DAY = intPreferencesKey("reminder_minute_of_day")
         val FONT_REPLACED_FROM = stringPreferencesKey("font_replaced_from")
         val LEGACY_BACKUP_ACCOUNT = stringPreferencesKey("legacy_backup_account")

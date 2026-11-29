@@ -72,4 +72,16 @@
     <string name="write_checklist_plus_title">チェックリストはPlusで使えます</string>
     <string name="write_checklist_plus_body">書いた内容はそのままです。作成済みのチェックリストも引き続き使えます。</string>
     <string name="tip_photo_reorder">写真を長押ししてドラッグすると、順番を変えられます。</string>
+    <string name="write_weather_fetching">今の天気を取得しています</string>
+    <string name="write_weather_auto">自動で入力した天気です</string>
+    <string name="write_weather_failed">天気を取得できませんでした</string>
+    <string name="write_place_fetching">現在地を探しています</string>
+    <string name="write_auto_offline">インターネットに接続されていません</string>
+    <string name="write_auto_location_off">デバイスの位置情報がオフになっています</string>
+    <string name="write_auto_permission_off">位置情報が許可されていません</string>
+    <string name="write_auto_retry">再試行</string>
+    <string name="write_auto_finding">取得中</string>
+    <string name="tip_auto_fill">天気と場所を自動で入力できます。</string>
+    <string name="tip_auto_fill_on">オンにする</string>
+    <string name="tip_location_off">位置情報が許可されていません。</string>
 </resources>

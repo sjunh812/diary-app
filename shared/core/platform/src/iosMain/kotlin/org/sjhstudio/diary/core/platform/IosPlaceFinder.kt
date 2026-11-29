@@ -1,10 +1,13 @@
 package org.sjhstudio.diary.core.platform
 
 import kotlin.coroutines.resume
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.useContents
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import org.sjhstudio.diary.core.model.GeoPoint
 import platform.CoreLocation.CLGeocoder
 import platform.CoreLocation.CLLocation
 import platform.CoreLocation.CLLocationManager
@@ -28,6 +31,7 @@ class IosPlaceFinder : PlaceFinder {
         return withContext(Dispatchers.Main) { lookup(servicesOn) }
     }
 
+    @OptIn(ExperimentalForeignApi::class)
     private suspend fun lookup(servicesOn: Boolean): PlaceLookup {
         val status = CLLocationManager().authorizationStatus
         return when {
@@ -37,10 +41,11 @@ class IosPlaceFinder : PlaceFinder {
 
             else -> {
                 // 실내에서는 위치를 얻는 데만 몇 초가 걸림. 두 단계 시간을 나눠야 주소 변환할 시간이 남음
-                val location = recentLocation() ?: withTimeoutOrNull(LOCATE_MILLIS) { currentLocation() }
-                val mark = location?.let { withTimeoutOrNull(ADDRESS_MILLIS) { placemark(it) } }
-                val name = mark?.parts()?.label()
-                if (name == null) PlaceLookup.NotFound else PlaceLookup.Found(name)
+                val location = recentLocation() ?: withTimeoutOrNull(LOCATE_MILLIS) { currentLocation() } ?: return PlaceLookup.NotFound
+                // 주소를 못 찾아도 날씨는 받을 수 있어 위치는 돌려줌
+                val name = withTimeoutOrNull(ADDRESS_MILLIS) { placemark(location) }?.parts()?.label()
+                val point = location.coordinate.useContents { GeoPoint(latitude, longitude) }
+                PlaceLookup.Found(name, point)
             }
         }
     }

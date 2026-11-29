@@ -35,8 +35,10 @@ object DiaryIcons {
     val CheckSelected: ImageVector by lazy { lucide("check-selected", "M20 6 9 17l-5-5", strokeWidth = SELECTED_STROKE) }
     val Close: ImageVector by lazy { lucide("x", "M18 6 6 18", "m6 6 12 12") }
     val CircleCheck: ImageVector by lazy { lucide("circle-check", CIRCLE, "m16 9-5.5 5.5L8 12") }
-    val CircleAlert: ImageVector by lazy { lucide("circle-alert", CIRCLE, "M12 8L12 12", "M12 16L12.01 16") }
-    val Info: ImageVector by lazy { lucide("info", CIRCLE, "M12 16v-4", "M12 8h.01") }
+
+    /** 점은 키우고 줄기를 늘려 점에 붙임. 작은 크기에서 점과 줄기가 따로 놀았음 */
+    val Info: ImageVector by lazy { circleMark("info", stemTop = 11f, dotY = 7.6f) }
+    val CircleAlert: ImageVector by lazy { circleMark("circle-alert", stemTop = 7.5f, dotY = 16.4f) }
     val Bell: ImageVector by lazy {
         lucide(
             "bell",
@@ -515,6 +517,26 @@ object DiaryIcons {
                 strokeLineCap = StrokeCap.Round
             )
         }
+        return builder.build()
+    }
+
+    /** 원 안에 줄기 하나와 점 하나(안내 i, 경고 !). 점은 선 끝보다 크게 채움 */
+    private fun circleMark(name: String, stemTop: Float, dotY: Float): ImageVector {
+        val builder = ImageVector.Builder(
+            name = name,
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        )
+        builder.addPath(addPathNodes(CIRCLE), stroke = SolidColor(Color.Black), strokeLineWidth = 1.75f)
+        builder.addPath(
+            addPathNodes("M12 ${stemTop}v5.5"),
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 1.9f,
+            strokeLineCap = StrokeCap.Round
+        )
+        builder.addPath(addPathNodes("M10.75 ${dotY}a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0Z"), fill = SolidColor(Color.Black))
         return builder.build()
     }
 

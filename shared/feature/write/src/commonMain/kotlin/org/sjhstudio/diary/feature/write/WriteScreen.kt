@@ -78,11 +78,13 @@ import io.github.vinceglb.filekit.dialogs.compose.rememberCameraPickerLauncher
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.source
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.io.buffered
 import org.jetbrains.compose.resources.stringResource
+import org.sjhstudio.diary.core.data.autofill.AutoField
 import org.sjhstudio.diary.core.designsystem.component.DiaryButton
 import org.sjhstudio.diary.core.designsystem.component.DiaryButtonKind
 import org.sjhstudio.diary.core.designsystem.component.DiaryChip
@@ -112,6 +114,7 @@ import org.sjhstudio.diary.core.ui.checklistMarks
 import org.sjhstudio.diary.core.ui.icon
 import org.sjhstudio.diary.core.ui.moodName
 import org.sjhstudio.diary.core.ui.rememberDiaryDateFormat
+import org.sjhstudio.diary.core.ui.rememberLocationAccess
 import org.sjhstudio.diary.core.ui.rememberReduceMotion
 import org.sjhstudio.diary.core.ui.rememberToday
 import org.sjhstudio.diary.core.ui.weatherName
@@ -148,7 +151,9 @@ internal class WriteActions(
     val rich: RichTextState,
     val colors: () -> EditorColors,
     val mediaPath: (String) -> String,
-    val onPlus: () -> Unit = {}
+    val onPlus: () -> Unit = {},
+    /** 처음 알리기 팁의 [켜기]. 설정 > 편의 기능으로 감 */
+    val onConvenience: () -> Unit = {}
 )
 
 private enum class Sheet { Mood, Weather, Place, DateTime }
@@ -399,12 +404,20 @@ internal fun WriteScreen(state: WriteUiState, actions: WriteActions, bodyStyle: 
         Sheet.Weather ->
             WeatherSheet(
                 weather = state.weather,
+                autoLine = {
+                    WeatherAutoLine(
+                        state.autoWeather,
+                        state.weatherAuto,
+                        onRetry = { vm.retryAutoFill() },
+                        onOpenSettings = locationAccess::openSettings
+                    )
+                },
                 onWeather = {
-                    vm.selectWeather(it)
+                    vm.selectWeather(it, fromSheet = true)
                     sheet = null
                 },
                 onClear = {
-                    state.weather?.let(vm::selectWeather)
+                    vm.selectWeather(null)
                     sheet = null
                 },
                 onDismiss = { sheet = null }
@@ -415,7 +428,10 @@ internal fun WriteScreen(state: WriteUiState, actions: WriteActions, bodyStyle: 
                 initial = state.placeName,
                 recent = state.recentPlaces,
                 locating = state.locating,
-                onLocate = { locationAccess.request(vm::findPlace) },
+                auto = state.autoPlace,
+                autoName = state.placeName,
+                onType = vm::placeTyped,
+                onLocate = { locationAccess.request { vm.findPlace() } },
                 onOpenSettings = locationAccess::openSettings,
                 onDone = {
                     vm.setPlace(it)
@@ -572,7 +588,7 @@ private fun TopRow(state: WriteUiState, onClose: () -> Unit, onDate: () -> Unit,
 }
 
 @Composable
-private fun Chips(state: WriteUiState, onMood: () -> Unit, onWeather: () -> Unit, onPlace: () -> Unit) {
+private fun Chips(state: WriteUiState, autoFilled: Flow<AutoField>, onMood: () -> Unit, onWeather: () -> Unit, onPlace: () -> Unit) {
     FlowRow(
         Modifier.padding(horizontal = LocalScreenGutter.current),
         horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x2)
@@ -585,20 +601,37 @@ private fun Chips(state: WriteUiState, onMood: () -> Unit, onWeather: () -> Unit
             leadingIcon = if (mood == null) DiaryIcons.Smile else null,
             leading = mood?.let { { MoodFace(it, DiaryIconSize.i20) } }
         )
-        val weather = state.weather
-        DiaryChip(
-            text = weather?.let { weatherName(it) } ?: stringResource(Res.string.write_weather),
-            selected = weather != null,
-            onClick = onWeather,
-            leadingIcon = weather?.icon() ?: DiaryIcons.WeatherSunny
-        )
-        DiaryChip(
-            text = state.placeName.ifEmpty { stringResource(Res.string.write_place) },
-            selected = state.placeName.isNotEmpty(),
-            onClick = onPlace,
-            leadingIcon = DiaryIcons.Pin
-        )
+        WeatherChip(state, autoFilled, onWeather)
+        PlaceChip(state, autoFilled, onPlace)
     }
+}
+
+/** 받는 중이면 글 뒤에 점 세 개, 채우는 순간 톡 */
+@Composable
+private fun WeatherChip(state: WriteUiState, autoFilled: Flow<AutoField>, onClick: () -> Unit) {
+    val weather = state.weather
+    val pop = rememberAutoPop(AutoField.WEATHER, autoFilled)
+    DiaryChip(
+        text = weather?.let { weatherName(it) } ?: stringResource(Res.string.write_weather),
+        selected = weather != null,
+        onClick = onClick,
+        modifier = Modifier.popScale(pop),
+        leadingIcon = weather?.icon() ?: DiaryIcons.WeatherSunny,
+        trailing = if (state.autoWeather == AutoSlot.Finding) ({ AutoFindingDots() }) else null
+    )
+}
+
+@Composable
+private fun PlaceChip(state: WriteUiState, autoFilled: Flow<AutoField>, onClick: () -> Unit) {
+    val pop = rememberAutoPop(AutoField.PLACE, autoFilled)
+    DiaryChip(
+        text = state.placeName.ifEmpty { stringResource(Res.string.write_place) },
+        selected = state.placeName.isNotEmpty(),
+        onClick = onClick,
+        modifier = Modifier.popScale(pop),
+        leadingIcon = DiaryIcons.Pin,
+        trailing = if (state.autoPlace == AutoSlot.Finding) ({ AutoFindingDots() }) else null
+    )
 }
 
 @Composable
@@ -656,16 +689,31 @@ private fun RememberWriting(memory: WritingMemory, focused: () -> Boolean) {
 /** 좁은 화면에서 본문 위에 두는 첨부 칩·사진 줄·안내 */
 @Composable
 private fun NarrowAttachments(state: WriteUiState, actions: WriteActions, onPick: () -> Unit, openSheet: (Sheet) -> Unit) {
-    val gutter = Modifier.padding(horizontal = LocalScreenGutter.current, vertical = DiarySpacing.x2)
-    Chips(
-        state,
-        onMood = { openSheet(Sheet.Mood) },
-        onWeather = { openSheet(Sheet.Weather) },
-        onPlace = { openSheet(Sheet.Place) }
-    )
-    if (state.photos.isNotEmpty()) PhotoRow(state, actions, onPick = onPick)
-    PhotoReorderTip(state, gutter)
-    Notices(state, gutter)
+    Column {
+        val gutter = Modifier.padding(horizontal = LocalScreenGutter.current, vertical = DiarySpacing.x2)
+        Chips(
+            state,
+            actions.viewModel.autoFilled,
+            onMood = { openSheet(Sheet.Mood) },
+            onWeather = { openSheet(Sheet.Weather) },
+            onPlace = { openSheet(Sheet.Place) }
+        )
+        // 칩과 팁 사이 12, 팁과 본문 글자 윗면 사이 12(`docs/design.md` 쓰기 칩 줄 아래 맥락 팁)
+        // 칩의 누르는 칸이 보이는 칩보다 위아래 8 크고, 본문 줄 높이 위 여백이 6이라 그만큼 뺌
+        AutoTip(
+            state,
+            actions,
+            Modifier.padding(
+                start = LocalScreenGutter.current,
+                end = LocalScreenGutter.current,
+                top = DiarySpacing.x1,
+                bottom = DiarySpacing.x1_5
+            )
+        )
+        if (state.photos.isNotEmpty()) PhotoRow(state, actions, onPick = onPick)
+        PhotoReorderTip(state, gutter)
+        Notices(state, gutter)
+    }
 }
 
 @Composable
@@ -785,10 +833,24 @@ internal fun RichTextState.applyEdit(edit: ChecklistEdit) = when {
     else -> replaceTextRange(TextRange(edit.start, edit.end), edit.text)
 }
 
+/** 칩 줄 아래 자동 입력 팁. 처음 알리기와 권한 꺼짐은 함께 뜨지 않음 */
+@Composable
+private fun AutoTip(state: WriteUiState, actions: WriteActions, modifier: Modifier = Modifier) {
+    val locationAccess = rememberLocationAccess()
+    AutoTipRow(
+        state.autoTip,
+        onTurnOn = actions.onConvenience,
+        onOpenSettings = { locationAccess.openSettings(locationOff = false) },
+        onClose = actions.viewModel::closeAutoTip,
+        modifier = modifier
+    )
+}
+
 /** 넓은 화면 옆 칸: 기분, 날씨, 장소, 사진. 폰 칩 줄과 같은 순서(Figma "S2 · 태블릿") */
 @Composable
 private fun SidePanel(state: WriteUiState, actions: WriteActions, onPick: () -> Unit, onPlace: () -> Unit) {
     val vm = actions.viewModel
+    val locationAccess = rememberLocationAccess()
     Column(
         Modifier
             .width(DiaryWriteSize.sidePanel)
@@ -797,16 +859,18 @@ private fun SidePanel(state: WriteUiState, actions: WriteActions, onPick: () -> 
             .padding(DiarySpacing.x6),
         verticalArrangement = Arrangement.spacedBy(DiarySpacing.x6)
     ) {
+        AutoTip(state, actions)
         Section(stringResource(Res.string.write_mood)) { MoodGrid(state.mood, vm::selectMood) }
-        Section(stringResource(Res.string.write_weather)) { WeatherGrid(state.weather, vm::selectWeather) }
-        Section(stringResource(Res.string.write_place)) {
-            DiaryChip(
-                text = state.placeName.ifEmpty { stringResource(Res.string.write_place) },
-                selected = state.placeName.isNotEmpty(),
-                onClick = onPlace,
-                leadingIcon = DiaryIcons.Pin
+        Section(stringResource(Res.string.write_weather)) {
+            WeatherGrid(state.weather, vm::selectWeather)
+            WeatherAutoLine(
+                state.autoWeather,
+                state.weatherAuto,
+                onRetry = { vm.retryAutoFill() },
+                onOpenSettings = locationAccess::openSettings
             )
         }
+        Section(stringResource(Res.string.write_place)) { PlaceChip(state, vm.autoFilled, onPlace) }
         Section(stringResource(Res.string.write_add_photo)) {
             PhotoRow(state, actions, onPick, inset = null)
             PhotoReorderTip(state)

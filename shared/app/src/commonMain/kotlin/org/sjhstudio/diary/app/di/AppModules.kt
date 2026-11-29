@@ -56,6 +56,9 @@ import org.sjhstudio.diary.core.data.PromptRepository
 import org.sjhstudio.diary.core.data.RestoreRepository
 import org.sjhstudio.diary.core.data.SettingsRepository
 import org.sjhstudio.diary.core.data.WelcomeRepository
+import org.sjhstudio.diary.core.data.autofill.AutoFill
+import org.sjhstudio.diary.core.data.autofill.AutoFillPreferences
+import org.sjhstudio.diary.core.data.autofill.DefaultAutoFillPreferences
 import org.sjhstudio.diary.core.data.diary.DefaultDraftRepository
 import org.sjhstudio.diary.core.data.diary.DefaultEntryRepository
 import org.sjhstudio.diary.core.data.diary.DefaultStatsRepository
@@ -100,6 +103,8 @@ import org.sjhstudio.diary.core.platform.Telemetry
 import org.sjhstudio.diary.core.platform.devicePinKeyStore
 import org.sjhstudio.diary.core.ui.FontWarmup
 import org.sjhstudio.diary.core.ui.SafetyNet
+import org.sjhstudio.diary.core.weather.WeatherSource
+import org.sjhstudio.diary.core.weather.createWeatherSource
 import org.sjhstudio.diary.feature.backup.backupAlertText
 import org.sjhstudio.diary.feature.backup.backupFeatureModule
 import org.sjhstudio.diary.feature.backup.backupFolderText
@@ -156,8 +161,16 @@ internal fun appModules(isDebug: Boolean): List<Module> = listOf(
     appShellModule,
     coreModule(isDebug),
     diaryDataModule,
-    backupModule
+    backupModule,
+    autoFillModule
 )
+
+/** 날씨·장소 자동 입력. 날씨는 기기에서 MET Norway를 바로 부름 */
+private val autoFillModule = module {
+    single<WeatherSource> { createWeatherSource() }
+    single { AutoFill(get(), get()) }
+    single<AutoFillPreferences> { DefaultAutoFillPreferences(get()) }
+}
 
 /** 시작, 설정, 잠금, 알림, 통계, 광고 */
 private fun coreModule(isDebug: Boolean) = module {

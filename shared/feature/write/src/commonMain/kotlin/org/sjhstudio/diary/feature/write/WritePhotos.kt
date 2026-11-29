@@ -210,6 +210,7 @@ internal fun PhotoCell(
 /** 사진이 둘 이상이면 길게 눌러 끌어 순서를 바꿀 수 있다고 처음 한 번 알림 */
 @Composable
 internal fun PhotoReorderTip(state: WriteUiState, modifier: Modifier = Modifier) {
-    if (state.photos.size < 2) return
+    // 권한 꺼짐 팁은 그날 다른 팁이 떴어도 띄워서, 함께 보이지 않게 사진 팁이 비킴
+    if (state.photos.size < 2 || state.autoTip == AutoTip.PERMISSION_OFF) return
     ContextTipBar(ContextTip.PHOTO_REORDER, stringResource(Res.string.tip_photo_reorder), modifier)
 }

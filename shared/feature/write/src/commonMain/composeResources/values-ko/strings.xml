@@ -72,4 +72,16 @@
     <string name="write_checklist_plus_title">체크리스트는 Plus에서 쓸 수 있어요</string>
     <string name="write_checklist_plus_body">쓰던 글은 그대로예요. 이미 쓴 체크리스트도 그대로 쓸 수 있어요.</string>
     <string name="tip_photo_reorder">사진을 길게 누른 채 끌면 순서를 바꿀 수 있어요.</string>
+    <string name="write_weather_fetching">현재 날씨를 가져오고 있어요</string>
+    <string name="write_weather_auto">자동으로 넣은 날씨예요</string>
+    <string name="write_weather_failed">날씨를 가져오지 못했어요</string>
+    <string name="write_place_fetching">현재 위치를 찾고 있어요</string>
+    <string name="write_auto_offline">인터넷에 연결되어 있지 않아요</string>
+    <string name="write_auto_location_off">기기의 위치가 꺼져 있어요</string>
+    <string name="write_auto_permission_off">위치 권한이 꺼져 있어요</string>
+    <string name="write_auto_retry">다시 시도</string>
+    <string name="write_auto_finding">가져오는 중</string>
+    <string name="tip_auto_fill">날씨와 장소를 자동으로 넣을 수 있어요.</string>
+    <string name="tip_auto_fill_on">켜기</string>
+    <string name="tip_location_off">위치 권한이 꺼져 있어요.</string>
 </resources>

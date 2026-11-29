@@ -47,6 +47,8 @@ object AnalyticsEvents {
             "ClayLookSettingsKey",
             "LockSettingsKey",
             "ReminderSettingsKey",
+            "ConvenienceSettingsKey",
+            "WriteConvenienceKey",
             "MigrationReportKey",
             "LicensesKey",
             "FontLicenseKey",
@@ -101,6 +103,9 @@ object AnalyticsEvents {
             // 테마 id만. 기분 기록은 보내지 않음(헌법 II)
             "mood_theme" to MoodTheme.entries.map { it.id }.toSet(),
             "reminder" to BOOLEAN,
+            // 켜고 끈 것만. 날씨·장소·좌표는 보내지 않음(헌법 II)
+            "auto_weather" to BOOLEAN,
+            "auto_place" to BOOLEAN,
             "lock" to BOOLEAN,
             "biometric" to BOOLEAN,
             "relock_after" to RelockAfter.entries.map { it.id }.toSet()

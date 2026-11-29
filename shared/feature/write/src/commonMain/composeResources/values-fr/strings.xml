@@ -72,4 +72,16 @@
     <string name="write_checklist_plus_title">Les listes à cocher sont une fonction Plus</string>
     <string name="write_checklist_plus_body">Votre texte est toujours là, et vos listes à cocher existantes continuent de fonctionner.</string>
     <string name="tip_photo_reorder">Maintenez une photo appuyée, puis faites-la glisser pour changer l’ordre.</string>
+    <string name="write_weather_fetching">Récupération de la météo actuelle</string>
+    <string name="write_weather_auto">Météo ajoutée automatiquement</string>
+    <string name="write_weather_failed">Impossible de récupérer la météo</string>
+    <string name="write_place_fetching">Recherche de votre position actuelle</string>
+    <string name="write_auto_offline">Vous n’êtes pas connecté à Internet</string>
+    <string name="write_auto_location_off">La localisation est désactivée sur cet appareil</string>
+    <string name="write_auto_permission_off">L’accès à la position est désactivé</string>
+    <string name="write_auto_retry">Réessayer</string>
+    <string name="write_auto_finding">Récupération</string>
+    <string name="tip_auto_fill">La météo et le lieu peuvent être ajoutés automatiquement.</string>
+    <string name="tip_auto_fill_on">Activer</string>
+    <string name="tip_location_off">L’accès à la position est désactivé.</string>
 </resources>

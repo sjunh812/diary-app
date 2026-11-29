@@ -4,8 +4,8 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.StartOffset
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,16 +18,21 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
 import org.sjhstudio.diary.core.designsystem.theme.DiaryShapes
 import org.sjhstudio.diary.core.designsystem.theme.DiarySpacing
 
 private const val DOTS = 3
-private const val DIM = 0.3f
-private const val FADE_MILLIS = 450
+private const val DIM = 0.25f
+private const val CYCLE_MILLIS = 1100
+private const val PEAK_MILLIS = 330
+private const val SETTLE_MILLIS = 660
 private const val STEP_MILLIS = 150
+private val RISE = 3.dp
 
 /**
  * 짧은 기다림을 알리는 점 세 개(`docs/design.md` 칩)
+ * 차례로 떠올랐다 가라앉음(1.1초 반복·0.15초 간격)
  * 글로 이미 알렸으니 화면 읽기에는 읽히지 않음
  * 동작 줄이기에서는 [animated]를 끄면 점이 멈춰 있음
  */
@@ -36,16 +41,29 @@ fun DiaryLoadingDots(color: Color, modifier: Modifier = Modifier, animated: Bool
     val transition = rememberInfiniteTransition()
     Row(modifier.clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x0_5)) {
         repeat(DOTS) { index ->
-            val light =
+            val lift =
                 transition.animateFloat(
-                    DIM,
-                    1f,
-                    infiniteRepeatable(tween(FADE_MILLIS), RepeatMode.Reverse, StartOffset(index * STEP_MILLIS))
+                    0f,
+                    0f,
+                    infiniteRepeatable(
+                        keyframes {
+                            durationMillis = CYCLE_MILLIS
+                            0f at 0
+                            1f at PEAK_MILLIS
+                            0f at SETTLE_MILLIS
+                        },
+                        RepeatMode.Restart,
+                        StartOffset(index * STEP_MILLIS)
+                    )
                 )
             Box(
                 Modifier
                     .size(DiarySpacing.x1)
-                    .graphicsLayer { alpha = if (animated) light.value else 1f }
+                    .graphicsLayer {
+                        val up = if (animated) lift.value else 1f
+                        alpha = DIM + (1f - DIM) * up
+                        translationY = if (animated) -RISE.toPx() * up else 0f
+                    }
                     .background(color, DiaryShapes.full)
             )
         }

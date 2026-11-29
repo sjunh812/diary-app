@@ -21,6 +21,9 @@ enum class ContextTip(val id: String, val byEvent: Boolean = false) {
     /** 사진을 길게 눌러 끌면 순서를 바꿀 수 있다는 안내. 사진이 둘 이상일 때 */
     PHOTO_REORDER("photo_reorder"),
 
+    /** 날씨·장소를 자동으로 넣을 수 있다는 안내. 둘 다 켠 적 없는 사람이 오늘 새 일기를 열 때 */
+    AUTO_FILL("auto_fill"),
+
     /** 3줄에서 잘린 일기를 상세로 여러 번 연 사람에게 목록 전체 보기를 알림 */
     HOME_FULL_PREVIEW("home_full_preview", byEvent = true),
 
