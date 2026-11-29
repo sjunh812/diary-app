@@ -480,7 +480,7 @@ Kotlin / Compose Multiplatformで、AndroidとiOSを1つのコードで作って
 
 | 날짜 | 답글 | 리포스트 | 팔로우 |
 | --- | --- | --- | --- |
-| 2026-11-29 | @potsuri_note, @Nook_Studio, @Fakiocreative, @atsushi_apps, @tokinanashi_mc, @melo0825 | @Nook_Studio, @Fakiocreative, @atsushi_apps 공개·업데이트 글 | @potsuri_note, @Nook_Studio, @Fakiocreative, @atsushi_apps |
+| 2026-11-29 | @potsuri_note, @Nook_Studio, @Fakiocreative, @atsushi_apps, @tokinanashi_mc, @melo0825, @Tanukies_app, @LunonLab, @sharecounterapp, @sashimikurage, @THE_RANRAN, @recklessdev_jp, @0kairi_, @aki_sofuto, @nnk46435612, @risumaru_rs0 | @Nook_Studio, @Fakiocreative, @atsushi_apps 공개·업데이트 글 | @potsuri_note, @Nook_Studio, @Fakiocreative, @atsushi_apps |
 
 ### Zenn / Qiita 기술 글 뼈대
 
