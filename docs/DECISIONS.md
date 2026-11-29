@@ -2485,6 +2485,12 @@ AdMob 콘솔(iOS 앱과 광고 단위)이 계정 재활성화 심사 뒤에야 �
 - 유럽 네 언어는 창원체에 악센트 글자가 없어 스토어 그림과 같은 Pretendard를 쓴다. 중국어·일본어는 시스템 글꼴이다. 처음 온 사람은 사는 곳이 아니라 브라우저 언어로 페이지를 정한다(EU 지역 차단 규정과 맞음).
 - AI 답변과 검색에 잘 잡히게(GEO) 구조화 데이터(MobileApplication, FAQPage), 여덟 언어 사이트맵, AI 수집기 허용 robots.txt, llms.txt를 둔다. Bing Webmaster Tools·Search Console 등록은 계정이 필요해 따로 한다.
 
+## 2026-11-29 자동 백업의 토큰 실패를 까닭별로 나눠 보고함 (Crashlytics 점검)
+
+- Crashlytics 비치명 1위는 `drive.token app.noToken`이었다(지난 7일, 2.2.0 55명, 2.1.0 61명, 93%가 백그라운드). 코드가 토큰이 비었는지를 동의 필요(`hasResolution`)보다 먼저 봐서, 다시 동의가 필요한 경우까지 "토큰 없음"으로 기록하고 있었다.
+- Google 공식 안내는 한 번 허락하면 사용자가 권한을 빼지 않는 한 화면 없이 토큰을 다시 받는다고 한다([Authorize access](https://developer.android.com/identity/authorization)). OAuth 동의 화면은 프로덕션 상태라 7일 만료는 아니다(콘솔 확인).
+- 그래서 동의 필요(`app.needsConsent`) → 토큰 없음(`app.noToken`) → 드라이브 범위 없음(`app.noDriveScope`) 순서로 나눠 보고한다. 다음 출시 뒤 수치로 "권한을 거둠"과 "모르는 실패"를 가른 다음 고칠 곳을 정한다. 사용자 화면(홈 백업 줄 "다시 연결", 7일 알림)은 그대로다.
+
 ## 2026-11-29 iOS 2.3.0 출시 뒤 남은 일을 한 번에 처리함 (사용자 요청)
 
 - Remote Config 업데이트 요약을 2.3.0 두 줄로 바꾸고 다섯 언어 키를 더해 게시했다(구성 버전 5).
