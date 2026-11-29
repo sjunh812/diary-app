@@ -39,38 +39,45 @@ Play 80자 칸이다.
 
 Play는 목록 태그를 받지 않아 줄머리표(•)로 쓰고 묶음 제목만 `<b>`로 굵게 한다. 광고 위치는 Play의 "광고 포함" 표시가 알려주므로 빼고 Plus 혜택만 짧게 둔다. 복원 합치기, 개인정보, 예전 버전 안내도 넣지 않는다.
 
+기분 15가지·기분 테마·Plus 혜택을 반영한 여덟 언어 설명을 2026-11-29 검토에 보냈다. 설명을 물려받는 맞춤 등록정보 8개도 함께 바뀐다.
+
 ### 한국어
 
 ```text
 바쁜 날에도 쓰기 쉽게 꼭 필요한 것만 담은 일기장이에요.
-매일 한 편씩 쓰는 습관을 만들어 보세요.
+매일 한 편씩 쓰는 습관을 만들어보세요.
 
 <b>일기 쓰기</b>
-• 사진, 날씨, 장소를 함께 담아 사진 일기로 남겨요. 사진은 한 편에 10장까지예요.
-• 9가지 기분으로 그날의 감정을 남기면 감정 일기가 돼요.
+• 사진, 날씨, 장소를 함께 담아 사진 일기로 남겨요. 사진은 한 편에 10장까지 넣을 수 있어요.
+• 그날 기분을 15가지 중에서 골라 감정 일기로 남겨요.
 • 글자 색과 형광펜으로 중요한 부분을 표시해요.
 • 쓰는 동안 자동으로 임시 저장돼요.
 
 <b>지난 일기 보기</b>
 • 목록과 달력으로 지난 일기를 한눈에 봐요.
 • 검색과 즐겨찾기로 원하는 일기를 바로 찾아요.
-• 주·월·년 통계로 어떤 기분이 많았는지 살펴봐요.
+• 어떤 기분이 많았는지 주별·월별·연별로 돌아봐요.
 • 실수로 삭제한 일기도 30일 동안 휴지통에서 복원할 수 있어요.
 
 <b>백업과 잠금</b>
 • 일기와 사진을 내 구글 드라이브에 백업해요. 드라이브 없이 파일 하나로 보관할 수도 있어요.
-• 비밀번호와 생체인증으로 잠가 나만 보는 비밀 일기로 써요.
+• 비밀번호나 생체인증으로 잠그면 나만 보는 비밀 일기가 돼요.
 
-<b>글꼴과 화면</b>
-• 글꼴 10종, 본문 글자 크기, 다크 모드를 원하는 대로 골라요.
+<b>테마와 화면</b>
+• 기분 테마 9가지 중에서 마음에 드는 그림을 골라요. 4가지는 Plus 전용이에요.
+• 테마 색은 7가지, 글꼴은 10종 중에서 골라요.
+• 글자 크기와 다크 모드도 원하는 대로 바꿀 수 있어요.
 • 목록은 피드, 카드, 사진 격자 세 가지로 볼 수 있어요.
 • 태블릿에서는 목록과 일기가 나란히 보여요.
 
 <b>Plus(연 구독)</b>
 • 광고 없이 써요.
 • 한 편에 사진을 30장까지 넣어요.
+• 기분 테마를 4가지 더 고를 수 있어요.
+• 테마 색을 원하는 색으로 직접 골라요.
 • 체크리스트와 고급 통계를 써요.
-• 광고만 없애는 1회 구매도 있어요.
+• 목록에서도 글자 서식이 그대로 보여요.
+• 광고만 없애고 싶다면 일회성 구매인 광고 제거도 있어요.
 
 문의: sjunh812@naver.com
 ```
@@ -83,29 +90,34 @@ Build a habit of writing one entry a day.
 
 <b>Write</b>
 • Add photos, weather, and place to keep a photo diary. Up to 10 photos per entry.
-• Mark the day with one of nine moods to keep a simple mood journal.
+• Pick from 15 moods to keep a simple mood journal.
 • Mark what matters with text color and highlights.
 • Your draft is saved automatically as you write.
 
 <b>Look back</b>
 • See past entries at a glance in a list or on a calendar.
 • Find any entry quickly with search and favorites.
-• See which moods came up most each week, month, and year.
+• See which moods came up most by week, month, and year.
 • Deleted an entry by mistake? Restore it from Trash within 30 days.
 
 <b>Backup and lock</b>
 • Back up entries and photos to your own Google Drive, or keep them in a single file without Drive.
 • Lock it with a passcode or biometrics and keep a private diary only you can read.
 
-<b>Fonts and display</b>
-• Choose from 10 fonts, body text size, and dark mode.
+<b>Themes and display</b>
+• Choose a look you like from 9 mood themes. 4 of them come with Plus.
+• Pick from 7 theme colors and 10 fonts.
+• Adjust text size and dark mode to suit you.
 • View your list as a feed, cards, or a photo grid.
 • On tablets, the list and entry appear side by side.
 
 <b>Plus (yearly subscription)</b>
 • Write without ads.
 • Add up to 30 photos per entry.
+• Choose from 4 more mood themes.
+• Pick any theme color you like.
 • Use checklists and advanced stats.
+• See text formatting in the list too.
 • Just want to remove ads? There's a one-time purchase too.
 
 Contact: sjunh812@naver.com
@@ -119,7 +131,7 @@ Contact: sjunh812@naver.com
 
 <b>日記を書く</b>
 • 写真、天気、場所を一緒に残して、写真日記にできます。写真は1件に10枚までです。
-• 9種類の気分でその日の感情を記録して、気分日記としても使えます。
+• その日の気分を15種類から選んで、気分日記として残せます。
 • 文字色やマーカーで、大事なところを目立たせられます。
 • 書いている間は自動で下書き保存されます。
 
@@ -133,15 +145,20 @@ Contact: sjunh812@naver.com
 • 日記と写真を自分のGoogleドライブにバックアップできます。ドライブを使わずに1つのファイルで保管することもできます。
 • パスコードと生体認証でロックして、自分だけの鍵付き日記にできます。
 
-<b>フォントと画面</b>
-• フォント10種類、本文の文字サイズ、ダークモードを好みに合わせて選べます。
+<b>テーマと画面</b>
+• 9種類の気分テーマから好きな絵柄を選べます。そのうち4種類はPlus専用です。
+• テーマカラーは7色、フォントは10種類から選べます。
+• 文字サイズやダークモードも好みに合わせて変えられます。
 • 一覧はフィード、カード、写真グリッドの3種類で表示できます。
 • タブレットでは一覧と日記が並んで表示されます。
 
 <b>Plus（年間サブスクリプション）</b>
 • 広告なしで使えます。
 • 1件に写真を30枚まで追加できます。
+• 気分テーマをさらに4種類選べます。
+• テーマカラーを好きな色に自由に選べます。
 • チェックリストと詳しい統計を使えます。
+• 一覧でも文字の書式がそのまま表示されます。
 • 広告だけを消せる1回の購入もあります。
 
 お問い合わせ: sjunh812@naver.com
@@ -174,40 +191,46 @@ Your entries and photos stay on your device and your own Google Drive.
 Play 자세한 설명에서 `<b>`를 빼 묶음 제목을 그대로 두고, "태블릿"을 "iPad"로 바꿨다. 본문 다음 줄에 문의 주소, 그 아래에 구독 안내와 약관 줄을 붙여 한 칸에 넣는다.
 
 - 구독 앱은 설명에 이용약관 링크가 있어야 한다(App Store 심사 지침 3.1.2). Day One, Daylio, Journey, Diarium, 꼬박일기처럼 설명 끝에 이용약관과 처리방침 주소를 적고, 사용권 계약(EULA) 칸은 비워 Apple 표준 사용권 계약을 쓴다.
+- 기분 15가지·기분 테마·Plus 혜택을 반영한 설명(2026-11-29)은 다음 iOS 버전을 낼 때 넣는다. 그때까지 App Store에는 옛 설명이 남아 있다.
 - 약관·처리방침 주소는 한국어만 한국어 페이지이고, 나머지 언어는 모두 영어 번역본(`/en/1day1diary/terms/`, `/en/1day1diary/privacy/`)이다.
 
 ### 한국어
 
 ```text
 바쁜 날에도 쓰기 쉽게 꼭 필요한 것만 담은 일기장이에요.
-매일 한 편씩 쓰는 습관을 만들어 보세요.
+매일 한 편씩 쓰는 습관을 만들어보세요.
 
 일기 쓰기
-• 사진, 날씨, 장소를 함께 담아 사진 일기로 남겨요. 사진은 한 편에 10장까지예요.
-• 9가지 기분으로 그날의 감정을 남기면 감정 일기가 돼요.
+• 사진, 날씨, 장소를 함께 담아 사진 일기로 남겨요. 사진은 한 편에 10장까지 넣을 수 있어요.
+• 그날 기분을 15가지 중에서 골라 감정 일기로 남겨요.
 • 글자 색과 형광펜으로 중요한 부분을 표시해요.
 • 쓰는 동안 자동으로 임시 저장돼요.
 
 지난 일기 보기
 • 목록과 달력으로 지난 일기를 한눈에 봐요.
 • 검색과 즐겨찾기로 원하는 일기를 바로 찾아요.
-• 주·월·년 통계로 어떤 기분이 많았는지 살펴봐요.
+• 어떤 기분이 많았는지 주별·월별·연별로 돌아봐요.
 • 실수로 삭제한 일기도 30일 동안 휴지통에서 복원할 수 있어요.
 
 백업과 잠금
 • 일기와 사진을 내 구글 드라이브에 백업해요. 드라이브 없이 파일 하나로 보관할 수도 있어요.
-• 비밀번호와 생체인증으로 잠가 나만 보는 비밀 일기로 써요.
+• 비밀번호나 생체인증으로 잠그면 나만 보는 비밀 일기가 돼요.
 
-글꼴과 화면
-• 글꼴 10종, 본문 글자 크기, 다크 모드를 원하는 대로 골라요.
+테마와 화면
+• 기분 테마 9가지 중에서 마음에 드는 그림을 골라요. 4가지는 Plus 전용이에요.
+• 테마 색은 7가지, 글꼴은 10종 중에서 골라요.
+• 글자 크기와 다크 모드도 원하는 대로 바꿀 수 있어요.
 • 목록은 피드, 카드, 사진 격자 세 가지로 볼 수 있어요.
 • iPad에서는 목록과 일기가 나란히 보여요.
 
 Plus(연 구독)
 • 광고 없이 써요.
 • 한 편에 사진을 30장까지 넣어요.
+• 기분 테마를 4가지 더 고를 수 있어요.
+• 테마 색을 원하는 색으로 직접 골라요.
 • 체크리스트와 고급 통계를 써요.
-• 광고만 없애는 1회 구매도 있어요.
+• 목록에서도 글자 서식이 그대로 보여요.
+• 광고만 없애고 싶다면 일회성 구매인 광고 제거도 있어요.
 
 문의: sjunh812@naver.com
 
@@ -227,29 +250,34 @@ Build a habit of writing one entry a day.
 
 Write
 • Add photos, weather, and place to keep a photo diary. Up to 10 photos per entry.
-• Mark the day with one of nine moods to keep a simple mood journal.
+• Pick from 15 moods to keep a simple mood journal.
 • Mark what matters with text color and highlights.
 • Your draft is saved automatically as you write.
 
 Look back
 • See past entries at a glance in a list or on a calendar.
 • Find any entry quickly with search and favorites.
-• See which moods came up most each week, month, and year.
+• See which moods came up most by week, month, and year.
 • Deleted an entry by mistake? Restore it from Trash within 30 days.
 
 Backup and lock
 • Back up entries and photos to your own Google Drive, or keep them in a single file without Drive.
 • Lock it with a passcode or biometrics and keep a private diary only you can read.
 
-Fonts and display
-• Choose from 10 fonts, body text size, and dark mode.
+Themes and display
+• Choose a look you like from 9 mood themes. 4 of them come with Plus.
+• Pick from 7 theme colors and 10 fonts.
+• Adjust text size and dark mode to suit you.
 • View your list as a feed, cards, or a photo grid.
 • On iPad, the list and entry appear side by side.
 
 Plus (yearly subscription)
 • Write without ads.
 • Add up to 30 photos per entry.
+• Choose from 4 more mood themes.
+• Pick any theme color you like.
 • Use checklists and advanced stats.
+• See text formatting in the list too.
 • Just want to remove ads? There's a one-time purchase too.
 
 Contact: sjunh812@naver.com
@@ -270,7 +298,7 @@ Privacy Policy: https://sjunh812.pages.dev/en/1day1diary/privacy/
 
 日記を書く
 • 写真、天気、場所を一緒に残して、写真日記にできます。写真は1件に10枚までです。
-• 9種類の気分でその日を記録して、気分日記としても使えます。
+• その日の気分を15種類から選んで、気分日記として残せます。
 • 文字色やマーカーで、大事なところを目立たせられます。
 • 書いている間は自動で下書き保存されます。
 
@@ -284,15 +312,20 @@ Privacy Policy: https://sjunh812.pages.dev/en/1day1diary/privacy/
 • 日記と写真を自分のGoogleドライブにバックアップできます。ドライブを使わずに1つのファイルで保管することもできます。
 • パスコードと生体認証でロックして、自分だけの鍵付き日記にできます。
 
-フォントと画面
-• フォント10種類、本文の文字サイズ、ダークモードを好みに合わせて選べます。
+テーマと画面
+• 9種類の気分テーマから好きな絵柄を選べます。そのうち4種類はPlus専用です。
+• テーマカラーは7色、フォントは10種類から選べます。
+• 文字サイズやダークモードも好みに合わせて変えられます。
 • 一覧はフィード、カード、写真グリッドの3種類で表示できます。
 • iPadでは一覧と日記が並んで表示されます。
 
 Plus（年間サブスクリプション）
 • 広告なしで使えます。
 • 1件に写真を30枚まで追加できます。
+• 気分テーマをさらに4種類選べます。
+• テーマカラーを好きな色に自由に選べます。
 • チェックリストと詳しい統計を使えます。
+• 一覧でも文字の書式がそのまま表示されます。
 • 広告だけを消せる1回の購入もあります。
 
 お問い合わせ: sjunh812@naver.com
@@ -766,7 +799,7 @@ App Store 홍보 문구 (63자)
 日記和照片只會留在你的裝置和你自己的 Google 雲端硬碟。
 ```
 
-Play 자세한 설명 (483자)
+Play 자세한 설명 (572자)
 
 ```text
 一本只放必要功能的日記，忙碌的日子也能輕鬆寫。
@@ -774,7 +807,7 @@ Play 자세한 설명 (483자)
 
 <b>寫日記</b>
 • 加入照片、天氣和地點。每篇最多10張照片。
-• 從9種心情中選一種，記下這一天。
+• 從15種心情中選一種，記下這一天。
 • 用文字顏色和螢光筆標出重點。
 • 書寫時會自動儲存草稿。
 
@@ -788,21 +821,26 @@ Play 자세한 설명 (483자)
 • 把日記和照片備份到你自己的 Google 雲端硬碟，也可以不用雲端硬碟，存成一個檔案。
 • 用密碼或生物辨識鎖定，只有你能看。
 
-<b>字型與畫面</b>
-• 可選擇10種字型、內文文字大小和深色模式。
+<b>主題與畫面</b>
+• 從9種心情主題中選喜歡的圖案，其中4種為 Plus 專屬。
+• 可選擇7種主題顏色和10種字型。
+• 文字大小和深色模式也能依喜好調整。
 • 列表可用動態、卡片、照片格狀三種方式檢視。
 • 在平板上，列表和日記會並排顯示。
 
 <b>Plus（年訂閱）</b>
 • 無廣告寫日記。
 • 每篇最多加入30張照片。
+• 可再選4種心情主題。
+• 主題顏色可自由挑選。
 • 可使用核取清單和進階統計。
+• 列表中也會保留文字格式。
 • 只想移除廣告？也有一次性購買。
 
 聯絡我們：sjunh812@naver.com
 ```
 
-App Store 설명 (627자)
+App Store 설명 (722자)
 
 ```text
 一本只放必要功能的日記，忙碌的日子也能輕鬆寫。
@@ -810,7 +848,7 @@ App Store 설명 (627자)
 
 寫日記
 • 加入照片、天氣和地點。每篇最多10張照片。
-• 從9種心情中選一種，記下這一天。
+• 從15種心情中選一種，記下這一天。
 • 用文字顏色和螢光筆標出重點。
 • 書寫時會自動儲存草稿。
 
@@ -824,15 +862,20 @@ App Store 설명 (627자)
 • 把日記和照片備份到你自己的 Google 雲端硬碟，也可以不用雲端硬碟，存成一個檔案。
 • 用密碼或生物辨識鎖定，只有你能看。
 
-字型與畫面
-• 可選擇10種字型、內文文字大小和深色模式。
+主題與畫面
+• 從9種心情主題中選喜歡的圖案，其中4種為 Plus 專屬。
+• 可選擇7種主題顏色和10種字型。
+• 文字大小和深色模式也能依喜好調整。
 • 列表可用動態、卡片、照片格狀三種方式檢視。
 • 在 iPad 上，列表和日記會並排顯示。
 
 Plus（年訂閱）
 • 無廣告寫日記。
 • 每篇最多加入30張照片。
+• 可再選4種心情主題。
+• 主題顏色可自由挑選。
 • 可使用核取清單和進階統計。
+• 列表中也會保留文字格式。
 • 只想移除廣告？也有一次性購買。
 
 聯絡我們：sjunh812@naver.com
@@ -865,7 +908,7 @@ Las entradas cortas se vuelven tu propio registro.
 Tus entradas y fotos se quedan en tu dispositivo y en tu propio Google Drive.
 ```
 
-Play 자세한 설명 (1381자)
+Play 자세한 설명 (1625자)
 
 ```text
 Un diario con solo lo que necesitas, para que escribir sea fácil incluso en los días ocupados.
@@ -873,7 +916,7 @@ Crea el hábito de escribir una entrada al día.
 
 <b>Escribe</b>
 • Agrega fotos, clima y lugar. Hasta 10 fotos por entrada.
-• Marca el día con uno de 9 estados de ánimo.
+• Marca el día con uno de 15 estados de ánimo.
 • Destaca lo importante con color del texto y resaltado.
 • Tu borrador se guarda automáticamente mientras escribes.
 
@@ -887,21 +930,26 @@ Crea el hábito de escribir una entrada al día.
 • Haz una copia de seguridad de tus entradas y fotos en tu propio Google Drive, o guárdalas en un solo archivo sin Drive.
 • Bloquea la app con un código o biometría para que solo tú puedas leerla.
 
-<b>Fuentes y pantalla</b>
-• Elige entre 10 fuentes, el tamaño del texto y el modo oscuro.
+<b>Temas y pantalla</b>
+• Elige entre 9 temas de ánimo el que más te guste. 4 son exclusivos de Plus.
+• Elige entre 7 colores de tema y 10 fuentes.
+• Ajusta el tamaño del texto y el modo oscuro a tu gusto.
 • Ve tu lista como feed, tarjetas o cuadrícula de fotos.
 • En tablets, la lista y la entrada se muestran lado a lado.
 
 <b>Plus (suscripción anual)</b>
 • Escribe sin anuncios.
 • Agrega hasta 30 fotos por entrada.
+• Elige entre 4 temas de ánimo más.
+• Elige el color de tema que quieras.
 • Usa listas de tareas y estadísticas avanzadas.
+• Conserva el formato del texto también en la lista.
 • ¿Solo quieres quitar los anuncios? También hay una compra única.
 
 Contacto: sjunh812@naver.com
 ```
 
-App Store 설명 (1684자)
+App Store 설명 (1934자)
 
 ```text
 Un diario con solo lo que necesitas, para que escribir sea fácil incluso en los días ocupados.
@@ -909,7 +957,7 @@ Crea el hábito de escribir una entrada al día.
 
 Escribe
 • Agrega fotos, clima y lugar. Hasta 10 fotos por entrada.
-• Marca el día con uno de 9 estados de ánimo.
+• Marca el día con uno de 15 estados de ánimo.
 • Destaca lo importante con color del texto y resaltado.
 • Tu borrador se guarda automáticamente mientras escribes.
 
@@ -923,15 +971,20 @@ Copia de seguridad y bloqueo
 • Haz una copia de seguridad de tus entradas y fotos en tu propio Google Drive, o guárdalas en un solo archivo sin Drive.
 • Bloquea la app con un código o biometría para que solo tú puedas leerla.
 
-Fuentes y pantalla
-• Elige entre 10 fuentes, el tamaño del texto y el modo oscuro.
+Temas y pantalla
+• Elige entre 9 temas de ánimo el que más te guste. 4 son exclusivos de Plus.
+• Elige entre 7 colores de tema y 10 fuentes.
+• Ajusta el tamaño del texto y el modo oscuro a tu gusto.
 • Ve tu lista como feed, tarjetas o cuadrícula de fotos.
 • En iPad, la lista y la entrada se muestran lado a lado.
 
 Plus (suscripción anual)
 • Escribe sin anuncios.
 • Agrega hasta 30 fotos por entrada.
+• Elige entre 4 temas de ánimo más.
+• Elige el color de tema que quieras.
 • Usa listas de tareas y estadísticas avanzadas.
+• Conserva el formato del texto también en la lista.
 • ¿Solo quieres quitar los anuncios? También hay una compra única.
 
 Contacto: sjunh812@naver.com
@@ -964,7 +1017,7 @@ Entradas curtas se somam e viram um registro só seu.
 Suas entradas e fotos ficam no seu aparelho e no seu próprio Google Drive.
 ```
 
-Play 자세한 설명 (1263자)
+Play 자세한 설명 (1512자)
 
 ```text
 Um diário só com o que você precisa, para escrever com facilidade até nos dias corridos.
@@ -972,7 +1025,7 @@ Crie o hábito de escrever uma entrada por dia.
 
 <b>Escreva</b>
 • Adicione fotos, clima e local. Até 10 fotos por entrada.
-• Marque o dia com um dos 9 humores.
+• Marque o dia com um dos 15 humores.
 • Realce o que importa com cor do texto e destaque.
 • Seu rascunho é salvo automaticamente enquanto você escreve.
 
@@ -986,21 +1039,26 @@ Crie o hábito de escrever uma entrada por dia.
 • Faça backup das entradas e fotos no seu próprio Google Drive, ou guarde tudo em um único arquivo, sem o Drive.
 • Bloqueie o app com senha ou biometria para que só você possa ler.
 
-<b>Fontes e tela</b>
-• Escolha entre 10 fontes, o tamanho do texto e o modo escuro.
+<b>Temas e tela</b>
+• Escolha entre 9 temas de humor o que mais combina com você. 4 são exclusivos do Plus.
+• Escolha entre 7 cores de tema e 10 fontes.
+• Ajuste o tamanho do texto e o modo escuro do seu jeito.
 • Veja a lista como feed, cartões ou grade de fotos.
 • Em tablets, a lista e a entrada aparecem lado a lado.
 
 <b>Plus (assinatura anual)</b>
 • Escreva sem anúncios.
 • Adicione até 30 fotos por entrada.
+• Escolha entre mais 4 temas de humor.
+• Escolha a cor do tema que quiser.
 • Use checklists e estatísticas avançadas.
+• Veja a formatação do texto também na lista.
 • Só quer remover os anúncios? Também há uma compra única.
 
 Contato: sjunh812@naver.com
 ```
 
-App Store 설명 (1561자)
+App Store 설명 (1816자)
 
 ```text
 Um diário só com o que você precisa, para escrever com facilidade até nos dias corridos.
@@ -1008,7 +1066,7 @@ Crie o hábito de escrever uma entrada por dia.
 
 Escreva
 • Adicione fotos, clima e local. Até 10 fotos por entrada.
-• Marque o dia com um dos 9 humores.
+• Marque o dia com um dos 15 humores.
 • Realce o que importa com cor do texto e destaque.
 • Seu rascunho é salvo automaticamente enquanto você escreve.
 
@@ -1022,15 +1080,20 @@ Backup e bloqueio
 • Faça backup das entradas e fotos no seu próprio Google Drive, ou guarde tudo em um único arquivo, sem o Drive.
 • Bloqueie o app com senha ou biometria para que só você possa ler.
 
-Fontes e tela
-• Escolha entre 10 fontes, o tamanho do texto e o modo escuro.
+Temas e tela
+• Escolha entre 9 temas de humor o que mais combina com você. 4 são exclusivos do Plus.
+• Escolha entre 7 cores de tema e 10 fontes.
+• Ajuste o tamanho do texto e o modo escuro do seu jeito.
 • Veja a lista como feed, cartões ou grade de fotos.
 • No iPad, a lista e a entrada aparecem lado a lado.
 
 Plus (assinatura anual)
 • Escreva sem anúncios.
 • Adicione até 30 fotos por entrada.
+• Escolha entre mais 4 temas de humor.
+• Escolha a cor do tema que quiser.
 • Use checklists e estatísticas avançadas.
+• Veja a formatação do texto também na lista.
 • Só quer remover os anúncios? Também há uma compra única.
 
 Contato: sjunh812@naver.com
@@ -1063,7 +1126,7 @@ Kurze Einträge werden zu deiner eigenen Chronik.
 Einträge und Fotos bleiben auf deinem Gerät und in deinem Google Drive.
 ```
 
-Play 자세한 설명 (1372자)
+Play 자세한 설명 (1616자)
 
 ```text
 Ein Tagebuch mit genau dem, was du brauchst, damit das Schreiben auch an vollen Tagen leichtfällt.
@@ -1071,7 +1134,7 @@ Gewöhn dir an, jeden Tag einen Eintrag zu schreiben.
 
 <b>Schreiben</b>
 • Füge Fotos, Wetter und Ort hinzu. Bis zu 10 Fotos pro Eintrag.
-• Halte den Tag mit einer von 9 Stimmungen fest.
+• Halte den Tag mit einer von 15 Stimmungen fest.
 • Hebe Wichtiges mit Textfarbe und Markierung hervor.
 • Dein Entwurf wird beim Schreiben automatisch gespeichert.
 
@@ -1085,21 +1148,26 @@ Gewöhn dir an, jeden Tag einen Eintrag zu schreiben.
 • Sichere Einträge und Fotos in deinem eigenen Google Drive oder bewahre sie ohne Drive in einer einzigen Datei auf.
 • Sperre die App mit Code oder Biometrie, damit nur du sie lesen kannst.
 
-<b>Schrift und Anzeige</b>
-• Wähle aus 10 Schriften, die Textgröße und den dunklen Modus.
+<b>Designs und Anzeige</b>
+• Wähle aus 9 Stimmungsthemen das, das dir gefällt. 4 davon gibt es mit Plus.
+• Wähle aus 7 Designfarben und 10 Schriften.
+• Passe Textgröße und dunklen Modus nach deinem Geschmack an.
 • Zeige deine Liste als Feed, Karten oder Fotoraster an.
 • Auf Tablets stehen Liste und Eintrag nebeneinander.
 
 <b>Plus (Jahresabo)</b>
 • Schreib ohne Werbung.
 • Füge bis zu 30 Fotos pro Eintrag hinzu.
+• Wähle aus 4 weiteren Stimmungsthemen.
+• Wähle deine eigene Designfarbe.
 • Nutze Checklisten und die erweiterte Statistik.
+• Sieh die Textformatierung auch in der Liste.
 • Nur die Werbung loswerden? Dafür gibt es auch einen Einmalkauf.
 
 Kontakt: sjunh812@naver.com
 ```
 
-App Store 설명 (1698자)
+App Store 설명 (1948자)
 
 ```text
 Ein Tagebuch mit genau dem, was du brauchst, damit das Schreiben auch an vollen Tagen leichtfällt.
@@ -1107,7 +1175,7 @@ Gewöhn dir an, jeden Tag einen Eintrag zu schreiben.
 
 Schreiben
 • Füge Fotos, Wetter und Ort hinzu. Bis zu 10 Fotos pro Eintrag.
-• Halte den Tag mit einer von 9 Stimmungen fest.
+• Halte den Tag mit einer von 15 Stimmungen fest.
 • Hebe Wichtiges mit Textfarbe und Markierung hervor.
 • Dein Entwurf wird beim Schreiben automatisch gespeichert.
 
@@ -1121,15 +1189,20 @@ Backup und Sperre
 • Sichere Einträge und Fotos in deinem eigenen Google Drive oder bewahre sie ohne Drive in einer einzigen Datei auf.
 • Sperre die App mit Code oder Biometrie, damit nur du sie lesen kannst.
 
-Schrift und Anzeige
-• Wähle aus 10 Schriften, die Textgröße und den dunklen Modus.
+Designs und Anzeige
+• Wähle aus 9 Stimmungsthemen das, das dir gefällt. 4 davon gibt es mit Plus.
+• Wähle aus 7 Designfarben und 10 Schriften.
+• Passe Textgröße und dunklen Modus nach deinem Geschmack an.
 • Zeige deine Liste als Feed, Karten oder Fotoraster an.
 • Auf dem iPad stehen Liste und Eintrag nebeneinander.
 
 Plus (Jahresabo)
 • Schreib ohne Werbung.
 • Füge bis zu 30 Fotos pro Eintrag hinzu.
+• Wähle aus 4 weiteren Stimmungsthemen.
+• Wähle deine eigene Designfarbe.
 • Nutze Checklisten und die erweiterte Statistik.
+• Sieh die Textformatierung auch in der Liste.
 • Nur die Werbung loswerden? Dafür gibt es auch einen Einmalkauf.
 
 Kontakt: sjunh812@naver.com
@@ -1162,7 +1235,7 @@ Peu à peu, vos courtes entrées forment votre journal.
 Vos entrées et photos restent sur votre appareil et votre propre Google Drive.
 ```
 
-Play 자세한 설명 (1436자)
+Play 자세한 설명 (1715자)
 
 ```text
 Un journal avec l’essentiel, pour écrire facilement même les jours chargés.
@@ -1170,7 +1243,7 @@ Prenez l’habitude d’écrire une entrée par jour.
 
 <b>Écrire</b>
 • Ajoutez photos, météo et lieu. Jusqu’à 10 photos par entrée.
-• Notez votre journée avec l’une des 9 humeurs.
+• Notez votre journée avec l’une des 15 humeurs.
 • Faites ressortir ce qui compte avec la couleur du texte et le surlignage.
 • Votre brouillon est enregistré automatiquement pendant que vous écrivez.
 
@@ -1184,21 +1257,26 @@ Prenez l’habitude d’écrire une entrée par jour.
 • Sauvegardez vos entrées et photos sur votre propre Google Drive, ou gardez-les dans un seul fichier, sans Drive.
 • Verrouillez l’app avec un code ou la biométrie pour qu’elle reste rien qu’à vous.
 
-<b>Polices et affichage</b>
-• Choisissez parmi 10 polices, la taille du texte et le mode sombre.
+<b>Thèmes et affichage</b>
+• Choisissez parmi 9 thèmes d’humeur celui qui vous plaît. 4 sont réservés à Plus.
+• Choisissez parmi 7 couleurs de thème et 10 polices.
+• Réglez la taille du texte et le mode sombre à votre goût.
 • Affichez votre liste en fil, en cartes ou en grille de photos.
 • Sur tablette, la liste et l’entrée s’affichent côte à côte.
 
 <b>Plus (abonnement annuel)</b>
 • Écrivez sans pub.
 • Ajoutez jusqu’à 30 photos par entrée.
+• Choisissez parmi 4 thèmes d’humeur en plus.
+• Choisissez la couleur de thème de votre choix.
 • Utilisez les listes à cocher et les statistiques avancées.
+• Gardez la mise en forme du texte dans la liste aussi.
 • Vous voulez seulement retirer les pubs ? Un achat unique existe aussi.
 
 Contact : sjunh812@naver.com
 ```
 
-App Store 설명 (1764자)
+App Store 설명 (2049자)
 
 ```text
 Un journal avec l’essentiel, pour écrire facilement même les jours chargés.
@@ -1206,7 +1284,7 @@ Prenez l’habitude d’écrire une entrée par jour.
 
 Écrire
 • Ajoutez photos, météo et lieu. Jusqu’à 10 photos par entrée.
-• Notez votre journée avec l’une des 9 humeurs.
+• Notez votre journée avec l’une des 15 humeurs.
 • Faites ressortir ce qui compte avec la couleur du texte et le surlignage.
 • Votre brouillon est enregistré automatiquement pendant que vous écrivez.
 
@@ -1220,15 +1298,20 @@ Sauvegarde et verrouillage
 • Sauvegardez vos entrées et photos sur votre propre Google Drive, ou gardez-les dans un seul fichier, sans Drive.
 • Verrouillez l’app avec un code ou la biométrie pour qu’elle reste rien qu’à vous.
 
-Polices et affichage
-• Choisissez parmi 10 polices, la taille du texte et le mode sombre.
+Thèmes et affichage
+• Choisissez parmi 9 thèmes d’humeur celui qui vous plaît. 4 sont réservés à Plus.
+• Choisissez parmi 7 couleurs de thème et 10 polices.
+• Réglez la taille du texte et le mode sombre à votre goût.
 • Affichez votre liste en fil, en cartes ou en grille de photos.
 • Sur iPad, la liste et l’entrée s’affichent côte à côte.
 
 Plus (abonnement annuel)
 • Écrivez sans pub.
 • Ajoutez jusqu’à 30 photos par entrée.
+• Choisissez parmi 4 thèmes d’humeur en plus.
+• Choisissez la couleur de thème de votre choix.
 • Utilisez les listes à cocher et les statistiques avancées.
+• Gardez la mise en forme du texte dans la liste aussi.
 • Vous voulez seulement retirer les pubs ? Un achat unique existe aussi.
 
 Contact : sjunh812@naver.com
