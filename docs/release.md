@@ -112,6 +112,7 @@ Android 값은 `sh scripts/release/set-secrets.sh <업로드 키 .jks> [Play 서
 | AdMob | 대략 위치(IP), 상호작용, 진단, 광고 ID | 기기 ID, 광고 데이터 등("추적에 사용") + ATT, `SKAdNetworkItems` | [AdMob Android](https://developers.google.com/admob/android/privacy/play-data-disclosure), [iOS](https://developers.google.com/admob/ios/privacy/data-disclosure) |
 | 구매 기록(RevenueCat) | 금융 정보 > 구매 기록, 앱 기능 | 구매 > 구매 기록, 앱 기능 | `PrivacyInfo.xcprivacy`와 처리방침에 있다. 콘솔 신고 값은 바꿀 때 다시 본다 |
 | 현재 위치 | 정확한 위치: 수집, 공유 아님, 임시 처리, 선택, 앱 기능. 앱은 좌표를 저장하거나 우리 쪽으로 보내지 않지만 운영체제 주소 변환이 구글 서버로 보낼 수 있고 정확한 위치 권한을 요청해서 신고한다 | 같은 기준으로 다시 본다 | 아래 위치정보법 |
+| 날씨 자동 입력 | 대략적인 위치: 수집, 공유 아님, 임시 처리, 선택, 앱 기능. 켠 사람만 약 1km로 뭉갠 위치를 MET Norway에 보낸다. 자동 입력이 든 업데이트를 낼 때 더한다 | 대략적인 위치: 앱 기능, 연결 안 됨, 추적 안 함. 같은 때 더한다 | 처리방침 1·4항(2026-12-07 시행) |
 
 - Play 데이터 보안에는 1.7.4에만 있던 사진, 연락처가 없다.
 - Play 앱 콘텐츠에 "앱에 광고가 있음", "광고 ID 사용"을 선언했다. 포그라운드 서비스는 백업·복원이 쓰는 `dataSync` 한 종류만 신고했다(`FOREGROUND_SERVICE_DATA_SYNC`). 종류를 늘리면 다시 신고한다.
