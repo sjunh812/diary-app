@@ -2,7 +2,7 @@ package org.sjhstudio.diary.core.platform
 
 import kotlin.time.Instant
 
-/** 지금 네트워크. 사진은 데이터 요금이 없는 연결에서만 올림(FR-014) */
+/** 지금 네트워크. 사진은 데이터 요금이 없는 연결에서만 올림 */
 interface NetworkState {
     val isConnected: Boolean
     val isUnmetered: Boolean
@@ -13,15 +13,15 @@ fun interface DeviceName {
     fun current(): String
 }
 
-/** 앱 저장소의 남은 공간(FR-025) */
+/** 앱 저장소의 남은 공간 */
 fun interface FreeSpace {
     fun bytes(): Long
 }
 
-/** 백업 알림. 일기 내용, 사진, 개수를 넣지 않음(FR-016) */
+/** 백업 알림. 일기 내용, 사진, 개수를 넣지 않음 */
 interface BackupNotifier {
     /**
-     * 백업이 없는 채로 [at]이 되면 한 번 알림(FR-016)
+     * 백업이 없는 채로 [at]이 되면 한 번 알림
      * 앱이 돌지 못해도 와야 해서 미리 예약하고, 다시 부르면 앞의 예약을 바꿈
      * 일기 내용과 개수는 넣지 않음
      */
@@ -33,7 +33,7 @@ interface BackupNotifier {
     fun cancel()
 }
 
-/** 백업을 언제 돌릴지 시스템에 맡김. 실제 작업은 플랫폼이 공통 코드를 불러 함(research R14, R15) */
+/** 백업을 언제 돌릴지 시스템에 맡김. 실제 작업은 플랫폼이 공통 코드를 불러 함 */
 interface BackupScheduler {
     fun scheduleDaily()
 
@@ -55,7 +55,7 @@ interface BackupScheduler {
     fun waitForPhotoNetwork(wifiOnly: Boolean) = Unit
 }
 
-/** 시스템 예약이 없는 플랫폼. iOS는 앱을 열 때 밀린 백업을 돌림(T044에서 BGTask 추가) */
+/** 공통 코드에서 시스템 예약을 하지 않는 플랫폼. iOS는 Swift `DailyBackupTask`와 앱을 열 때 밀린 백업을 돌림 */
 object NoBackupScheduler : BackupScheduler {
     override fun scheduleDaily() = Unit
 

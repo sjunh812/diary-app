@@ -95,7 +95,7 @@ class LockViewModel(
     val events: Flow<LockEvent> = _events.receiveAsFlow()
 
     init {
-        // 앱을 껐다 켜도 기다림이 이어짐(FR-020)
+        // 앱을 껐다 켜도 기다림이 이어짐
         viewModelScope.launchSafely {
             val until = repository.settings.first().retryAfter
             if (until != null && clock.now() < until) waitUntil(until)

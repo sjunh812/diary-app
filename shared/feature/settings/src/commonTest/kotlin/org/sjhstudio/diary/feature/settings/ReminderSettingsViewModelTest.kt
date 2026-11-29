@@ -25,7 +25,7 @@ import org.sjhstudio.diary.core.platform.ReminderScheduler
 import org.sjhstudio.diary.core.testing.FakeSettingsRepository
 import org.sjhstudio.diary.core.testing.TestTelemetry
 
-// 매일 알림(R1): 켜고 끄기, 시각 바꾸기, 알림 허용 안내(스펙 001 FR-022)
+// 매일 알림: 켜고 끄기, 시각 바꾸기, 알림 허용 안내
 @OptIn(ExperimentalCoroutinesApi::class)
 class ReminderSettingsViewModelTest {
     private val dispatcher = StandardTestDispatcher()

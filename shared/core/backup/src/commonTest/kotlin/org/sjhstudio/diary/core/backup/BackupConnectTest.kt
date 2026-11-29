@@ -98,7 +98,7 @@ class BackupConnectTest {
         assertEquals(entry, reopened.foundBackup.value)
     }
 
-    /** 드라이브를 못 읽으면 없음으로 보지 않음. 다른 기기 백업을 묻기 전에 올리지 않게(US2 시나리오 7) */
+    /** 드라이브를 못 읽으면 없음으로 보지 않음. 다른 기기 백업을 묻기 전에 올리지 않게 */
     @Test
     fun a_drive_that_cannot_be_read_does_not_start_a_backup() = runTest {
         val controller = controller(find = { throw DriveException(BackupFailure.OFFLINE) })
@@ -282,7 +282,7 @@ class BackupConnectTest {
         assertEquals("folder", store.current().rootFolderId)
     }
 
-    /** 백업 설정에서 다른 계정을 고르면 처음 연결처럼 이어짐(스펙 011 US2) */
+    /** 백업 설정에서 다른 계정을 고르면 처음 연결처럼 이어짐 */
     @Test
     fun changing_to_another_account_starts_over_on_that_drive() = runTest {
         backedUp()

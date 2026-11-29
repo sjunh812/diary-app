@@ -11,9 +11,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 콜드 스타트 시간을 잰다(SC-007, research R10).
- * Baseline Profile 없이 잰 것과 프로필을 쓴 것을 나란히 두어 프로필이 시작을 줄이는지 본다.
- * 목록 넘기기는 스펙 002 홈 목록이 생기면 더한다.
+ * 콜드 스타트 시간 측정
+ * 프로필 없이 잰 값과 나란히 두어 Baseline Profile이 시작을 줄이는지 봄
  */
 @RunWith(AndroidJUnit4::class)
 class StartupBenchmark {

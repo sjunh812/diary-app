@@ -104,7 +104,7 @@ internal fun CardList(
     }
 }
 
-/** 사진 격자(FR-018). 사진 없는 일기는 첫 글을 대신 보여 일기가 빠지지 않게 */
+/** 사진 격자. 사진 없는 일기는 첫 글을 대신 보여 일기가 빠지지 않게 */
 @Composable
 internal fun PhotoGrid(
     rows: LazyPagingItems<EntryRow>,

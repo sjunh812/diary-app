@@ -6,11 +6,11 @@ enum class Plan(
     val photoLimit: Int,
     val advancedStats: Boolean,
     val checklist: Boolean,
-    /** 홈 목록 미리보기에 서식까지 그림(스펙 008 FR-012) */
+    /** 홈 목록 미리보기에 서식까지 그림 */
     val listFormatting: Boolean,
-    /** 테마 색을 직접 고름(스펙 010) */
+    /** 테마 색을 직접 고름 */
     val customTheme: Boolean,
-    /** Plus 기분 테마(스펙 013) */
+    /** Plus 기분 테마 */
     val moodThemes: Boolean
 ) {
     FREE(
@@ -51,7 +51,7 @@ enum class Plan(
 /** 파는 상품. 첫 출시는 둘(D9) */
 enum class ProductId { AD_FREE, PLUS_YEARLY }
 
-/** 스토어에서 받은 상품(FR-004) */
+/** 스토어에서 받은 상품 */
 data class StoreProduct(val id: ProductId, val price: Price)
 
 /**

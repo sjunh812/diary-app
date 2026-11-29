@@ -104,7 +104,7 @@ import org.sjhstudio.diary.feature.home.resources.detail_unfavorite
 
 /**
  * 일기 상세(Figma "일기 상세 (S3)")
- * 날짜, 기분·시각·날씨·장소 한 줄, 사진, 본문 순. 공유는 서식 없는 글(FR-019)
+ * 날짜, 기분·시각·날씨·장소 한 줄, 사진, 본문 순. 공유는 서식 없는 글
  * 넓은 화면 오른쪽 칸에서는 [onBack]이 null
  */
 @Composable

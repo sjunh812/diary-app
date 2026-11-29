@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-// 사진 크게 보기의 크기와 위치(스펙 002 FR-020)
+// 사진 크게 보기의 크기와 위치
 class PhotoZoomTest {
     private val screen = Size(400f, 800f)
     private val center = Offset(200f, 400f)

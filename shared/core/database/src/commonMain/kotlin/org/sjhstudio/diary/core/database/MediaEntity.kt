@@ -10,7 +10,7 @@ import androidx.room3.PrimaryKey
  * `media` 표
  * 열 이름, 타입, 널은 data-model.md `media` 표 그대로
  * 일기를 영구 삭제하면 사진 줄도 함께 지움
- * 파일은 사진 정리(스펙 002)가 따로 지움
+ * 파일은 사진 정리가 따로 지움
  */
 @Entity(
     tableName = "media",

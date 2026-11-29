@@ -49,7 +49,7 @@ import org.sjhstudio.diary.feature.settings.resources.reminder_time
 import org.sjhstudio.diary.feature.settings.resources.settings_reminder
 
 /**
- * 매일 알림(Figma "매일 알림 (R1)", "매일 알림 상태")
+ * 매일 알림(Figma "매일 알림", "매일 알림 상태")
  * 설정 > 매일 알림
  * 켜면 알림 시각 줄이 생기고, 그 줄을 누르면 바텀 시트의 휠로 고름
  * 알림을 끄면 시각 줄을 숨김

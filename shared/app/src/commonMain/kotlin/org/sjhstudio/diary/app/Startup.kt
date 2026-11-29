@@ -16,7 +16,7 @@ import org.sjhstudio.diary.core.model.LockSettings
  * 앱이 처음 그리기 전에 끝내야 하는 일(contracts/app-shell.md 시작 순서 1)
  * 설정과 잠금 파일을 읽어 첫 화면의 테마와 잠금 여부를 정함. 일기 DB(Room)는 열지 않음
  * 목표는 300ms 안
- * 옛 앱의 잠금과 설정 잇기는 읽기 전에 끝냄(research R16). 잠금이 먼저
+ * 옛 앱의 잠금과 설정 잇기는 읽기 전에 끝냄. 잠금이 먼저
  */
 class Startup(
     /** 파일 폴더 만들기(`AppFiles.ensureDirectories`) */
@@ -28,7 +28,7 @@ class Startup(
     private val bootstrapLegacyLock: suspend () -> Unit = {},
     /** 옛 앱 설정 잇기(`LegacySettingsBootstrap`). 실패해도 기본 설정으로 열기 */
     private val bootstrapLegacySettings: suspend () -> Unit = {},
-    /** 옛 앱 "일기 3줄 보기" 잇기(`LegacyListPreview`, 스펙 008). 이전을 마친 기기도 한 번 */
+    /** 옛 앱 "일기 3줄 보기" 잇기(`LegacyListPreview`). 이전을 마친 기기도 한 번 */
     private val bootstrapLegacyPreview: suspend () -> Unit = {},
     /** 플랫폼이 시작 화면 동안 뒤에서 할 일(Android 결제 준비). 화면 스레드를 막지 않게 */
     private val platformWork: suspend () -> Unit = {},

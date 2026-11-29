@@ -1,7 +1,7 @@
 package org.sjhstudio.diary.core.model
 
 /**
- * 기분 얼굴 테마(스펙 013). 테마 화면 차례 그대로
+ * 기분 얼굴 테마. 테마 화면 차례 그대로
  * [id]는 저장 값이라 바꾸지 않음
  */
 enum class MoodTheme(val id: String, val plus: Boolean) {

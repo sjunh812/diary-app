@@ -22,7 +22,7 @@ data class EntryRow(
     val photos: List<String?>,
     /** 합치기에서 양쪽 다 수정해 둘 다 남긴 일기 */
     val keptBoth: Boolean = false,
-    /** [preview]를 보일 최대 줄 수(스펙 008) */
+    /** [preview]를 보일 최대 줄 수 */
     val previewLines: Int = PreviewText.THREE_LINES,
     /** Plus 서식 보기일 때 [preview] 기준 서식. 아니면 빈 목록 */
     val previewSpans: List<RichSpan> = emptyList(),
@@ -81,7 +81,7 @@ fun List<Mood>.mostFrequent(): Mood? {
     return lastOrNull { counts[it] == most }
 }
 
-/** 휴지통에서 영구 삭제까지 두는 날(FR-035) */
+/** 휴지통에서 영구 삭제까지 두는 날 */
 const val TRASH_KEEP_DAYS = 30
 
 /** 휴지통 한 줄. [daysLeft]는 영구 삭제까지 남은 날 */

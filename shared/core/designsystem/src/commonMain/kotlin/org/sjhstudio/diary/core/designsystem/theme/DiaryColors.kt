@@ -88,7 +88,7 @@ data class DiaryColors(
     val onPhotoContent: Color = Color.White,
     /** 기분 9색. 면과 점으로만 쓰고 글자색으로 쓰지 않음 */
     val mood: DiaryMoodColors,
-    /** 일기 본문 글자색(스펙 002 contracts/rich-text-html.md) */
+    /** 일기 본문 글자색(contracts/rich-text-html.md) */
     val ink: DiaryInkColors,
     /** 일기 본문 형광펜 */
     val mark: DiaryMarkColors

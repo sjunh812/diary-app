@@ -69,7 +69,7 @@ import org.sjhstudio.diary.core.designsystem.theme.DiaryWriteSize
 import org.sjhstudio.diary.core.designsystem.theme.LocalScreenGutter
 
 /**
- * 디자인 시스템 견본(FR-029)
+ * 디자인 시스템 견본
  * 토큰(색, 글자, 간격, 모서리)과 컴포넌트를 실제 코드로 한 화면에서 봄
  * 개발 빌드의 설정 > 개발에서만 들어감. 출시 빌드는 들어가는 길이 없어 안드로이드는 R8이 코드를 뺌
  * 견본 글은 Figma 화면과 같은 지어낸 글이고 화면 문구 아님(문구는 각 기능의 문자열 리소스)

@@ -234,7 +234,7 @@ class SettingsViewModelTest {
         assertEquals(Plan.FREE, viewModel.state.value.plan)
     }
 
-    /** 스펙 010: 테마 색 저장과 통계(허용한 이름만, 직접 고른 색 값은 보내지 않음) */
+    /** 테마 색 저장과 통계(허용한 이름만, 직접 고른 색 값은 보내지 않음) */
     @Test
     fun theme_colors_are_saved_and_custom_follows_the_plan() = runTest(dispatcher) {
         val settings = FakeSettingsRepository()

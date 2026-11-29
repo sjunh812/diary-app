@@ -19,7 +19,7 @@ import org.sjhstudio.diary.core.model.orElseOnFailure
 import org.sjhstudio.diary.core.model.quietly
 
 /**
- * 안내마다 따로, 닫거나 할 일을 누를 때까지 보임(스펙 004 FR-011)
+ * 안내마다 따로, 닫거나 할 일을 누를 때까지 보임
  * 앱이 켜져 있는 동안 쥐고 있음
  * 탭을 오가 화면이 새로 그려져도 첫 프레임부터 같은 자리
  */
@@ -33,13 +33,13 @@ interface ContextTips {
     /** 바로 빼고 기록은 앱 범위에서. 부른 화면이 사라져도 끝까지 씀 */
     fun done(tip: ContextTip)
 
-    /** 화면에 보이기 시작함. 그날은 다른 팁을 띄우지 않음(스펙 008 FR-011) */
+    /** 화면에 보이기 시작함. 그날은 다른 팁을 띄우지 않음 */
     fun shown(tip: ContextTip) = Unit
 
     /** 일이 생겨 여는 팁([ContextTip.byEvent])을 엶 */
     fun open(tip: ContextTip) = Unit
 
-    /** 3줄 보기에서 잘린 일기를 상세로 엶. 여러 번이면 전체 보기 팁을 엶(스펙 008 FR-010) */
+    /** 3줄 보기에서 잘린 일기를 상세로 엶. 여러 번이면 전체 보기 팁을 엶 */
     fun clippedOpened() = Unit
 
     /** 팁이 열리거나 닫히면 바뀜. 같은 자리 후보를 다시 고를 때 씀 */
@@ -50,7 +50,7 @@ private val NoRevision: StateFlow<Int> = MutableStateFlow(0)
 
 /**
  * 시작 흐름과 맥락 팁의 상태
- * 각 단계는 끝나면 다시 뜨지 않음(FR-001)
+ * 각 단계는 끝나면 다시 뜨지 않음
  */
 interface WelcomeRepository : ContextTips {
     suspend fun step(): WelcomeStep
@@ -163,10 +163,10 @@ class DefaultWelcomeRepository(
     }
 
     private companion object {
-        /** 잘린 일기를 이만큼 열면 전체 보기를 알림. 출발점(스펙 008 가정) */
+        /** 잘린 일기를 이만큼 열면 전체 보기를 알림. 출발점(가정) */
         const val CLIPPED_OPENS_FOR_TIP = 3
 
-        /** 열리면 다시 띄우지 않는 팁. 옛 설정을 이었다고 알린 사람에게 전체 보기를 다시 권하지 않음(스펙 008 US4-4) */
+        /** 열리면 다시 띄우지 않는 팁. 옛 설정을 이었다고 알린 사람에게 전체 보기를 다시 권하지 않음 */
         val replaced = mapOf(ContextTip.HOME_FULL_PREVIEW_KEPT to setOf(ContextTip.HOME_FULL_PREVIEW))
     }
 

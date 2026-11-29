@@ -42,7 +42,7 @@ import org.sjhstudio.diary.core.ui.stateInSafely
 data class SettingsUiState(
     val settings: AppSettings = AppSettings(),
     val lock: LockSettings = LockSettings(),
-    /** 일부만 옮겨진 기기에만 "기록 이전 결과" 줄이 있음(FR-011) */
+    /** 일부만 옮겨진 기기에만 "기록 이전 결과" 줄이 있음 */
     val showsMigrationReport: Boolean = false,
     val trashCount: Int = 0,
     /** 확정된 요금제. 재설치 직후 스토어 답이 오기 전에는 null이고 그동안 Plus 카드를 그리지 않음 */
@@ -59,9 +59,9 @@ data class SettingsUiState(
      * 요금제를 아직 모르면 null. 끝내 모르면 잠시 뒤 지금 값으로 정함(사진 한도와 같음)
      */
     val canFormat: Boolean? = null,
-    /** 테마 색을 직접 고를 수 있음(스펙 010). 요금제를 아직 모르면 null */
+    /** 테마 색을 직접 고를 수 있음. 요금제를 아직 모르면 null */
     val canCustomTheme: Boolean? = null,
-    /** Plus 기분 테마를 쓸 수 있음(스펙 013). 요금제를 아직 모르면 null */
+    /** Plus 기분 테마를 쓸 수 있음. 요금제를 아직 모르면 null */
     val canMoodTheme: Boolean? = null,
     /** 광고 동의가 필요한 지역이라 "광고 개인정보 설정" 줄이 있음 */
     val showsAdPrivacy: Boolean = false,

@@ -93,7 +93,7 @@ import org.sjhstudio.diary.feature.settings.resources.theme_row_value
 /**
  * 설정 목록(Figma "설정 (S6)")
  * 앱 틀 맨 위 화면이라 상단 바 대신 큰 제목을 씀
- * 백업(스펙 003)과 목록 보기 줄은 그 화면과 함께 추가
+ * 백업과 목록 보기 줄은 그 화면과 함께 추가
  */
 @Composable
 fun SettingsScreen(
@@ -275,7 +275,7 @@ fun SettingsScreen(
             DiarySettingsRow(stringResource(Res.string.settings_feedback), onClick = onFeedback)
             onRate?.let { DiarySettingsRow(stringResource(Res.string.settings_rate), onClick = it) }
             DiarySettingsHeader(stringResource(Res.string.settings_group_info), gapAbove = true)
-            // 새 버전이 있으면 누를 수 있는 줄(스펙 009). 설정 위에서 스토어 창이 뜸
+            // 새 버전이 있으면 누를 수 있는 줄. 설정 위에서 스토어 창이 뜸
             // 받는 중에는 할 일이 없어 회색 상태만 보임
             val version = stringResource(Res.string.settings_version)
             when (update) {
@@ -308,7 +308,7 @@ fun SettingsScreen(
     }
 }
 
-/** "피드 · 전체". 사진 격자는 길이와 상관없어 모양만(스펙 008 FR-006) */
+/** "피드 · 전체". 사진 격자는 길이와 상관없어 모양만 */
 @Composable
 private fun listValue(list: ListPreferences): String {
     val style = stringResource(list.listStyle.label())

@@ -458,7 +458,7 @@ private fun FileRestoreNotice(state: FileBackupUi) {
 
 /**
  * Figma "드라이브 공간이 부족해요 (B10)"
- * 공간을 팔지 않고 정리할 곳만 알려 줌(FR-019)
+ * 공간을 팔지 않고 정리할 곳만 알려 줌
  */
 @Composable
 private fun NoSpace(status: BackupStatus, onRetry: () -> Unit, onFile: () -> Unit, onLink: (String) -> Unit) {
@@ -754,7 +754,7 @@ fun BackupOptionsScreen(
         DiaryTopBar(stringResource(Res.string.backup_options), onBack = onBack)
         Column(Modifier.widthIn(max = DiaryWriteSize.settingsMax).fillMaxWidth().verticalScroll(rememberScrollState())) {
             DiarySettingsHeader(stringResource(Res.string.backup_group_account))
-            // 누르면 다른 계정을 고름(스펙 011)
+            // 누르면 다른 계정을 고름
             DiarySettingsRow(
                 stringResource(Res.string.backup_account),
                 onClick = onChangeAccount,

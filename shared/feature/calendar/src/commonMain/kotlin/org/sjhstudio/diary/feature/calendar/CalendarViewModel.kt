@@ -44,7 +44,7 @@ data class CalendarDay(val date: LocalDate?, val rows: List<EntryRow>?, val fail
 }
 
 /**
- * 달력(FR-022~FR-024)
+ * 달력
  * 고른 날은 하나. 달을 넘기면 이번 달은 오늘, 다른 달은 1일을 고름
  */
 class CalendarViewModel(

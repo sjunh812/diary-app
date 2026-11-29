@@ -13,10 +13,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 앱을 막 켜고 쓰기 화면을 처음 열 때의 프레임 시간을 잰다
- * 미리 컴파일이 없는 경우(adb로 깐 앱)와 Baseline Profile만 쓴 경우(Play로 받은 앱)를 견준다
- * 쓰던 글이 없는 기기에서 돈다. 빈 쓰기 화면은 프로세스를 끝내도 임시 저장본을 남기지 않는다
- * Android 14 이상에서 돈다. 그 아래는 컴파일 초기화가 앱을 다시 깔아 일기가 지워짐
+ * 앱을 막 켜고 쓰기 화면을 처음 열 때의 프레임 시간 측정
+ * 미리 컴파일이 없는 경우(adb로 깐 앱)와 Baseline Profile만 쓴 경우(Play로 받은 앱) 비교
+ * 쓰던 글이 없는 기기에서 돎. 빈 쓰기 화면은 프로세스를 끝내도 임시 저장본을 남기지 않음
+ * Android 14 이상에서 돎. 그 아래는 컴파일 초기화가 앱을 다시 깔아 일기가 지워짐
  */
 @RunWith(AndroidJUnit4::class)
 class WriteOpenBenchmark {
@@ -34,7 +34,7 @@ class WriteOpenBenchmark {
         metrics = listOf(FrameTimingMetric()),
         compilationMode = compilation,
         iterations = ITERATIONS,
-        // 프로세스를 새로 띄워 홈까지는 준비로 두고, 쓰기 버튼을 누른 뒤의 프레임만 잰다
+        // 프로세스를 새로 띄워 홈까지는 준비로 두고 쓰기 버튼을 누른 뒤의 프레임만 잼
         // StartupMode.COLD는 준비 뒤에 프로세스를 끝내 직접 끝내고 띄움
         setupBlock = {
             killProcess()

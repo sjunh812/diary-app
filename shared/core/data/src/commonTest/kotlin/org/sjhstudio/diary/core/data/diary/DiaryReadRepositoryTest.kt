@@ -53,7 +53,7 @@ internal suspend fun <V : Any> PagingSource<Int, V>.loadOnce(size: Int): PagingS
 private const val ALL_ROWS = 100_000
 private const val ROUNDS = 30
 
-// 달력, 찾기, 돌아보기, 휴지통, 사진 정리(스펙 002 T044 묶음)
+// 달력, 찾기, 돌아보기, 휴지통, 사진 정리
 class DiaryReadRepositoryTest {
     private val db = memoryDatabase()
     private val clock = TestClock(T0)

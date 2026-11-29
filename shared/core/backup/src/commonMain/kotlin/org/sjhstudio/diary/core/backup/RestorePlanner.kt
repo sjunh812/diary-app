@@ -30,7 +30,7 @@ import org.sjhstudio.diary.core.platform.FreeSpace
 
 /**
  * 받은 스냅샷이 목록 파일과 맞지 않음
- * 기기의 기록은 그대로(FR-021)
+ * 기기의 기록은 그대로
  */
 class RestoreMismatch : Exception("backup does not match its manifest")
 
@@ -237,7 +237,7 @@ class DrivePhotos(val files: Map<String, DriveFile>, val reachable: Int, val not
 
 /**
  * 합친 뒤 대기 중인 사진을 받음
- * 끊겨도 다음에 대기 줄만 다시 받음(FR-024)
+ * 끊겨도 다음에 대기 줄만 다시 받음
  */
 class PhotoFetcher(
     private val db: DiaryDatabase,

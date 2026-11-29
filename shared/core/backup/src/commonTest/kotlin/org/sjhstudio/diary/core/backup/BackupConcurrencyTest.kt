@@ -30,7 +30,7 @@ import org.sjhstudio.diary.core.testing.FakeDriveAuthorizer
 import org.sjhstudio.diary.core.testing.FakeNetworkState
 import org.sjhstudio.diary.core.testing.InMemoryDataStore
 
-/** 백업이 도는 동안 일기가 바뀌어도 이번 백업은 한 시점이고, 복원·이전과는 겹치지 않음(스펙 003 T037) */
+/** 백업이 도는 동안 일기가 바뀌어도 이번 백업은 한 시점이고, 복원·이전과는 겹치지 않음 */
 class BackupConcurrencyTest {
     private val fs = FileSystem.SYSTEM
     private lateinit var dir: Path

@@ -18,11 +18,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 홈 목록을 빠르게 넘기며 프레임 시간을 잰다(스펙 001 SC-010, 스펙 002 SC-010).
- * 일기가 쌓인 기기에서 돈다. 1.7.4에 견본을 넣고 이전한 뒤 이 빌드를 덮어 깐다(test-report "스크롤 성능").
- * Android 14부터는 컴파일을 지우고 Baseline Profile만 쓴 상태로 잰다(새로 깐 사용자와 같음).
+ * 홈 목록을 빠르게 넘기며 프레임 시간 측정
+ * 일기가 쌓인 기기에서 돎. 1.7.4에 견본을 넣고 이전한 뒤 이 빌드를 덮어 설치(test-report "스크롤 성능")
+ * Android 14부터는 컴파일을 지우고 Baseline Profile만 쓴 상태로 잼(새로 깐 사용자와 같음)
  * Android 13 이하는 컴파일 초기화가 앱을 지우고 다시 깔아 일기가 사라짐.
- * 그래서 컴파일은 건드리지 않고, 재기 전에 `cmd package compile -f -m speed-profile`로 맞춘다.
+ * 그래서 컴파일은 그대로 두고 재기 전에 `cmd package compile -f -m speed-profile`로 맞춤
  */
 @OptIn(ExperimentalMacrobenchmarkApi::class)
 @RunWith(AndroidJUnit4::class)

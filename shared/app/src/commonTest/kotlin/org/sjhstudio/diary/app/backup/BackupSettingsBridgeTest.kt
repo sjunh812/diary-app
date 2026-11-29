@@ -57,7 +57,7 @@ class BackupSettingsBridgeTest {
         assertEquals(1, rescheduled)
     }
 
-    /** 스펙 010 US7: 테마 색이 다른 기기로 따라옴 */
+    /** 테마 색이 다른 기기로 따라옴 */
     @Test
     fun theme_color_round_trips_with_the_remembered_custom_color() = runTest {
         val from = FakeSettingsRepository(AppSettings(theme = ThemeChoice(colorId = "sea", customHex = "#C2185B")))
@@ -80,7 +80,7 @@ class BackupSettingsBridgeTest {
         assertEquals(0x2A9D8F, to.settings.value.theme.customRgb)
     }
 
-    /** 기분 테마와 클레이 꼴이 새 기기로 그대로 옴(스펙 013) */
+    /** 기분 테마와 클레이 꼴이 새 기기로 그대로 옴 */
     @Test
     fun mood_look_round_trips() = runTest {
         val look = MoodLook(themeId = "clay", clayHair = "curly", claySkin = "skin4", clayGlasses = true, shapeSticker = true)
@@ -146,7 +146,7 @@ class BackupSettingsBridgeTest {
         assertEquals(ThemeColor.LAVENDER.id, written.themeColor)
     }
 
-    /** 스펙 008: 모르는 목록 값은 기기 값을 덮지 않음 */
+    /** 모르는 목록 값은 기기 값을 덮지 않음 */
     @Test
     fun unknown_list_values_keep_the_device_settings() = runTest {
         val settings =

@@ -93,7 +93,7 @@ object NoAdPlayer : AdPlayer {
 }
 
 /**
- * 전면 광고의 원격 스위치(FR-007, 헌법 III)
+ * 전면 광고의 원격 스위치(헌법 III)
  * 두 플랫폼 모두 Firebase Remote Config의 `interstitial_enabled`를 따름
  * 값을 받지 못하면 마지막 값, 처음이면 켜짐
  */
@@ -150,7 +150,7 @@ class AdRepository(
      * 일기를 저장해 작성 화면이 닫힐 때 호출
      * 하루 한 번만 띄움
      * 시각이 뒤로 가면 덜 보이는 쪽으로 판단
-     * 전면 광고 차례였으면 참. 못 띄웠어도 차례였으면 참이라 그 순간에는 리뷰 창을 요청하지 않음(스펙 007 FR-007)
+     * 전면 광고 차례였으면 참. 못 띄웠어도 차례였으면 참이라 그 순간에는 리뷰 창을 요청하지 않음
      */
     suspend fun showAfterSave(): Boolean = onceStarted(false) {
         if (!interstitialDue()) return@onceStarted false

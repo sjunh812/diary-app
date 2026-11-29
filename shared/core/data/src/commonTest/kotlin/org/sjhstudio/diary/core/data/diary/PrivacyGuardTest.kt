@@ -13,7 +13,7 @@ import org.sjhstudio.diary.core.model.SearchFilter
 import org.sjhstudio.diary.core.model.TrashedEntry
 import org.sjhstudio.diary.core.platform.AnalyticsEvents
 
-// 일기 내용이 로그나 비정상 종료 보고에 섞이지 않는지 봄(헌법 II, 스펙 002 T019)
+// 일기 내용이 로그나 비정상 종료 보고에 섞이지 않는지 봄(헌법 II)
 // 문자열로 바뀌는 값에 내용이 없으면 실수로 찍어도 새지 않음
 class PrivacyGuardTest {
     private val secret = "비밀스러운 글"

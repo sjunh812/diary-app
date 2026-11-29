@@ -25,7 +25,7 @@ import kotlin.test.assertTrue
 import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
 import org.sjhstudio.diary.core.model.EntryPhoto
 
-// 두 번 눌러 키우고 되돌림, 원래 크기일 때만 넘김(스펙 002 FR-020)
+// 두 번 눌러 키우고 되돌림, 원래 크기일 때만 넘김
 @OptIn(ExperimentalTestApi::class)
 class PhotoViewerUiTest {
     private val photos = List(PAGES) { EntryPhoto("p$it", null, 2000, 1000) }

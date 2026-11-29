@@ -320,7 +320,7 @@ private fun SheetButtons(secondary: String, onSecondary: () -> Unit, primary: St
 
 /**
  * "쓰던 일기가 있어요"(Figma "S2 · 쓰던 일기")
- * 버리기는 한 번 더 물음(FR-011)
+ * 버리기는 한 번 더 물음
  */
 @Composable
 internal fun ResumeSheet(offer: ResumeOffer, onContinue: () -> Unit, onFresh: () -> Unit, onDiscard: () -> Unit, onDismiss: () -> Unit) {
@@ -352,7 +352,7 @@ internal fun ResumeSheet(offer: ResumeOffer, onContinue: () -> Unit, onFresh: ()
     }
 }
 
-/** 날짜와 시각 고르기. 과거·미래 어느 날이든 고를 수 있음(FR-004) */
+/** 날짜와 시각 고르기. 과거·미래 어느 날이든 고를 수 있음 */
 @Composable
 internal fun DateTimeSheet(date: LocalDate, time: LocalTime, onDone: (LocalDate, LocalTime) -> Unit, onDismiss: () -> Unit) {
     val dates = rememberDiaryDateFormat()

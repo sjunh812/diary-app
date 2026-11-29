@@ -13,13 +13,13 @@ import kotlinx.coroutines.flow.map
 
 /**
  * `welcome.preferences_pb`
- * 기기 것이라 백업에 넣지 않음(FR-015)
+ * 기기 것이라 백업에 넣지 않음
  */
 data class WelcomePrefs(
     val letterSeen: Boolean = false,
     val onboardingDone: Boolean = false,
     val tipsSeen: Set<String> = emptySet(),
-    /** 일이 생겨 열린 팁(스펙 008) */
+    /** 일이 생겨 열린 팁 */
     val tipsOpened: Set<String> = emptySet(),
     /** 팁이 마지막으로 보이기 시작한 날(`yyyy-MM-dd`)과 그 팁. 하루에 팁 하나 */
     val lastTipDay: String? = null,

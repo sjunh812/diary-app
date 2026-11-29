@@ -31,7 +31,7 @@ import org.sjhstudio.diary.core.model.orElseOnFailure
 import org.sjhstudio.diary.core.model.quietly
 
 /**
- * 스토어 새 버전과 받기(스펙 009)
+ * 스토어 새 버전과 받기
  * Android는 Play 앱 안 업데이트, iOS는 App Store 공개 조회와 앱 위 상품 화면
  */
 interface StoreUpdates {

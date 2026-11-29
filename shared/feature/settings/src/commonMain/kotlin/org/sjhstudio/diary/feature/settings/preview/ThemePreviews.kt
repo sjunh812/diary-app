@@ -9,7 +9,7 @@ import org.sjhstudio.diary.core.model.ThemeMode
 import org.sjhstudio.diary.core.ui.rememberThemeBrand
 import org.sjhstudio.diary.feature.settings.ThemeSettingsScreen
 
-// 테마(스펙 010, Figma "프로토타입 · 테마 색") 프리뷰. 한국어 먼저, 라이트·다크와 상태마다
+// 테마(Figma "프로토타입 · 테마 색") 프리뷰. 한국어 먼저, 라이트·다크와 상태마다
 
 @Composable
 private fun Theme(

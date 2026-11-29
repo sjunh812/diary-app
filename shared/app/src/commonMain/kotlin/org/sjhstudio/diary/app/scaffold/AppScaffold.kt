@@ -660,7 +660,7 @@ private fun Content(
                         target = target,
                         onSaved = { id ->
                             pop()
-                            // 수정은 보던 상세로 돌아가고, 새 일기는 그 일기의 상세로 감(FR-012)
+                            // 수정은 보던 상세로 돌아가고, 새 일기는 그 일기의 상세로 감
                             if ((nav.top as? EntryDetailKey)?.entryId != id) nav.openEntry(id)
                             notify(Message.Saved)
                             shell.onSaved(id)

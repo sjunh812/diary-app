@@ -79,7 +79,7 @@ fun DiaryNavigationBar(items: List<DiaryNavItem>, selected: Int, onSelect: (Int)
 /**
  * 레일(600dp 이상, `docs/design.md` 레일, M3 narrow rail 80)
  * 칸 80×64, 오른쪽 경계선 `line`
- * 맨 위 쓰기 버튼 자리는 스펙 002가 [header]로 채움
+ * 맨 위 쓰기 버튼 자리는 [header]로 채움
  * 버튼 아래 여백은 부르는 쪽이 정함
  * 낮은 가로 화면에서 칸이 넘치면 스크롤
  */

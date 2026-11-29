@@ -43,7 +43,7 @@ import org.sjhstudio.diary.core.platform.PlaceLookup
 import org.sjhstudio.diary.core.testing.FakeDraftRepository
 import org.sjhstudio.diary.core.testing.TestClock
 
-// 쓰기 화면 모델(스펙 002 T034, T032 일부). 쓴 글을 잃지 않는지를 먼저 봄
+// 쓰기 화면 모델(일부). 쓴 글을 잃지 않는지를 먼저 봄
 @OptIn(ExperimentalCoroutinesApi::class)
 class WriteViewModelTest {
     private val dispatcher = StandardTestDispatcher()
@@ -493,7 +493,7 @@ class WriteViewModelTest {
         assertEquals("<p>쓰던 글</p>", repository.latestNew()?.bodyHtml)
     }
 
-    /** [새로 쓰기]를 골라도 쓰던 글은 버리기 전까지 남음(FR-010) */
+    /** [새로 쓰기]를 골라도 쓰던 글은 버리기 전까지 남음 */
     @Test
     fun starting_fresh_keeps_the_old_draft() = runTest(dispatcher) {
         val repository = FakeDraftRepository(listOf(draft()))

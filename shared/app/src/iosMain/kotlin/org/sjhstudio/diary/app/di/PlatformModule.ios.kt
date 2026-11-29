@@ -65,7 +65,7 @@ internal actual val platformModule: Module =
         single<AdSwitch> { IosAds.switch }
         // 리뷰 창은 Swift 다리로(StoreReviewBridge.swift). 다리 없이 켠 시험 앱은 요청하지 않음
         single<StoreReview> { IosReview.bridge?.let(::IosStoreReview) ?: StoreReview { false } }
-        // 새 버전은 App Store 공개 조회, 띄우기는 Swift 다리(AppUpdateBridge.swift, 스펙 009)
+        // 새 버전은 App Store 공개 조회, 띄우기는 Swift 다리(AppUpdateBridge.swift)
         single<RemoteValues> { IosUpdate.remote }
         single<StoreUpdates> { IosStoreUpdates(IosUpdate.bridge, get<BackupAppInfo>().versionName) }
         // 재설치 뒤 구매를 바로 가져오게 앱 시작 때 만듦
@@ -73,7 +73,7 @@ internal actual val platformModule: Module =
         single<StartupWork> { StartupWork { get<IosBilling>() } }
         single<PlanRepository> { get<IosBilling>().plans }
         single<PurchaseRepository> { get<IosBilling>().purchases }
-        // 날마다 되풀이하는 달력 알림 하나(스펙 001 T070, research R15)
+        // 날마다 되풀이하는 달력 알림 하나
         single<TelemetrySink> { IosTelemetry.sink }
         single<ReminderScheduler> { IosReminderScheduler() }
         single<NotificationPermission> { IosNotificationPermission() }
@@ -87,7 +87,7 @@ internal actual val platformModule: Module =
         single<BackupScheduler> { NoBackupScheduler }
         single<BackupNotifier> { IosBackupNotifier() }
         single<FreeSpace> { IosFreeSpace() }
-        // iOS에는 레거시 사진 경로가 없어 예전 백업의 사진은 찾을 수 없는 사진으로 남음(FR-030)
+        // iOS에는 레거시 사진 경로가 없어 예전 백업의 사진은 찾을 수 없는 사진으로 남음
         single { LegacyPhotoCopier { _, _, _ -> null } }
         single {
             val info = NSBundle.mainBundle.infoDictionary

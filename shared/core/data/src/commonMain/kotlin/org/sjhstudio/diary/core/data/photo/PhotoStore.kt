@@ -22,7 +22,7 @@ import org.sjhstudio.diary.core.platform.sha256Hex
 data class StoredPhoto(val fileName: String, val sha256: String, val width: Int?, val height: Int?, val byteSize: Long?)
 
 /**
- * 고른 사진을 앱 저장소에 넣음(research R5, FR-007)
+ * 고른 사진을 앱 저장소에 넣음
  * 긴 변 2,560px이 넘을 때만 줄이고 방향을 바로잡아 JPEG 85로 쓴 뒤 내용 해시 이름으로 둠
  * 쓰는 동안의 파일도 사진 폴더에 둠
  * 캐시 폴더는 시스템이 지울 수 있음(헌법 I)

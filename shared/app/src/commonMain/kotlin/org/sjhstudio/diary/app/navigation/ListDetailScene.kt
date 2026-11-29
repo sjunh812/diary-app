@@ -81,8 +81,8 @@ internal fun paneSplit(panes: List<Map<String, Any>>): PaneSplit? {
 }
 
 /**
- * 840dp부터 목록과 상세를 나란히 놓음(스펙 001 research R25, contracts/navigation.md)
- * 스택은 폭과 상관없이 [목록, 상세]라 폭이 좁아지면 상세가 한 칸으로 쌓인 상태가 됨(FR-037)
+ * 840dp부터 목록과 상세를 나란히 놓음(contracts/navigation.md)
+ * 스택은 폭과 상관없이 [목록, 상세]라 폭이 좁아지면 상세가 한 칸으로 쌓인 상태가 됨
  */
 class ListDetailSceneStrategy(private val wide: Boolean, private val placeholder: @Composable (listId: String?) -> Unit) :
     SceneStrategy<NavKey> {

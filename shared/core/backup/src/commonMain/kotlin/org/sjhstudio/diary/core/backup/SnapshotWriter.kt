@@ -29,7 +29,7 @@ data class Snapshot(
 
 /**
  * 일기 DB를 한 시점 그대로 한 파일로 뜸(contracts/backup-format.md "스냅샷")
- * 쓰는 중이어도 `VACUUM INTO`는 한 시점만 담고, 다음 백업이 그 뒤의 일기를 담음(FR-012)
+ * 쓰는 중이어도 `VACUUM INTO`는 한 시점만 담고, 다음 백업이 그 뒤의 일기를 담음
  */
 class SnapshotWriter(private val db: DiaryDatabase, private val fileSystem: FileSystem) {
     /**

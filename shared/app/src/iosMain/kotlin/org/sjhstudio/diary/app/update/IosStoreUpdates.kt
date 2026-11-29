@@ -26,7 +26,7 @@ interface IosUpdateBridge {
 }
 
 /**
- * iOS 새 버전(스펙 009)
+ * iOS 새 버전
  * 공식 API가 없어 App Store 공개 조회로 알고, 받기와 설치는 App Store가 해 진행을 모름
  * 조회에는 앱 번호와 기기 지역만 보냄(헌법 II)
  */

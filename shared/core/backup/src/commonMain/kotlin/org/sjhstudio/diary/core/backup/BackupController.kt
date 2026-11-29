@@ -67,7 +67,7 @@ fun backupToOffer(backups: List<BackupEntry>?, migrated: Boolean): BackupEntry? 
 
 /**
  * 연결한 드라이브에서 권할 백업
- * 목록을 못 읽으면 던짐. 없음으로 넘기면 다른 기기 백업을 묻기 전에 올라감(스펙 003 US2 시나리오 7)
+ * 목록을 못 읽으면 던짐. 없음으로 넘기면 다른 기기 백업을 묻기 전에 올라감
  * 권하지 않으면 확인하려고 받은 사본을 지움
  */
 suspend fun findBackupToOffer(restore: RestoreRepository, migrated: Boolean): BackupEntry? {
@@ -318,7 +318,7 @@ class BackupController(
 
     /**
      * 연결한 계정의 드라이브에서 백업을 찾고, 없으면 첫 백업
-     * 다른 기기의 백업이 있으면 사용자가 고르기 전에 올리지 않음(US2 시나리오 7)
+     * 다른 기기의 백업이 있으면 사용자가 고르기 전에 올리지 않음
      * 찾는 도중 앱이 꺼져도 다음에 열 때 다시 찾고 나서 올림
      */
     private suspend fun settle() {

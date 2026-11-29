@@ -77,7 +77,7 @@ import org.sjhstudio.diary.feature.settings.resources.plus_badge
 import org.sjhstudio.diary.feature.settings.resources.settings_list_style
 
 /**
- * 목록 보기(FR-018, 스펙 008)
+ * 목록 보기
  * 맨 위 견본은 홈과 같은 일기 줄·카드·격자 칸으로 고른 대로 그림
  * 고르면 바로 바뀌고 기억함. 서식 보기는 Plus만 켤 수 있고, 아니면 Plus 안내 시트
  * [canFormat]이 null이면 요금제를 아직 모름. 산 사람에게 꺼짐이나 Plus 안내를 보이지 않게 저장한 값을 누를 수 없게 보임

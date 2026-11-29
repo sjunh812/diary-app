@@ -14,7 +14,7 @@ import org.sjhstudio.diary.feature.backup.resources.Res
 import org.sjhstudio.diary.feature.backup.resources.restore_retry
 import org.sjhstudio.diary.feature.backup.resources.restore_update_in_store
 
-// 새 버전이 필요한 복원은 다시 시도 대신 스토어로 보냄(스펙 009 US3)
+// 새 버전이 필요한 복원은 다시 시도 대신 스토어로 보냄
 @OptIn(ExperimentalTestApi::class)
 class RestoreNeedsUpdateUiTest {
     @Test

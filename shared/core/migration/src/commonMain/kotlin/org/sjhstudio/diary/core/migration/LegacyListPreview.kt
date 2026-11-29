@@ -7,7 +7,7 @@ import org.sjhstudio.diary.core.datastore.SettingsStore
 import org.sjhstudio.diary.core.model.PreviewLength
 
 /**
- * 옛 앱(1.7.4)의 "일기 3줄 보기"를 끈 사람은 목록 전체 보기로 이음(스펙 008 US3)
+ * 옛 앱(1.7.4)의 "일기 3줄 보기"를 끈 사람은 목록 전체 보기로 이음
  * 이미 이전을 마친 기기도 한 번 판단함. 옛 파일은 읽기만 함
  * 이 기기에서 길이를 직접 고른 뒤에는 판단하지 않음
  */

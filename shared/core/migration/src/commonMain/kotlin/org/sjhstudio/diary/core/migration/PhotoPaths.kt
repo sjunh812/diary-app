@@ -3,7 +3,7 @@ package org.sjhstudio.diary.core.migration
 /** 레거시 `picture` 열과 사진 파일 이름 규칙(contracts/legacy-mapping.md "사진") */
 object PhotoPaths {
     /**
-     * `","`로 나누고 빈 조각과 공백뿐인 조각은 버림(옛 앱은 끝에도 `,`를 붙임)
+     * `","`로 나누고 빈 조각과 공백뿐인 조각은 버림(옛 앱은 끝에도 `, `를 붙임)
      * 남은 조각의 순서가 `sort_order`
      * 조각은 원문 그대로
      */

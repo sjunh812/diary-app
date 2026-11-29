@@ -20,7 +20,7 @@ import org.sjhstudio.diary.core.model.Pin
 import org.sjhstudio.diary.core.testing.FakePinKeyStore
 import org.sjhstudio.diary.core.testing.InMemoryDataStore
 
-// 옛 잠금 잇기(스펙 001 T054, contracts/legacy-mapping.md "설정")
+// 옛 잠금 잇기(contracts/legacy-mapping.md "설정")
 class LegacyLockBootstrapTest {
     private val dataStore = InMemoryDataStore<Preferences>(emptyPreferences())
     private val store = LockStore(dataStore)

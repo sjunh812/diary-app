@@ -66,7 +66,7 @@ fun DiaryEntryRow(
  * @param day 날짜 숫자. 같은 날 두 번째 줄부터 null.
  * @param meta 기분 얼굴, 시각, 날씨, 장소 같은 덧붙임. 사이 6으로 한 줄에 놓임
  * @param dividerAbove 위 구분선 여부. 달 머리 바로 뒤와 첫 줄은 false.
- * @param maxLines 미리보기 최대 줄 수. 기본 3, 목록 전체 보기면 상한(스펙 008)
+ * @param maxLines 미리보기 최대 줄 수. 기본 3, 목록 전체 보기면 상한
  * @param onPreviewClip 미리보기가 줄 수를 넘어 잘렸는지
  * @param verticalPadding 줄 위아래 여백. 견본 상자처럼 바깥에 안쪽 여백이 있으면 뺌
  */

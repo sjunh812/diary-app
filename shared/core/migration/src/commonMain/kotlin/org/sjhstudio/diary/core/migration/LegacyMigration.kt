@@ -33,7 +33,7 @@ interface LegacyMigration {
 
     /**
      * 일부만 옮겨진 기기에서 앱 업데이트 뒤 한 번 못 읽은 일기를 다시 읽음
-     * 더한 일기 수, 때가 아니면 null(FR-011)
+     * 더한 일기 수, 때가 아니면 null
      */
     suspend fun retryPartial(db: DiaryDatabase): Int?
 
@@ -53,7 +53,7 @@ interface LegacyMigration {
 
     /**
      * 찾을 수 없는 사진을 하루 한 번 원래 자리에서 다시 찾음
-     * 찾은 장 수, 때가 아니면 null(FR-011)
+     * 찾은 장 수, 때가 아니면 null
      */
     suspend fun recheckMissingPhotos(db: DiaryDatabase): Int?
 
@@ -61,7 +61,7 @@ interface LegacyMigration {
     suspend fun supportSummary(): SupportSummary
 
     /**
-     * 하루 지난 복구 문의 묶음을 지움(FR-010a)
+     * 하루 지난 복구 문의 묶음을 지움
      * 지웠으면 true.
      */
     suspend fun cleanUpSupportFiles(): Boolean = false

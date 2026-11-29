@@ -13,7 +13,7 @@ import org.junit.runner.RunWith
 import org.sjhstudio.diary.core.platform.devicePinKeyStore
 
 /**
- * 잠금 확인값을 만드는 Android Keystore 키(스펙 001 T056, research R11)
+ * 잠금 확인값을 만드는 Android Keystore 키
  * 시험용 별칭을 쓰고 끝나면 지움
  * 앱의 진짜 키(`diary.pin.v1`)는 건드리지 않음
  */

@@ -7,7 +7,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.sjhstudio.diary.buildlogic.library
 import org.sjhstudio.diary.buildlogic.libs
 
-// shared/core/database용(research R4)
+// shared/core/database용
 // 스키마 JSON을 저장소에 남겨 버전을 올릴 때 바뀐 열을 비교하고 이전 시험에 씀
 class RoomConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {

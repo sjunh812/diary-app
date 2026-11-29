@@ -61,7 +61,7 @@ import org.sjhstudio.diary.feature.home.resources.detail_photo_page
 
 /**
  * 사진 크게 보기(Figma "S3-a · 사진 크게"). 바탕은 사진을 위해 테마와 상관없이 검정
- * 좌우로 넘기고, 두 손가락이나 두 번 눌러 키움(FR-020)
+ * 좌우로 넘기고, 두 손가락이나 두 번 눌러 키움
  */
 @Composable
 fun PhotoViewerRoute(entryId: String, index: Int, onClose: () -> Unit, modifier: Modifier = Modifier) {

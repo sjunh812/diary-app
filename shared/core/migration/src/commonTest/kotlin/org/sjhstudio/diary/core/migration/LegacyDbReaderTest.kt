@@ -8,7 +8,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import okio.Path
 
-// 옛 DB 사본 읽기(스펙 001 T031, T040, docs/migration.md "시험")
+// 옛 DB 사본 읽기(docs/migration.md "시험")
 class LegacyDbReaderTest {
     private fun readAll(path: Path): Pair<List<LegacyNote>, LegacyReadSummary> {
         val rows = mutableListOf<LegacyNote>()

@@ -55,7 +55,7 @@ data class ReleaseNote(val texts: Map<String, String>) {
     }
 }
 
-/** 화면이 보는 새 버전 상태(스펙 009) */
+/** 화면이 보는 새 버전 상태 */
 sealed interface UpdateNotice {
     data object None : UpdateNotice
 

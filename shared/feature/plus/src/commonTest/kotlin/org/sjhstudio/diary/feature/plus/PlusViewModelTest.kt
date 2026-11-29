@@ -317,7 +317,7 @@ class PlusViewModelTest {
         assertEquals(false, viewModel.state.value.buyFailed)
     }
 
-    /** 스토어가 구매나 복원을 알리면 화면은 요금제만 보고 바뀜(FR-001) */
+    /** 스토어가 구매나 복원을 알리면 화면은 요금제만 보고 바뀜 */
     @Test
     fun a_purchase_reaches_the_screen_through_the_plan() = runTest(dispatcher) {
         val viewModel = PlusViewModel(plans, FlippingStore(plans))

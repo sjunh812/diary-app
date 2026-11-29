@@ -34,7 +34,7 @@ import org.sjhstudio.diary.core.ui.launchWrite
 import org.sjhstudio.diary.core.ui.stateInSafely
 
 /**
- * 홈 목록(FR-015~FR-018, FR-021)
+ * 홈 목록
  * 60편씩 읽어 1만 편이어도 첫 화면이 빠름
  */
 class HomeViewModel(
@@ -59,13 +59,13 @@ class HomeViewModel(
     val favoritesOnly: StateFlow<Boolean> = favorites.asStateFlow()
 
     /**
-     * 미리보기 방식(스펙 008). 서식은 확정된 요금제가 Plus일 때만
+     * 미리보기 방식. 서식은 확정된 요금제가 Plus일 때만
      * 바뀌면 저장소가 같은 목록을 보던 자리 근처에서 다시 읽음
      */
     private val modes: Flow<PreviewMode> =
         combine(settings.settings.map { it.list }, plans.confirmed) { list, plan -> PreviewMode.of(list, plan) }.distinctUntilChanged()
 
-    /** 목록 위 팁을 고르고, 팁의 [켜기]·[3줄로 보기]가 바꿈(스펙 008) */
+    /** 목록 위 팁을 고르고, 팁의 [켜기]·[3줄로 보기]가 바꿈 */
     val previewLength: StateFlow<PreviewLength?> =
         settings.settings
             .map { it.list.previewLength }

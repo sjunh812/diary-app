@@ -19,7 +19,7 @@ import org.sjhstudio.diary.core.datastore.WelcomeStore
 import org.sjhstudio.diary.core.model.ContextTip
 import org.sjhstudio.diary.core.testing.InMemoryDataStore
 
-// 맥락 팁은 한 번에 하나, 하루에 하나(스펙 008 FR-010, FR-011)
+// 맥락 팁은 한 번에 하나, 하루에 하나
 class ContextTipsRuleTest {
     private val store = WelcomeStore(InMemoryDataStore(emptyPreferences()))
     private var today = LocalDate(2026, 11, 17)

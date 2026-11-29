@@ -1,7 +1,7 @@
 package org.sjhstudio.diary.core.platform
 
 /**
- * 잠금 비밀번호 확인값을 만드는 기기 키(contracts/lock.md, research R11)
+ * 잠금 비밀번호 확인값을 만드는 기기 키(contracts/lock.md)
  * 키는 기기 밖으로 나가지 않아 확인값 파일을 가져가도 4자리를 하나씩 대어 볼 수 없음
  */
 interface PinKeyStore {

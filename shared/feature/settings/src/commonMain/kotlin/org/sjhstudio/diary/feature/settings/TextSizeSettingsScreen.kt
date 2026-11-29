@@ -45,7 +45,7 @@ import org.sjhstudio.diary.feature.settings.resources.text_size_sample_body
 import org.sjhstudio.diary.feature.settings.resources.text_size_sample_glyph
 
 /**
- * 본문 글자 크기(Figma "본문 글자 크기 (G2)", research R17)
+ * 본문 글자 크기(Figma "본문 글자 크기 (G2)")
  * 위 견본 글이 고른 크기로 바로 바뀌고 고른 본문 글꼴로 그림
  * 일기 본문에만 걸리고 앱 틀 글자는 기기 글자 크기를 따름
  */

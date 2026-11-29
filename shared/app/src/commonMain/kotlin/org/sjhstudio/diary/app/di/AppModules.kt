@@ -166,16 +166,15 @@ private fun coreModule(isDebug: Boolean) = module {
     single { SettingsStore(get<DataStoreFactory>().settings()) }
     single { LockStore(get<DataStoreFactory>().lock()) }
     single<SettingsRepository> { DefaultSettingsRepository(get()) }
-    // 잠금 확인값은 기기 키로 만듦(research R11)
+    // 잠금 확인값은 기기 키로 만듦
     single<LockRepository> { DefaultLockRepository(get(), devicePinKeyStore()) }
     single { LockController(get(), get(APP_SCOPE)) }
-    // 매일 알림(FR-022)
+    // 매일 알림
     // 앱을 열 때와 알림 수신기가 다시 예약
     single { ReminderRepository(get(), get()) }
     single { NotificationAllowance(get()) }
     single { ChosenFontDownload(get(), get(), get(APP_SCOPE)) }
     single { AppLaunch() }
-    // Firebase 설정 파일이 생기면 플랫폼 구현으로 바꿈(스펙 001 T028)
     // 앱을 열 때 만들어 화면 모델 안전망이 받은 예외를 처음부터 보고함
     single(createdAtStart = true) { Telemetry(get(), strict = isDebug).also { telemetry -> SafetyNet.report = telemetry::caught } }
     single {
@@ -204,7 +203,7 @@ private fun coreModule(isDebug: Boolean) = module {
                 // 글꼴 설정 화면이 받아 둔 글꼴을 처음부터 맞게 그리게 파일 확인을 미리 해 둠
                 getOrNull<FontInstaller>()?.let { installer -> DiaryFont.entries.forEach { installer.installedPath(it.id) } }
                 get<AdRepository>().warmUp()
-                // 의견 카드·리뷰 창 기준일(스펙 007)
+                // 의견 카드·리뷰 창 기준일
                 get<PromptRepository>().start()
             }
         )
@@ -217,7 +216,7 @@ private fun coreModule(isDebug: Boolean) = module {
     single<ContextTips> { get<WelcomeRepository>() }
     single { AdStore(get<DataStoreFactory>().ads()) }
     single { AdRepository(get(), get(), get(), get()) }
-    // 의견 카드·리뷰 창(스펙 007)과 새 버전 안내(스펙 009)가 같은 파일을 씀. 한 파일에 DataStore는 하나
+    // 의견 카드·리뷰 창과 새 버전 안내가 같은 파일을 씀. 한 파일에 DataStore는 하나
     single { PromptStore(get<DataStoreFactory>().prompt()) }
     // 일기 DB는 편 수를 셀 때 처음 엶
     single {
@@ -239,7 +238,7 @@ private val diaryDataModule =
         // 처음 쓸 때 열기
         // 시작 단계에서는 열지 않음
         single { get<DatabaseFactory>().create() }
-        // 썸네일(research R9)
+        // 썸네일
         // 사진 칸과 기록 이전이 같이 씀
         single {
             val files = get<AppFiles>()
@@ -250,7 +249,7 @@ private val diaryDataModule =
                 ThumbnailEncoder(ImageDecoder::writeThumbnail)
             )
         }
-        // 일기 저장소(스펙 002)
+        // 일기 저장소
         // 일기 DB는 이전 관문을 지난 뒤 화면이 처음 쓸 때 열림
         single {
             val files = get<AppFiles>()
@@ -277,12 +276,12 @@ private val diaryDataModule =
         single { DiaryCleanup(get(), get(), keepPhotos = { get<LegacyMigration>().keepsPhotoCopies() }) }
         single<EntryRepository> { DefaultEntryRepository(get(), get<AppFiles>().mediaDirectory.toPath()) }
         single { WriteMediaPath { name -> (get<AppFiles>().mediaDirectory.toPath() / name).toString() } }
-        // 이전이 끝난 기기의 후속 작업(FR-011)
+        // 이전이 끝난 기기의 후속 작업
         // 일기 DB는 이전이 끝난 뒤에만 꺼냄
         single { MigrationFollowUp(get()) { get<DiaryDatabase>() } }
     }
 
-/** 백업·복원(스펙 003). 드라이브와 일기 DB는 처음 쓸 때 열림 */
+/** 백업·복원. 드라이브와 일기 DB는 처음 쓸 때 열림 */
 private val backupModule =
     module {
         // 백업에 담는 설정과 복원할 때 적용할 설정(contracts/merge-rules.md "설정")
@@ -293,7 +292,7 @@ private val backupModule =
                 reschedule = { get<ReminderRepository>().reschedule() }
             )
         }
-        // 백업(스펙 003)
+        // 백업
         // 드라이브와 일기 DB는 처음 쓸 때 열기
         single { BackupStore(get<DataStoreFactory>().backup()) }
         // 드라이브를 쓰는 곳은 모두 연결 계정 토큰만 받음

@@ -19,7 +19,6 @@ import org.sjhstudio.diary.core.model.StoreProduct
 /**
  * 지금 요금제
  * 화면과 기능은 이것만 봄
- * 결제(스펙 006)가 붙으면 구현만 바뀜
  */
 interface PlanRepository {
     val plan: StateFlow<Plan>
@@ -131,7 +130,7 @@ class FreePlanRepository : PlanRepository {
 
 /**
  * 구매
- * 화면은 이것만 보고 결제 라이브러리를 직접 보지 않음(FR-001)
+ * 화면은 이것만 보고 결제 라이브러리를 직접 보지 않음
  */
 interface PurchaseRepository {
     /** 스토어 구독 관리 주소 */

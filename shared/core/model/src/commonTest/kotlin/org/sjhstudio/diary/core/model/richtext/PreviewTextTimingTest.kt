@@ -8,7 +8,7 @@ import org.sjhstudio.diary.core.model.PreviewLength
 import org.sjhstudio.diary.core.model.parseRichText
 
 /**
- * 쪽 하나(60편)를 서식 보기로 만드는 시간(스펙 008 research R4)
+ * 쪽 하나(60편)를 서식 보기로 만드는 시간
  * 이 일은 IO 스레드에서 하지만, 쪽을 늦게 주면 스크롤 끝에서 빈 줄이 보임
  * 기기 차이가 커서 넉넉한 상한만 두고 값은 출력해 둠
  */

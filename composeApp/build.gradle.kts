@@ -100,7 +100,7 @@ android {
         }
     }
 
-    // 고를 때 받는 일기 글꼴 다섯 종(research R17)
+    // 고를 때 받는 일기 글꼴 다섯 종
     // 받은 뒤 SplitCompat으로 자산을 읽음
     dynamicFeatures +=
         setOf(
@@ -158,7 +158,7 @@ android {
 }
 
 baselineProfile {
-    // 프로필은 :composeApp:generateBaselineProfile로 손수 만들어 저장소에 둠(research R10)
+    // 프로필은 :composeApp:generateBaselineProfile로 손수 만들어 저장소에 둠
     // 릴리스를 빌드할 때마다 만들면 CI와 로컬 빌드가 기기를 요구함
     automaticGenerationDuringBuild = false
     mergeIntoMain = true
@@ -180,7 +180,7 @@ dependencies {
     // 잠금 화면의 생체 인증 창은 FragmentActivity 위에 뜸
     implementation(libs.androidx.fragment)
     implementation(libs.androidx.core.ktx)
-    // 시작 화면(Android 12 미만도 같은 모양, research R14)
+    // 시작 화면(Android 12 미만도 같은 모양)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.profileinstaller)
     // 받은 글꼴 모듈의 자산을 앱이 바로 읽게 함(SplitCompat)
@@ -208,10 +208,10 @@ dependencies {
     // 개발자 모드 "일기 1만 편 넣기"가 일기 DB에 바로 넣음
     debugImplementation(projects.shared.core.database)
 
-    // 1.7.4에서 올린 기기를 기기 안에서 확인하는 계측 시험(스펙 001 T050, scripts/legacy/upgrade-test.sh)
+    // 1.7.4에서 올린 기기를 기기 안에서 확인하는 계측 시험(scripts/legacy/upgrade-test.sh)
     androidTestImplementation(projects.shared.core.database)
     androidTestImplementation(projects.shared.core.model)
-    // 잠금 키(Android Keystore) 시험은 기기에서만 돌아감(스펙 001 T056)
+    // 잠금 키(Android Keystore) 시험은 기기에서만 돌아감
     androidTestImplementation(projects.shared.core.platform)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)

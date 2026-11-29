@@ -1,7 +1,7 @@
 package org.sjhstudio.diary.core.migration
 
 /**
- * 옛 앱 설정 파일(`shared_prefs/pref.xml`, `pref2.xml`)을 XML 글로 직접 읽음(research R5)
+ * 옛 앱 설정 파일(`shared_prefs/pref.xml`, `pref2.xml`)을 XML 글로 직접 읽음
  * `getSharedPreferences`로 열면 나중에 같은 이름으로 쓸 때 원본이 다시 쓰일 수 있어 안 씀
  */
 object LegacyPrefs {

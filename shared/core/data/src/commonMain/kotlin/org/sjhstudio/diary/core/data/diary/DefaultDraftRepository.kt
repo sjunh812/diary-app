@@ -29,7 +29,7 @@ import org.sjhstudio.diary.core.model.richtext.RichTextSanitizer
 import org.sjhstudio.diary.core.model.richtext.toPlainText
 
 /**
- * 저장 조건(FR-002): 글, 사진, 기분 가운데 하나는 있어야 함
+ * 저장 조건: 글, 사진, 기분 가운데 하나는 있어야 함
  * [hasText]는 본문을 아직 HTML로 꺼내지 않았을 때 넘김
  */
 fun Draft.canSave(hasText: Boolean = toPlainText(bodyHtml).isNotBlank()): Boolean = hasText || photos.isNotEmpty() || mood != null
@@ -195,7 +195,7 @@ class DefaultDraftRepository(
                 legacyCreateDate = old?.legacyCreateDate,
                 legacyLocation = old?.legacyLocation
             )
-        // 보이는 값이 바뀔 때만 고친 시각을 올림(스펙 003 합치기가 씀)
+        // 보이는 값이 바뀔 때만 고친 시각을 올림(합치기가 씀)
         // 사진의 더하기, 빼기, 순서도 보이는 값
         return if (old == null || (entry == old && !photosChanged)) entry else entry.copy(updatedAt = now)
     }

@@ -2,7 +2,7 @@ import BackgroundTasks
 import Shared
 import UIKit
 
-/// 하루 한 번 자동 백업(research R15)
+/// 하루 한 번 자동 백업
 /// 실행이 보장되지 않아 앱이 뒤로 갈 때도 확인
 /// 언제 돌지는 시스템이, 돌 때가 됐는지는 공통 코드가 정함
 enum DailyBackupTask {

@@ -103,7 +103,7 @@ interface MigrationEvents {
 }
 
 /**
- * 1.7.x 기록을 새 DB로 옮김(contracts/migration-flow.md, research R5~R8)
+ * 1.7.x 기록을 새 DB로 옮김(contracts/migration-flow.md)
  *
  * 원본은 고치거나 지우지 않음
  * 사본을 만들고, 사본을 읽어 임시 DB에 쓰고, 줄마다 지문으로 검증한 뒤에야
@@ -131,11 +131,11 @@ class MigrationRunner(
     private val events: MigrationEvents = object : MigrationEvents {},
     /**
      * 지금 앱의 versionCode.
-     * 처음 옮긴 버전을 적어 두고, 일부만 옮겨진 기기는 이보다 높은 버전에서만 다시 읽음(FR-011)
+     * 처음 옮긴 버전을 적어 두고, 일부만 옮겨진 기기는 이보다 높은 버전에서만 다시 읽음
      */
     private val versionCode: Int = 0,
     /**
-     * 옮긴 사진의 썸네일 생성(research R9, FR-037)
+     * 옮긴 사진의 썸네일 생성
      * 실패해도 이전은 계속하고 수만 계산
      * 앱은 `ThumbnailRepository.ensure`를 넘김
      */
@@ -428,7 +428,7 @@ class MigrationRunner(
     }
 
     /**
-     * 사본을 다시 읽어 줄마다 원본 지문과 새 DB 지문을 견줌(research R6)
+     * 사본을 다시 읽어 줄마다 원본 지문과 새 DB 지문을 견줌
      * 지문이 다른 일기는 새 DB에서 뺌
      * 사본은 그대로라 앱이 업데이트되면 다시 읽음
      * 사진 파일이 없거나 해시가 이름과 다르면 일기는 두고 그 사진만 찾을 수 없는 사진으로 바꿈
@@ -541,7 +541,7 @@ class MigrationRunner(
     }
 
     /**
-     * `Partial`인 기기에서 앱 업데이트 뒤 처음 한 번만 못 읽은 일기를 다시 읽음(FR-011)
+     * `Partial`인 기기에서 앱 업데이트 뒤 처음 한 번만 못 읽은 일기를 다시 읽음
      * 새 DB를 버리지 않고, 아직 `entry`에 없는 레거시 줄만 더함
      * 그 사이 쓴 일기는 그대로
      * 더한 줄 수를 돌려줌
@@ -722,7 +722,7 @@ class MigrationRunner(
         store.writeState(MigrationState(step = step, attempt = attempt, startedAt = startedAt, updatedAt = clock.now()))
         _progress.value = _progress.value.copy(step = step)
         // 상태를 적은 뒤에 알림
-        // 개발 빌드의 강제 종료 훅이 여기서 끊어 다시 시작을 시험함(quickstart §3)
+        // 개발 빌드의 강제 종료 훅이 여기서 끊어 다시 시작을 시험함
         events.stepStarted(step)
     }
 
@@ -806,14 +806,14 @@ class MigrationRunner(
 
         /**
          * 썸네일을 나란히 만드는 수
-         * 큰 사진을 한꺼번에 풀어 메모리가 부족하지 않게 3으로 둠(R9)
+         * 큰 사진을 한꺼번에 풀어 메모리가 부족하지 않게 3으로 둠
          */
         const val THUMBNAIL_PARALLEL = 3
 
-        /** 사진 한 장의 썸네일 자리(research R8) */
+        /** 사진 한 장의 썸네일 자리 */
         const val THUMBNAIL_BYTES = 40L * 1024
 
-        /** 여유 50MB(research R8) */
+        /** 여유 50MB */
         const val MARGIN_BYTES = 50L * 1024 * 1024
     }
 }

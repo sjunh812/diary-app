@@ -9,7 +9,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import org.sjhstudio.diary.core.testing.TestClock
 
-// 예전 일기 보기: 사본을 읽기 전용으로 일기 날짜 최근 순 60편씩(FR-009)
+// 예전 일기 보기: 사본을 읽기 전용으로 일기 날짜 최근 순 60편씩
 class LegacyArchiveTest {
     private fun paths(dir: TempDir): MigrationPaths {
         val legacy = LegacyFiles(

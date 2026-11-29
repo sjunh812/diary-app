@@ -91,7 +91,7 @@ import org.sjhstudio.diary.feature.home.HomeMonths
 import org.sjhstudio.diary.feature.home.HomeViewModel
 import org.sjhstudio.diary.feature.settings.FontReplacedNoticeViewModel
 
-// 앱 틀(스펙 001 T084, contracts/app-shell.md, docs/design.md 넓은 화면)
+// 앱 틀(contracts/app-shell.md, docs/design.md 넓은 화면)
 // 폭 600dp 미만은 하단 탭, 이상은 레일. 글자 배율 2.0에서도 탭 칸끼리 겹치거나 글자가 칸 밖으로 나가지 않음
 private object NoFonts : FontInstaller {
     override fun installedPath(id: String): String? = null

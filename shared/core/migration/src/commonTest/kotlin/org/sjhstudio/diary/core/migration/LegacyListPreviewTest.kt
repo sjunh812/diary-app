@@ -17,7 +17,7 @@ import org.sjhstudio.diary.core.datastore.SettingsStore
 import org.sjhstudio.diary.core.model.PreviewLength
 import org.sjhstudio.diary.core.testing.InMemoryDataStore
 
-// 옛 "일기 3줄 보기" 잇기(스펙 008 US3)
+// 옛 "일기 3줄 보기" 잇기
 class LegacyListPreviewTest {
     private val backing = InMemoryDataStore<Preferences>(emptyPreferences())
     private val store = SettingsStore(backing)

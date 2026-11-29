@@ -11,7 +11,7 @@ import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
 import org.sjhstudio.diary.core.model.BackupConnection
 import org.sjhstudio.diary.core.model.BackupStatus
 
-/** 백업 설정의 구글 계정 줄(스펙 011) */
+/** 백업 설정의 구글 계정 줄 */
 @OptIn(ExperimentalTestApi::class)
 class BackupOptionsUiTest {
     private fun runScreen(connection: BackupConnection, onChange: () -> Unit) = runComposeUiTest {

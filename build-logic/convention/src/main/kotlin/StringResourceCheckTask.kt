@@ -14,7 +14,7 @@ import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.w3c.dom.Element
 
-// 화면 문구가 모든 언어에 다 있는지 검사(docs/design.md 여러 언어, research R18)
+// 화면 문구가 모든 언어에 다 있는지 검사(docs/design.md 여러 언어)
 // values(영어) 기준으로 values-<언어>의 이름·꼴·%1$s 자리가 같은지 비교
 // 개수 문구는 언어마다 쓰는 꼴(LOCALES)이 모두 있어야 함
 // Compose 리소스는 \' 와 \" 를 풀지 않아 역슬래시가 화면에 그대로 보여 막음

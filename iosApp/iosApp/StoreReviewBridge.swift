@@ -2,7 +2,7 @@ import Shared
 import StoreKit
 import UIKit
 
-/// App Store 리뷰 창(스펙 007). 띄울지와 결과는 App Store가 정함
+/// App Store 리뷰 창. 띄울지와 결과는 App Store가 정함
 /// 옛 SKStoreReviewController는 iOS 18에서 지원 중단이라 AppStore.requestReview를 씀
 final class StoreReviewBridge: IosStoreReviewBridge {
     /// 앞에 나와 있는 창을 찾아 요청했으면 참. 실제로 보일지는 iOS가 정함

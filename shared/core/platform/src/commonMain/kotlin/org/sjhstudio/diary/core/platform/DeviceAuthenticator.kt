@@ -1,7 +1,7 @@
 package org.sjhstudio.diary.core.platform
 
 /**
- * 생체 인증과 휴대폰 화면 잠금 확인(contracts/lock.md, research R12)
+ * 생체 인증과 휴대폰 화면 잠금 확인(contracts/lock.md)
  * 열 때는 생체 인증만, 비밀번호를 잊었을 때는 휴대폰 PIN·패턴·암호도 받음
  */
 interface DeviceAuthenticator {

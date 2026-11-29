@@ -14,7 +14,7 @@ private const val INTERSTITIAL = "interstitial_enabled"
 private const val FETCH_SECONDS = 12 * 60 * 60L
 
 /**
- * Remote Config 원격 값. 전면 광고 스위치와 새 버전 안내(스펙 009)
+ * Remote Config 원격 값. 전면 광고 스위치와 새 버전 안내
  * Firebase 설정 파일 없이 만든 빌드는 기본값(광고 켜짐, 업데이트 값 빈 문자열)
  * 받기에 실패하면 마지막 값
  */

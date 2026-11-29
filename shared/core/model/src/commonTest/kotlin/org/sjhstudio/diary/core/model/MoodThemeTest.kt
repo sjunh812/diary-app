@@ -3,7 +3,7 @@ package org.sjhstudio.diary.core.model
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// 기분 테마 설정(스펙 013 data-model "MoodLook")
+// 기분 테마 설정(data-model "MoodLook")
 class MoodThemeTest {
     @Test
     fun empty_look_is_the_basic_theme_and_default_clay() {

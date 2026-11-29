@@ -67,7 +67,7 @@ interface FirebaseReporting {
     /** 전면 광고 원격 스위치(Remote Config `interstitial_enabled`). 받지 못하면 마지막 값, 처음이면 켜짐 */
     fun interstitialEnabled(): Boolean
 
-    /** 새 버전 안내 원격 값(스펙 009). 받지 못했거나 없는 키는 빈 문자열 */
+    /** 새 버전 안내 원격 값. 받지 못했거나 없는 키는 빈 문자열 */
     fun remoteString(key: String): String
 }
 
@@ -83,7 +83,7 @@ internal object IosReview {
     var bridge: IosStoreReviewBridge? = null
 }
 
-/** 새 버전 안내(스펙 009). Swift App Store 화면 다리와 원격 값 */
+/** 새 버전 안내. Swift App Store 화면 다리와 원격 값 */
 internal object IosUpdate {
     var bridge: IosUpdateBridge? = null
 
@@ -110,7 +110,7 @@ private fun FirebaseReporting.asSink(): TelemetrySink {
     }
 }
 
-/** Swift의 GoogleSignIn 구현이 맞추는 모양. 공유 프레임워크에 그대로 나감(스펙 003 research R2) */
+/** Swift의 GoogleSignIn 구현이 맞추는 모양. 공유 프레임워크에 그대로 나감 */
 interface GoogleDrive {
     fun connect(hint: String?, done: (key: String?, email: String?, error: String?, errorDomain: String?, errorCode: Long) -> Unit)
 
@@ -136,7 +136,7 @@ internal object IosDrive {
 }
 
 /**
- * 앱이 비활성일 때 화면을 덮을지(iosApp `PrivacyCover`, FR-018)
+ * 앱이 비활성일 때 화면을 덮을지(iosApp `PrivacyCover`)
  * 잠금이 켜져 있고 지금 풀려 있을 때만. 잠긴 화면은 일기가 없어 덮지 않음(Face ID 창마다 깜빡임 방지)
  */
 fun isPrivacyCoverNeeded(): Boolean = KoinPlatform.getKoin().get<LockController>().let {
@@ -158,7 +158,7 @@ class BackupTaskHandle internal constructor(private val job: Job) {
 }
 
 /**
- * 백그라운드 작업용. 때가 됐으면 백업하고, 끝나거나 멈추면 [done]에 성공 여부를 알림(research R15)
+ * 백그라운드 작업용. 때가 됐으면 백업하고, 끝나거나 멈추면 [done]에 성공 여부를 알림
  * 사용자가 누른 백업·복원의 시간은 [BackgroundTime]이 받아 둠
  */
 fun runDailyBackup(done: (Boolean) -> Unit): BackupTaskHandle {

@@ -220,7 +220,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(
                     onBack = pop,
                     // 설문을 열지 못하면 메일
                     onFeedback = {
-                        // 홈 의견 카드도 다시 띄우지 않음(스펙 007 FR-005)
+                        // 홈 의견 카드도 다시 띄우지 않음
                         feedbackCard.surveyOpened()
                         val opened = openLink(FEATURE_SURVEY_URL) || openLink(feedback.url)
                         if (!opened) scope.launch { toast.show(feedback.noMail) }
@@ -330,7 +330,7 @@ private fun ClayLookSettingsPage(onBack: () -> Unit) {
 
 /**
  * 설정 > 기록 이전 결과
- * 문의하기는 복구 문의 시트를 먼저 띄움(FR-010a)
+ * 문의하기는 복구 문의 시트를 먼저 띄움
  */
 @Composable
 private fun MigrationReportPage(onBack: () -> Unit) {

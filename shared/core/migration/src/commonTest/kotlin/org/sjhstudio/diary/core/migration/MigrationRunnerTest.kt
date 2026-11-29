@@ -24,7 +24,7 @@ import org.sjhstudio.diary.core.model.MigrationFailureKind
 import org.sjhstudio.diary.core.model.MigrationOutcome
 import org.sjhstudio.diary.core.model.MigrationStep
 
-// docs/migration.md "시험"과 contracts/migration-flow.md 단계(스펙 001 T037)
+// docs/migration.md "시험"과 contracts/migration-flow.md 단계
 class MigrationRunnerTest {
     private val jpeg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 1, 2, 3)
     private val png = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 9, 9)
@@ -95,7 +95,7 @@ class MigrationRunnerTest {
                 // 옛 설정 파일에는 글꼴만 있었음
                 assertEquals(listOf(MigratedSetting.FONT), settingsMigrated)
             }
-            // 원본은 바이트 하나 바뀌지 않음(SC-002)
+            // 원본은 바이트 하나 바뀌지 않음
             assertEquals(before, originals.map(env::sha))
             assertEquals(MigrationStep.DONE, env.runner().state().step)
             assertFalse(dir.fs.exists(env.paths.newDatabase))
@@ -430,7 +430,7 @@ class MigrationRunnerTest {
 
     /**
      * 단계마다 상태를 적은 뒤 알림
-     * 개발 빌드의 강제 종료 훅이 이 알림에서 끊음(T049)
+     * 개발 빌드의 강제 종료 훅이 이 알림에서 끊음
      */
     @Test
     fun steps_are_announced_in_order() = runTest {
@@ -463,7 +463,7 @@ class MigrationRunnerTest {
 
     /**
      * 썸네일을 못 만들어도 이전은 끝나고 수만 계산
-     * 한 번에 3개를 넘게 만들지 않음(FR-037, R9)
+     * 한 번에 3개를 넘게 만들지 않음
      */
     @Test
     fun thumbnail_failures_are_counted_not_fatal() = runTest {

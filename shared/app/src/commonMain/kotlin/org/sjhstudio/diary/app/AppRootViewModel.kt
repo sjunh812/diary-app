@@ -33,13 +33,13 @@ class AppRootViewModel(
         // 홈 큰 제목이 첫 장면부터 맞는 달이게 홈보다 먼저 읽기 시작
         homeMonths.start()
         viewModelScope.launchSafely { cleanup.run() }
-        // 시스템이 자동 백업을 못 돌렸을 수 있어 앱을 열 때도 봄(FR-015). iOS에서는 이게 주된 길
+        // 시스템이 자동 백업을 못 돌렸을 수 있어 앱을 열 때도 봄. iOS에서는 이게 주된 길
         viewModelScope.launchSafely { backup.backUpIfDue() }
     }
 
     /**
      * 앱으로 돌아올 때마다. 시스템이 깨워 주지 않는 iOS에서 사진 받기를 이어 가는 길
-     * 새 버전도 이때 봄. 잠금·이전 관문 뒤라 상세·작성 화면을 막지 않음(스펙 009)
+     * 새 버전도 이때 봄. 잠금·이전 관문 뒤라 상세·작성 화면을 막지 않음
      */
     fun resumed() {
         viewModelScope.launchSafely { restore.resumePhotos() }

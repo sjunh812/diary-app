@@ -32,7 +32,7 @@ import org.sjhstudio.diary.feature.home.resources.update_card_title_required
 import org.sjhstudio.diary.feature.home.resources.update_card_update
 
 /**
- * 홈 목록 맨 위 새 버전 카드(스펙 009, Figma "새 버전 카드 (S1-c)")
+ * 홈 목록 맨 위 새 버전 카드(Figma "새 버전 카드 (S1-c)")
  * 백업·의견 카드와 같은 상자. 받는 중·받음(Android)은 같은 카드가 바뀜
  */
 @Composable

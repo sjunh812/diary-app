@@ -42,7 +42,7 @@ import org.sjhstudio.diary.core.ui.resources.ui_previous_year
 
 /**
  * 연·월 고르기(Figma "S1 · 연·월 고르기")
- * 홈은 일기가 있는 달만, 달력은 넘길 수 있는 달만 [enabled]로 열기(FR-017)
+ * 홈은 일기가 있는 달만, 달력은 넘길 수 있는 달만 [enabled]로 열기
  * 해 화살표는 [years](오름차순)에서 앞뒤로 가장 가까운 해로 건너뜀. 일기가 없는 해는 넘김
  */
 @Composable

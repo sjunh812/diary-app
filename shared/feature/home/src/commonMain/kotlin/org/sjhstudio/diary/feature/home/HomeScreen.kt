@@ -553,7 +553,7 @@ private const val RESELECT_JUMP = LIST_TOP_ITEMS
 internal class ClippedFlag(var value: Boolean = false)
 
 /**
- * 목록 위 팁 자리. 열린 첫 팁 하나만(스펙 008 FR-011)
+ * 목록 위 팁 자리. 열린 첫 팁 하나만
  * 옛 설정 이음 > 전체 보기 > 목록 보기 순서
  */
 @Composable

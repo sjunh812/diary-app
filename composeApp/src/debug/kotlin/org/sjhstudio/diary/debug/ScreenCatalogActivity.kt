@@ -304,7 +304,7 @@ class ScreenCatalogActivity : ComponentActivity() {
 
 /**
  * 옮긴 사진(`files/media`)으로 일기 줄 사진 칸을 그림
- * 사진 칸은 썸네일만 읽고, 없으면 처음 보일 때 만듦(FR-036·FR-037)
+ * 사진 칸은 썸네일만 읽고, 없으면 처음 보일 때 만듦
  * 앱 틀처럼 이미지 로더를 썸네일 저장소에 이음
  */
 @Composable

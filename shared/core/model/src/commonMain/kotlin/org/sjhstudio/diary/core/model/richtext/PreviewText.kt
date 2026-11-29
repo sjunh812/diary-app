@@ -5,7 +5,7 @@ import org.sjhstudio.diary.core.model.RichSpan
 import org.sjhstudio.diary.core.model.RichText
 
 /**
- * 목록 미리보기 글 만들기(스펙 008 contracts/preview-text.md)
+ * 목록 미리보기 글 만들기(contracts/preview-text.md)
  * 쓴 줄바꿈은 지키고, 빈 줄은 3줄·5줄에서 없애고 전체에서는 연달아 있으면 하나로 줄임
  * 3줄·5줄은 쓴 줄이 상한을 넘으면 그 줄에서 끊고 "…"를 붙임
  * 전체는 끝까지 보임. 줄도 글자도 자르지 않고 띄어쓰기도 쓴 그대로

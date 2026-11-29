@@ -50,7 +50,7 @@ import org.sjhstudio.diary.feature.backup.restoreProgressText
 import org.sjhstudio.diary.feature.backup.restoreProgressTitle
 
 /**
- * 시스템이 때를 골라 돌리는 백업(research R14)
+ * 시스템이 때를 골라 돌리는 백업
  * 네트워크가 있을 때만 돌고, 잠깐 실패면 시스템이 다시 부름
  */
 class BackupWorker(context: Context, params: WorkerParameters) :
@@ -77,7 +77,7 @@ class BackupWorker(context: Context, params: WorkerParameters) :
 }
 
 /**
- * 사용자가 누른 지금 백업(스펙 003 T043)
+ * 사용자가 누른 지금 백업
  * 앱을 나가도 끊기지 않게 진행 알림과 함께 실행
  * 알림 권한이 없어도 백업은 돌고, 진행은 앱 안에서 봄
  */
@@ -234,7 +234,7 @@ class BackupAlertWorker(context: Context, params: WorkerParameters) : CoroutineW
     }
 }
 
-/** 앱이 돌지 못해도 때가 되면 오도록 작업 관리자에 미리 맡김(research R16) */
+/** 앱이 돌지 못해도 때가 되면 오도록 작업 관리자에 미리 맡김 */
 class AndroidBackupNotifier(private val context: Context, private val clock: Clock = Clock.System) : BackupNotifier {
     private val manager get() = WorkManager.getInstance(context)
 

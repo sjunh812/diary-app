@@ -2,7 +2,7 @@ import Shared
 import StoreKit
 import UIKit
 
-/// 앱 위 App Store 상품 화면(스펙 009). 업데이트는 사용자가 그 화면에서 누름
+/// 앱 위 App Store 상품 화면. 업데이트는 사용자가 그 화면에서 누름
 /// 상품을 못 읽으면 App Store 앱의 이 앱 화면을 엶
 final class AppUpdateBridge: NSObject, IosUpdateBridge, SKStoreProductViewControllerDelegate {
     func present(appId: String) -> Bool {

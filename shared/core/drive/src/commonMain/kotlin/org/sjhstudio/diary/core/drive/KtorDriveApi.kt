@@ -47,7 +47,7 @@ import org.sjhstudio.diary.core.platform.DriveAuthorizer
 import org.sjhstudio.diary.core.platform.TokenResult
 
 /**
- * 드라이브 REST v3를 공통 코드에서 직접 호출(research R3)
+ * 드라이브 REST v3를 공통 코드에서 직접 호출
  * 본문은 파일에서 스트리밍으로 주고받음
  */
 class KtorDriveApi(

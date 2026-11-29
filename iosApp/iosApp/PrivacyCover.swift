@@ -3,7 +3,6 @@ import SwiftUI
 import UIKit
 
 // 잠금이 켜져 있으면 앱 비활성 때(앱 전환기, 알림 센터, Face ID 창) 화면을 덮어 일기를 가림
-// (스펙 001 FR-018, research R13)
 // 잠금이 꺼져 있으면 덮지 않음
 // 공유 시트처럼 앱 위에 띄운 화면까지 덮도록 맨 위 창으로 덮음
 struct PrivacyCover: ViewModifier {

@@ -22,7 +22,7 @@ import org.sjhstudio.diary.core.ui.WhileUiSubscribed
 import org.sjhstudio.diary.core.ui.launchWrite
 import org.sjhstudio.diary.core.ui.stateInSafely
 
-/** 기분 테마 화면 상태(스펙 013). 요금제를 아직 모르면 [canPlus]가 null이고 잠금 표시를 하지 않음 */
+/** 기분 테마 화면 상태. 요금제를 아직 모르면 [canPlus]가 null이고 잠금 표시를 하지 않음 */
 data class MoodThemeUiState(val look: MoodLook, val canPlus: Boolean?)
 
 /** 기분 테마와 클레이 꾸미기 화면 */

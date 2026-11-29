@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-// 알림을 눌러 들어온 길(스펙 001 FR-022)
+// 알림을 눌러 들어온 길
 // 앱 틀은 잠금과 이전 관문을 지난 뒤에만 그려져 요청은 그때까지 기다림
 @OptIn(ExperimentalTestApi::class)
 class AppLaunchUiTest {

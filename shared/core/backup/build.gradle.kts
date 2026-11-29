@@ -1,5 +1,5 @@
 // 백업과 복원 규칙
-// 드라이브 없이 대역으로 시험하려고 드라이브 호출과 나눔(스펙 003 plan.md)
+// 드라이브 없이 대역으로 시험하려고 드라이브 호출과 나눔(plan.md)
 plugins {
     alias(libs.plugins.diary.kmp.library)
     alias(libs.plugins.kotlin.serialization)

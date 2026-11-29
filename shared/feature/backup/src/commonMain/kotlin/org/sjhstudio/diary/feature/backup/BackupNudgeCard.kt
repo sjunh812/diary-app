@@ -24,7 +24,7 @@ import org.sjhstudio.diary.feature.backup.resources.restore_count_entries
 import org.sjhstudio.diary.feature.backup.resources.restore_count_photos
 
 /**
- * 홈 목록 맨 위의 권하기 카드(Figma B11, FR-036)
+ * 홈 목록 맨 위의 권하기 카드(Figma B11)
  * 창으로 막지 않음. 보일지는 앱 틀이 정하고 목록과 함께 스크롤됨
  */
 @Composable

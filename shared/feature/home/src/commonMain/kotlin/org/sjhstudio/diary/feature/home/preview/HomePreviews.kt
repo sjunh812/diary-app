@@ -33,7 +33,7 @@ private val Rows =
         EntryRow("3", LocalDate(2026, 9, 30), LocalTime(20, 30), "제주 마지막 날.", Mood.COOL, Weather.SUNNY, "제주 애월", false, emptyList())
     )
 
-/** 줄마다 쓴 일정(스펙 008). 3줄과 전체 */
+/** 줄마다 쓴 일정. 3줄과 전체 */
 private const val SCHEDULE = "09:00 병원 예약\n11:00 은행 들르기\n14:00 팀 회의\n16:30 택배 보내기\n18:00 장보기"
 
 private val ScheduleRows =

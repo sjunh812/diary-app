@@ -151,15 +151,15 @@ internal actual val platformModule: Module =
         }
         single<LegacyArchive> { SnapshotLegacyArchive(FileSystem.SYSTEM, get(), Clock.System, TimeZone.currentSystemDefault()) }
         single { OriginalExporter(FileSystem.SYSTEM, get()) }
-        // 복구 문의 묶음(FR-010a)
+        // 복구 문의 묶음
         // 삭제 시점은 SupportFiles가 정함
         single {
             SupportBundle(FileSystem.SYSTEM, get(), SupportFiles(FileSystem.SYSTEM, get<MigrationPaths>().migrationDir, Clock.System))
         }
         // 이전 단계 알림
-        // 출시 빌드는 사용 통계만, 개발 빌드는 강제 종료 훅이 이 자리를 덮어씀(quickstart §3)
+        // 출시 빌드는 사용 통계만, 개발 빌드는 강제 종료 훅이 이 자리를 덮어씀
         single<MigrationEvents> { MigrationTelemetry(get()) }
-        // 1.7.x 잠금과 설정을 이전보다 먼저 이음(research R16)
+        // 1.7.x 잠금과 설정을 이전보다 먼저 이음
         // 이전을 시작한 뒤에는 하지 않음
         single {
             LegacyLockBootstrap(FileSystem.SYSTEM, get<MigrationPaths>().legacy, { get<LegacyMigration>().state().step }, get(), get())
@@ -194,7 +194,7 @@ internal actual val platformModule: Module =
         }
     }
 
-/** 설치된 앱의 versionCode. 업데이트 뒤 다시 읽기(FR-011)의 버전 비교용 */
+/** 설치된 앱의 versionCode. 업데이트 뒤 다시 읽기의 버전 비교용 */
 private fun versionCode(context: Context): Int {
     val info = context.packageManager.getPackageInfo(context.packageName, 0)
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {

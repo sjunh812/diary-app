@@ -75,13 +75,13 @@ interface EntryDao {
     fun favoriteEntries(): PagingSource<Int, EntryListRow>
 
     /**
-     * 전체 보기 미리보기의 글(스펙 008)
+     * 전체 보기 미리보기의 글
      * 목록 쿼리는 앞 [LIST_TEXT_CHARS]자만 읽어, 쪽마다 한 번에 더 읽음
      */
     @Query("SELECT id, substr(plain_text, 1, :chars) AS text FROM entry WHERE id IN (:ids)")
     suspend fun previewTexts(ids: List<String>, chars: Int): List<EntryTextRow>
 
-    /** Plus 서식 보기 미리보기의 본문 HTML 앞부분(스펙 008) */
+    /** Plus 서식 보기 미리보기의 본문 HTML 앞부분 */
     @Query("SELECT id, substr(body_html, 1, :chars) AS text FROM entry WHERE id IN (:ids)")
     suspend fun previewHtmls(ids: List<String>, chars: Int): List<EntryTextRow>
 
@@ -118,7 +118,7 @@ interface EntryDao {
     suspend fun countAfter(date: String, favoritesOnly: Boolean): Int
 
     /**
-     * [since] 뒤 이 앱에서 새로 쓴 일기 수(스펙 007 FR-002)
+     * [since] 뒤 이 앱에서 새로 쓴 일기 수
      * 옮겨 온 일기는 빼고, 휴지통 일기는 셈. 복원한 일기는 원래 쓴 시각을 지녀 대개 빠짐
      */
     @Query(
@@ -138,7 +138,7 @@ interface EntryDao {
     @Query("SELECT * FROM entry WHERE deleted_at IS NULL AND date = :date ORDER BY time DESC, created_at DESC")
     fun onDay(date: String): Flow<List<EntryEntity>>
 
-    /** 달력: 시간순으로 읽어 그날 마지막 일기를 뒤에 둠(FR-022) */
+    /** 달력: 시간순으로 읽어 그날 마지막 일기를 뒤에 둠 */
     @Query(
         "SELECT date, mood FROM entry WHERE deleted_at IS NULL AND date BETWEEN :from AND :to " +
             "ORDER BY date, time, created_at"
@@ -159,7 +159,7 @@ interface EntryDao {
     fun moodCounts(from: String?, to: String?): Flow<List<MoodCountRow>>
 
     /**
-     * 찾기(FR-025, FR-026)
+     * 찾기
      * [like]는 이스케이프한 `%글자%`이고 빈 글자면 조건에서 빠짐
      * 목록 조건은 빈 목록이 `IN ()`이 되지 않게 [anyMood], [anyWeather]로 끔
      * 찾은 글자가 뒤에 있어도 미리보기에 보여야 해서 `plain_text`는 다 읽음

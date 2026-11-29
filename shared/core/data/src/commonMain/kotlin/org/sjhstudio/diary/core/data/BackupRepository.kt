@@ -19,7 +19,7 @@ interface BackupRepository {
     val status: Flow<BackupStatus>
 
     /**
-     * 홈의 권하기 카드(FR-036)
+     * 홈의 권하기 카드
      * 조건이 맞지 않으면 null
      */
     val nudge: Flow<BackupNudge?>
@@ -31,14 +31,14 @@ interface BackupRepository {
     suspend fun dismissNudge()
 
     /**
-     * 처음 연결하면 자동 백업을 켬(FR-013)
+     * 처음 연결하면 자동 백업을 켬
      * 끊긴 연결을 다시 이을 때는 사용자가 정해 둔 값을 지킴
      * 드라이브에 백업이 없으면 바로 백업. 있으면 [foundBackup]으로 알리고 사용자가 고를 때까지 올리지 않음
      */
     suspend fun connect(hint: String? = null): ConnectResult
 
     /**
-     * 연결된 채 다른 구글 계정을 고름(스펙 011)
+     * 연결된 채 다른 구글 계정을 고름
      * 다른 계정을 고르면 [connect]와 같지만, 찾기와 첫 백업은 화면이 닫혀도 이어서 함
      */
     suspend fun changeAccount(): AccountChange
@@ -82,7 +82,7 @@ interface BackupRepository {
 
     /**
      * 앱을 열 때 호출
-     * 자동 백업이 켜져 있고 마지막 성공이 24시간 넘었으면 실행(FR-015)
+     * 자동 백업이 켜져 있고 마지막 성공이 24시간 넘었으면 실행
      */
     suspend fun backUpIfDue()
 
@@ -97,6 +97,6 @@ interface BackupRepository {
 
     suspend fun setPhotosOnCellular(enabled: Boolean)
 
-    /** 연결을 끊어도 드라이브의 백업은 지우지 않음(FR-004) */
+    /** 연결을 끊어도 드라이브의 백업은 지우지 않음 */
     suspend fun disconnect()
 }

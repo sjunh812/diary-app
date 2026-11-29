@@ -57,7 +57,7 @@ class ThumbnailRepositoryTest {
         assertTrue(fs.list(thumbs).none { it.name.endsWith(".tmp") })
     }
 
-    /** 지워졌으면 다시 만듦(FR-037) */
+    /** 지워졌으면 다시 만듦 */
     @Test
     fun deleted_thumbnail_is_made_again() = runTest(dispatcher) {
         val repo = repository()

@@ -96,9 +96,9 @@ object AnalyticsEvents {
             "font" to DiaryFont.entries.map { it.id }.toSet(),
             "text_size" to BodyTextSize.entries.map { it.id }.toSet(),
             "theme" to ThemeMode.entries.map { it.id }.toSet(),
-            // 직접 고른 색 값은 보내지 않고 "custom"만(스펙 010)
+            // 직접 고른 색 값은 보내지 않고 "custom"만
             "theme_color" to ThemeColor.entries.map { it.id }.toSet(),
-            // 테마 id만. 기분 기록은 보내지 않음(스펙 013, 헌법 II)
+            // 테마 id만. 기분 기록은 보내지 않음(헌법 II)
             "mood_theme" to MoodTheme.entries.map { it.id }.toSet(),
             "reminder" to BOOLEAN,
             "lock" to BOOLEAN,

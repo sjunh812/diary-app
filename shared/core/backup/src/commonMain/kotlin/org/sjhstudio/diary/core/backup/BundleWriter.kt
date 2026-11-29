@@ -14,7 +14,7 @@ import okio.use
 class BundleItem(val name: String, val path: Path)
 
 /**
- * 압축 없는(STORE) zip을 스트리밍으로 씀(research R18)
+ * 압축 없는(STORE) zip을 스트리밍으로 씀
  * 사진은 이미 압축돼 있어 압축 이득이 작음
  * 저장 위치가 스트림뿐이어도 되게 뒤로 돌아가 쓰지 않음
  * 크기와 CRC를 머리에 쓰려고 파일을 먼저 한 번 읽음

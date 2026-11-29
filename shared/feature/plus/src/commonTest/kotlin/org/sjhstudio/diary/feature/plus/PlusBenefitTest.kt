@@ -3,7 +3,7 @@ package org.sjhstudio.diary.feature.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// 결제 화면 혜택 묶음(스펙 008 US6)
+// 결제 화면 혜택 묶음
 class PlusBenefitTest {
     @Test
     fun core_is_ads_photos_stats_theme_in_order() {

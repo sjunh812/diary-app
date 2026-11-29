@@ -10,7 +10,7 @@ import org.sjhstudio.diary.core.model.LegacyBackupLink
 import org.sjhstudio.diary.core.model.MigratedSetting
 import org.sjhstudio.diary.core.model.ThemeMode
 
-// 옛 설정 옮기기(스펙 001 T065, data-model.md DiaryFont·BodyTextSize 표)
+// 옛 설정 옮기기(data-model.md DiaryFont·BodyTextSize 표)
 class LegacySettingsMapperTest {
     private fun map(pref: Map<String, Any> = emptyMap(), pref2: Map<String, Any> = emptyMap()) = LegacySettingsMapper.map(pref, pref2)
 

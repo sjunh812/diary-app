@@ -3,7 +3,7 @@ package org.sjhstudio.diary.core.model
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// 목록 미리보기 방식은 설정과 요금제로 정함(스펙 008)
+// 목록 미리보기 방식은 설정과 요금제로 정함
 class PreviewModeTest {
     private val full = ListPreferences(previewLength = PreviewLength.FULL, showFormatting = true)
 

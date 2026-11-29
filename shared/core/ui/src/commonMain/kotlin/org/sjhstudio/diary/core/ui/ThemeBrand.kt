@@ -18,7 +18,7 @@ fun ThemeColor.presetBrand(): DiaryBrand = when (this) {
 }
 
 /**
- * 지금 보이는 테마 색(FR-018)
+ * 지금 보이는 테마 색
  * 직접 고른 색은 [customAllowed](Plus)이고 값이 바를 때만. 아니면 라벤더로 보이고 저장값은 그대로
  */
 fun ThemeChoice.shownColor(customAllowed: Boolean): ThemeColor =

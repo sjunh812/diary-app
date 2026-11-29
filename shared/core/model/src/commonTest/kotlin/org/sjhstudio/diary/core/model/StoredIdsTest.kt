@@ -130,7 +130,7 @@ class StoredIdsTest {
         assertEquals(false, lock.hasPin)
     }
 
-    /** 설정과 백업에 저장하는 기분 테마·클레이 꼴 id(스펙 013) */
+    /** 설정과 백업에 저장하는 기분 테마·클레이 꼴 id */
     @Test
     fun mood_theme_and_clay_ids() {
         assertEquals(

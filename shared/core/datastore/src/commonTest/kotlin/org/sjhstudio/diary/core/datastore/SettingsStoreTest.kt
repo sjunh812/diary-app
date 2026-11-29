@@ -92,7 +92,7 @@ class SettingsStoreTest {
         }
     }
 
-    /** 기분 테마 키 다섯. 모르는 테마·머리 id는 다른 설정을 바꿔도 지우지 않음(스펙 013) */
+    /** 기분 테마 키 다섯. 모르는 테마·머리 id는 다른 설정을 바꿔도 지우지 않음 */
     @Test
     fun mood_look_round_trips_and_unknown_ids_survive() = runTest {
         TestDataStores().use { stores ->
@@ -140,7 +140,7 @@ class SettingsStoreTest {
                 it[stringPreferencesKey("font")] = "kyobo_2019"
                 it[stringPreferencesKey("theme_mode")] = "sepia"
                 it[intPreferencesKey("reminder_minute_of_day")] = 2000
-                // 스펙 002가 더할 키
+                // 다른 저장소가 쓰는 키
                 // 이 저장소가 지우면 안 됨
                 it[stringPreferencesKey("list_style")] = "card"
             }

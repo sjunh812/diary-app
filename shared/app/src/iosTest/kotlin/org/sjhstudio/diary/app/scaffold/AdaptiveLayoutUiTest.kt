@@ -95,7 +95,7 @@ private object NoAdaptiveFonts : FontInstaller {
     override fun install(id: String) = emptyFlow<FontInstallState>()
 }
 
-/** 창 폭이 바뀌어도 고른 탭이 그대로이고, 840dp부터 두 칸(FR-037) */
+/** 창 폭이 바뀌어도 고른 탭이 그대로이고, 840dp부터 두 칸 */
 @OptIn(ExperimentalTestApi::class)
 class AdaptiveLayoutUiTest {
     private val day = LocalDate(2026, 10, 31)

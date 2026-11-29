@@ -23,7 +23,7 @@ import org.sjhstudio.diary.core.testing.FakePinKeyStore
 import org.sjhstudio.diary.core.testing.InMemoryDataStore
 import org.sjhstudio.diary.core.testing.TestClock
 
-// 다시 잠그기(스펙 001 T053, contracts/lock.md)
+// 다시 잠그기(contracts/lock.md)
 class LockControllerTest {
     private val clock = TestClock()
     private val keys = FakePinKeyStore()

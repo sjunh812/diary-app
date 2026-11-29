@@ -13,7 +13,7 @@ import org.sjhstudio.diary.core.platform.FontInstaller
 import org.sjhstudio.diary.core.ui.BUNDLED_DIARY_FONTS
 
 /**
- * 고른 글꼴이 받는 글꼴인데 아직 없으면 받기 시작(스펙 001 T067, `docs/design.md` 일기 본문 글꼴 10종)
+ * 고른 글꼴이 받는 글꼴인데 아직 없으면 받기 시작(`docs/design.md` 일기 본문 글꼴 10종)
  * 예전 앱에서 옮겨 온 글꼴이 받는 글꼴일 때, 다른 기기의 백업을 복원해 글꼴 파일이 없을 때 해당
  * 앱을 연 뒤 내내 고른 글꼴을 지켜봄. 앱을 켠 채 복원해 글꼴이 바뀌어도 바로 받음
  * 받을 때까지 앱은 Pretendard로 보이고, 다 받으면 [FontInstaller.changes]를 따라 바로 바뀜

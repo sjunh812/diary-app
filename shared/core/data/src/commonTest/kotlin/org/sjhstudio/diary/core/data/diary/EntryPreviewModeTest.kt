@@ -14,7 +14,7 @@ import org.sjhstudio.diary.core.model.RichSpan
 import org.sjhstudio.diary.core.model.RichStyle
 import org.sjhstudio.diary.core.model.richtext.PreviewText
 
-// 목록 미리보기 방식(스펙 008 US1·US2·US5)
+// 목록 미리보기 방식
 class EntryPreviewModeTest {
     private val db = memoryDatabase()
 

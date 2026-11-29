@@ -41,7 +41,7 @@ class KmpFeatureConventionPlugin : Plugin<Project> {
             }
         }
 
-        // 화면 문구는 모듈마다 composeResources/values/strings.xml에(research R18)
+        // 화면 문구는 모듈마다 composeResources/values/strings.xml에
         // 앱이 모든 모듈 리소스를 패키지 이름 폴더로 모아 모듈마다 패키지가 달라야 함
         val resourcePackage = "$diaryNamespace.resources"
         extensions.configure<ComposeExtension> {

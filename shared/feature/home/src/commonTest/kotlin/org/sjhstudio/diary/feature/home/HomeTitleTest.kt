@@ -7,7 +7,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import org.sjhstudio.diary.core.model.MonthCount
 
-// 홈 큰 제목의 달(스펙 002 FR-015)
+// 홈 큰 제목의 달
 class HomeTitleTest {
     private val today = LocalDate(2026, 11, 7)
     private val counts =

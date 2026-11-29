@@ -108,7 +108,7 @@ sealed interface ChecklistPick {
     data class Locked(val target: ChecklistTarget) : ChecklistPick
 }
 
-/** 장소 이름 길이(FR-002) */
+/** 장소 이름 길이 */
 internal const val MAX_PLACE = 30
 
 data class WriteUiState(
@@ -169,11 +169,11 @@ sealed interface WriteEvent {
 }
 
 /**
- * 쓰기와 수정(FR-002~FR-012)
+ * 쓰기와 수정
  * 내용이 바뀌면 입력이 멈추고 1초 뒤 임시 저장본에 쓰고, 화면을 떠날 때는 바로 씀
  * 본문은 글자마다 HTML로 바꾸지 않고 바뀜 표시만 해 두었다가 쓰기 직전에 편집기에서 꺼냄
  * 빈 글은 임시 저장본을 만들지 않음
- * 사진은 고른 즉시 저장소로 들어감(research R6)
+ * 사진은 고른 즉시 저장소로 들어감
  */
 class WriteViewModel(
     private val target: WriteTarget,
@@ -207,7 +207,7 @@ class WriteViewModel(
      */
     private suspend fun checklistAllowed(): Boolean = checklistOpen.value || plans.awaitConfirmed().checklist
 
-    /** 본문은 고른 글꼴과 글자 크기로 보임(FR-014) */
+    /** 본문은 고른 글꼴과 글자 크기로 보임 */
     val look: StateFlow<BodyLook> = settings.bodyLookIn(viewModelScope, fonts)
 
     fun mediaPath(fileName: String): String = mediaPath.invoke(fileName)
@@ -368,7 +368,7 @@ class WriteViewModel(
         }
     }
 
-    /** [새로 쓰기]. 쓰던 글은 버리기 전까지 그대로 두고 다른 칸에 씀(FR-010) */
+    /** [새로 쓰기]. 쓰던 글은 버리기 전까지 그대로 두고 다른 칸에 씀 */
     fun startFresh() = startBlank((target as? WriteTarget.New)?.date, freshKey())
 
     @OptIn(ExperimentalUuidApi::class)
@@ -475,7 +475,7 @@ class WriteViewModel(
         refreshCanSave()
     }
 
-    /** 같은 기분을 다시 누르면 해제(FR-003) */
+    /** 같은 기분을 다시 누르면 해제 */
     fun selectMood(mood: Mood?) {
         _state.update { it.copy(mood = if (it.mood == mood) null else mood) }
         changed()
@@ -494,7 +494,7 @@ class WriteViewModel(
         changed()
     }
 
-    /** 찾은 이름은 시트 입력 칸에 넣음. 완료를 눌러야 일기에 들어감(FR-005) */
+    /** 찾은 이름은 시트 입력 칸에 넣음. 완료를 눌러야 일기에 들어감 */
     fun findPlace() {
         if (_state.value.locating == PlaceLocating.Finding) return
         _state.update { it.copy(locating = PlaceLocating.Finding) }
@@ -512,7 +512,7 @@ class WriteViewModel(
         _state.update { it.copy(locating = PlaceLocating.Idle) }
     }
 
-    /** 오늘이 아닌 날로 바꾸면 자동으로 채운 날씨만 지움(FR-005) */
+    /** 오늘이 아닌 날로 바꾸면 자동으로 채운 날씨만 지움 */
     fun setDate(date: LocalDate) {
         val today = currentDate(clock, timeZone)
         val clearWeather = weatherAutoFilled && date != today
@@ -646,7 +646,7 @@ class WriteViewModel(
     /** iCloud에서 받지 못했거나 카메라를 열지 못함. 말없이 넘어가면 왜 사진이 없는지 모름 */
     fun photoPickFailed() = _state.update { it.copy(photoNotice = PhotoNotice.Unreadable) }
 
-    /** 앱이 백그라운드로 갈 때 바로 씀(FR-009) */
+    /** 앱이 백그라운드로 갈 때 바로 씀 */
     fun onStop() {
         // 닫히는 중이면 버린 글을 임시 저장본으로 되살리지 않음
         if (leaving) return
@@ -685,7 +685,7 @@ class WriteViewModel(
         _events.send(WriteEvent.Closed(keptDraft))
     }
 
-    /** 뒤로 가기. 쓴 것이 있으면 묻지 않고 임시 저장(FR-011) */
+    /** 뒤로 가기. 쓴 것이 있으면 묻지 않고 임시 저장 */
     fun close() {
         // 저장 중이거나 저장이 끝났으면 화면이 이미 닫히는 중. 임시 저장본을 다시 만들지 않음
         if (leaving) return

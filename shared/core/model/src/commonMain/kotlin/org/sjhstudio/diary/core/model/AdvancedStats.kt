@@ -114,7 +114,7 @@ data class RecordHabit(
     val topPart: DayPart?
 )
 
-/** 고급 통계(스펙 006 US5). 기존 통계와 겹치지 않는 분석만 담음 */
+/** 고급 통계. 기존 통계와 겹치지 않는 분석만 담음 */
 data class AdvancedStats(
     val moodEntries: Int,
     val change: StatsChange?,

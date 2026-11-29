@@ -25,12 +25,12 @@ import org.sjhstudio.diary.core.model.SearchFilter
 import org.sjhstudio.diary.core.model.StatsPeriod
 import org.sjhstudio.diary.core.model.TrashedEntry
 
-// 기능 모듈이 부르는 저장소(스펙 002 contracts/data-access.md)
+// 기능 모듈이 부르는 저장소(contracts/data-access.md)
 // 모든 읽기는 Flow, 쓰기는 suspend
 // 휴지통 일기는 TrashRepository 말고는 어디서도 돌려주지 않음
 
 interface EntryRepository {
-    /** [modes]는 미리보기 방식. 바뀌면 보던 자리 근처에서 다시 읽음(스펙 008) */
+    /** [modes]는 미리보기 방식. 바뀌면 보던 자리 근처에서 다시 읽음 */
     fun timeline(favoritesOnly: Boolean, modes: Flow<PreviewMode> = flowOf(PreviewMode.DEFAULT)): Flow<PagingData<EntryRow>>
 
     fun entry(id: String): Flow<EntryDetail?>

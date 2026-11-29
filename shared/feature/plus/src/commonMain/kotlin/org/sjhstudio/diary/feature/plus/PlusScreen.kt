@@ -125,7 +125,7 @@ private const val ART_TINT = 0.4f
 
 /**
  * 설정 초대 카드와 뱃지, 사진 한도, 고급 통계 버튼이 여는 화면
- * 이미 Plus면 관리 화면(US3)
+ * 이미 Plus면 관리 화면
  */
 @Composable
 fun PlusRoute(onClose: () -> Unit, modifier: Modifier = Modifier, from: PlusBenefit? = null, appVersion: String = "") {
@@ -201,7 +201,7 @@ fun PlusRoute(onClose: () -> Unit, modifier: Modifier = Modifier, from: PlusBene
  * 결제 화면(Figma P1)
  * 제목, 혜택 네 줄(무엇을 얻는지 한 문장씩), 결제액을 적은 버튼
  * 그림은 남는 자리에만 그리고, 버튼은 아래에 고정
- * 닫기는 처음부터 보이고 실제 결제액이 가장 큼(FR-005)
+ * 닫기는 처음부터 보이고 실제 결제액이 가장 큼
  * 작은 화면이나 큰 글자에서만 위쪽이 스크롤됨
  * 넓은 화면도 휴대폰과 같은 한 칸
  * 혜택과 가격이 한눈에 이어지게 가운데에 모음
@@ -258,7 +258,7 @@ internal fun PaywallScreen(
                 }
             } else {
                 PaywallTop(adFreeOwned, from, newBenefits, onSeeAll, column.weight(1f))
-                // 약관 링크는 자동 갱신 고지 바로 아래(스펙 008 FR-021)
+                // 약관 링크는 자동 갱신 고지 바로 아래
                 PaywallBuy(
                     price,
                     loading,
@@ -277,7 +277,7 @@ internal fun PaywallScreen(
 
 /**
  * 그림 칸
- * 그림은 칸에 맞춰 통째로 줄고 늘어 가운데에 놓임. 칸 높이(120~280, 폭 350:220까지)가 달라도 잘리거나 한쪽이 비지 않게(스펙 010)
+ * 그림은 칸에 맞춰 통째로 줄고 늘어 가운데에 놓임. 칸 높이(120~280, 폭 350:220까지)가 달라도 잘리거나 한쪽이 비지 않게
  * 결제 화면과 구독 중 화면이 같이 씀
  */
 @Composable
@@ -331,7 +331,7 @@ private fun PaywallTop(adFreeOwned: Boolean, from: PlusBenefit?, newBenefits: Se
 
 /**
  * 제목과 혜택
- * 핵심은 설명까지, 다른 혜택은 [모두 보기] 안내 한 줄(스펙 008 FR-018)
+ * 핵심은 설명까지, 다른 혜택은 [모두 보기] 안내 한 줄
  * [모두 보기]는 모든 혜택을 설명과 함께 시트로 보임
  */
 @Composable
@@ -408,7 +408,7 @@ private fun BenefitName(benefit: PlusBenefit, style: TextStyle, new: Boolean) {
 }
 
 /**
- * 실제 결제액, 버튼, 자동 갱신 고지(FR-005)
+ * 실제 결제액, 버튼, 자동 갱신 고지
  * 가격을 못 받으면 지어내지 않고 다시 시도를 보임
  * 읽는 동안에는 결제액 자리를 비워 두고 버튼을 비활성으로 두어 칸이 뛰지 않음
  */
@@ -469,7 +469,7 @@ private fun CoreBenefits() {
     }
 }
 
-/** 모든 혜택. 묶음 머리 없이 핵심 → 다른 혜택(스펙 008 FR-019) */
+/** 모든 혜택. 묶음 머리 없이 핵심 → 다른 혜택 */
 @Composable
 internal fun AllBenefitsSheet(onDismiss: () -> Unit, newBenefits: Set<PlusBenefit> = emptySet()) {
     DiaryBottomSheet(onDismiss, title = stringResource(Res.string.plus_all_title)) {

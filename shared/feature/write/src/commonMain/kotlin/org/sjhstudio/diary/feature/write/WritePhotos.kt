@@ -58,7 +58,7 @@ import org.sjhstudio.diary.feature.write.resources.write_photo_remove
 private const val DRAG_SCALE = 1.06f
 
 /**
- * 길게 눌러 옆으로 끌면 순서가 바뀜(FR-007)
+ * 길게 눌러 옆으로 끌면 순서가 바뀜
  * 끄는 동안 옆 사진이 비켜 놓일 자리가 보이고, 놓을 때 한 번 저장
  */
 @Composable

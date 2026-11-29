@@ -11,12 +11,12 @@ enum class PlusBenefit(internal val core: Boolean, internal val newIn: String? =
     PHOTOS(core = true),
     STATS(core = true),
 
-    /** 테마 색 직접 고르기(스펙 010) */
+    /** 테마 색 직접 고르기 */
     THEME(core = true),
     CHECKLIST(core = false),
     LIST_FORMATTING(core = false),
 
-    /** Plus 기분 테마(스펙 013) */
+    /** Plus 기분 테마 */
     MOOD_THEME(core = false, newIn = "2.3")
 }
 

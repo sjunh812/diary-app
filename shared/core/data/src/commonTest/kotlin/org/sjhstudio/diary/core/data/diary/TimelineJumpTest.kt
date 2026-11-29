@@ -19,7 +19,7 @@ import org.sjhstudio.diary.core.model.EntryRow
 import org.sjhstudio.diary.core.testing.TestClock
 
 // 달을 골라 먼 곳으로 건너뛸 때 사이 쪽을 다 읽지 않음
-// 다 읽는 동안 빈 줄만 오래 보임(스펙 002 FR-015)
+// 다 읽는 동안 빈 줄만 오래 보임
 class TimelineJumpTest {
     private val db = memoryDatabase()
     private val entries = DefaultEntryRepository(db, MEDIA_DIR, TestClock(T0))

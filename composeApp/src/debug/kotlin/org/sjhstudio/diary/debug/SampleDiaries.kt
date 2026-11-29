@@ -23,7 +23,7 @@ import org.sjhstudio.diary.core.model.richtext.RichTextSanitizer
 import org.sjhstudio.diary.core.model.richtext.toPlainText
 import org.sjhstudio.diary.core.platform.sha256Hex
 
-// 개발자 모드 "일기 1만 편 넣기"의 견본 일기(스펙 001 T083, 스펙 008 SC-003)
+// 개발자 모드 "일기 1만 편 넣기"의 견본 일기
 // 20%는 에디터 서식을 모두 쓰고, 5%는 5천 자 넘는 긴 일기, 짝수 번째마다 사진 한 장
 
 private const val ENTRIES = 10_000

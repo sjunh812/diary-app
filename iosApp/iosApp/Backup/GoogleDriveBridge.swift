@@ -2,7 +2,7 @@ import GoogleSignIn
 import Shared
 import UIKit
 
-/// 공유 모듈의 드라이브 권한 다리를 GoogleSignIn으로 구현(스펙 003 research R2)
+/// 공유 모듈의 드라이브 권한 다리를 GoogleSignIn으로 구현
 /// 범위는 `drive.file`뿐, 토큰은 GoogleSignIn이 이 기기 키체인에 보관
 final class GoogleDriveBridge: NSObject, GoogleDrive {
     private let driveScope = "https://www.googleapis.com/auth/drive.file"

@@ -23,7 +23,7 @@ import org.sjhstudio.diary.feature.settings.resources.Res
 import org.sjhstudio.diary.feature.settings.resources.list_group_length
 import org.sjhstudio.diary.feature.settings.resources.list_length_five
 
-// 목록 보기(스펙 008 US2·US5). 언어와 상관없이 역할로 찾음
+// 목록 보기. 언어와 상관없이 역할로 찾음
 @OptIn(ExperimentalTestApi::class)
 class ListStyleSettingsUiTest {
     private val radio = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)

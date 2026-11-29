@@ -13,13 +13,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 앱의 Baseline Profile을 만든다(스펙 001 T077, research R10).
- * 잠금이 없고 편지·온보딩을 넘긴 앱으로 돈다. 그래서 앱을 켜면 바로 앱 틀의 홈 탭이 뜬다.
- * 홈 목록 넘기기는 일기가 쌓여 있어야 한다. 1.7.4 견본을 이전한 Android 14 이상 기기에서 돈다(release-prep 스킬).
+ * 앱의 Baseline Profile 생성
+ * 잠금이 없고 편지·온보딩을 넘긴 앱에서 돌아 켜면 바로 홈 탭이 뜸
+ * 홈 목록 넘기기에 일기가 필요해 1.7.4 견본을 이전한 Android 14 이상 기기에서 돎(release-prep 스킬)
  * Android 13 이하는 컴파일 초기화가 앱을 다시 깔아 일기가 지워짐
  *
- * 시작 프로필(앱을 켤 때 읽는 클래스를 첫 dex에 모으는 것)에는 켜서 탭이 뜰 때까지만 넣는다.
- * 다른 화면까지 넣으면 첫 dex가 커져 오히려 시작이 느려진다(오발있과 같다).
+ * 시작 프로필(앱을 켤 때 읽는 클래스를 첫 dex에 모음)에는 탭이 뜰 때까지만 넣음
+ * 다른 화면까지 넣으면 첫 dex가 커져 오히려 시작이 느려짐(오발있과 같음)
  */
 @RunWith(AndroidJUnit4::class)
 class BaselineProfileGenerator {
@@ -46,7 +46,7 @@ class BaselineProfileGenerator {
         open(HOME_TAB)
     }
 
-    /** 처음 보는 일기 줄을 그리는 코드가 해석 실행되지 않게 홈 목록을 끝까지 넘긴다 */
+    /** 처음 보는 일기 줄을 그리는 코드가 해석 실행되지 않게 홈 목록을 끝까지 넘김 */
     @Test
     fun homeListScroll() = rule.collect(packageName = PACKAGE_NAME) {
         pressHome()
@@ -97,9 +97,9 @@ class BaselineProfileGenerator {
     }
 
     /**
-     * 설정 줄을 눌러 들어갔다가 뒤로 나온다.
-     * "글꼴" 줄이 보이면 설정 목록이다. 넓은 화면은 탭이 남아 탭으로는 알 수 없다.
-     * 화면이 바뀌기 전에 뒤로 가기를 누르면 앱이 닫힌다.
+     * 설정 줄을 눌러 들어갔다가 뒤로 나옴
+     * 넓은 화면은 탭이 남아 "글꼴" 줄로 설정 목록인지 판단
+     * 화면이 바뀌기 전에 뒤로 가기를 누르면 앱이 닫힘
      */
     private fun MacrobenchmarkScope.visit(row: Pattern) {
         open(row)
@@ -152,7 +152,7 @@ class BaselineProfileGenerator {
         // 기분 얼굴을 한꺼번에 그리는 화면
         val MOOD_THEME_ROW: Pattern = Pattern.compile("기분 테마|Mood theme|気分テーマ")
 
-        // shared/app write_new, feature/write write_new_entry·write_mood·write_close와 같다
+        // shared/app write_new, feature/write write_new_entry·write_mood·write_close와 같음
         val WRITE_BUTTON: Pattern = Pattern.compile("일기 쓰기|New entry|日記を書く")
         val NEW_ENTRY: Pattern = Pattern.compile("새로 쓰기|New entry|新しく書く")
         val MOOD_CHIP: Pattern = Pattern.compile("기분|Mood|気分")

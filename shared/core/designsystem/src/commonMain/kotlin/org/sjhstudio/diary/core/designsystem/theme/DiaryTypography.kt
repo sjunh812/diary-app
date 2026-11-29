@@ -20,7 +20,7 @@ import org.sjhstudio.diary.core.designsystem.resources.pretendard_semibold
 /**
  * 글자 토큰 13단계(`docs/design.md` 글자 표, Figma 글자 스타일과 같은 이름)
  * 자간은 모두 0이고 줄 높이도 sp라 기기 글자 크기를 따라 함께 커짐
- * 일기 본문은 사용자가 고른 글꼴과 크기를 따름(스펙 001 T068)
+ * 일기 본문은 사용자가 고른 글꼴과 크기를 따름
  */
 @Immutable
 data class DiaryTypography(

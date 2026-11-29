@@ -1,6 +1,6 @@
 package org.sjhstudio.diary.core.ui
 
-/** 세 자리마다 쉼표(1,284) */
+/** 세 자리마다 쉼표(1, 284) */
 fun Int.grouped(): String = toLong().grouped()
 
 fun Long.grouped(): String {

@@ -51,7 +51,7 @@ private object NoTipFonts : FontInstaller {
     override fun install(id: String) = emptyFlow<FontInstallState>()
 }
 
-// 홈 목록 위 팁은 열린 첫 팁 하나만(스펙 008 FR-011)
+// 홈 목록 위 팁은 열린 첫 팁 하나만
 @OptIn(ExperimentalTestApi::class)
 class HomeTipsUiTest {
     private fun text(resource: org.jetbrains.compose.resources.StringResource) = runBlocking { getString(resource) }

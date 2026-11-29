@@ -40,7 +40,7 @@ import org.sjhstudio.diary.core.model.PhotoLimit
 import org.sjhstudio.diary.core.platform.ImageSize
 import org.sjhstudio.diary.core.testing.TestClock
 
-// 임시 저장과 사진(스펙 002 T032, T033)
+// 임시 저장과 사진
 // 일기를 잃지 않는지 봄(헌법 I)
 class DraftRepositoryTest {
     private val db = memoryDatabase()

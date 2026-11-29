@@ -98,7 +98,7 @@ class WritePlanTableTest {
         assertEquals(true, viewModel.state.value.canSave)
     }
 
-    /** 구독이 끝나도 이미 쓴 체크리스트는 수정해 저장할 수 있음(FR-020) */
+    /** 구독이 끝나도 이미 쓴 체크리스트는 수정해 저장할 수 있음 */
     @Test
     fun an_old_checklist_can_be_saved_on_every_plan() = runTest(dispatcher) {
         for ((plan) in table) {

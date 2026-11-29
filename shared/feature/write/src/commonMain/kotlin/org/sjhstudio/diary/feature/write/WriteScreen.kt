@@ -157,7 +157,7 @@ private enum class Sheet { Mood, Weather, Place, DateTime }
  * 쓰기 화면(Figma "쓰기 (S2)")
  * 위 줄, 첨부 칩, 사진 줄, 본문, 서식 도구 줄 순
  * 폭 840부터는 본문을 가운데 두고 기분·날씨·사진·장소를 옆 칸으로 옮김
- * 사진 고르기는 iOS 때문에 시트가 아닌 이 화면에서 기억함(research R4)
+ * 사진 고르기는 iOS 때문에 시트가 아닌 이 화면에서 기억함
  * 저장본을 읽기 전에는 내용 칸을 그리지 않음. 빈 안내 문구와 칩이 먼저 보였다가 내용이 튀어나오지 않게
  */
 @Composable
@@ -303,7 +303,7 @@ internal fun WriteScreen(state: WriteUiState, actions: WriteActions, bodyStyle: 
         memory.settle()
         autoFocused = true
     }
-    // 하드웨어 키보드의 Ctrl/⌘+S로 저장(FR-039)
+    // 하드웨어 키보드의 Ctrl/⌘+S로 저장
     val keyboard =
         Modifier.onPreviewKeyEvent { event ->
             val save = event.type == KeyEventType.KeyDown && (event.isCtrlPressed || event.isMetaPressed) && event.key == Key.S

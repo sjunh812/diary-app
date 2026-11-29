@@ -21,7 +21,7 @@ import org.sjhstudio.diary.feature.plus.resources.plus_new_tag
 import org.sjhstudio.diary.feature.plus.resources.plus_others_in_all
 import org.sjhstudio.diary.feature.plus.resources.plus_see_all
 
-// 결제 화면 혜택 묶음(스펙 008 US6). 다른 혜택은 목록 없이 [모두 보기]로 이끌고, 누르고 들어온 혜택만 한 줄
+// 결제 화면 혜택 묶음. 다른 혜택은 목록 없이 [모두 보기]로 이끌고, 누르고 들어온 혜택만 한 줄
 @OptIn(ExperimentalTestApi::class)
 class PaywallBenefitsUiTest {
     private fun text(res: StringResource) = runBlocking { getString(res) }

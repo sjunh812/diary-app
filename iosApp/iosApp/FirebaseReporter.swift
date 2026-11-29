@@ -5,7 +5,7 @@ import FirebaseRemoteConfig
 import Foundation
 import Shared
 
-/// 고정 표를 거친 이벤트와 키만 받음(research R21)
+/// 고정 표를 거친 이벤트와 키만 받음
 /// 일기 내용은 여기까지 오지 않음
 final class FirebaseReporter: FirebaseReporting {
     private static let interstitialKey = "interstitial_enabled"
@@ -35,7 +35,7 @@ final class FirebaseReporter: FirebaseReporting {
         RemoteConfig.remoteConfig().configValue(forKey: Self.interstitialKey).boolValue
     }
 
-    /// 새 버전 안내 원격 값(스펙 009). 없는 키는 빈 문자열
+    /// 새 버전 안내 원격 값. 없는 키는 빈 문자열
     func remoteString(key: String) -> String {
         RemoteConfig.remoteConfig().configValue(forKey: key).stringValue
     }

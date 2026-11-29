@@ -6,7 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-// 테마 색 토큰(스펙 010 FR-002·FR-005~FR-010, SC-001·SC-002)
+// 테마 색 토큰
 class DiaryBrandTest {
     private val presets =
         mapOf(
