@@ -43,11 +43,11 @@ To the extent permitted by law, the developer isn't responsible for data loss wi
 
 ## 6. Changes to the service
 
-The app's features and screens may change. We'll let you know through the app or this page 7 days before any change that's unfavorable to you takes effect.
+The app's features and screens may change. We'll let you know through the app or this page about any change that's unfavorable to you.
 
 ## 7. Contact
 
 If you have any questions, email us at sjunh812@naver.com.
 
-Announced: November 13, 2026  
-Effective: November 13, 2026
+Announced: November 30, 2026  
+Effective: November 30, 2026

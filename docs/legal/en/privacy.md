@@ -112,7 +112,7 @@ In Korea, you can also get advice on privacy violations from these organizations
 
 ## 10. Changes to this policy
 
-If this policy changes, we'll let you know through the app or this page 7 days before the change takes effect.
+If this policy changes, we'll let you know through the app or this page.
 
 Announced: November 30, 2026  
-Effective: December 7, 2026
+Effective: November 30, 2026
