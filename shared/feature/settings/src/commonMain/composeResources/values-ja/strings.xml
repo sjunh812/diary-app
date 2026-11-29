@@ -207,4 +207,17 @@
     <string name="mood_theme_preview_body">Plusならこのテーマで気分を表示できます。</string>
     <string name="mood_theme_sticker_body">白いふちと影を付けます。</string>
     <string name="clay_look_value">%1$s · %2$s</string>
+    <string name="settings_convenience">便利な機能</string>
+    <string name="auto_weather">天気を自動で入力</string>
+    <string name="auto_weather_body">新しい日記に今の天気を入れます</string>
+    <string name="auto_place">場所を自動で入力</string>
+    <string name="auto_place_body">新しい日記に今いる場所を入れます</string>
+    <string name="auto_denied">位置情報が許可されていないため、オンにしませんでした</string>
+    <string name="auto_cannot_ask">オンにするには位置情報の許可が必要です</string>
+    <string name="auto_permission_off">位置情報が許可されていません</string>
+    <string name="auto_location_off">デバイスの位置情報がオフになっています</string>
+    <string name="auto_open_settings">設定を開く</string>
+    <string name="licenses_group_data">データ</string>
+    <string name="licenses_weather_source">天気情報の提供: MET Norway</string>
+    <string name="licenses_weather_license">CC BY 4.0</string>
 </resources>

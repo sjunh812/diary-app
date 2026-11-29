@@ -1,8 +1,11 @@
 package org.sjhstudio.diary.core.platform
 
+import org.sjhstudio.diary.core.model.GeoPoint
+
 /**
- * 지금 있는 곳의 동네 이름 찾기. 사용자가 [내 위치 가져오기]를 누를 때만 부름
- * 좌표는 운영체제의 주소 변환에만 넘기고 어디에도 남기지 않음(헌법 II)
+ * 지금 있는 곳의 위치와 동네 이름 찾기
+ * [내 위치 가져오기]를 누를 때와 켜 둔 자동 입력이 오늘 새 일기를 열 때만 부름
+ * 좌표는 운영체제 주소 변환과 날씨 서비스(뭉갠 값)에만 넘기고 어디에도 남기지 않음(헌법 II)
  * 권한을 묻는 시스템 창은 화면이 띄우고, 여기서는 지금 상태만 읽음
  */
 interface PlaceFinder {
@@ -11,12 +14,14 @@ interface PlaceFinder {
 
 /** 찾은 결과. 실패도 값이라 쓰기를 막지 않고 한 줄로 알림 */
 sealed interface PlaceLookup {
-    data class Found(val name: String) : PlaceLookup
+    /** 위치를 읽음. 주소 변환이 실패하면 [name]은 null */
+    data class Found(val name: String?, val point: GeoPoint) : PlaceLookup
 
     data object Denied : PlaceLookup
 
     data object LocationOff : PlaceLookup
 
+    /** 위치를 읽지 못함(시간 초과 포함) */
     data object NotFound : PlaceLookup
 }
 

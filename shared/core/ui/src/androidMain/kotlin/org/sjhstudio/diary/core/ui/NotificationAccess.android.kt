@@ -1,10 +1,8 @@
 package org.sjhstudio.diary.core.ui
 
 import android.Manifest
-import android.app.Activity
 import android.app.NotificationManager
 import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -60,12 +58,6 @@ actual fun rememberNotificationAccess(): NotificationAccess {
             }
         }
     }
-}
-
-private tailrec fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
 }
 
 /**

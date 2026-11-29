@@ -28,7 +28,7 @@ internal object MetForecast {
             }
     }.getOrDefault(emptyList())
 
-    /** 지금을 품는 칸의 1시간 예보, 없으면 지금 뒤 첫 칸(research R3) */
+    /** 지금을 품는 칸의 1시간 예보, 없으면 지금 뒤 첫 칸 */
     fun symbolAt(slots: List<MetSlot>, now: Instant): String? {
         val covering = slots.lastOrNull { it.time <= now && now < it.time + 1.hours }
         val next = slots.firstOrNull { it.time >= now } ?: covering

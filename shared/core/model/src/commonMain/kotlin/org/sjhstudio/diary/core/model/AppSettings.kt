@@ -19,7 +19,9 @@ data class AppSettings(
     /** 옛 앱이 드라이브에 올린 백업(이전 백업 찾기에 씀) */
     val legacyBackup: LegacyBackupLink? = null,
     /** 홈 목록 보기와 즐겨찾기만 보기 */
-    val list: ListPreferences = ListPreferences()
+    val list: ListPreferences = ListPreferences(),
+    /** 날씨·장소 자동 입력. 기기에만 */
+    val autoFill: AutoFillSettings = AutoFillSettings()
 ) {
     companion object {
         const val DEFAULT_REMINDER_MINUTE_OF_DAY = 22 * 60

@@ -3,7 +3,7 @@ package org.sjhstudio.diary.core.weather
 import org.sjhstudio.diary.core.model.Weather
 
 /**
- * MET Norway 날씨 기호를 우리 7종으로(research R2)
+ * MET Norway 날씨 기호를 우리 7종으로
  * 뇌우는 늘 비·눈·진눈깨비와 함께 와서 따로 두지 않음
  */
 internal object MetSymbols {

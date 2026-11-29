@@ -202,4 +202,17 @@
     <string name="mood_theme_preview_body">Com o Plus, seus humores aparecem neste tema.</string>
     <string name="mood_theme_sticker_body">Adiciona uma borda branca e sombra.</string>
     <string name="clay_look_value">%1$s · %2$s</string>
+    <string name="settings_convenience">Recursos úteis</string>
+    <string name="auto_weather">Adicionar o clima automaticamente</string>
+    <string name="auto_weather_body">Adiciona o clima atual às novas entradas</string>
+    <string name="auto_place">Adicionar o local automaticamente</string>
+    <string name="auto_place_body">Adiciona sua localização atual às novas entradas</string>
+    <string name="auto_denied">O acesso à localização está desativado, por isso não foi ativado</string>
+    <string name="auto_cannot_ask">Permita o acesso à localização para ativar</string>
+    <string name="auto_permission_off">O acesso à localização está desativado</string>
+    <string name="auto_location_off">A localização está desativada neste dispositivo</string>
+    <string name="auto_open_settings">Abrir configurações</string>
+    <string name="licenses_group_data">Dados</string>
+    <string name="licenses_weather_source">Dados meteorológicos: MET Norway</string>
+    <string name="licenses_weather_license">CC BY 4.0</string>
 </resources>

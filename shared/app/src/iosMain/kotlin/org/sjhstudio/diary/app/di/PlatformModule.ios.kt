@@ -43,10 +43,12 @@ import org.sjhstudio.diary.core.platform.IosDeviceName
 import org.sjhstudio.diary.core.platform.IosDriveAuthorizer
 import org.sjhstudio.diary.core.platform.IosFontInstaller
 import org.sjhstudio.diary.core.platform.IosFreeSpace
+import org.sjhstudio.diary.core.platform.IosLocationState
 import org.sjhstudio.diary.core.platform.IosNetworkState
 import org.sjhstudio.diary.core.platform.IosNotificationPermission
 import org.sjhstudio.diary.core.platform.IosPlaceFinder
 import org.sjhstudio.diary.core.platform.IosReminderScheduler
+import org.sjhstudio.diary.core.platform.LocationState
 import org.sjhstudio.diary.core.platform.NetworkState
 import org.sjhstudio.diary.core.platform.NoBackupScheduler
 import org.sjhstudio.diary.core.platform.NotificationPermission
@@ -78,6 +80,7 @@ internal actual val platformModule: Module =
         single<ReminderScheduler> { IosReminderScheduler() }
         single<NotificationPermission> { IosNotificationPermission() }
         single<PlaceFinder> { IosPlaceFinder() }
+        single<LocationState> { IosLocationState() }
         single<FontInstaller> { IosFontInstaller(get()) }
         single { DatabaseFactory(get()) }
         single<DriveAuthorizer> { IosDriveAuthorizer(get<Telemetry>()) { IosDrive.bridge } }

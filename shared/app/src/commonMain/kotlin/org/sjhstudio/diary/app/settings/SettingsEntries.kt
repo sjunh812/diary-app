@@ -27,6 +27,7 @@ import org.sjhstudio.diary.app.gate.toastBottomOverApp
 import org.sjhstudio.diary.app.navigation.BackupOptionsKey
 import org.sjhstudio.diary.app.navigation.BackupSettingsKey
 import org.sjhstudio.diary.app.navigation.ClayLookSettingsKey
+import org.sjhstudio.diary.app.navigation.ConvenienceSettingsKey
 import org.sjhstudio.diary.app.navigation.FileBackupKey
 import org.sjhstudio.diary.app.navigation.FontLicenseKey
 import org.sjhstudio.diary.app.navigation.FontSettingsKey
@@ -49,6 +50,7 @@ import org.sjhstudio.diary.app.navigation.SettingsListPane
 import org.sjhstudio.diary.app.navigation.TextSizeSettingsKey
 import org.sjhstudio.diary.app.navigation.ThemeSettingsKey
 import org.sjhstudio.diary.app.navigation.TrashKey
+import org.sjhstudio.diary.app.navigation.WriteConvenienceKey
 import org.sjhstudio.diary.app.navigation.tabRoot
 import org.sjhstudio.diary.app.scaffold.FeedbackCardViewModel
 import org.sjhstudio.diary.app.scaffold.UpdateCardViewModel
@@ -84,6 +86,7 @@ import org.sjhstudio.diary.feature.migration.rememberMigrationActions
 import org.sjhstudio.diary.feature.plus.PlusBenefit
 import org.sjhstudio.diary.feature.plus.PlusRoute
 import org.sjhstudio.diary.feature.settings.ClayLookSettingsScreen
+import org.sjhstudio.diary.feature.settings.ConvenienceSettingsRoute
 import org.sjhstudio.diary.feature.settings.FEATURE_SURVEY_URL
 import org.sjhstudio.diary.feature.settings.FontLicenseRoute
 import org.sjhstudio.diary.feature.settings.FontSettingsRoute
@@ -155,6 +158,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(
                 onTheme = { open(ThemeSettingsKey) },
                 onMoodTheme = { open(MoodThemeSettingsKey) },
                 onReminder = { open(ReminderSettingsKey) },
+                onConvenience = { open(ConvenienceSettingsKey) },
                 onLock = { open(LockSettingsKey) },
                 onMigrationReport = { open(MigrationReportKey) },
                 onLicenses = { open(LicensesKey) },
@@ -289,6 +293,8 @@ fun EntryProviderScope<NavKey>.settingsEntries(
     entry<ClayLookSettingsKey>(metadata = SettingsDetailPane) { ClayLookSettingsPage(onBack = pop) }
     entry<FontSettingsKey>(metadata = SettingsDetailPane) { FontSettingsRoute(onBack = pop) }
     entry<ReminderSettingsKey>(metadata = SettingsDetailPane) { ReminderSettingsRoute(onBack = pop) }
+    entry<ConvenienceSettingsKey>(metadata = SettingsDetailPane) { ConvenienceSettingsRoute(onBack = pop) }
+    entry<WriteConvenienceKey>(metadata = FullScreenEntry) { ConvenienceSettingsRoute(onBack = pop) }
     entry<LockSettingsKey>(metadata = SettingsDetailPane) { LockSettingsRoute(onBack = pop) }
     entry<MigrationReportKey>(metadata = SettingsDetailPane) { MigrationReportPage(onBack = pop) }
     entry<LicensesKey>(metadata = SettingsDetailPane) {
@@ -379,6 +385,7 @@ private fun settingsPane(key: NavKey): SettingsPane? = when (key) {
     MoodThemeSettingsKey, ClayLookSettingsKey -> SettingsPane.MOOD_THEME
     ListStyleSettingsKey -> SettingsPane.LIST_STYLE
     ReminderSettingsKey -> SettingsPane.REMINDER
+    ConvenienceSettingsKey -> SettingsPane.CONVENIENCE
     LockSettingsKey -> SettingsPane.LOCK
     LicensesKey -> SettingsPane.LICENSES
     MigrationReportKey -> SettingsPane.MIGRATION_REPORT

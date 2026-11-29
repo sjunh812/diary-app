@@ -56,6 +56,7 @@ import org.sjhstudio.diary.feature.settings.resources.reminder_value_blocked
 import org.sjhstudio.diary.feature.settings.resources.reminder_value_off
 import org.sjhstudio.diary.feature.settings.resources.settings_ad_privacy
 import org.sjhstudio.diary.feature.settings.resources.settings_backup
+import org.sjhstudio.diary.feature.settings.resources.settings_convenience
 import org.sjhstudio.diary.feature.settings.resources.settings_dev_mode
 import org.sjhstudio.diary.feature.settings.resources.settings_feedback
 import org.sjhstudio.diary.feature.settings.resources.settings_font
@@ -109,6 +110,7 @@ fun SettingsScreen(
     onListStyle: () -> Unit = {},
     onTrash: () -> Unit = {},
     onMoodTheme: () -> Unit = {},
+    onConvenience: () -> Unit = {},
     onBackup: () -> Unit = {},
     onLetter: () -> Unit = {},
     onTerms: () -> Unit = {},
@@ -213,6 +215,11 @@ fun SettingsScreen(
                 onClick = onMoodTheme,
                 selected = selected == SettingsPane.MOOD_THEME,
                 value = if (state.loaded) stringResource(state.settings.moodLook.shownTheme(state.canMoodTheme == true).label()) else null
+            )
+            DiarySettingsRow(
+                stringResource(Res.string.settings_convenience),
+                onClick = onConvenience,
+                selected = selected == SettingsPane.CONVENIENCE
             )
             DiarySettingsHeader(stringResource(Res.string.settings_group_style), gapAbove = true)
             DiarySettingsRow(

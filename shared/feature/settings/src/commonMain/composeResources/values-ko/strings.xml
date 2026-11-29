@@ -207,4 +207,17 @@
     <string name="mood_theme_preview_body">Plus에서는 기분을 이 테마로 볼 수 있어요.</string>
     <string name="mood_theme_sticker_body">얼굴에 흰 테두리와 그림자를 넣어요.</string>
     <string name="clay_look_value">%1$s · %2$s</string>
+    <string name="settings_convenience">편의 기능</string>
+    <string name="auto_weather">날씨 자동 입력</string>
+    <string name="auto_weather_body">새 일기에 현재 날씨를 넣어요</string>
+    <string name="auto_place">장소 자동 입력</string>
+    <string name="auto_place_body">새 일기에 현재 위치를 넣어요</string>
+    <string name="auto_denied">위치 권한이 꺼져 있어 켜지 않았어요</string>
+    <string name="auto_cannot_ask">위치 권한을 허용해야 켤 수 있어요</string>
+    <string name="auto_permission_off">위치 권한이 꺼져 있어요</string>
+    <string name="auto_location_off">기기의 위치가 꺼져 있어요</string>
+    <string name="auto_open_settings">설정 열기</string>
+    <string name="licenses_group_data">데이터</string>
+    <string name="licenses_weather_source">날씨 정보 제공: MET Norway</string>
+    <string name="licenses_weather_license">CC BY 4.0</string>
 </resources>

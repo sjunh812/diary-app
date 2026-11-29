@@ -19,7 +19,7 @@ import kotlinx.io.IOException
 import org.sjhstudio.diary.core.model.GeoPoint
 
 /**
- * MET Norway Locationforecast 2.0(research R1)
+ * MET Norway Locationforecast 2.0
  * 좌표는 소수 둘째 자리로 뭉개 보내고, 응답은 `Expires`까지 메모리에만 둠
  */
 class MetNorwayWeather(private val client: HttpClient, private val clock: Clock = Clock.System) : WeatherSource {
@@ -78,7 +78,7 @@ class MetNorwayWeather(private val client: HttpClient, private val clock: Clock 
         const val API = "https://api.met.no/weatherapi/locationforecast/2.0/compact"
         const val USER_AGENT = "OneDayDiary https://sjunh812.pages.dev"
 
-        // 연결과 응답을 합친 시간 제한(research R4)
+        // 연결과 응답을 합친 시간 제한
         val TIMEOUT = 8.seconds
         val DEFAULT_TTL = 30.minutes
     }

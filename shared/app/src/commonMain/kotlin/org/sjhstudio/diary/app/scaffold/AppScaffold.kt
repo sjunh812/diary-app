@@ -105,6 +105,7 @@ import org.sjhstudio.diary.app.navigation.TABS
 import org.sjhstudio.diary.app.navigation.TAB_ROOT
 import org.sjhstudio.diary.app.navigation.TabNavigation
 import org.sjhstudio.diary.app.navigation.TabScreen
+import org.sjhstudio.diary.app.navigation.WriteConvenienceKey
 import org.sjhstudio.diary.app.navigation.WriteKey
 import org.sjhstudio.diary.app.navigation.coverTransition
 import org.sjhstudio.diary.app.navigation.coversAll
@@ -208,9 +209,9 @@ fun AppScaffold(startTab: TabScreen = HomeKey) {
     // 앱 틀 전체에 하나 두는 토스트. 글꼴 바뀜, 복원·백업 소식처럼 화면을 넘나드는 알림
     val toast = remember { DiaryToastState() }
     FontReplacedNotice(toast) { nav.openInTab(SettingsKey, FontSettingsKey) }
-    // 쓰기, 사진 크게 보기, 결제는 전체 화면이라 탭과 레일을 덮음
+    // 쓰기, 쓰기 위 편의 기능, 사진 크게 보기, 결제는 전체 화면이라 탭과 레일을 덮음
     val writing = nav.top is WriteKey
-    val fullScreen = writing || nav.top is PhotoViewerKey || nav.top is PlusKey
+    val fullScreen = writing || nav.top is WriteConvenienceKey || nav.top is PhotoViewerKey || nav.top is PlusKey
     // 파일 불러오기는 일기를 지우지 않으니 다른 탭에 쌓인 화면(쓰던 일기 포함)을 비울 까닭 없음
     BundleStoppedNotice(toast) { nav.openInTab(SettingsKey, FileBackupKey) }
     BackupSkipNotice(toast)
@@ -669,7 +670,8 @@ private fun Content(
                             pop()
                             if (kept) notify(Message.DraftKept)
                         },
-                        onPlus = { nav.push(PlusKey()) }
+                        onPlus = { nav.push(PlusKey()) },
+                        onConvenience = { nav.push(WriteConvenienceKey) }
                     )
                 }
             }

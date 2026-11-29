@@ -1,6 +1,6 @@
 "CFBundleDisplayName" = "1 Day 1 Diary";
 "CFBundleName" = "1 Day 1 Diary";
 "NSFaceIDUsageDescription" = "Use Face ID to unlock your diary.";
-"NSLocationWhenInUseUsageDescription" = "Your location is used only when you tap Use my location, to find your neighborhood name.";
+"NSLocationWhenInUseUsageDescription" = "Your location is checked only to add weather and place to new entries. It isn't stored.";
 "NSCameraUsageDescription" = "The camera is used only to add a photo you take to your diary.";
 "NSUserTrackingUsageDescription" = "If you allow, you'll see ads that match your interests. Your diary entries are never used for ads.";

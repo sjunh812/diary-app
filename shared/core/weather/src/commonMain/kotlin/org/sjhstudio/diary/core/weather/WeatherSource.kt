@@ -3,7 +3,7 @@ package org.sjhstudio.diary.core.weather
 import org.sjhstudio.diary.core.model.GeoPoint
 import org.sjhstudio.diary.core.model.Weather
 
-/** 지금 날씨 출처. 나라마다 출처를 바꿔도 화면은 그대로(FR-012) */
+/** 지금 날씨 출처. 나라마다 출처를 바꿔도 화면은 그대로 */
 interface WeatherSource {
     suspend fun current(point: GeoPoint): WeatherResult
 }
