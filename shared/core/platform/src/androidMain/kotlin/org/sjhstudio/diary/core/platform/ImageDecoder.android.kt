@@ -4,11 +4,15 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ImageDecoder as PlatformImageDecoder
 import android.graphics.Matrix
 import android.media.ExifInterface
+import android.os.Build
+import androidx.annotation.RequiresApi
 import java.io.File
 import java.io.IOException
 import kotlin.math.max
+import kotlin.math.roundToInt
 
 actual object ImageDecoder {
     /**
@@ -24,19 +28,14 @@ actual object ImageDecoder {
     }
 
     private fun shrink(source: String, target: String, maxSide: Int, quality: Int): Boolean {
-        // 크기만 먼저 읽고, 긴 변이 maxSide 아래로 내려가지 않는 가장 큰 2의 거듭제곱으로 다운샘플링
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeFile(source, bounds)
-        var sample = 1
-        while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxSide) sample *= 2
-        val readable = bounds.outWidth > 0 && bounds.outHeight > 0
         val decoded =
-            (if (readable) BitmapFactory.decodeFile(source, BitmapFactory.Options().apply { inSampleSize = sample }) else null)
+            (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) decodeScaled(source, maxSide) else decodeSampled(source, maxSide))
                 ?: return false
-        // 정확한 크기로 줄이기와 방향 돌리기를 한 번에
-        val scale = minOf(1f, maxSide.toFloat() / max(decoded.width, decoded.height))
-        val matrix = orientation(source).apply { postScale(scale, scale) }
-        val result = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
+        val bitmap = decoded.bitmap
+        // 반올림으로 남은 1px 맞추기와 방향 돌리기를 한 번에
+        val scale = minOf(1f, maxSide.toFloat() / max(bitmap.width, bitmap.height))
+        val matrix = (if (decoded.upright) Matrix() else orientation(source)).apply { postScale(scale, scale) }
+        val result = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
         // JPEG에는 투명이 없어 그대로 쓰면 투명한 곳이 검게 나와 흰 바탕에 올림
         val opaque = if (result.hasAlpha()) onWhite(result) else result
         return try {
@@ -46,9 +45,52 @@ actual object ImageDecoder {
             }
         } finally {
             if (opaque !== result) opaque.recycle()
-            if (result !== decoded) result.recycle()
-            decoded.recycle()
+            if (result !== bitmap) result.recycle()
+            bitmap.recycle()
         }
+    }
+
+    /** 푼 그림. [upright]면 방향(EXIF)이 이미 반영됨 */
+    private class Decoded(val bitmap: Bitmap, val upright: Boolean)
+
+    /** 긴 변이 [maxSide]가 되게 풀면서 바로 줄임. 방향(EXIF)은 ImageDecoder가 반영 */
+    @RequiresApi(Build.VERSION_CODES.P)
+    private fun decodeScaled(source: String, maxSide: Int): Decoded? = try {
+        val bitmap =
+            PlatformImageDecoder.decodeBitmap(PlatformImageDecoder.createSource(File(source))) { decoder, info, _ ->
+                val width = info.size.width
+                val height = info.size.height
+                val scale = maxSide.toFloat() / max(width, height)
+                if (scale < 1f) decoder.setTargetSize(max(1, (width * scale).roundToInt()), max(1, (height * scale).roundToInt()))
+                // 하드웨어 비트맵은 돌리고 흰 바탕에 올릴 수 없음
+                decoder.allocator = PlatformImageDecoder.ALLOCATOR_SOFTWARE
+            }
+        Decoded(bitmap, upright = true)
+    } catch (_: IOException) {
+        // 읽기 실패와 깨진 그림(DecodeException도 IOException)
+        null
+    }
+
+    /**
+     * API 28 아래. 2의 거듭제곱으로 덜 읽은 뒤 밀도 비율로 [maxSide]까지 줄임
+     * 거듭제곱만으로는 긴 변 2,560~5,119px 사진을 원본 크기로 풀게 됨
+     */
+    private fun decodeSampled(source: String, maxSide: Int): Decoded? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(source, bounds)
+        val longSide = max(bounds.outWidth, bounds.outHeight)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        var sample = 1
+        while (longSide / (sample * 2) >= maxSide) sample *= 2
+        val options =
+            BitmapFactory.Options().apply {
+                inSampleSize = sample
+                if (longSide > maxSide) {
+                    inDensity = longSide
+                    inTargetDensity = maxSide * sample
+                }
+            }
+        return BitmapFactory.decodeFile(source, options)?.let { Decoded(it, upright = false) }
     }
 
     private fun onWhite(image: Bitmap): Bitmap {
