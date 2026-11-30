@@ -13,9 +13,9 @@ import androidx.compose.ui.geometry.center
 import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.util.lerp
-import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 internal const val MAX_ZOOM = 4f
 internal const val MAX_DECODE_SIDE = 4096
@@ -52,9 +52,11 @@ internal class PhotoZoom(private val photo: Size? = null) {
      */
     val decodeSize: IntSize?
         get() = container.takeIf { it.width > 0f && it.height > 0f }?.let {
+            // 칸이 아니라 칸에 맞춘 사진 크기에 상한을 걸어야 세로 폰의 가로 사진도 키운 만큼 선명
+            val fitted = fittedSize()
             val level = DECODE_LEVELS.first { level -> settledScale <= level }
-            val fit = min(1f, MAX_DECODE_SIDE / (max(it.width, it.height) * level))
-            IntSize(ceil(it.width * level * fit).toInt(), ceil(it.height * level * fit).toInt())
+            val fit = min(1f, MAX_DECODE_SIDE / (max(fitted.width, fitted.height) * level))
+            IntSize((fitted.width * level * fit).roundToInt(), (fitted.height * level * fit).roundToInt())
         }
 
     /** 두 손가락 움직임 하나 반영. 손가락 사이 지점이 제자리에 남게 옮김 */

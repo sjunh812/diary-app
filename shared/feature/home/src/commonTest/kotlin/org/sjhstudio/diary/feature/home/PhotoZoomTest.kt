@@ -118,10 +118,10 @@ class PhotoZoomTest {
         assertTrue(zoom.zoomed)
     }
 
-    /** 처음에는 칸 크기로 풂 */
+    /** 처음에는 칸에 맞춘 크기로 풂 */
     @Test
-    fun a_photo_is_decoded_at_the_size_of_its_box() {
-        assertEquals(IntSize(400, 800), landscape().decodeSize)
+    fun a_photo_is_decoded_at_the_size_it_fills_in_its_box() {
+        assertEquals(IntSize(400, 200), landscape().decodeSize)
     }
 
     @Test
@@ -134,11 +134,11 @@ class PhotoZoomTest {
     fun letting_go_after_zooming_decodes_at_the_zoomed_size() {
         val zoom = landscape()
         zoom.transform(2f, Offset.Zero, center)
-        assertEquals(IntSize(400, 800), zoom.decodeSize)
+        assertEquals(IntSize(400, 200), zoom.decodeSize)
 
         zoom.settle()
 
-        assertEquals(IntSize(800, 1600), zoom.decodeSize)
+        assertEquals(IntSize(800, 400), zoom.decodeSize)
     }
 
     @Test
@@ -150,7 +150,7 @@ class PhotoZoomTest {
 
         zoom.settle()
 
-        assertEquals(IntSize(400, 800), zoom.decodeSize)
+        assertEquals(IntSize(400, 200), zoom.decodeSize)
     }
 
     /** 배율을 1·2·4배 단계로 묶어 손을 뗄 때마다 다른 크기로 다시 풀지 않음 */
@@ -163,19 +163,32 @@ class PhotoZoomTest {
         zoom.transform(3.7f / 3.2f, Offset.Zero, center)
         zoom.settle()
 
-        assertEquals(IntSize(1600, 3200), first)
+        assertEquals(IntSize(1600, 800), first)
         assertEquals(first, zoom.decodeSize)
     }
 
-    /** 큰 칸에서 끝까지 키워도 긴 변은 상한까지만 풂(옮겨 온 큰 원본 사진의 메모리) */
+    /** 큰 칸에서 끝까지 키워도 사진의 긴 변은 상한까지만 풂(옮겨 온 큰 원본 사진의 메모리) */
     @Test
-    fun the_long_side_is_capped_when_zoomed_on_a_large_box() {
+    fun the_long_side_of_the_photo_is_capped_when_zoomed_on_a_large_box() {
         val zoom = PhotoZoom(Size(2000f, 1000f)).apply { container = Size(1600f, 2400f) }
         zoom.transform(4f, Offset.Zero, Offset(800f, 1200f))
         zoom.settle()
 
         val size = assertNotNull(zoom.decodeSize)
         assertEquals(MAX_DECODE_SIDE, maxOf(size.width, size.height))
-        assertEquals(1600f / 2400f, size.width.toFloat() / size.height, 0.01f)
+        assertEquals(2f, size.width.toFloat() / size.height, 0.01f)
+    }
+
+    /** 세로 폰의 가로 사진은 2배와 4배에서 더 크게 풀어 키운 만큼 선명 */
+    @Test
+    fun a_landscape_photo_on_a_portrait_phone_gets_sharper_at_each_level() {
+        val zoom = PhotoZoom(Size(4000f, 3000f)).apply { container = Size(1080f, 2400f) }
+        zoom.transform(2f, Offset.Zero, Offset(540f, 1200f))
+        zoom.settle()
+        assertEquals(IntSize(2160, 1620), zoom.decodeSize)
+
+        zoom.transform(2f, Offset.Zero, Offset(540f, 1200f))
+        zoom.settle()
+        assertEquals(IntSize(4096, 3072), zoom.decodeSize)
     }
 }
