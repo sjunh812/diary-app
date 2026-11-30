@@ -152,7 +152,8 @@ internal actual val platformModule: Module =
                 databasePath = files.databasePath.toPath()
             )
         }
-        single<LegacyArchive> { SnapshotLegacyArchive(FileSystem.SYSTEM, get(), Clock.System, TimeZone.currentSystemDefault()) }
+        // 보기 화면마다 새로. 한 번 읽은 사진 목록이 다음 보기까지 남지 않음
+        factory<LegacyArchive> { SnapshotLegacyArchive(FileSystem.SYSTEM, get(), Clock.System, TimeZone.currentSystemDefault()) }
         single { OriginalExporter(FileSystem.SYSTEM, get()) }
         // 복구 문의 묶음
         // 삭제 시점은 SupportFiles가 정함

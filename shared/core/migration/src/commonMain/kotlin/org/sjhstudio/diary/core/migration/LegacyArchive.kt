@@ -60,6 +60,7 @@ object EmptyLegacyArchive : LegacyArchive {
     override suspend fun page(after: LegacyEntryView?, limit: Int): List<LegacyEntryView> = emptyList()
 }
 
+/** 보기 화면 하나가 쓰는 보관함. 사진 목록은 처음 쪽에서 한 번만 읽음 */
 class SnapshotLegacyArchive(
     private val fileSystem: FileSystem,
     private val paths: MigrationPaths,
@@ -67,12 +68,12 @@ class SnapshotLegacyArchive(
     private val timeZone: TimeZone,
     private val io: CoroutineDispatcher = Dispatchers.IO
 ) : LegacyArchive {
+    private val photos by lazy { PhotoIndex(photoHashes(), mediaFiles()) }
+
     override suspend fun page(after: LegacyEntryView?, limit: Int): List<LegacyEntryView> = withContext(io) {
         val snapshot = paths.snapshotDir / paths.legacy.noteDb.name
         if (!fileSystem.exists(snapshot)) return@withContext emptyList()
         val notes = LegacyDbReader.open(snapshot.toString()).use { it.readNewestFirst(after?.source, limit) }
-        val hashes = photoHashes()
-        val files = mediaFiles()
         val mapper = LegacyEntryMapper(currentDate(clock, timeZone), timeZone) { "" }
         notes.map { note ->
             val entry = mapper.map(note).entry
@@ -86,14 +87,14 @@ class SnapshotLegacyArchive(
                 weather = entry.weather,
                 placeName = entry.placeName?.trim(),
                 favorite = entry.isFavorite,
-                photos = PhotoPaths.fragments(note.picture).map { fragment -> photoPath(fragment, hashes, files) }
+                photos = PhotoPaths.fragments(note.picture).map(::photoPath)
             )
         }
     }
 
     /** 옮겨 둔 사본이 있으면 그것, 없으면 원래 자리에 아직 있는 파일(읽기만 함) */
-    private fun photoPath(fragment: String, hashes: Map<String, String?>, files: Map<String, String>): String? {
-        hashes[fragment]?.let { sha -> files[sha]?.let { return (paths.mediaDir / it).toString() } }
+    private fun photoPath(fragment: String): String? {
+        photos.hashes[fragment]?.let { sha -> photos.files[sha]?.let { return (paths.mediaDir / it).toString() } }
         return PhotoPaths.candidates(fragment).firstOrNull { fileSystem.metadataOrNull(it.toPath())?.isRegularFile == true }
     }
 
@@ -106,4 +107,7 @@ class SnapshotLegacyArchive(
 
     private fun mediaFiles(): Map<String, String> =
         runCatching { fileSystem.list(paths.mediaDir).associate { it.name.substringBefore('.') to it.name } }.getOrDefault(emptyMap())
+
+    /** 옛 사진 조각의 해시와 받은 사진 파일 이름 */
+    private class PhotoIndex(val hashes: Map<String, String?>, val files: Map<String, String>)
 }
