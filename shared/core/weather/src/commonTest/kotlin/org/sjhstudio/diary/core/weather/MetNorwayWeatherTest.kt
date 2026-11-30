@@ -67,6 +67,18 @@ class MetNorwayWeatherTest {
     }
 
     @Test
+    fun keepsOnlyLastPlace() = realTime {
+        val busan = GeoPoint(35.18, 129.08)
+        weather.current(seoul)
+        weather.current(busan)
+        assertEquals(2, requests.size)
+        // 마지막 위치만 기억해 서울로 돌아오면 다시 받음
+        weather.current(seoul)
+        assertEquals(3, requests.size)
+        assertTrue(requests.last().endsWith("?lat=37.57&lon=126.98"), requests.last())
+    }
+
+    @Test
     fun laterSlotWhenNowIsPastLastHourlySlot() = realTime {
         now = Instant.parse("2026-11-29T14:30:00Z")
         assertEquals(WeatherResult.Found(Weather.RAIN), weather.current(seoul))
