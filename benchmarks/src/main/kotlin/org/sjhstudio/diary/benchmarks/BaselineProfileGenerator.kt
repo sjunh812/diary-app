@@ -46,9 +46,12 @@ class BaselineProfileGenerator {
         open(HOME_TAB)
     }
 
-    /** 처음 보는 일기 줄을 그리는 코드가 해석 실행되지 않게 홈 목록을 끝까지 넘김 */
+    /**
+     * 처음 보는 일기 줄을 그리는 코드가 해석 실행되지 않게 홈 목록을 끝까지 넘김
+     * 이어서 가장 많이 누르는 일기 상세를 열고 닫음
+     */
     @Test
-    fun homeListScroll() = rule.collect(packageName = PACKAGE_NAME) {
+    fun homeListAndDetail() = rule.collect(packageName = PACKAGE_NAME) {
         pressHome()
         startActivityAndWait()
         waitForTabs()
@@ -60,6 +63,14 @@ class BaselineProfileGenerator {
         list.setGestureMargin(device.displayWidth / GESTURE_MARGIN_DIVISOR)
         repeat(FLINGS) { list.fling(Direction.DOWN) }
         repeat(FLINGS) { list.fling(Direction.UP) }
+        checkNotNull(device.wait(Until.findObject(By.textContains(SAMPLE_ENTRY)), TIMEOUT)) { "견본 일기를 찾지 못했다" }.click()
+        check(device.wait(Until.hasObject(By.desc(DETAIL_EDIT)), TIMEOUT)) { "상세가 열리지 않았다" }
+        device.waitForIdle()
+        // 넓은 화면은 목록 옆 칸에 열려 탭이 남음
+        if (!device.hasObject(By.text(CALENDAR_TAB))) {
+            device.pressBack()
+            waitForTabs()
+        }
     }
 
     /**
@@ -200,6 +211,12 @@ class BaselineProfileGenerator {
         val MOOD_CHIP: Pattern = Pattern.compile("기분|Mood|気分")
         val GOOD_MOOD: Pattern = Pattern.compile("좋음|Good|良い")
         val CLOSE: Pattern = Pattern.compile("닫기|Close|閉じる")
+
+        // 1.7.4 견본(scripts/legacy/seed.sh) 일기마다 든 글
+        const val SAMPLE_ENTRY = "한강까지"
+
+        // feature/home detail_edit와 같음
+        val DETAIL_EDIT: Pattern = Pattern.compile("수정하기|Edit|編集")
 
         // feature/home home_search와 같음
         val SEARCH_BUTTON: Pattern = Pattern.compile("검색|Search|検索")
