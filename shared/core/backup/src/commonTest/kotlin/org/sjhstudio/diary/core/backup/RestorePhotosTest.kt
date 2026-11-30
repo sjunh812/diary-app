@@ -307,6 +307,8 @@ class RestorePhotosTest {
         val cut = b.controller(scope, photos = CutDrive(drive, after = 0))
         val result = cut.restoreLatest()
         cut.dismiss()
+        // 닫기의 사본 정리는 뒤에서 돎. 같은 폴더를 쓰는 다음 컨트롤러와 엇갈리지 않게 끝날 때까지 기다림
+        until { !fs.exists(b.work / "incoming") }
         gateFree()
         return result
     }
