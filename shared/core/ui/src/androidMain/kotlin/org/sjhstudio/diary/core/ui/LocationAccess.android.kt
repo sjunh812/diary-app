@@ -29,7 +29,7 @@ actual fun rememberLocationAccess(): LocationAccess {
             override fun request(onResult: (Boolean) -> Unit) {
                 pending = onResult
                 // 정확한 위치만 물으면 안드로이드 12 일부 버전이 무시해 둘을 함께 물음
-                launcher.launch(LOCATION_PERMISSIONS)
+                launcher.launch(LOCATION_PERMISSIONS.toTypedArray())
             }
 
             override fun cannotAsk(askedBefore: Boolean): Boolean {

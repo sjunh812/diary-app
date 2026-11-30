@@ -376,9 +376,13 @@ internal fun WriteScreen(state: WriteUiState, actions: WriteActions, bodyStyle: 
                         }
                         if (wide) {
                             Box(Modifier.width(DiarySpacing.hairline).fillMaxHeight().background(colors.line))
-                            SidePanel(state, actions, locationAccess::openSettings, onPick = openPicker, onPlace = {
-                                openSheet(Sheet.Place)
-                            })
+                            SidePanel(
+                                state,
+                                actions,
+                                locationAccess::openSettings,
+                                onPick = openPicker,
+                                onPlace = { openSheet(Sheet.Place) }
+                            )
                         }
                     }
                 }
