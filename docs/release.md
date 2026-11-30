@@ -341,7 +341,7 @@ D11은 닫혔다. 2026-11-27에 중국 본토와 러시아·벨라루스를 뺀 
 | 수출 규정 | 표준 HTTPS만 써서 `ITSAppUsesNonExemptEncryption`을 false로 뒀다. TestFlight가 빌드마다 묻지 않는다 | `iosApp/project.yml` |
 | 구글 드라이브 | iOS OAuth 클라이언트 ID를 `Local.xcconfig`에서 읽는다. 로그인은 드라이브 권한만 받고 계정을 만들지 않는다 | `GoogleDriveBridge` |
 | 자동 백업 | 백그라운드 작업 하나(`org.sjhstudio.diary.backup.daily`)와 앱이 뒤로 갈 때 확인. 실행 시각은 시스템이 정한다 | `DailyBackupTask` |
-| 구매 | RevenueCat KMP SDK. 광고 제거, Plus 연 구독, 구매 복원, 구독 관리 링크. 복원은 Apple 계정 로그인 창을 띄울 수 있다 | `IosBilling.kt` |
+| 구매 | RevenueCat KMP SDK. 광고 제거, Plus 연·월 구독, 구매 복원, 구독 관리 링크. 복원은 Apple 계정 로그인 창을 띄울 수 있다 | `IosBilling.kt` |
 | 전면 광고 원격 스위치 | Firebase Remote Config `interstitial_enabled`. Android와 같은 값을 본다 | `FirebaseReporter` |
 
 설정의 "리뷰 남기기"는 App Store 리뷰 쓰기 주소(앱 Apple ID 6835116731)로 보낸다. iOS에는 아직 개발자 모드가 없다. 실행 인자 `-diaryPlan PLUS`로 요금제만 바꾼다.
@@ -386,9 +386,9 @@ Android와 iOS는 버전 번호를 맞추므로 값은 기본값 하나로 둔�
 
 앱은 아래 이름을 쓴다(`StoreIds`).
 
-- 상품: 인앱 `ad_free`(광고 제거, ₩9,900), 구독 `plus_yearly`(1년, ₩14,900, 체험 없음). Play는 기본 요금제 `yearly`, App Store는 비소모품 `ad_free`와 구독 그룹 "Plus"의 `plus_yearly`다. 가격은 기준 국가 한국으로 정하고 다른 나라는 자동 환산이다. 상품 이름과 설명은 `docs/store/listing.md` "인앱 상품 이름"에 있다.
-- 결제 유예: Play `plus_yearly` 기본 요금제 `yearly`는 유예 기간 14일(Google 권장값), 계정 보류 자동 계산 46일이다. App Store "청구 유예 기간"은 16일, 모든 갱신, 프로덕션 및 샌드박스로 켰다. 16일은 Play 14일에 가장 가까운 선택지다(2026-11-21 확인).
-- RevenueCat 권한: `ad_free`는 `ad_free` 상품, `plus`는 `plus_yearly` 상품에 잇는다. Play 앱과 App Store 앱이 같은 프로젝트에 있고 두 스토어 상품을 같은 권한에 잇는다. 구매는 스토어마다 따로다(`docs/business.md` 결제 구현 원칙). 앱은 오퍼링 없이 상품 ID로 부른다.
+- 상품: 인앱 `ad_free`(광고 제거, ₩9,900), 구독 `plus_yearly`(1년, ₩14,900)와 `plus_monthly`(1개월, ₩1,900, 스펙 015), 체험 없음. Play는 구독 상품마다 기본 요금제 `yearly`·`monthly`, App Store는 비소모품 `ad_free`와 구독 그룹 "Plus"의 `plus_yearly`·`plus_monthly`다. App Store 구독 그룹 안 순서는 `plus_yearly`를 위(높은 단계)로 둔다(`plus_yearly` 1단계, `plus_monthly` 2단계). 그래야 월 → 1년 바꾸기가 다음 갱신일을 기다리지 않고 바로 된다(Apple: 높은 단계로 바꾸면 업그레이드, [Apple 구독 단계](https://developer.apple.com/app-store/subscriptions/#ranking)). Play는 앱이 기존 월 구독을 넘겨 남은 기간을 시간으로 쳐 주며 바로 바꾼다(`WITH_TIME_PRORATION`, [Play 구독 바꾸기](https://developer.android.com/google/play/billing/subscriptions#change)). 앱은 지금 상품(월·1년)을 모르면 1년을 사지 않는다. 바꾸기 없이 사면 두 구독이 함께 결제될 수 있어서다. 가격은 기준 국가 한국으로 정하고 다른 나라는 자동 환산이다. 상품 이름과 설명은 `docs/store/listing.md` "인앱 상품 이름"에 있다. `plus_monthly`는 2026-11-30 두 스토어에 등록했다. Play는 기본 요금제를 활성으로 켰고(175개 나라), App Store는 175개 나라·세 언어·₩1,900으로 넣었다. App Store는 다음 앱 버전과 함께 심사에 낸다.
+- 결제 유예: Play `plus_yearly` 기본 요금제 `yearly`는 유예 기간 14일(Google 권장값), 계정 보류 자동 계산 46일이다. `plus_monthly` 기본 요금제 `monthly`는 유예 기간 7일(월 구독의 Google 권장값), 계정 보류 자동 계산 53일이다. App Store "청구 유예 기간"은 16일, 모든 갱신, 프로덕션 및 샌드박스로 켰다. 16일은 Play 14일에 가장 가까운 선택지다(2026-11-21 확인).
+- RevenueCat 권한: `ad_free`는 `ad_free` 상품, `plus`는 `plus_yearly`·`plus_monthly` 상품에 잇는다. Play 앱과 App Store 앱이 같은 프로젝트에 있고 두 스토어 상품을 같은 권한에 잇는다. 구매는 스토어마다 따로다(`docs/business.md` 결제 구현 원칙). 앱은 오퍼링 없이 상품 ID로 부른다.
 - Google 실시간 개발자 알림(RTDN)은 켜져 있다: Play Console 수익 창출 설정의 주제 `projects/stone-rhythm-310608/topics/Play-Store-Notifications`, 알림 범위 "정기 결제, 무효화된 구매, 모든 일회성 제품", 그 주제에 RevenueCat 구독이 붙어 있다. Pub/Sub은 결제 계정 없이 쓴다. 환불하면 1분쯤 뒤 RevenueCat 권한이 빠지고, 앱은 다음 포그라운드 때 광고를 다시 보인다(2026-11-14 시험, 구매 복원을 누르지 않아도 됨).
 - App Store: 인앱 구입 키(.p8, 사용자 및 액세스 > 통합 > 인앱 구입)는 팀 전체가 쓰는 키이고 RevenueCat에 올렸다. 저장소에 두지 않는다. Apple 서버 알림 URL(운영·샌드박스)은 App Store Connect 앱 정보에 RevenueCat 주소로 들어가 있다. RevenueCat 상품 상태가 "Could not check"인 것은 선택 기능인 App Store Connect API 키를 넣지 않아서이고 구매와는 상관없다.
 - 키: RevenueCat Google 공개 키는 `local.properties`의 `revenuecat.android`와 CD 비밀값 `REVENUECAT_ANDROID`에, Apple 공개 키는 `iosApp/iosApp/Local.xcconfig`의 `REVENUECAT_IOS`에 넣는다. 이 값이나 광고 ID가 없으면 CD가 멈춘다.
