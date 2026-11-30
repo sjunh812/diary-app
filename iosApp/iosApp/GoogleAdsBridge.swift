@@ -415,6 +415,10 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
         return view
     }
 
+    func prepareFonts(files: [String], done: @escaping () -> Void) {
+        onMain { AdFont.prepare(files, done: done) }
+    }
+
     func fittingHeight(view: UIView, width: Double) -> Double {
         let size = view.systemLayoutSizeFitting(
             CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
@@ -693,8 +697,12 @@ private final class NativeAdCardView: NativeAdView {
 
 /// 앱과 같은 글꼴. 앱에 넣은 글꼴은 번들의 Compose 리소스에서, 받은 글꼴은 그 경로에서 읽음
 /// 굵기가 하나뿐인 글꼴은 그 글꼴 그대로. 파일을 읽지 못하면 시스템 글꼴
+/// 파일 읽기와 등록은 뒤에서 미리 하고, 카드는 준비된 이름만 씀
 private enum AdFont {
+    /// 파일별 글꼴 이름. 화면 스레드에서만 다룸
     private static var names: [String: String] = [:]
+    private static let queue = DispatchQueue(label: "org.sjhstudio.diary.ad-font", qos: .userInitiated)
+    /// 번들 글꼴 목록. 뒤 큐에서만 읽음
     private static let bundled: [String: URL] = {
         guard let root = Bundle.main.resourceURL?.appendingPathComponent("compose-resources"),
               let files = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)
@@ -706,15 +714,30 @@ private enum AdFont {
         return found
     }()
 
+    /// 모르는 파일만 뒤에서 읽고 등록한 뒤 화면 스레드에서 [done]
+    static func prepare(_ files: [String], done: @escaping () -> Void) {
+        let missing = files.filter { names[$0] == nil }
+        guard !missing.isEmpty else { return done() }
+        queue.async {
+            var found: [String: String] = [:]
+            for file in missing {
+                found[file] = register(file)
+            }
+            DispatchQueue.main.async {
+                names.merge(found) { known, _ in known }
+                done()
+            }
+        }
+    }
+
     static func make(_ file: String?, _ size: CGFloat, _ weight: UIFont.Weight) -> UIFont {
-        guard let file, let name = name(of: file), let font = UIFont(name: name, size: size) else {
+        guard let file, let name = names[file], let font = UIFont(name: name, size: size) else {
             return .systemFont(ofSize: size, weight: weight)
         }
         return font
     }
 
-    private static func name(of file: String) -> String? {
-        if let known = names[file] { return known }
+    private static func register(_ file: String) -> String? {
         let url = file.hasPrefix("/") ? URL(fileURLWithPath: file) : bundled[file]
         guard let url,
               let descriptors = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor],
@@ -723,7 +746,6 @@ private enum AdFont {
         else { return nil }
         // 이미 등록된 파일이면 실패를 돌려주지만 이름으로 쓸 수 있음
         CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
-        names[file] = name
         return name
     }
 }
