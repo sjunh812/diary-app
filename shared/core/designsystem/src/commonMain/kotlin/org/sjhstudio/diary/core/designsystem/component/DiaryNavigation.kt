@@ -64,9 +64,11 @@ fun DiaryNavigationBar(items: List<DiaryNavItem>, selected: Int, onSelect: (Int)
     Column(modifier.fillMaxWidth().background(colors.canvas)) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
         Row(
-            Modifier.fillMaxWidth().navigationBarsPadding().height(
-                64.dp
-            ).padding(start = DiarySpacing.x3, end = DiarySpacing.x3, top = 8.dp),
+            Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .height(64.dp)
+                .padding(start = DiarySpacing.x3, end = DiarySpacing.x3, top = 8.dp),
             verticalAlignment = Alignment.Top
         ) {
             items.forEachIndexed { index, item ->

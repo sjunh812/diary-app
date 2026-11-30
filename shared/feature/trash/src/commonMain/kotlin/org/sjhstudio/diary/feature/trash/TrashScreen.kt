@@ -201,9 +201,9 @@ internal fun TrashScreen(
                             icon = DiaryIcons.Trash
                         )
                     }
-                    itemsIndexed(items, key = { _, item ->
-                        item.row.id
-                    }) { index, item -> TrashRow(item, dividerAbove = index > 0, thisYear, dates) { onPick(item.row.id) } }
+                    itemsIndexed(items, key = { _, item -> item.row.id }) { index, item ->
+                        TrashRow(item, dividerAbove = index > 0, thisYear, dates) { onPick(item.row.id) }
+                    }
                 }
             }
         }

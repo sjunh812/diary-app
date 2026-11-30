@@ -80,9 +80,7 @@ private fun Slot(
         verticalArrangement = Arrangement.spacedBy(DiarySpacing.x0_5)
     ) {
         BasicText(label, style = typography.caption.copy(color = colors.textSecondary), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        val valueStyle = if (value !=
-            null
-        ) {
+        val valueStyle = if (value != null) {
             typography.bodyStrong.copy(color = colors.textPrimary)
         } else {
             typography.body.copy(color = colors.placeholder)

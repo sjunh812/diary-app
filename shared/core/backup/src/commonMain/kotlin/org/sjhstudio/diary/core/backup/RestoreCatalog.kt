@@ -154,9 +154,8 @@ class RestoreCatalog(
 
                 snapshot == null -> BackupEntryState.Damaged(DamageReason.SNAPSHOT_MISSING)
 
-                snapshot.sha256 != null && snapshot.sha256 != manifest?.snapshot?.sha256 -> BackupEntryState.Damaged(
-                    DamageReason.SNAPSHOT_MISMATCH
-                )
+                snapshot.sha256 != null && snapshot.sha256 != manifest?.snapshot?.sha256 ->
+                    BackupEntryState.Damaged(DamageReason.SNAPSHOT_MISMATCH)
 
                 else -> BackupEntryState.Ready
             }

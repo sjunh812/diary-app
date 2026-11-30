@@ -489,10 +489,7 @@ private fun Feed(
                             )
                 )
                 // 광고 없는 사람에게 빈 틈이 남지 않게 여백은 광고에만
-                if (isAdSlot(
-                        index
-                    )
-                ) {
+                if (isAdSlot(index)) {
                     adSlot(adOrder(index), Modifier.padding(horizontal = LocalScreenGutter.current, vertical = DiarySpacing.x3))
                 }
             }

@@ -120,9 +120,7 @@ private class ListDetailScene(
             // 오른쪽 첫 화면은 왼쪽 목록이 돌아갈 곳이라 뒤로 단추를 두지 않음
             CompositionLocalProvider(LocalInListDetail provides true, LocalTopBarBackHidden provides firstDetail) {
                 Box(Modifier.weight(1f).fillMaxHeight()) {
-                    if (detail !=
-                        null
-                    ) {
+                    if (detail != null) {
                         key(detail.contentKey) { detail.Content() }
                     } else {
                         placeholder()

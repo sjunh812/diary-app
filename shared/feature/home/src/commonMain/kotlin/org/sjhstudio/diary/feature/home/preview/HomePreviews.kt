@@ -37,18 +37,9 @@ private val Rows =
 /** 줄마다 쓴 일정. 3줄과 전체 */
 private const val SCHEDULE = "09:00 병원 예약\n11:00 은행 들르기\n14:00 팀 회의\n16:30 택배 보내기\n18:00 장보기"
 
-private val ScheduleRows =
-    listOf(
-        EntryRow("s1", Today, LocalTime(9, 0), SCHEDULE, Mood.GOOD, Weather.SUNNY, "우리 집", false, emptyList()),
-        EntryRow(
-            "s2", Today,
-            LocalTime(
-                9,
-                0
-            ),
-            SCHEDULE, Mood.GOOD, Weather.SUNNY, "우리 집", false, emptyList(), previewLines = PreviewText.UNLIMITED
-        )
-    )
+private val ScheduleRow = EntryRow("s1", Today, LocalTime(9, 0), SCHEDULE, Mood.GOOD, Weather.SUNNY, "우리 집", false, emptyList())
+
+private val ScheduleRows = listOf(ScheduleRow, ScheduleRow.copy(id = "s2", previewLines = PreviewText.UNLIMITED))
 
 @Composable
 private fun Home(

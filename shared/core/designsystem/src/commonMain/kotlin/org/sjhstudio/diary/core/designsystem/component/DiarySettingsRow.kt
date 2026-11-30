@@ -168,9 +168,7 @@ private fun ValueRowFrame(
     val measurer = rememberTextMeasurer(cacheSize = 2)
     Layout(
         content = {
-            if (leadingIcon !=
-                null
-            ) {
+            if (leadingIcon != null) {
                 DiaryIcon(leadingIcon, contentDescription = null, tint = colors.textPrimary, Modifier.layoutId(Slot.Leading))
             }
             TitleBlock(title, description, badge = null, Modifier.layoutId(Slot.Title))

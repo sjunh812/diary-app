@@ -56,12 +56,15 @@ class BackupAlertPoster(context: Context, private val channelName: String) {
                 @Suppress("DEPRECATION")
                 android.app.Notification.Builder(context)
             }
-        manager.notify(
-            NOTIFICATION_ID,
-            builder.setSmallIcon(
-                R.drawable.ic_notification
-            ).setContentTitle(title).setContentText(body).setAutoCancel(true).setContentIntent(open).build()
-        )
+        val notification =
+            builder
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setAutoCancel(true)
+                .setContentIntent(open)
+                .build()
+        manager.notify(NOTIFICATION_ID, notification)
     }
 
     fun clear() = manager.cancel(NOTIFICATION_ID)
