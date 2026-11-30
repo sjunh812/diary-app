@@ -534,6 +534,7 @@ https://play.google.com/store/apps/details?id=org.sjhstudio.diary&hl=ja
 | 2026-11-29 (5차, 맞팔 구하는 글) | @Nosunosukawa1, @sumomonga1, @alto__games, @shogo_indiehack, @raitashiro | 답글 5명 모두 | 답글 5명 모두. 새 팔로워 @hana_blob(フォロバ100%), @sugoi_service, @ai_ai_ailover는 맞팔로우 안 함 |
 | 2026-11-30 | 개발자 @Tomap_app, @KCTecraft, @nownay_release, @ebimayo_appli, @mejiro_miru. 일기·수첩 @eeeco_ms88, @asayukiyuri, @koji_natsu. 일기 앱 찾는 글은 새로 없어, 기분 일기가 작심삼일이라는 @mhlnxy에 고정 글 안내(이름·링크 없음). 받은 답글 @noto_forest에 하트와 답글, @alto__games·@takashiryj2에 하트 | @Tomap_app, @KCTecraft 소식 글 | 개발자 5명. 맞팔로우 @kitakitastar |
 | 2026-11-30 (2차) | 일기 앱 @mattcha_1017(앱 안내 없음). 개발자 @1cabinet_jp(앱 소개 요청 글이라 고정 글 안내), @ryokasumin1624, @Howling_CS, @game_dev_shiro, @nanairo_pgames, @hyunwoobig, @allemiru. 수첩 繋がりたい @eli_photo326, @snagi810, @tsumuchi_style, @lenz_migi. 받은 답글 @abokadovrw4에 답글, @Nosunosukawa1에 하트. @nemuriduwari(귀여운 일기 앱 찾는 글)는 답글이 막혀 못 함 | @1cabinet_jp, @game_dev_shiro, @hyunwoobig | 답글 11명(@mattcha_1017 빼고). 맞팔로우 @abokadovrw4 |
+| 2026-11-30 (반응) | @1cabinet_jp가 우리 앱을 소개한 글(https://x.com/1cabinet_jp/status/2127258732493254795)에 감사 답글. @Howling_CS, @tsumuchi_style, @we_kni 답장에 답글. @allemiru에 하트 | @1cabinet_jp 소개 글 | 맞팔로우 @daiki_create, @we_kni |
 
 ### Zenn / Qiita 기술 글 뼈대
 
