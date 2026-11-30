@@ -51,6 +51,7 @@
     <string name="license_watermelon">Watermelon Yang Lizenz</string>
     <string name="license_sejong">Sejong Geulggot Lizenz</string>
     <string name="license_ownglyph">Ownglyph Schriftlizenz</string>
+    <string name="license_kyobo">Kyobo Schriftlizenz</string>
     <string name="settings_text_size">Textgröße im Tagebuch</string>
     <string name="settings_theme">Design</string>
     <string name="settings_lock">Sperre</string>
@@ -81,6 +82,8 @@
     <string name="font_name_busan_dandi_myeongjo">Busan Dandi Myeongjo</string>
     <string name="font_name_gowun_batang">Gowun Batang</string>
     <string name="font_name_ownglyph_wiseelist">Ownglyph Wiseelist</string>
+    <string name="font_name_kyobo_2019">Kyobo Handwriting 2019</string>
+    <string name="font_new_tag">Neue Schrift</string>
     <string name="font_name_nanum_jeomggol">Nanum Jeomggol</string>
     <string name="font_name_nanum_cheer">Nanum Himnaeraneun</string>
     <string name="font_name_rix_watermelon">Watermelon Yang</string>

@@ -48,6 +48,7 @@
     <string name="license_watermelon">수박양체 안내</string>
     <string name="license_sejong">세종글꽃체 안내</string>
     <string name="license_ownglyph">온글잎 폰트 안내</string>
+    <string name="license_kyobo">교보문고 폰트 안내</string>
     <string name="settings_text_size">본문 글자 크기</string>
     <string name="settings_theme">테마</string>
     <string name="settings_lock">잠금</string>
@@ -81,6 +82,8 @@
     <string name="font_name_busan_dandi_myeongjo">부산단디명조</string>
     <string name="font_name_gowun_batang">고운바탕</string>
     <string name="font_name_ownglyph_wiseelist">온글잎 위씨리스트</string>
+    <string name="font_name_kyobo_2019">교보손글씨 2019</string>
+    <string name="font_new_tag">새 글꼴</string>
     <string name="font_name_nanum_jeomggol">나눔손글씨 점꼴체</string>
     <string name="font_name_nanum_cheer">힘내라는 말보단</string>
     <string name="font_name_rix_watermelon">수박양체</string>

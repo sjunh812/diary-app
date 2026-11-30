@@ -60,6 +60,9 @@ targets:
       - path: ../fonts/gowun_batang/src/main/assets/fonts/gowun_batang.ttf
         buildPhase: resources
         resourceTags: [gowun_batang]
+      - path: ../fonts/kyobo_2019/src/main/assets/fonts/kyobo_2019.ttf
+        buildPhase: resources
+        resourceTags: [kyobo_2019]
       - path: ../fonts/nanum_jeomggol/src/main/assets/fonts/nanum_jeomggol.ttf
         buildPhase: resources
         resourceTags: [nanum_jeomggol]

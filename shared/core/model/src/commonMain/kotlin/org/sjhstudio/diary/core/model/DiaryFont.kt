@@ -1,7 +1,7 @@
 package org.sjhstudio.diary.core.model
 
 /**
- * 앱 글꼴 10종과 시스템 글꼴. 고른 글꼴은 일기 본문과 앱 전체에 씀(헌법 V)
+ * 앱 글꼴 11종과 시스템 글꼴. 고른 글꼴은 일기 본문과 앱 전체에 씀(헌법 V)
  * 레거시 `font_key` 대응은 contracts/legacy-mapping.md.
  */
 enum class DiaryFont(val id: String) {
@@ -12,6 +12,9 @@ enum class DiaryFont(val id: String) {
     BUSAN_DANDI_MYEONGJO("busan_dandi_myeongjo"),
     GOWUN_BATANG("gowun_batang"),
     OWNGLYPH_WISEELIST("ownglyph_wiseelist"),
+
+    /** 교보문고 서면 확인(2026-11-30)으로 다시 넣음. 원본 파일 그대로, 무료 */
+    KYOBO_2019("kyobo_2019"),
     NANUM_JEOMGGOL("nanum_jeomggol"),
     NANUM_CHEER("nanum_cheer"),
     RIX_WATERMELON("rix_watermelon"),

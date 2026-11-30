@@ -137,7 +137,7 @@ class SettingsStoreTest {
         TestDataStores().use { stores ->
             val dataStore = stores.factory.settings()
             dataStore.edit {
-                it[stringPreferencesKey("font")] = "kyobo_2019"
+                it[stringPreferencesKey("font")] = "removed_font"
                 it[stringPreferencesKey("theme_mode")] = "sepia"
                 it[intPreferencesKey("reminder_minute_of_day")] = 2000
                 // 다른 저장소가 쓰는 키

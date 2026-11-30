@@ -46,6 +46,7 @@ include(":benchmarks")
 include(
     ":fonts:busan_dandi_myeongjo",
     ":fonts:gowun_batang",
+    ":fonts:kyobo_2019",
     ":fonts:nanum_jeomggol",
     ":fonts:ownglyph_wiseelist",
     ":fonts:sejong_geulggot"

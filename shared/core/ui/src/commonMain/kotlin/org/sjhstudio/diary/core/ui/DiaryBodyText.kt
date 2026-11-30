@@ -24,7 +24,7 @@ import org.sjhstudio.diary.core.model.DiaryFont
 import org.sjhstudio.diary.core.platform.FontInstaller
 
 /**
- * 앱에 넣은 본문 글꼴(3.5MB 이하, `docs/design.md` 일기 본문 글꼴 10종)
+ * 앱에 넣은 본문 글꼴(3.5MB 이하, `docs/design.md` 일기 본문 글꼴 11종)
  * 나머지는 고를 때 받음
  */
 val BUNDLED_DIARY_FONTS: Set<DiaryFont> =

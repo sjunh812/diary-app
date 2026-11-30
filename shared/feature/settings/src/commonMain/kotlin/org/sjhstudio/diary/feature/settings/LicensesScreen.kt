@@ -51,7 +51,7 @@ import org.sjhstudio.diary.feature.settings.resources.settings_licenses
 /**
  * 오픈소스 라이선스(Figma "오픈소스 라이선스 (I1)")
  * 설정 > 정보 > 오픈소스 라이선스
- * 글꼴 10종은 `docs/design.md` 표 순서, 앱에 들어간 라이브러리는 이름순
+ * 글꼴 11종은 `docs/design.md` 표 순서, 앱에 들어간 라이브러리는 이름순
  * 누르면 전문(I2)으로 감
  * 라이브러리가 150개가 넘어 지연 목록에 담음
  */

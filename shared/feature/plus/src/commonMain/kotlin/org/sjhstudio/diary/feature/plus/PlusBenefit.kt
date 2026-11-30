@@ -1,5 +1,7 @@
 package org.sjhstudio.diary.feature.plus
 
+import org.sjhstudio.diary.core.model.AppVersion
+
 /**
  * Plus 혜택
  * 결제 화면은 핵심만 설명까지, 다른 혜택은 [모두 보기] 시트에서
@@ -27,8 +29,5 @@ internal fun enteredOther(from: PlusBenefit?): PlusBenefit? = from?.takeUnless {
 
 /** 지금 앱 버전에서 새로 나온 혜택. 다음 기능 업데이트 때 저절로 빠져 오래된 "새 기능"이 남지 않음 */
 fun newBenefitsIn(appVersion: String): Set<PlusBenefit> = PlusBenefit.entries.filterTo(mutableSetOf()) { benefit ->
-    benefit.newIn?.let { featureRelease(it) == featureRelease(appVersion) } ==
-        true
+    benefit.newIn?.let { AppVersion.sameFeatureRelease(it, appVersion) } == true
 }
-
-private fun featureRelease(version: String): List<String> = version.trim().split('.').take(2)

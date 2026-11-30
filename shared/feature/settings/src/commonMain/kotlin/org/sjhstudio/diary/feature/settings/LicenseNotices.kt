@@ -5,6 +5,7 @@ import org.sjhstudio.diary.core.model.DiaryFont
 import org.sjhstudio.diary.feature.settings.resources.Res
 import org.sjhstudio.diary.feature.settings.resources.license_busan
 import org.sjhstudio.diary.feature.settings.resources.license_changwon_round
+import org.sjhstudio.diary.feature.settings.resources.license_kyobo
 import org.sjhstudio.diary.feature.settings.resources.license_naver
 import org.sjhstudio.diary.feature.settings.resources.license_ofl
 import org.sjhstudio.diary.feature.settings.resources.license_ownglyph
@@ -22,7 +23,8 @@ internal enum class FontLicense(val label: StringResource) {
     BUSAN(Res.string.license_busan),
     WATERMELON(Res.string.license_watermelon),
     SEJONG(Res.string.license_sejong),
-    OWNGLYPH(Res.string.license_ownglyph)
+    OWNGLYPH(Res.string.license_ownglyph),
+    KYOBO(Res.string.license_kyobo)
 }
 
 /**
@@ -43,6 +45,7 @@ internal val FONT_NOTICES: List<FontLicenseNotice> =
         FontLicenseNotice(DiaryFont.BUSAN_DANDI_MYEONGJO, FontLicense.BUSAN, "busan_dandi_myeongjo.txt"),
         FontLicenseNotice(DiaryFont.GOWUN_BATANG, FontLicense.OFL, "gowun_batang.txt"),
         FontLicenseNotice(DiaryFont.OWNGLYPH_WISEELIST, FontLicense.OWNGLYPH, "ownglyph_wiseelist.txt"),
+        FontLicenseNotice(DiaryFont.KYOBO_2019, FontLicense.KYOBO, "kyobo_2019.txt"),
         FontLicenseNotice(DiaryFont.NANUM_JEOMGGOL, FontLicense.NAVER, "nanum_jeomggol.txt"),
         FontLicenseNotice(DiaryFont.NANUM_CHEER, FontLicense.NAVER, "nanum_cheer.txt"),
         FontLicenseNotice(DiaryFont.RIX_WATERMELON, FontLicense.WATERMELON, "rix_watermelon.txt"),

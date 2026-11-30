@@ -14,6 +14,11 @@ object AppVersion {
 
     fun isNewer(candidate: String, than: String): Boolean = compare(candidate, than) > 0
 
+    /** 앞 두 자리가 같은 기능 업데이트인지. "새 기능" 꼬리표가 다음 기능 업데이트 때 저절로 빠지게 씀 */
+    fun sameFeatureRelease(a: String, b: String): Boolean = featureRelease(a) == featureRelease(b)
+
+    private fun featureRelease(version: String): List<String> = version.trim().split('.').take(2)
+
     private fun parts(version: String) = version.trim().split('.').map { part -> part.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
 }
 

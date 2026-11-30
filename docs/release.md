@@ -131,13 +131,14 @@ Android 값은 `sh scripts/release/set-secrets.sh <업로드 키 .jks> [Play 서
 
 ## 글꼴 라이선스
 
-- 설정 > 정보 > "오픈소스 라이선스"에 글꼴 10종 고지를 둔다. 순서와 갈래는 `LicenseNotices.kt`, 받은 원문 그대로의 전문은 `shared/core/designsystem/src/commonMain/composeResources/files/licenses/`에 있다.
+- 설정 > 정보 > "오픈소스 라이선스"에 글꼴 11종 고지를 둔다. 순서와 갈래는 `LicenseNotices.kt`, 받은 원문 그대로의 전문은 `shared/core/designsystem/src/commonMain/composeResources/files/licenses/`에 있다.
   - OFL 전문: Pretendard, 학교안심 받아쓰기, 고운바탕
   - 네이버 글꼴 저작권 안내: 점꼴체(OFL 전문도 함께), 힘내라는 말보단
-  - 그 밖의 안내문: 창원단감둥근체, 부산시 전용서체, 수박양체, 온글잎 위씨리스트, 세종글꽃체
+  - 그 밖의 안내문: 창원단감둥근체, 부산시 전용서체, 수박양체, 온글잎 위씨리스트, 교보손글씨 2019, 세종글꽃체
 - 글꼴을 새로 넣거나 바꾸면 고지도 같은 커밋에서 넣는다(`LicenseNoticesTest`).
 - 창원단감둥근체는 [창원시 공식 안내](https://www.changwon.go.kr/cwportal/depart/11071/11079/13531.web)대로 따로 묻지 않고 쓴다(누구나 무료, 모바일 등 별도 허가 없이 사용). 앱에 파일을 넣는 경우를 따로 적은 문구는 없지만 문의하지 않기로 했다(2026-11-11 사용자 결정).
-- 1.7.4 글꼴 가운데 777미니콩다방·777꼬마나비, 교보손글씨 2019는 2.0.0에서 뺐다. 고르던 사람은 다른 글꼴로 옮기고 처음 열 때 한 번 알린다(`docs/migration.md` 글꼴 대응).
+- 1.7.4 글꼴 가운데 777미니콩다방·777꼬마나비는 2.0.0에서 뺐다. 고르던 사람은 다른 글꼴로 옮기고 처음 열 때 한 번 알린다(`docs/migration.md` 글꼴 대응).
+- 교보손글씨 2019는 2.0.0에서 뺐다가 다시 넣었다. 사용 범위표가 디바이스 탑재·임베딩을 허용하지만 "재배포 금지"가 함께 있어 교보문고 1:1 상담에 물었다(2026-11-30 답변: 전달한 방식으로 사용 가능). 물은 방식: 받은 파일을 수정 없이 앱에 넣어 일기 본문 표시에만 씀, 사용자가 파일을 꺼낼 수 없음, 판매하거나 유료 기능으로 묶지 않음, 앱 안에 서체명과 저작권자 표시. 이 조건을 벗어나면(유료 묶음, 파일 내보내기, 변형) 다시 묻는다. 답변 캡처는 사용자가 따로 보관한다. 파일은 1.7.4에 넣었던 교보 배포 파일을 바이트 그대로 쓴다.
 - 화면 아이콘과 날씨 아이콘은 Lucide(ISC) 경로이고, 기분 얼굴은 직접 그렸다(`DiaryMoodFace`). Lucide와 iOS에만 들어가는 SDK(GoogleSignIn, Firebase, Google Mobile Ads, RevenueCat KMP)의 고지는 `config/aboutlibraries/`에 있다.
 
 ## 광고와 결제 키

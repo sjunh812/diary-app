@@ -83,6 +83,7 @@ class StoredIdsTest {
                 "busan_dandi_myeongjo",
                 "gowun_batang",
                 "ownglyph_wiseelist",
+                "kyobo_2019",
                 "nanum_jeomggol",
                 "nanum_cheer",
                 "rix_watermelon",

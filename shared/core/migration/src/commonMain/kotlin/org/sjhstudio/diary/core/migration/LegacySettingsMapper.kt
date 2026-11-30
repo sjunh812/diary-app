@@ -65,7 +65,8 @@ object LegacySettingsMapper {
         4, 10 -> DiaryFont.RIX_WATERMELON
         6, 13 -> DiaryFont.SEJONG_GEULGGOT
         8 -> DiaryFont.GOWUN_BATANG
-        2, 7, 9, 11, 12 -> DiaryFont.CHANGWON_ROUND
+        2 -> DiaryFont.KYOBO_2019
+        7, 9, 11, 12 -> DiaryFont.CHANGWON_ROUND
         else -> DiaryFont.PRETENDARD
     }
 
@@ -95,8 +96,8 @@ object LegacySettingsMapper {
     private const val FINGER_PRINT = "finger_print"
     private val EMAIL = Regex("""[^@\s]+@[^@\s]+\.[^@\s]+""")
 
-    /** 새 앱에도 같은 글꼴이 있어 바뀌었다고 알리지 않는 키(프리텐다드, 시스템, 점꼴체) */
-    private val SAME_FONT_KEYS = setOf(-1, 0, 3, 100)
+    /** 새 앱에도 같은 글꼴이 있어 바뀌었다고 알리지 않는 키(프리텐다드, 시스템, 교보손글씨, 점꼴체) */
+    private val SAME_FONT_KEYS = setOf(-1, 0, 2, 3, 100)
 
     /**
      * 1.7.4 글꼴 고르기 화면의 이름(`activity_font.xml`)

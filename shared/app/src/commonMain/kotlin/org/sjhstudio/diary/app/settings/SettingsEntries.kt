@@ -291,7 +291,9 @@ fun EntryProviderScope<NavKey>.settingsEntries(
         MoodThemeSettingsPage(onClayLook = { push(ClayLookSettingsKey) }, onPlus = { push(PlusKey(PlusBenefit.MOOD_THEME)) }, onBack = pop)
     }
     entry<ClayLookSettingsKey>(metadata = SettingsDetailPane) { ClayLookSettingsPage(onBack = pop) }
-    entry<FontSettingsKey>(metadata = SettingsDetailPane) { FontSettingsRoute(onBack = pop) }
+    entry<FontSettingsKey>(metadata = SettingsDetailPane) {
+        FontSettingsRoute(onBack = pop, appVersion = koinInject<BackupAppInfo>().versionName)
+    }
     entry<ReminderSettingsKey>(metadata = SettingsDetailPane) { ReminderSettingsRoute(onBack = pop) }
     entry<ConvenienceSettingsKey>(metadata = SettingsDetailPane) { ConvenienceSettingsRoute(onBack = pop) }
     entry<WriteConvenienceKey>(metadata = FullScreenEntry) { ConvenienceSettingsRoute(onBack = pop) }
