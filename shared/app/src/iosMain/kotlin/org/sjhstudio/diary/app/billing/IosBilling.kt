@@ -30,6 +30,7 @@ import org.sjhstudio.diary.core.data.StoreAnswer
 import org.sjhstudio.diary.core.data.StoreBilling
 import org.sjhstudio.diary.core.data.StoreClient
 import org.sjhstudio.diary.core.data.StoreFailure
+import org.sjhstudio.diary.core.data.StoreIds
 import org.sjhstudio.diary.core.model.Plan
 import org.sjhstudio.diary.core.model.Price
 import platform.Foundation.NSBundle
@@ -99,7 +100,8 @@ private val CustomerInfo.answer: StoreAnswer
             renewing =
                 entitlements.all.filterValues { !it.isActive && it.willRenew }
                     .mapNotNull { (name, info) -> info.expirationDateMillis?.let { name to Instant.fromEpochMilliseconds(it) } }
-                    .toMap()
+                    .toMap(),
+            plusProduct = entitlements.active[StoreIds.PLUS_ENTITLEMENT]?.productIdentifier
         )
 
 /**
@@ -115,11 +117,15 @@ private object RevenueCatClient : StoreClient {
 
     override suspend fun prices(storeIds: List<String>): Map<String, Price> = store {
         Purchases.sharedInstance.awaitGetProducts(storeIds).associate { product ->
-            product.id to product.price.let { Price(it.formatted, it.amountMicros, it.currencyCode) }
+            product.id to product.price.let { price ->
+                val month = product.pricePerMonth?.let { Price(it.formatted, it.amountMicros, it.currencyCode) }
+                Price(price.formatted, price.amountMicros, price.currencyCode, month)
+            }
         }
     }
 
-    override suspend fun purchase(storeId: String): StoreAnswer = store {
+    // 연·월은 같은 구독 그룹이라 App Store가 바꿈. replacing은 쓰지 않음
+    override suspend fun purchase(storeId: String, replacing: String?): StoreAnswer = store {
         val product =
             Purchases.sharedInstance.awaitGetProducts(listOf(storeId)).firstOrNull { it.id == storeId }
                 ?: throw StoreFailure(StoreFailure.Reason.OTHER)

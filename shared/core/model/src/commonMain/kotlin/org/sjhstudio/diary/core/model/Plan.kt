@@ -44,12 +44,12 @@ enum class Plan(
     /** 이 요금제에 [product]의 혜택이 들어 있음. Plus는 광고 제거도 포함 */
     fun includes(product: ProductId): Boolean = when (product) {
         ProductId.AD_FREE -> this != FREE
-        ProductId.PLUS_YEARLY -> this == PLUS
+        ProductId.PLUS_YEARLY, ProductId.PLUS_MONTHLY -> this == PLUS
     }
 }
 
-/** 파는 상품. 첫 출시는 둘(D9) */
-enum class ProductId { AD_FREE, PLUS_YEARLY }
+/** 파는 상품. Plus 연·월은 같은 Plus 권한을 엶 */
+enum class ProductId { AD_FREE, PLUS_YEARLY, PLUS_MONTHLY }
 
 /** 스토어에서 받은 상품 */
 data class StoreProduct(val id: ProductId, val price: Price)
@@ -57,8 +57,9 @@ data class StoreProduct(val id: ProductId, val price: Price)
 /**
  * 스토어 가격. [formatted]는 스토어가 기기 지역에 맞춰 준 글자
  * 금액은 스토어 값 그대로 쓰고, 원화만 화면에서 "14,900원" 꼴로 보임
+ * [perMonth]는 구독을 한 달로 나눈 값(스토어 계산). 평생 상품은 null
  */
-data class Price(val formatted: String, val amountMicros: Long, val currencyCode: String)
+data class Price(val formatted: String, val amountMicros: Long, val currencyCode: String, val perMonth: Price? = null)
 
 /**
  * [NOTHING]은 복원할 구매가 없음. 스토어에 닿지 못한 [FAILED]와 다름

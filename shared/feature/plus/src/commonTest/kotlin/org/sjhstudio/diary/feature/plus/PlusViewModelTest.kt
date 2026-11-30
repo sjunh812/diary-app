@@ -43,6 +43,7 @@ class PlusViewModelTest {
         var buys = 0
         var restores = 0
         override val manageUrl = ""
+        override val plusProduct = MutableStateFlow<ProductId?>(null)
 
         var loads = 0
         val loadGate = CompletableDeferred<Unit>()
@@ -248,7 +249,8 @@ class PlusViewModelTest {
 
     @Test
     fun owned_products_never_reach_the_store() = runTest(dispatcher) {
-        val store = Store()
+        // 1년 구독자
+        val store = Store().apply { plusProduct.value = ProductId.PLUS_YEARLY }
         val viewModel = PlusViewModel(plans, store)
         plans.plan.value = Plan.PLUS
         advanceUntilIdle()
@@ -456,13 +458,14 @@ class PlusViewModelTest {
     fun what_each_plan_can_still_buy() = runTest(dispatcher) {
         val table =
             mapOf(
-                Plan.FREE to setOf(ProductId.AD_FREE, ProductId.PLUS_YEARLY),
-                Plan.AD_FREE to setOf(ProductId.PLUS_YEARLY),
+                Plan.FREE to setOf(ProductId.AD_FREE, ProductId.PLUS_YEARLY, ProductId.PLUS_MONTHLY),
+                Plan.AD_FREE to setOf(ProductId.PLUS_YEARLY, ProductId.PLUS_MONTHLY),
                 Plan.PLUS to emptySet()
             )
         for ((plan, buyable) in table) {
             for (product in ProductId.entries) {
-                val store = Store()
+                // Plus는 1년 구독자
+                val store = Store().apply { if (plan == Plan.PLUS) plusProduct.value = ProductId.PLUS_YEARLY }
                 plans.plan.value = plan
                 val viewModel = PlusViewModel(plans, store)
                 advanceUntilIdle()
@@ -489,6 +492,81 @@ class PlusViewModelTest {
             (plans.plan as MutableStateFlow<Plan>).value = restored
             return PurchaseResult.DONE
         }
+    }
+
+    private fun won(value: Long) = Price("₩$value", value * 1_000_000, "KRW")
+
+    private val bothPlans = listOf(StoreProduct(ProductId.PLUS_YEARLY, won(14_900)), StoreProduct(ProductId.PLUS_MONTHLY, won(1_900)))
+
+    @Test
+    fun yearly_is_chosen_first_and_monthly_can_be_picked() {
+        val state = PlusUiState(products = bothPlans, loading = false)
+        assertEquals(ProductId.PLUS_YEARLY, state.chosen)
+        assertEquals(listOf(ProductId.PLUS_YEARLY, ProductId.PLUS_MONTHLY), state.plusPlans)
+        assertEquals(ProductId.PLUS_MONTHLY, state.copy(selected = ProductId.PLUS_MONTHLY).chosen)
+    }
+
+    @Test
+    fun only_the_plan_the_store_returned_is_offered() {
+        val state = PlusUiState(products = bothPlans.filter { it.id == ProductId.PLUS_YEARLY }, selected = ProductId.PLUS_MONTHLY)
+        assertEquals(listOf(ProductId.PLUS_YEARLY), state.plusPlans)
+        assertEquals(ProductId.PLUS_YEARLY, state.chosen)
+    }
+
+    @Test
+    fun savings_round_down_so_the_tag_never_overstates() {
+        // 14,900 / 22,800 → 34.6% 저렴. 올리지 않고 34
+        assertEquals(34, PlusUiState(products = bothPlans).savingsPercent)
+    }
+
+    @Test
+    fun no_savings_tag_without_both_prices_in_one_currency() {
+        assertNull(PlusUiState(products = bothPlans.take(1)).savingsPercent)
+        val dollars = listOf(bothPlans[0], StoreProduct(ProductId.PLUS_MONTHLY, Price("$1.99", 1_990_000, "USD")))
+        assertNull(PlusUiState(products = dollars).savingsPercent)
+        val pricier = listOf(StoreProduct(ProductId.PLUS_YEARLY, won(30_000)), bothPlans[1])
+        assertNull(PlusUiState(products = pricier).savingsPercent)
+    }
+
+    @Test
+    fun monthly_subscriber_can_switch_to_yearly() = runTest(dispatcher) {
+        val store = Store()
+        plans.plan.value = Plan.PLUS
+        store.plusProduct.value = ProductId.PLUS_MONTHLY
+        val viewModel = PlusViewModel(plans, store)
+        viewModel.buy(ProductId.PLUS_YEARLY)
+        advanceUntilIdle()
+        assertEquals(ProductId.PLUS_YEARLY, store.bought)
+    }
+
+    @Test
+    fun yearly_subscriber_is_not_charged_again() = runTest(dispatcher) {
+        val store = Store()
+        plans.plan.value = Plan.PLUS
+        store.plusProduct.value = ProductId.PLUS_YEARLY
+        val viewModel = PlusViewModel(plans, store)
+        viewModel.buy(ProductId.PLUS_YEARLY)
+        viewModel.buy(ProductId.PLUS_MONTHLY)
+        advanceUntilIdle()
+        assertEquals(0, store.buys)
+    }
+
+    @Test
+    fun select_changes_the_plan_to_buy() = runTest(dispatcher) {
+        val viewModel = PlusViewModel(plans, Store(list = bothPlans))
+        advanceUntilIdle()
+        viewModel.select(ProductId.PLUS_MONTHLY)
+        assertEquals(ProductId.PLUS_MONTHLY, viewModel.state.value.chosen)
+    }
+
+    @Test
+    fun plus_with_an_unknown_product_still_asks_the_store_for_yearly() = runTest(dispatcher) {
+        val store = Store()
+        plans.plan.value = Plan.PLUS
+        val viewModel = PlusViewModel(plans, store)
+        viewModel.buy(ProductId.PLUS_YEARLY)
+        advanceUntilIdle()
+        assertEquals(1, store.buys)
     }
 }
 

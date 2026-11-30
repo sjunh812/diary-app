@@ -37,7 +37,16 @@ class PaidAdsEdgeTest {
         /** 결제 SDK가 기기에 남긴 마지막 답. 늦게 온 옛 답도 남음 */
         var cached: StoreAnswer? = null
 
-        fun answer() = StoreAnswer(owned, expiresAt, now(), renewing)
+        fun answer() = StoreAnswer(
+            owned,
+            expiresAt,
+            now(),
+            renewing,
+            plusProduct = StoreIds.PLUS_PRODUCT.takeIf {
+                StoreIds.PLUS_ENTITLEMENT in
+                    owned
+            }
+        )
 
         /** 리스너를 붙이는 순간 남긴 답을 보냄(RevenueCat 리스너·delegate) */
         fun attach(billing: StoreBilling) {
@@ -56,7 +65,7 @@ class PaidAdsEdgeTest {
 
         override suspend fun prices(storeIds: List<String>): Map<String, Price> = emptyMap()
 
-        override suspend fun purchase(storeId: String): StoreAnswer {
+        override suspend fun purchase(storeId: String, replacing: String?): StoreAnswer {
             owned = owned + if (storeId == StoreIds.PLUS_PRODUCT) StoreIds.PLUS_ENTITLEMENT else StoreIds.AD_FREE_ENTITLEMENT
             return answer().also { cached = it }
         }
