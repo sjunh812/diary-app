@@ -71,7 +71,7 @@
 
     <!-- 예전 일기 보기(M4) -->
     <string name="legacy_reader_title">Alte Einträge</string>
-    <string name="legacy_reader_notice">Diese Einträge kannst du nur lesen. Versuch es erneut, um sie in die neue Version zu übertragen.</string>
+    <string name="legacy_reader_notice">Diese Einträge kannst du nur lesen. Nach der Übertragung in die neue Version kannst du sie bearbeiten.</string>
     <string name="legacy_reader_empty">Keine alten Einträge zum Lesen</string>
 
     <!-- 원본 내보내기, 문의하기. %1$s는 yyyyMMdd. -->

@@ -57,7 +57,7 @@
     </plurals>
 
     <string name="legacy_reader_title">舊日記</string>
-    <string name="legacy_reader_notice">這些日記只能閱讀。再試一次即可轉移到新版本。</string>
+    <string name="legacy_reader_notice">這些日記只能閱讀。轉移到新版本後即可編輯。</string>
     <string name="legacy_reader_empty">沒有可閱讀的舊日記</string>
 
     <string name="migration_export_file_name">1日1日記-原始檔案-%1$s.zip</string>

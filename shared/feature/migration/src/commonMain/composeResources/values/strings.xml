@@ -72,7 +72,7 @@
 
     <!-- 예전 일기 보기(M4). 날짜와 시각은 DiaryDateFormat이 만든다. -->
     <string name="legacy_reader_title">Old entries</string>
-    <string name="legacy_reader_notice">You can only read these. Try again to transfer them to the new version.</string>
+    <string name="legacy_reader_notice">You can only read these. Once they move to the new version, you can edit them.</string>
     <string name="legacy_reader_empty">No old entries to read</string>
 
     <!-- 원본 내보내기, 문의하기 -->

@@ -64,7 +64,7 @@
 
     <!-- 예전 일기 보기(M4) -->
     <string name="legacy_reader_title">예전 일기</string>
-    <string name="legacy_reader_notice">읽기만 할 수 있어요. [다시 시도]를 누르면 새 앱으로 옮겨요.</string>
+    <string name="legacy_reader_notice">읽기만 할 수 있어요. 새 앱으로 옮기면 수정할 수 있어요.</string>
     <string name="legacy_reader_empty">읽을 수 있는 예전 일기가 없어요</string>
 
     <!-- 원본 내보내기, 문의하기 -->

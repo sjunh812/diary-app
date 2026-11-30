@@ -64,7 +64,7 @@
 
     <!-- 以前の日記(M4) -->
     <string name="legacy_reader_title">以前の日記</string>
-    <string name="legacy_reader_notice">読むことだけできます。もう一度試すと、新しいアプリに移行します。</string>
+    <string name="legacy_reader_notice">読むことだけできます。新しいアプリに移行すると編集できます。</string>
     <string name="legacy_reader_empty">読める以前の日記がありません</string>
 
     <!-- 元のファイルの書き出し、お問い合わせ -->

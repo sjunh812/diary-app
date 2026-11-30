@@ -64,7 +64,7 @@
     </plurals>
 
     <string name="legacy_reader_title">Entradas antigas</string>
-    <string name="legacy_reader_notice">Você só pode ler estas entradas. Tente de novo para transferi-las para a nova versão.</string>
+    <string name="legacy_reader_notice">Você só pode ler estas entradas. Depois de transferidas para a nova versão, você poderá editá-las.</string>
     <string name="legacy_reader_empty">Nenhuma entrada antiga para ler</string>
 
     <string name="migration_export_file_name">1Day1Diary-original-%1$s.zip</string>
