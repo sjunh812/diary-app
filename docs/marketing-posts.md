@@ -367,6 +367,7 @@ iOS: https://apps.apple.com/kr/app/id6835116731
 
 - App Store: https://apps.apple.com/jp/app/id6835116731
 - Google Play: https://play.google.com/store/apps/details?id=org.sjhstudio.diary&hl=ja
+- 사이트: https://sjunh812.pages.dev/ja/1day1diary/ (일본어 미리보기 카드. 기본 주소 `/1day1diary/`는 카드가 한국어로 고정이라 일본어 글에는 쓰지 않는다, 2026-11-30)
 
 ### 규칙 확인 결과
 
