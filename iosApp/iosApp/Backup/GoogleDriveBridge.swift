@@ -71,8 +71,11 @@ final class GoogleDriveBridge: NSObject, GoogleDrive {
     /// 안드로이드와 같이 구글 권한은 거두지 않음
     /// drive.file 권한을 거두면 다시 연결해도 앱이 만든 백업이 안 보일 수 있음
     func disconnect(done: @escaping () -> Void) {
-        GIDSignIn.sharedInstance.signOut()
-        done()
+        // 연결·토큰과 같이 GoogleSignIn은 화면 스레드에서만 다룸
+        DispatchQueue.main.async {
+            GIDSignIn.sharedInstance.signOut()
+            done()
+        }
     }
 
     private static func kind(_ error: Error) -> String {
