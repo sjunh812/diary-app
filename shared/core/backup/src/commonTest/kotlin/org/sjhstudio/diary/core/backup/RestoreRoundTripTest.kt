@@ -13,6 +13,7 @@ import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
@@ -29,6 +30,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import okio.ByteString.Companion.toByteString
 import okio.FileSystem
+import okio.IOException
 import okio.Path
 import okio.SYSTEM
 import org.sjhstudio.diary.core.database.DiaryDatabase
@@ -598,6 +600,29 @@ class RestoreRoundTripTest {
         release.complete(Unit)
 
         untilTrue { store.current().rollbackUntil == null }
+    }
+
+    @Test
+    fun rollback_is_done_even_if_settings_cannot_be_written() = runTest {
+        phoneB.entryDao().insertAll(listOf(entry("here")))
+        val store = BackupStore(InMemoryDataStore(emptyPreferences()))
+        val manager =
+            RollbackManager(
+                phoneB,
+                MergeApplier(phoneB, { false }),
+                store,
+                FreeSpace { 1_000_000_000 },
+                fs,
+                dir / "b" / "backup",
+                { ManifestSettings() },
+                { throw IOException("설정 파일을 쓰지 못함") }
+            )
+        manager.replace(listOf(MergeEntry(entry("new"), emptyList())), "drive")
+
+        // 일기는 이미 돌아왔으니 성공이고, 되돌리기 안내도 거둠
+        assertTrue(manager.rollBack())
+        assertEquals(setOf("here"), phoneB.backupDao().allEntries().map { it.id }.toSet())
+        assertNull(store.current().rollbackUntil)
     }
 
     @Test

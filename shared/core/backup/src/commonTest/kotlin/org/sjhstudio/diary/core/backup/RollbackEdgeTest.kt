@@ -301,24 +301,20 @@ class RollbackEdgeTest {
         replaced("new")
         fs.write(copyFolder() / "settings.json") { writeUtf8("깨진 설정") }
 
-        assertFails { phone.manager().rollBack() }
+        assertTrue(phone.manager().rollBack())
 
         assertEquals(setOf("before"), phone.ids())
     }
 
-    /** 일기를 되돌린 뒤 설정 쓰기가 실패해도 사본이 남아, 다시 누르면 같은 결과로 끝남 */
+    /** 일기를 되돌린 뒤 설정 쓰기가 실패해도 되돌리기는 성공. 복원과 같은 규칙(설정은 곁일) */
     @Test
-    fun a_settings_failure_after_the_diaries_can_be_retried() = runTest {
+    fun a_settings_failure_after_the_diaries_is_still_a_rollback() = runTest {
         replaced("new")
         phone.settingsFail = true
 
-        assertFails { phone.manager().rollBack() }
-        assertEquals(setOf("before"), phone.ids())
-
-        phone.settingsFail = false
         assertTrue(phone.manager().rollBack())
         assertEquals(setOf("before"), phone.ids())
-        assertEquals("before", phone.appliedSettings.last().font)
+        assertNull(phone.store.current().rollbackUntil)
     }
 
     @Test

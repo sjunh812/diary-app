@@ -173,23 +173,29 @@ class RollbackManager(
             applier.apply(applier.plan(newer), SOURCE_ROLLBACK)
             db.draftDao().markAllEntriesChanged()
         }
-        applySettings(json.decodeFromString(ManifestSettings.serializer(), saved))
-        finish()
+        // 일기는 이미 돌아옴. 설정 쓰기와 사본 정리는 곁일이라 실패해도 되돌리기는 성공
+        quietly { applySettings(json.decodeFromString(ManifestSettings.serializer(), saved)) }
+        quietly { finish() }
         return true
     }
 
     /**
      * 앱을 열 때 호출
-     * 7일이 지났으면 사본 삭제
+     * 7일이 지났으면 사본 삭제. 되돌리기가 끝났는데 지우지 못한 사본도 이때 지움
      */
     suspend fun expire() {
-        val until = store.current().rollbackUntil ?: return
-        if (clock.now() >= until) finish()
+        val until = store.current().rollbackUntil
+        if (until == null) {
+            quietly { fileSystem.deleteRecursively(dir) }
+        } else if (clock.now() >= until) {
+            finish()
+        }
     }
 
+    /** 되돌리기 안내부터 거두고, 사본 지우기는 곁일. 남은 사본은 앱을 열 때 [expire]가 지움 */
     private suspend fun finish() {
-        fileSystem.deleteRecursively(dir)
         store.update { it.copy(rollbackUntil = null) }
+        quietly { fileSystem.deleteRecursively(dir) }
     }
 
     private suspend fun clearAll() {
