@@ -6,6 +6,7 @@ import androidx.compose.ui.unit.IntSize
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 // 사진 크게 보기의 크기와 위치
@@ -150,5 +151,31 @@ class PhotoZoomTest {
         zoom.settle()
 
         assertEquals(IntSize(400, 800), zoom.decodeSize)
+    }
+
+    /** 배율을 1·2·4배 단계로 묶어 손을 뗄 때마다 다른 크기로 다시 풀지 않음 */
+    @Test
+    fun zoom_levels_are_grouped_so_the_same_decode_is_reused() {
+        val zoom = landscape()
+        zoom.transform(3.2f, Offset.Zero, center)
+        zoom.settle()
+        val first = zoom.decodeSize
+        zoom.transform(3.7f / 3.2f, Offset.Zero, center)
+        zoom.settle()
+
+        assertEquals(IntSize(1600, 3200), first)
+        assertEquals(first, zoom.decodeSize)
+    }
+
+    /** 큰 칸에서 끝까지 키워도 긴 변은 상한까지만 풂(옮겨 온 큰 원본 사진의 메모리) */
+    @Test
+    fun the_long_side_is_capped_when_zoomed_on_a_large_box() {
+        val zoom = PhotoZoom(Size(2000f, 1000f)).apply { container = Size(1600f, 2400f) }
+        zoom.transform(4f, Offset.Zero, Offset(800f, 1200f))
+        zoom.settle()
+
+        val size = assertNotNull(zoom.decodeSize)
+        assertEquals(MAX_DECODE_SIDE, maxOf(size.width, size.height))
+        assertEquals(1600f / 2400f, size.width.toFloat() / size.height, 0.01f)
     }
 }

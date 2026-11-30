@@ -18,6 +18,8 @@ import kotlin.math.max
 import kotlin.math.min
 
 internal const val MAX_ZOOM = 4f
+internal const val MAX_DECODE_SIDE = 4096
+private val DECODE_LEVELS = listOf(1f, 2f, MAX_ZOOM)
 internal const val DOUBLE_TAP_ZOOM = 2.5f
 
 /** 이보다 작게 키운 채 손을 떼면 원래 크기로 */
@@ -45,11 +47,14 @@ internal class PhotoZoom(private val photo: Size? = null) {
 
     /**
      * 사진을 풀 크기(px). 칸을 재기 전에는 null
-     * 멈춘 배율만큼 크게 풀어 키워도 선명. 원본보다 크게는 풀지 않음(Coil `Precision.INEXACT`)
+     * 멈춘 배율을 1·2·4배 단계로 올려 풀어 키워도 선명하고 같은 그림을 다시 씀
+     * 원본보다 크게는 풀지 않고(Coil `Precision.INEXACT`), 옮겨 온 큰 원본 사진도 긴 변은 [MAX_DECODE_SIDE]까지
      */
     val decodeSize: IntSize?
         get() = container.takeIf { it.width > 0f && it.height > 0f }?.let {
-            IntSize(ceil(it.width * settledScale).toInt(), ceil(it.height * settledScale).toInt())
+            val level = DECODE_LEVELS.first { level -> settledScale <= level }
+            val fit = min(1f, MAX_DECODE_SIDE / (max(it.width, it.height) * level))
+            IntSize(ceil(it.width * level * fit).toInt(), ceil(it.height * level * fit).toInt())
         }
 
     /** 두 손가락 움직임 하나 반영. 손가락 사이 지점이 제자리에 남게 옮김 */

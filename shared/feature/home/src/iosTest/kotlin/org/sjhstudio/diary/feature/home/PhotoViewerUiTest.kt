@@ -78,7 +78,8 @@ class PhotoViewerUiTest {
         val box = zoom.decodeSize!!
 
         doubleTap()
-        assertEquals(IntSize((box.width * DOUBLE_TAP_ZOOM).toInt(), (box.height * DOUBLE_TAP_ZOOM).toInt()), zoom.decodeSize)
+        // 두 번 눌러 키운 배율은 다음 단계(4배)로 올려 풂. 긴 변 상한 안이면 칸의 4배
+        assertEquals(IntSize(box.width * MAX_ZOOM.toInt(), box.height * MAX_ZOOM.toInt()), zoom.decodeSize)
 
         doubleTap()
         assertEquals(box, zoom.decodeSize)
