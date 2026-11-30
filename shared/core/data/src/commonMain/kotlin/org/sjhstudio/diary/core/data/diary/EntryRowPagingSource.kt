@@ -5,6 +5,7 @@ import androidx.paging.PagingState
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -18,6 +19,7 @@ import org.sjhstudio.diary.core.model.EntryRow
 internal class EntryRowPagingSource(
     private val source: PagingSource<Int, EntryListRow>,
     private val loadTimeout: Duration = LOAD_TIMEOUT,
+    private val compute: CoroutineDispatcher = Dispatchers.Default,
     private val toRows: suspend (List<EntryListRow>) -> List<EntryRow>
 ) : PagingSource<Int, EntryRow>() {
     init {
@@ -37,7 +39,7 @@ internal class EntryRowPagingSource(
     @Suppress("TooGenericExceptionCaught")
     private suspend fun rowsOf(page: LoadResult.Page<Int, EntryListRow>): LoadResult<Int, EntryRow> = try {
         LoadResult.Page(
-            withContext(Dispatchers.Default) { toRows(page.data) },
+            withContext(compute) { toRows(page.data) },
             page.prevKey,
             page.nextKey,
             page.itemsBefore,

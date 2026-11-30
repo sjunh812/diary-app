@@ -135,8 +135,8 @@ interface EntryDao {
     fun observeVisible(id: String): Flow<EntryEntity?>
 
     /** 그날 일기를 위에서부터 최근 시각 순으로 */
-    @Query("SELECT * FROM entry WHERE deleted_at IS NULL AND date = :date ORDER BY time DESC, created_at DESC")
-    fun onDay(date: String): Flow<List<EntryEntity>>
+    @Query(DAY_ENTRIES)
+    fun onDay(date: String): Flow<List<EntryListRow>>
 
     /** 달력: 시간순으로 읽어 그날 마지막 일기를 뒤에 둠 */
     @Query(
@@ -201,10 +201,7 @@ interface EntryDao {
     suspend fun setDeletedAt(id: String, deletedAt: Long?, now: Long)
 
     /** 휴지통: 지운 날짜순 */
-    @Query(
-        "SELECT id, date, time, plain_text, mood, weather, place_name, is_favorite, deleted_at FROM entry " +
-            "WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC"
-    )
+    @Query(TRASHED_ENTRIES)
     fun trashed(): Flow<List<TrashedListRow>>
 
     /** 휴지통 개수. 개수만 보이는 설정 줄이 일기를 통째로 읽지 않게 */
@@ -302,6 +299,10 @@ interface EntryDao {
         const val FAVORITE_ENTRIES =
             "SELECT $LIST_COLUMNS FROM entry WHERE deleted_at IS NULL AND is_favorite = 1 " +
                 "ORDER BY date DESC, time DESC, created_at DESC"
+        const val DAY_ENTRIES =
+            "SELECT $LIST_COLUMNS FROM entry WHERE deleted_at IS NULL AND date = :date ORDER BY time DESC, created_at DESC"
+        const val TRASHED_ENTRIES =
+            "SELECT $LIST_COLUMNS, deleted_at FROM entry WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC"
     }
 }
 

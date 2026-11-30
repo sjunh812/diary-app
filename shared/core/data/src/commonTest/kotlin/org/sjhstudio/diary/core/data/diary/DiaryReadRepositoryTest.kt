@@ -394,7 +394,7 @@ class DiaryReadRepositoryTest {
 
         assertTrue(row.plainText.length < long.length)
         assertEquals(preview(long, ""), preview(row.plainText, ""))
-        assertEquals(db.entryDao().get("a")!!.toRow(emptyList(), MEDIA_DIR), row.toRow(emptyList(), MEDIA_DIR))
+        assertEquals(db.entryDao().get("a")!!.wholeListRow().toRow(emptyList(), MEDIA_DIR), row.toRow(emptyList(), MEDIA_DIR))
     }
 
     @Test
