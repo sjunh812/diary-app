@@ -92,6 +92,45 @@ class BaselineProfileGenerator {
         waitForTabs()
     }
 
+    /** 달을 처음 넘길 때 달력 칸 그리기가 해석 실행되지 않게 좌우로 넘김 */
+    @Test
+    fun calendarMonths() = rule.collect(packageName = PACKAGE_NAME) {
+        pressHome()
+        startActivityAndWait()
+        waitForTabs()
+        open(CALENDAR_TAB)
+        val pager = checkNotNull(device.wait(Until.findObject(By.scrollable(true)), TIMEOUT)) { "달력을 찾지 못했다" }
+        pager.setGestureMargin(device.displayWidth / GESTURE_MARGIN_DIVISOR)
+        repeat(MONTH_SWIPES) {
+            pager.swipe(Direction.LEFT, 1f)
+            device.waitForIdle()
+        }
+        repeat(MONTH_SWIPES) {
+            pager.swipe(Direction.RIGHT, 1f)
+            device.waitForIdle()
+        }
+        open(HOME_TAB)
+    }
+
+    /** 검색 화면을 열고 글을 넣어 결과 목록까지 그림 */
+    @Test
+    fun searchEntries() = rule.collect(packageName = PACKAGE_NAME) {
+        pressHome()
+        startActivityAndWait()
+        waitForTabs()
+        checkNotNull(device.wait(Until.findObject(By.desc(SEARCH_BUTTON)), TIMEOUT)) { "검색 버튼을 찾지 못했다" }.click()
+        val field = checkNotNull(device.wait(Until.findObject(By.clazz(EDIT_TEXT)), TIMEOUT)) { "검색 칸을 찾지 못했다" }
+        field.text = SEARCH_TEXT
+        device.waitForIdle()
+        // 키보드가 떠 있으면 첫 뒤로 가기는 키보드만 닫음
+        repeat(BACK_PRESSES) {
+            if (device.hasObject(By.text(CALENDAR_TAB))) return@repeat
+            device.pressBack()
+            device.waitForIdle()
+        }
+        waitForTabs()
+    }
+
     private fun MacrobenchmarkScope.waitForTabs() {
         check(device.wait(Until.hasObject(By.text(CALENDAR_TAB)), TIMEOUT)) { "탭이 뜨지 않았다" }
     }
@@ -132,6 +171,9 @@ class BaselineProfileGenerator {
         const val TIMEOUT = 10_000L
         const val POLL_MILLIS = 100L
         const val FLINGS = 10
+        const val MONTH_SWIPES = 3
+        const val BACK_PRESSES = 3
+        const val SEARCH_TEXT = "한강"
         const val GESTURE_MARGIN_DIVISOR = 5
 
         // 쓰던 글 시트는 없을 수도 있어 짧게 기다림
@@ -158,5 +200,8 @@ class BaselineProfileGenerator {
         val MOOD_CHIP: Pattern = Pattern.compile("기분|Mood|気分")
         val GOOD_MOOD: Pattern = Pattern.compile("좋음|Good|良い")
         val CLOSE: Pattern = Pattern.compile("닫기|Close|閉じる")
+
+        // feature/home home_search와 같음
+        val SEARCH_BUTTON: Pattern = Pattern.compile("검색|Search|検索")
     }
 }
