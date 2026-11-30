@@ -2,6 +2,7 @@ package org.sjhstudio.diary.core.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import org.sjhstudio.diary.core.platform.SystemPrompt
 import org.sjhstudio.diary.core.platform.locationGranted
 import platform.CoreLocation.CLLocationManager
 import platform.CoreLocation.CLLocationManagerDelegateProtocol
@@ -27,10 +28,12 @@ private class IosLocationAccess : LocationAccess {
             onResult(manager.locationGranted())
             return
         }
+        SystemPrompt.started()
         waiter =
             AuthorizationWaiter {
                 waiter = null
                 manager.delegate = null
+                SystemPrompt.ended()
                 onResult(manager.locationGranted())
             }
         manager.delegate = waiter

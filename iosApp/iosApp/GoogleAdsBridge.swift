@@ -354,8 +354,12 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
             return
         }
         trackingWaiters = [then]
+        IosStartupKt.systemPromptStarted()
         ATTrackingManager.requestTrackingAuthorization { [weak self] _ in
-            DispatchQueue.main.async { self?.whenActive { self?.releaseTrackingWaiters() } }
+            DispatchQueue.main.async {
+                IosStartupKt.systemPromptEnded()
+                self?.whenActive { self?.releaseTrackingWaiters() }
+            }
         }
     }
 

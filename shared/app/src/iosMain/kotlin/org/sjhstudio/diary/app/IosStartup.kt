@@ -19,6 +19,7 @@ import org.sjhstudio.diary.core.data.RemoteValues
 import org.sjhstudio.diary.core.platform.IosDriveBridge
 import org.sjhstudio.diary.core.platform.IosReminderScheduler
 import org.sjhstudio.diary.core.platform.NoTelemetrySink
+import org.sjhstudio.diary.core.platform.SystemPrompt
 import org.sjhstudio.diary.core.platform.TelemetrySink
 
 /** iosApp의 `iOSApp.init`에서 Koin을 켜고 시작 단계를 돌림(contracts/app-shell.md 시작 순서 1) */
@@ -136,13 +137,21 @@ internal object IosDrive {
 }
 
 /**
- * 앱이 비활성일 때 화면을 덮을지(iosApp `PrivacyCover`)
+ * 앱이 비활성이거나 배경으로 갈 때 화면을 덮을지(iosApp `PrivacyCover`)
  * 잠금이 켜져 있고 지금 풀려 있을 때만. 잠긴 화면은 일기가 없어 덮지 않음(Face ID 창마다 깜빡임 방지)
+ * 앱이 띄운 권한 창에 답하는 동안의 비활성은 덮지 않음. 배경으로 가면 늘 덮음
  */
-fun isPrivacyCoverNeeded(): Boolean = KoinPlatform.getKoin().get<LockController>().let {
+fun isPrivacyCoverNeeded(background: Boolean): Boolean = KoinPlatform.getKoin().get<LockController>().let {
     it.lockEnabled &&
-        it.state.value == LockState.Unlocked
+        it.state.value == LockState.Unlocked &&
+        (background || !SystemPrompt.showing)
 }
+
+/** Swift가 띄우는 시스템 권한 창(추적)이 열림 */
+fun systemPromptStarted() = SystemPrompt.started()
+
+/** Swift가 띄운 시스템 권한 창(추적)이 닫힘 */
+fun systemPromptEnded() = SystemPrompt.ended()
 
 /**
  * 사용자가 알림을 누름

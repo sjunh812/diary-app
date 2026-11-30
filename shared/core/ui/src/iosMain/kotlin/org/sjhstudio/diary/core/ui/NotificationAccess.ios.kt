@@ -2,6 +2,7 @@ package org.sjhstudio.diary.core.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import org.sjhstudio.diary.core.platform.SystemPrompt
 import platform.Foundation.NSURL
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationOpenNotificationSettingsURLString
@@ -16,12 +17,16 @@ import platform.darwin.dispatch_get_main_queue
 actual fun rememberNotificationAccess(): NotificationAccess = remember {
     object : NotificationAccess {
         override fun request(onResult: (Boolean) -> Unit) {
+            SystemPrompt.started()
             UNUserNotificationCenter.currentNotificationCenter().requestAuthorizationWithOptions(
                 UNAuthorizationOptionAlert or UNAuthorizationOptionSound
             ) { granted, _ ->
                 // 결과는 다른 스레드로 옴
                 // 화면 상태는 메인 스레드에서 바꿈
-                dispatch_async(dispatch_get_main_queue()) { onResult(granted) }
+                dispatch_async(dispatch_get_main_queue()) {
+                    SystemPrompt.ended()
+                    onResult(granted)
+                }
             }
         }
 
