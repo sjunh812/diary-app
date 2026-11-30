@@ -8,7 +8,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.launch
 import org.sjhstudio.diary.core.model.Plan
@@ -32,7 +34,11 @@ interface StoreClient {
     /** 스토어 상품 ID와 그 나라 돈으로 쓴 가격 */
     suspend fun prices(storeIds: List<String>): Map<String, Price>
 
-    suspend fun purchase(storeId: String): StoreAnswer
+    /**
+     * [replacing]은 바꿀 구독의 스토어 상품 ID(월 → 연). 겹쳐 결제하지 않고 바꿈
+     * Play는 이 값으로 구독을 바꾸고, App Store는 같은 구독 그룹이라 무시함
+     */
+    suspend fun purchase(storeId: String, replacing: String? = null): StoreAnswer
 
     suspend fun restore(): StoreAnswer
 }
@@ -43,12 +49,14 @@ interface StoreClient {
  * [answeredAt]은 서버가 매긴 시각. 늦게 온 옛 답을 가리고, 기기 시계와 달라도 남은 시간을 서버 시계로 잼
  * 서버 장애 때 결제 SDK가 기기에서 계산한 답은 null. 기기 시계라 앞뒤 기준이 될 수 없음
  * [renewing]은 기간이 끝났지만 자동 갱신이 켜진 권한과 끝난 시각. Play가 갱신을 늦게 알려 잠깐 꺼져 보이는 때
+ * [plusProduct]는 Plus 권한을 연 스토어 상품 ID. Plus가 아니면 null
  */
 data class StoreAnswer(
     val active: Set<String>,
     val expiresAt: Instant? = null,
     val answeredAt: Instant? = null,
-    val renewing: Map<String, Instant> = emptyMap()
+    val renewing: Map<String, Instant> = emptyMap(),
+    val plusProduct: String? = null
 )
 
 /** 스토어가 거절했거나 닿지 못함 */
@@ -79,6 +87,9 @@ class StoreBilling(
     override val plan: StateFlow<Plan> = state.plan
     override val known: StateFlow<Boolean> = state.known
 
+    private val _plusProduct = MutableStateFlow<ProductId?>(null)
+    override val plusProduct: StateFlow<ProductId?> = _plusProduct.asStateFlow()
+
     /**
      * 앱이 앞으로 올 때마다(켤 때 포함) 서버 답을 받음. 그만 들을 때까지 돌아오지 않음
      * 서버 답으로 환불·만료를 반영하고, 처음 설치라 요금제를 모르면 계정의 구매를 가져옴
@@ -93,7 +104,13 @@ class StoreBilling(
 
     /** 스토어가 권한이 바뀌었다고 알려 올 때 호출. 요금제만 바꿈. 늦게 온 옛 답은 버림 */
     fun onUpdate(answer: StoreAnswer) {
-        if (state.onAnswer(planOf(answer), answer.answeredAt)) watchExpiry(answer)
+        if (state.onAnswer(planOf(answer), answer.answeredAt)) accepted(answer)
+    }
+
+    /** 받아들인 답으로 만료 확인과 이용 중인 Plus 상품을 맞춤 */
+    private fun accepted(answer: StoreAnswer) {
+        _plusProduct.value = answer.plusProduct?.let(StoreIds::productIdOf).takeIf { state.plan.value == Plan.PLUS }
+        watchExpiry(answer)
     }
 
     internal suspend fun refresh() {
@@ -116,7 +133,7 @@ class StoreBilling(
     }
 
     private fun recovered(answer: StoreAnswer) {
-        if (state.onRecovered(planOf(answer), answer.answeredAt)) watchExpiry(answer)
+        if (state.onRecovered(planOf(answer), answer.answeredAt)) accepted(answer)
     }
 
     /**
@@ -150,10 +167,32 @@ class StoreBilling(
         emptyList()
     }
 
+    /** 지금 구독(없음·월·1년)을 아는지. Plus를 살 때 바꾸기를 정하려면 알아야 함 */
+    private val currentPlusKnown: Boolean
+        get() = state.known.value && (state.plan.value != Plan.PLUS || _plusProduct.value != null)
+
     override suspend fun buy(id: ProductId): PurchaseResult = try {
-        onUpdate(client.purchase(StoreIds.productOf(id)))
-        // 결제가 끝나도 혜택이 켜지지 않았으면 성공으로 닫지 않음. 실패 안내가 [구매 복원]을 알려 줌
-        if (state.plan.value.includes(id)) PurchaseResult.DONE else PurchaseResult.FAILED
+        val plus = id != ProductId.AD_FREE
+        // 재설치 직후면 계정 구매부터 가져오고, 그래도 상품을 모르면 스토어에 물음
+        if (plus && !state.known.value) recover()
+        if (plus && !currentPlusKnown) refresh()
+        when {
+            // 지금 구독을 모르면 사지 않음. 바꾸기 없이 사면 두 구독이 함께 결제될 수 있음
+            plus && !currentPlusKnown -> PurchaseResult.FAILED
+
+            else -> {
+                val current = _plusProduct.value
+                // 월 구독자가 1년을 사면 월 구독을 바꿈
+                val replacing = StoreIds.productOf(ProductId.PLUS_MONTHLY).takeIf {
+                    id == ProductId.PLUS_YEARLY &&
+                        current == ProductId.PLUS_MONTHLY
+                }
+                onUpdate(client.purchase(StoreIds.productOf(id), replacing))
+                // 산 상품이 실제로 켜졌을 때만 성공. Plus는 요금제가 이미 Plus여도 그 상품으로 바뀌었는지 봄
+                val done = if (plus) _plusProduct.value == id else state.plan.value.includes(id)
+                if (done) PurchaseResult.DONE else PurchaseResult.FAILED
+            }
+        }
     } catch (e: StoreFailure) {
         when (e.reason) {
             StoreFailure.Reason.CANCELLED -> PurchaseResult.CANCELLED

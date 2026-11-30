@@ -4,8 +4,7 @@ import org.sjhstudio.diary.core.model.AppVersion
 
 /**
  * Plus 혜택
- * 결제 화면은 핵심만 설명까지, 다른 혜택은 [모두 보기] 시트에서
- * 핵심을 바꾸면 결제 화면 그림(`plus_benefits.json`)도 함께 고침. 핵심 차례는 그림의 아이콘 차례와 같음
+ * 결제·관리 화면은 핵심만 체크 목록과 떠 있는 아이콘으로, 다른 혜택은 [모두 보기] 시트에서
  * [newIn]은 그 혜택이 들어온 버전. 같은 기능 업데이트(앞 두 자리) 동안만 "새 기능"을 보임
  */
 enum class PlusBenefit(internal val core: Boolean, internal val newIn: String? = null) {

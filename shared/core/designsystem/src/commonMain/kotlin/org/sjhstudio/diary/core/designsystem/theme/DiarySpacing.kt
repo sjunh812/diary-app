@@ -17,7 +17,13 @@ object DiarySpacing {
     /** 6. 아이콘과 글자 사이 같은 좁은 틈에만 */
     val x1_5: Dp = 6.dp
     val x2: Dp = 8.dp
+
+    /** 10. 고름 표시·체크 원과 글자 사이 */
+    val x2_5: Dp = 10.dp
     val x3: Dp = 12.dp
+
+    /** 14. 카드 안 한 줄 목록의 위아래(설정 줄과 같은 높이) */
+    val x3_5: Dp = 14.dp
     val x4: Dp = 16.dp
     val x5: Dp = 20.dp
     val x6: Dp = 24.dp
@@ -141,20 +147,39 @@ object DiaryArtSize {
     /** 편지 봉투의 가장 큰 폭 */
     val envelope: Dp = 320.dp
 
-    /** 결제 화면 머리 그림 높이 */
-    val banner: Dp = 280.dp
-
-    /** 구독 중 화면 머리 그림 높이. 혜택과 요금이 한 화면에 들어오게 낮음 */
-    val card: Dp = 160.dp
-
     /** 넓은 화면 결제 칸 폭. 글이 길게 늘어나지 않게 폰보다 조금만 넓음 */
     val paywallMax: Dp = 600.dp
 
-    /**
-     * 결제 화면 그림의 최소 높이. 그림은 늘 보이고, 자리가 모자라면 이 높이로 두고 내용이 스크롤됨
-     * 일기 한 장의 얼굴과 사진 칸까지 보이는 높이
-     */
-    val paywallArtMin: Dp = 120.dp
+    /** 결제 화면에서 결제 칸을 아래에 고정할 최소 높이(기본 글자 크기). 글자 배율만큼 늘려 쓰고, 더 짧으면 결제 칸까지 함께 스크롤 */
+    val paywallFixedMin: Dp = 560.dp
+
+    /** 결제·관리 화면 Plus 배지와 뒤 파동 두 겹(Figma "Plus 배지 묶음") */
+    val plusBadge: Dp = 72.dp
+    val plusBadgeIcon: Dp = 36.dp
+    val plusHalo: Dp = 140.dp
+    val plusHaloInner: Dp = 104.dp
+
+    /** 배지 중심에서 떠 있는 기능 아이콘 중심까지. 아이콘마다 0.96~1.04배로 엇갈림 */
+    val plusOrbit: Dp = 100.dp
+
+    /** 떠 있는 기능 아이콘 흰 원(대각선끼리 같은 크기)과 작은 원의 아이콘 */
+    val plusOrbitLarge: Dp = 44.dp
+    val plusOrbitSmall: Dp = 40.dp
+    val plusOrbitIconSmall: Dp = 18.dp
+
+    /** 떠 있는 아이콘이 위아래로 오가는 폭 */
+    val plusFloat: Dp = 6.dp
+
+    /** 요금제 칸의 고름 표시와 혜택 체크 원, 그 안 체크 */
+    val planMark: Dp = 22.dp
+    val planCheck: Dp = 14.dp
+
+    /** 절약 꼬리표가 요금제 칸 위 가장자리에 걸치는 높이 */
+    val planTagLift: Dp = 10.dp
+
+    /** 요금제 칸·관리 카드 테두리. 고른 칸과 고르지 않은 고름 표시는 굵게 */
+    val planBorder: Dp = 1.dp
+    val planBorderSelected: Dp = 2.dp
 }
 
 /** 네이티브 광고 크기(Figma "네이티브 광고") */
