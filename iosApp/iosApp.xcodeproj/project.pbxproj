@@ -29,6 +29,7 @@
 		ADFCDFCE784C8BDCCA73FA93 /* GoogleAdsBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC8763BE2505E1BB74D35DF8 /* GoogleAdsBridge.swift */; };
 		B7C4F6137AC8345E71E92063 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 108F0D6F9A31550A5E7E3D81 /* FirebaseCrashlytics */; };
 		C116126A0D40FD6BA0083649 /* KeychainLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D4F6CC1D1C60ECBAE99BCA1 /* KeychainLock.swift */; };
+		CC7CE2C7B9CA1C818E3742AB /* UIApplication+TopScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 708A56FC2F92B589BFABE6C3 /* UIApplication+TopScreen.swift */; };
 		D82707C64548212945C31A4D /* AppUpdateBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4620BDB64EC58C3B9B63C34 /* AppUpdateBridge.swift */; };
 		E49ADD1057B0BE9AD74E8FEB /* busan_dandi_myeongjo.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C4CF4205C019713A9924FC88 /* busan_dandi_myeongjo.ttf */; settings = {ASSET_TAGS = (busan_dandi_myeongjo, ); }; };
 		F02466F1EACFF2C30AE57F97 /* sejong_geulggot.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7BA0C7263BB1943177C442D3 /* sejong_geulggot.ttf */; settings = {ASSET_TAGS = (sejong_geulggot, ); }; };
@@ -50,6 +51,7 @@
 		668CECA83ACC03A83C85A623 /* iOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOSApp.swift; sourceTree = "<group>"; };
 		6C24D2D78AF296AECC9C36E6 /* gowun_batang.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = gowun_batang.ttf; sourceTree = "<group>"; };
 		7009FFABBC02111FC2C6BBEA /* Local.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Local.xcconfig; sourceTree = "<group>"; };
+		708A56FC2F92B589BFABE6C3 /* UIApplication+TopScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIApplication+TopScreen.swift"; sourceTree = "<group>"; };
 		7497B00B5F8A0AE75FFEA1E1 /* FirebaseReporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseReporter.swift; sourceTree = "<group>"; };
 		7BA0C7263BB1943177C442D3 /* sejong_geulggot.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = sejong_geulggot.ttf; sourceTree = "<group>"; };
 		7D4F6CC1D1C60ECBAE99BCA1 /* KeychainLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainLock.swift; sourceTree = "<group>"; };
@@ -117,6 +119,7 @@
 				D6111777718F5751E749AACD /* PrivacyCover.swift */,
 				C6D2DD7FE2E0BF5DB2A96B4B /* PrivacyInfo.xcprivacy */,
 				BC073EB68EA1A383E339E31B /* StoreReviewBridge.swift */,
+				708A56FC2F92B589BFABE6C3 /* UIApplication+TopScreen.swift */,
 				2987522560EBD04F5F94FA64 /* Backup */,
 				37A6BA4C5AAF06904D9C889E /* InfoPlist.strings */,
 				A7F3482AB68B54C1CB27AB9D /* Localizable.strings */,
@@ -566,6 +569,7 @@
 				C116126A0D40FD6BA0083649 /* KeychainLock.swift in Sources */,
 				9FE7668650337D06261A28C9 /* PrivacyCover.swift in Sources */,
 				4A5DBA83376222DB0B0119CC /* StoreReviewBridge.swift in Sources */,
+				CC7CE2C7B9CA1C818E3742AB /* UIApplication+TopScreen.swift in Sources */,
 				307C2654CD5972A25FB7FD87 /* iOSApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

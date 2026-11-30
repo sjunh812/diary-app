@@ -27,6 +27,7 @@ private final class CoverWindow {
     private var window: UIWindow?
 
     func show() {
+        // 장면이 하나뿐인 앱이라 첫 장면을 덮음
         guard window == nil,
               let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first
         else { return }

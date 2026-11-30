@@ -14,10 +14,7 @@ final class StoreReviewBridge: IosStoreReviewBridge {
         }
         return MainActor.assumeIsolated {
             // 앞에 나와 있는 창이 없으면 띄우지 않고 묻지 않은 것으로 남김
-            guard let scene = UIApplication.shared.connectedScenes
-                .compactMap({ $0 as? UIWindowScene })
-                .first(where: { $0.activationState == .foregroundActive })
-            else { return false }
+            guard let scene = UIApplication.shared.foregroundScene else { return false }
             AppStore.requestReview(in: scene)
             return true
         }

@@ -143,7 +143,7 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
 
     func presentConsentForm(onClosed: @escaping (KotlinBoolean) -> Void) {
         onMain { [self] in
-            guard UIApplication.shared.applicationState == .active, let form = consentForm, let screen = topScreen() else {
+            guard UIApplication.shared.applicationState == .active, let form = consentForm, let screen = UIApplication.shared.topViewController else {
                 return onClosed(false)
             }
             form.present(from: screen) { _ in
@@ -168,7 +168,7 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
 
     func showPrivacyChoices() {
         onMain { [self] in
-            guard let screen = topScreen() else { return }
+            guard let screen = UIApplication.shared.topViewController else { return }
             ConsentForm.presentPrivacyOptionsForm(from: screen) { _ in
                 DispatchQueue.main.async { [weak self] in self?.notifyConsent() }
             }
@@ -228,7 +228,7 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
                 return
             }
             askTrackingOnce { [self] in
-                guard interstitialIsFresh, let ad = interstitial, let screen = topScreen() else {
+                guard interstitialIsFresh, let ad = interstitial, let screen = UIApplication.shared.topViewController else {
                     onDone(false)
                     return
                 }
@@ -284,7 +284,7 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
 
     func showRewarded(onEarned: @escaping () -> Void, onDone: @escaping () -> Void) {
         onMain { [self] in
-            guard let ad = rewarded, let screen = topScreen() else {
+            guard let ad = rewarded, let screen = UIApplication.shared.topViewController else {
                 onDone()
                 return
             }
@@ -300,7 +300,7 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
     func loadNative(key: String, onLoaded: @escaping () -> Void, onDropped: @escaping () -> Void) {
         onMain { [self] in
             guard available, natives[key] == nil, loaders[key] == nil else { return }
-            let loader = NativeLoader(unit: nativeUnit, screen: topScreen()) { [weak self] ad in
+            let loader = NativeLoader(unit: nativeUnit, screen: UIApplication.shared.topViewController) { [weak self] ad in
                 guard let self else { return }
                 loaders[key] = nil
                 guard let ad else { return }
@@ -430,14 +430,6 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
 
     private func onMain(_ work: @escaping () -> Void) {
         if Thread.isMainThread { work() } else { DispatchQueue.main.async(execute: work) }
-    }
-
-    /// 지금 맨 위 화면. 광고는 여기서 띄움
-    private func topScreen() -> UIViewController? {
-        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first { $0.activationState == .foregroundActive }
-        var top = scene?.windows.first { $0.isKeyWindow }?.rootViewController
-        while let next = top?.presentedViewController { top = next }
-        return top
     }
 }
 

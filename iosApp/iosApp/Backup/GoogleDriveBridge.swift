@@ -15,13 +15,11 @@ final class GoogleDriveBridge: NSObject, GoogleDrive {
         let fail = { (kind: String, report: Report?) in done(nil, nil, kind, report?.domain, KotlinLong(value: report?.code ?? 0)) }
         DispatchQueue.main.async {
             // 클라이언트 ID 없이 부르면 GoogleSignIn이 앱을 종료함
-            guard Self.hasClientID, let root = UIApplication.shared.connectedScenes
-                .compactMap({ ($0 as? UIWindowScene)?.keyWindow?.rootViewController }).first
-            else {
+            guard Self.hasClientID, let top = UIApplication.shared.topViewController else {
                 fail("failed", Report(domain: Self.hasClientID ? "app.noPresenter" : "app.noClientID"))
                 return
             }
-            GIDSignIn.sharedInstance.signIn(withPresenting: root, hint: hint, additionalScopes: [self.driveScope]) { result, error in
+            GIDSignIn.sharedInstance.signIn(withPresenting: top, hint: hint, additionalScopes: [self.driveScope]) { result, error in
                 if let error {
                     let kind = Self.kind(error)
                     fail(kind, kind == "failed" ? Report(error) : nil)

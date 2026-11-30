@@ -12,7 +12,7 @@ final class AppUpdateBridge: NSObject, IosUpdateBridge, SKStoreProductViewContro
             return false
         }
         return MainActor.assumeIsolated {
-            guard let top = Self.topController(), let id = Int(appId) else { return openStore(appId) }
+            guard let top = UIApplication.shared.topViewController, let id = Int(appId) else { return openStore(appId) }
             let store = SKStoreProductViewController()
             store.delegate = self
             store.loadProduct(withParameters: [SKStoreProductParameterITunesItemIdentifier: NSNumber(value: id)]) { [weak self] loaded, _ in
@@ -42,18 +42,5 @@ final class AppUpdateBridge: NSObject, IosUpdateBridge, SKStoreProductViewContro
         guard let url = URL(string: "itms-apps://apps.apple.com/app/id\(appId)") else { return false }
         UIApplication.shared.open(url)
         return true
-    }
-
-    /// 앞에 나와 있는 창의 맨 위 화면. 시트가 떠 있으면 그 위에 띄움
-    @MainActor
-    private static func topController() -> UIViewController? {
-        let scene = UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .first { $0.activationState == .foregroundActive }
-        var top = scene?.keyWindow?.rootViewController
-        while let presented = top?.presentedViewController {
-            top = presented
-        }
-        return top
     }
 }
