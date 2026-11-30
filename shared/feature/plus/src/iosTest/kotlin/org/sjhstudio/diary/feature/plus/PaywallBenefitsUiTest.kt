@@ -1,15 +1,19 @@
 package org.sjhstudio.diary.feature.plus
 
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
@@ -21,6 +25,7 @@ import org.sjhstudio.diary.core.model.ProductId
 import org.sjhstudio.diary.core.model.StoreProduct
 import org.sjhstudio.diary.feature.plus.resources.Res
 import org.sjhstudio.diary.feature.plus.resources.plus_check_ads
+import org.sjhstudio.diary.feature.plus.resources.plus_check_theme
 import org.sjhstudio.diary.feature.plus.resources.plus_checklist_title
 import org.sjhstudio.diary.feature.plus.resources.plus_coming
 import org.sjhstudio.diary.feature.plus.resources.plus_format_title
@@ -35,6 +40,9 @@ import org.sjhstudio.diary.feature.plus.resources.plus_start_price
 import org.sjhstudio.diary.feature.plus.resources.plus_start_price_monthly
 import org.sjhstudio.diary.feature.plus.resources.price_krw
 
+private val PHONE_WIDTH = 360.dp
+private val SHORT_PHONE_HEIGHT = 720.dp
+
 // 결제 화면: 혜택 체크 목록, 누르고 들어온 혜택 한 줄, 1년·1개월 고르기
 @OptIn(ExperimentalTestApi::class)
 class PaywallBenefitsUiTest {
@@ -48,6 +56,7 @@ class PaywallBenefitsUiTest {
         from: PlusBenefit? = null,
         newBenefits: Set<PlusBenefit> = emptySet(),
         products: List<StoreProduct> = both,
+        height: Dp = Dp.Unspecified,
         check: ComposeUiTest.(MutableList<Unit>) -> Unit
     ) = runComposeUiTest {
         val seeAll = mutableListOf<Unit>()
@@ -64,7 +73,8 @@ class PaywallBenefitsUiTest {
                     onBuy = {},
                     from = from,
                     newBenefits = newBenefits,
-                    onSeeAll = { seeAll += Unit }
+                    onSeeAll = { seeAll += Unit },
+                    modifier = if (height == Dp.Unspecified) Modifier else Modifier.requiredSize(PHONE_WIDTH, height)
                 )
             }
         }
@@ -117,6 +127,14 @@ class PaywallBenefitsUiTest {
         waitForIdle()
         onNodeWithText(text(Res.string.plus_start_price_monthly, text(Res.string.price_krw, "1,900"))).assertIsDisplayed()
         onNodeWithText(text(Res.string.plus_notice_monthly)).assertIsDisplayed()
+    }
+
+    @Test
+    fun a_short_phone_still_shows_every_benefit_and_see_all() = run(height = SHORT_PHONE_HEIGHT) {
+        // 갤럭시 S25(360×780dp)에서 상태·내비게이션 막대를 뺀 높이. 그림만 줄고 혜택은 다 보임
+        onNodeWithText(text(Res.string.plus_check_theme)).assertIsDisplayed()
+        onNodeWithText(text(Res.string.plus_see_all)).assertIsDisplayed()
+        onNodeWithText(text(Res.string.plus_plan_monthly)).assertIsDisplayed()
     }
 
     @Test

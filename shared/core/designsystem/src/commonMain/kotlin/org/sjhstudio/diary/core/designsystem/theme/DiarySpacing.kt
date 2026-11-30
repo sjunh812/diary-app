@@ -153,6 +153,9 @@ object DiaryArtSize {
     /** 결제 화면에서 결제 칸을 아래에 고정할 최소 높이(기본 글자 크기). 글자 배율만큼 늘려 쓰고, 더 짧으면 결제 칸까지 함께 스크롤 */
     val paywallFixedMin: Dp = 560.dp
 
+    /** 결제 화면 배지 그림 칸(위 여백 12 + 파동 140 + 아래 여백 20). 키 작은 폰에서는 이 칸을 줄임 */
+    val paywallArtArea: Dp = 172.dp
+
     /** 결제·관리 화면 Plus 배지와 뒤 파동 두 겹(Figma "Plus 배지 묶음") */
     val plusBadge: Dp = 72.dp
     val plusBadgeIcon: Dp = 36.dp

@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -50,11 +51,13 @@ import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -156,6 +159,8 @@ import org.sjhstudio.diary.feature.plus.resources.plus_upgrade_action
 import org.sjhstudio.diary.feature.plus.resources.plus_upgrade_plain
 
 // 파동 두 겹은 배지 보라 하나를 투명도만 달리 씀(바깥이 옅음)
+// 키 작은 폰에서 그림을 줄일 수 있는 한도. 더 작으면 배지가 읽히지 않아 스크롤로 넘김
+private const val PAYWALL_ART_MIN_SCALE = 0.5f
 private const val HALO_OUTER_ALPHA = 0.10f
 private const val HALO_INNER_ALPHA = 0.18f
 
@@ -281,7 +286,7 @@ internal fun PaywallScreen(
         }
         val column = Modifier.widthIn(max = DiaryArtSize.paywallMax).fillMaxWidth().padding(horizontal = LocalScreenGutter.current)
         val scroll = rememberScrollState()
-        val top: @Composable () -> Unit = { PaywallTop(adFreeOwned, from, newBenefits, onSeeAll) }
+        val top: @Composable (Dp) -> Unit = { fit -> PaywallTop(adFreeOwned, from, newBenefits, onSeeAll, fit) }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             // 글자가 커지면 결제 칸도 커지므로 기준 높이를 글자 배율만큼 늘림
             val fixedMin = DiaryArtSize.paywallFixedMin * LocalDensity.current.fontScale
@@ -292,18 +297,19 @@ internal fun PaywallScreen(
                     column.diaryScrollFade(scroll, colors.canvas).verticalScroll(scroll),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    top()
+                    top(Dp.Infinity)
                     PaywallBuy(state, onRetry, onSelect, onBuy, adFreeOwned, onAdFree, onLink, Modifier.padding(bottom = DiarySpacing.x3))
                 }
             } else {
                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                     // 남는 높이가 있으면 위쪽 묶음을 그 칸 가운데에 둠. 키 큰 폰에서 위로 쏠리고 아래만 비지 않게
                     BoxWithConstraints(column.weight(1f)) {
+                        val room = maxHeight
                         Column(
-                            Modifier.fillMaxWidth().diaryScrollFade(scroll, colors.canvas).verticalScroll(scroll).heightIn(min = maxHeight),
+                            Modifier.fillMaxWidth().diaryScrollFade(scroll, colors.canvas).verticalScroll(scroll).heightIn(min = room),
                             verticalArrangement = Arrangement.Center,
                             horizontalAlignment = Alignment.CenterHorizontally
-                        ) { top() }
+                        ) { top(room) }
                     }
                     PaywallBuy(
                         state,
@@ -321,15 +327,54 @@ internal fun PaywallScreen(
     }
 }
 
-/** 결제 화면 위쪽: 배지, 제목, 혜택 체크 목록, [모두 보기] */
+/**
+ * 결제 화면 위쪽: 배지, 제목, 혜택 체크 목록, [모두 보기]
+ * [fit] 높이에 다 들어가지 않으면 그림만 남는 높이에 맞춰 줄임. 글과 혜택은 줄이지 않음
+ */
 @Composable
-private fun PaywallTop(adFreeOwned: Boolean, from: PlusBenefit?, newBenefits: Set<PlusBenefit>, onSeeAll: () -> Unit) {
+private fun PaywallTop(adFreeOwned: Boolean, from: PlusBenefit?, newBenefits: Set<PlusBenefit>, onSeeAll: () -> Unit, fit: Dp) {
+    val art: @Composable () -> Unit = { PaywallArt() }
+    val text: @Composable () -> Unit = { PaywallTopText(adFreeOwned, from, newBenefits, onSeeAll) }
+    Layout(contents = listOf(art, text)) { (artItems, textItems), constraints ->
+        val textPlace = textItems.first().measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+        val full = DiaryArtSize.paywallArtArea.roundToPx()
+        val room = if (fit != Dp.Infinity) fit.roundToPx() - textPlace.height else full
+        val artHeight = room.coerceIn((full * PAYWALL_ART_MIN_SCALE).toInt(), full)
+        val artPlace = artItems.first().measure(Constraints.fixed(textPlace.width, artHeight))
+        layout(textPlace.width, artHeight + textPlace.height) {
+            artPlace.place(0, 0)
+            textPlace.place(0, artHeight)
+        }
+    }
+}
+
+/** 배지 그림과 위아래 여백. 받은 높이에 맞춰 통째로 줄임 */
+@Composable
+private fun PaywallArt() {
+    BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val scale = maxHeight / DiaryArtSize.paywallArtArea
+        Column(
+            Modifier
+                .requiredHeight(DiaryArtSize.paywallArtArea)
+                .fillMaxWidth()
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                },
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // 떠 있는 아이콘이 파동 위로 조금 나와 스크롤 칸 끝에 잘리지 않게
+            Spacer(Modifier.height(DiarySpacing.x3))
+            PlusBadgeArt()
+            Spacer(Modifier.height(DiarySpacing.x5))
+        }
+    }
+}
+
+@Composable
+private fun PaywallTopText(adFreeOwned: Boolean, from: PlusBenefit?, newBenefits: Set<PlusBenefit>, onSeeAll: () -> Unit) {
     val colors = DiaryTheme.colors
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        // 떠 있는 아이콘이 파동 위로 조금 나와 스크롤 칸 끝에 잘리지 않게
-        Spacer(Modifier.height(DiarySpacing.x3))
-        PlusBadgeArt()
-        Spacer(Modifier.height(DiarySpacing.x5))
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         PlusHeading(stringResource(Res.string.plus_title), listOf(stringResource(Res.string.plus_subtitle)))
         Spacer(Modifier.height(DiarySpacing.x8))
         PlusChecklist(from, newBenefits)
