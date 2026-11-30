@@ -13,7 +13,7 @@
 - [ ] T010 `shared/core/model/.../Welcome.kt` `FeatureIntro`
 - [ ] T011 `shared/core/datastore/.../WelcomeStore.kt` `INTROS_SEEN`, `introsSeen`
 - [ ] T012 `shared/core/data/.../FeatureIntroRepository.kt`와 `commonTest` `FeatureIntroRepositoryTest`
-- [ ] T013 `shared/feature/welcome/.../WelcomeViewModel.kt` 온보딩을 마칠 때 `skipAll()`, 시험
+- [ ] T013 편지·온보딩을 지난 실행은 건너뛰고 다음 실행에 띄우기(`FeatureIntroViewModel`이 시작 단계를 읽음), 시험
 - [ ] T014 `shared/app/.../scaffold/FeatureIntroViewModel.kt`와 `FeatureIntroViewModelTest`
 
 ## US2 시트와 이동 (P1)
