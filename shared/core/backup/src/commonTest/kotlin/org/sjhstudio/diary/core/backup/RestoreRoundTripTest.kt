@@ -2,7 +2,9 @@ package org.sjhstudio.diary.core.backup
 
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.room3.Room
+import kotlin.concurrent.Volatile
 import kotlin.coroutines.ContinuationInterceptor
+import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.random.Random
 import kotlin.test.AfterTest
@@ -18,8 +20,10 @@ import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -219,6 +223,30 @@ class RestoreRoundTripTest {
         assertEquals(first.map { it.entry.snapshotName }, saved.map { it.snapshotName })
         assertEquals(first.map { it.entry.entryCount }, saved.map { it.entryCount })
         assertEquals(downloads, counting.downloads)
+    }
+
+    /** 목록 파일 읽기와 풀기가 부르는 쪽(화면 스레드)에서 돌지 않음 */
+    @Test
+    fun the_list_does_not_run_on_the_calling_thread() = runTest {
+        backUp()
+        val watching = WatchingDrive(drive)
+
+        RestoreCatalog(watching, fs, dir / "b" / "backup").list()
+
+        assertEquals(Dispatchers.IO, watching.seen)
+    }
+
+    @Test
+    fun the_saved_list_does_not_run_on_the_calling_thread() = runTest {
+        backUp()
+        val work = dir / "b" / "backup"
+        RestoreCatalog(drive, fs, work).list()
+        val io = RecordingDispatcher()
+
+        val saved = RestoreCatalog(drive, fs, work, io = io).saved()
+
+        assertEquals(1, saved.size)
+        assertTrue(io.used)
     }
 
     @Test
@@ -495,6 +523,17 @@ class RestoreRoundTripTest {
 
         assertEquals(1, settings.size)
         assertEquals(false, (done as RestoreState.Done).result.lockWasOn)
+    }
+
+    /** 이 디스패처로 옮겨 돌았는지 적음 */
+    private class RecordingDispatcher : CoroutineDispatcher() {
+        @Volatile
+        var used = false
+
+        override fun dispatch(context: CoroutineContext, block: Runnable) {
+            used = true
+            Dispatchers.IO.dispatch(context, block)
+        }
     }
 
     /** 내려받기가 어느 디스패처에서 도는지 적음 */
