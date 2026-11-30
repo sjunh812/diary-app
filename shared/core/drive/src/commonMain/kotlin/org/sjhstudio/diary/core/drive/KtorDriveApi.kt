@@ -252,7 +252,8 @@ class KtorDriveApi(
                 var left = length
                 while (left > 0) {
                     val read = onDevice { source.read(buffer, 0, minOf(left, BUFFER.toLong()).toInt()) }
-                    if (read < 0) break
+                    // 크기를 잰 뒤 파일이 짧아짐. 네트워크 실패로 다시 보내지 않고 기기 파일 문제로 알림
+                    if (read < 0) throw DriveLocalFileFailure()
                     writeFully(buffer, 0, read)
                     left -= read
                 }

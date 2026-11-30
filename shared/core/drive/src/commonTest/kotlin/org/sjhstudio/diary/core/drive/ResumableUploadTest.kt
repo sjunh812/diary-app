@@ -292,6 +292,30 @@ class ResumableUploadTest {
         assertTrue(sent[0].body.contentEquals(sent[1].body))
     }
 
+    /** 크기를 잰 뒤 파일이 짧아지면 덜 보내지 않고 기기 파일 문제로 알림(다시 보내기를 되풀이하지 않음) */
+    @Test
+    fun a_file_shorter_than_its_size_is_a_device_file_failure() = runTest {
+        fs.write(path) { write(ByteArray(300)) }
+        val shrunk =
+            object : okio.ForwardingFileSystem(fs) {
+                override fun metadataOrNull(path: okio.Path) = super.metadataOrNull(path)?.let { it.copy(size = (it.size ?: 0) + 100) }
+            }
+        val client =
+            HttpClient(MockEngine) {
+                expectSuccess = false
+                engine {
+                    addHandler { request ->
+                        request.body.toByteArray()
+                        respond(fileJson, HttpStatusCode.OK)
+                    }
+                }
+            }
+        val api = KtorDriveApi(client, auth, shrunk, backoff = { backoffs++ })
+
+        assertFailsWith<DriveLocalFileFailure> { api.uploadSmall(NewFile("a.jpg", null, "image/jpeg"), path) }
+        assertEquals(0, backoffs)
+    }
+
     /** 남은 조각 위에 이어 쓰지 않고 늘 처음부터 새로 씀 */
     @Test
     fun a_download_replaces_a_leftover_file() = runTest {
