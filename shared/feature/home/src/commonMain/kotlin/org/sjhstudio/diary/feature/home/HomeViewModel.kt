@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
@@ -20,7 +22,6 @@ import org.sjhstudio.diary.core.data.ContextTips
 import org.sjhstudio.diary.core.data.PlanRepository
 import org.sjhstudio.diary.core.data.SettingsRepository
 import org.sjhstudio.diary.core.data.diary.EntryRepository
-import org.sjhstudio.diary.core.model.EntryRow
 import org.sjhstudio.diary.core.model.ListStyle
 import org.sjhstudio.diary.core.model.MonthCount
 import org.sjhstudio.diary.core.model.PreviewLength
@@ -93,11 +94,14 @@ class HomeViewModel(
     }
 
     /**
-     * 전체 목록과 즐겨찾기 목록은 따로 페이징
-     * 한 흐름을 바꿔 끼우면 새 목록이 오기 전 한 순간 옛 필터의 빈 목록이 새 필터 문구로 보임
+     * 지금 거르기의 목록. 거르기를 바꾸면 새 목록을 읽을 때까지 앞 목록이 남음
+     * 빈 목록은 읽은 거르기를 담아 그동안 새 거르기 문구로 보이지 않음
      */
-    val allRows: Flow<PagingData<EntryRow>> = entries.timeline(false, modes).cachedIn(viewModelScope)
-    val favoriteRows: Flow<PagingData<EntryRow>> = entries.timeline(true, modes).cachedIn(viewModelScope)
+    @OptIn(ExperimentalCoroutinesApi::class)
+    internal val rows: Flow<PagingData<HomeItem>> =
+        favorites
+            .flatMapLatest { only -> entries.timeline(only, modes).map { it.toHomeItems(only) } }
+            .cachedIn(viewModelScope)
 
     val look: StateFlow<BodyLook> =
         settings.bodyLookIn(viewModelScope, fonts)
@@ -112,6 +116,11 @@ class HomeViewModel(
 
     fun toggleFavoritesOnly() {
         favorites.update { !it }
+    }
+
+    /** 즐겨찾기 빈 안내의 [모든 일기 보기]. 새 목록을 읽는 사이 눌러도 즐겨찾기로 되돌아가지 않음 */
+    fun showAll() {
+        favorites.value = false
     }
 
     private val _jumps = Channel<Int>(Channel.CONFLATED)

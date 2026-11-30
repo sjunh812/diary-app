@@ -49,7 +49,7 @@ class HomeEmptyUiTest {
             DiaryTheme(darkTheme = false) {
                 HomeScreen(
                     title = "2026년 10월",
-                    rows = flowOf(data).collectAsLazyPagingItems(),
+                    rows = flowOf(data.toHomeItems(favoritesOnly)).collectAsLazyPagingItems(),
                     list = rememberLazyListState(),
                     grid = rememberLazyGridState(),
                     style = ListStyle.FEED,

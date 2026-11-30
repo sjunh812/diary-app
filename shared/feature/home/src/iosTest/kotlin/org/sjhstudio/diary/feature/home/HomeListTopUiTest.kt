@@ -24,28 +24,38 @@ import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.LoadStates
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import androidx.paging.PagingSource
+import androidx.paging.PagingState
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
 import org.sjhstudio.diary.core.model.EntryRow
 import org.sjhstudio.diary.core.model.ListStyle
 
 // 목록 위 카드·팁이 있으면 뼈대와 빈 안내는 그 아래부터, 없으면 목록 자리 맨 위부터
-@OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class HomeListTopUiTest {
-    private val reading: Flow<PagingData<EntryRow>> = emptyFlow()
+    private val reading: Flow<PagingData<HomeItem>> = emptyFlow()
     private val done = LoadState.NotLoading(endOfPaginationReached = true)
-    private val empty: Flow<PagingData<EntryRow>> = flowOf(PagingData.empty(LoadStates(refresh = done, prepend = done, append = done)))
 
-    private fun ComposeUiTest.home(rows: Flow<PagingData<EntryRow>>, style: ListStyle, top: () -> Dp, favoritesOnly: Boolean) {
+    private fun empty(favoritesOnly: Boolean = false): PagingData<HomeItem> =
+        PagingData.empty<EntryRow>(LoadStates(refresh = done, prepend = done, append = done)).toHomeItems(favoritesOnly)
+
+    private fun ComposeUiTest.home(rows: Flow<PagingData<HomeItem>>, style: ListStyle, top: () -> Dp, favoritesOnly: Boolean) {
         setContent {
             DiaryTheme(darkTheme = false) {
                 Box(Modifier.size(400.dp, 800.dp)) {
@@ -82,7 +92,7 @@ class HomeListTopUiTest {
         throw AssertionError("$tag 없음\n" + onRoot().printToString(), e)
     }
 
-    private fun ComposeUiTest.check(rows: Flow<PagingData<EntryRow>>, tag: String, style: ListStyle, favoritesOnly: Boolean = false) {
+    private fun ComposeUiTest.check(rows: Flow<PagingData<HomeItem>>, tag: String, style: ListStyle, favoritesOnly: Boolean = false) {
         var height by mutableStateOf(0.dp)
         home(rows, style, { height }, favoritesOnly)
         val tops = listOf(0.dp, 140.dp, 260.dp).map { top ->
@@ -111,23 +121,33 @@ class HomeListTopUiTest {
     fun grid_skeleton_sits_below_the_top() = runComposeUiTest { check(reading, HOME_SKELETON_TAG, ListStyle.PHOTO_GRID) }
 
     @Test
-    fun empty_home_sits_below_the_top() = runComposeUiTest { check(empty, HOME_EMPTY_TAG, ListStyle.FEED) }
+    fun empty_home_sits_below_the_top() = runComposeUiTest { check(flowOf(empty()), HOME_EMPTY_TAG, ListStyle.FEED) }
 
     @Test
-    fun empty_favorites_sit_below_the_top() = runComposeUiTest { check(empty, HOME_EMPTY_TAG, ListStyle.FEED, favoritesOnly = true) }
+    fun empty_favorites_sit_below_the_top() = runComposeUiTest {
+        check(flowOf(empty(favoritesOnly = true)), HOME_EMPTY_TAG, ListStyle.FEED, favoritesOnly = true)
+    }
 
     /** 빈 홈에서 첫 일기를 쓰고 돌아와 다시 읽는 동안 빈 안내가 남고 뼈대가 스치지 않음 */
     @Test
     fun rereading_an_empty_home_keeps_the_empty_notice() = runComposeUiTest {
-        val data = MutableStateFlow(PagingData.empty<EntryRow>(LoadStates(refresh = done, prepend = done, append = done)))
-        home(data, ListStyle.FEED, { 0.dp }, favoritesOnly = false)
+        val data = MutableStateFlow(flowOf(empty()))
+        home(data.flatMapLatest { it }, ListStyle.FEED, { 0.dp }, favoritesOnly = false)
         onNodeWithTag(HOME_EMPTY_TAG).assertExists()
 
-        data.value = PagingData.empty(LoadStates(refresh = LoadState.Loading, prepend = done, append = done))
+        // 새 목록이 읽기를 시작만 하고 끝내지 않음
+        data.value = Pager(PagingConfig(pageSize = 60)) { Reading() }.flow.map { it.toHomeItems(false) }
         waitForIdle()
 
         onNodeWithTag(HOME_EMPTY_TAG).assertExists()
         onNodeWithTag(HOME_SKELETON_TAG).assertDoesNotExist()
+    }
+
+    /** 읽기를 끝내지 않는 목록 */
+    private class Reading : PagingSource<Int, EntryRow>() {
+        override fun getRefreshKey(state: PagingState<Int, EntryRow>): Int? = null
+
+        override suspend fun load(params: LoadParams<Int>): LoadResult<Int, EntryRow> = awaitCancellation()
     }
 
     private companion object {

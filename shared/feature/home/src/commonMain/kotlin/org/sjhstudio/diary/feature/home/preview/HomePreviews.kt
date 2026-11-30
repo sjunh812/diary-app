@@ -21,6 +21,7 @@ import org.sjhstudio.diary.core.model.Weather
 import org.sjhstudio.diary.core.model.richtext.PreviewText
 import org.sjhstudio.diary.core.ui.DiaryMonthSheet
 import org.sjhstudio.diary.feature.home.HomeScreen
+import org.sjhstudio.diary.feature.home.toHomeItems
 
 private val Today = LocalDate(2026, 10, 31)
 private val Done = LoadState.NotLoading(endOfPaginationReached = true)
@@ -57,7 +58,7 @@ private fun Home(
     style: ListStyle = ListStyle.FEED,
     failed: Boolean = false
 ) = DiaryTheme(darkTheme = dark) {
-    val data = if (failed) PagingData.empty(Failed) else PagingData.from(rows)
+    val data = (if (failed) PagingData.empty(Failed) else PagingData.from(rows)).toHomeItems(favoritesOnly)
     HomeScreen(
         title = "2026년 10월",
         rows = flowOf(data).collectAsLazyPagingItems(),
