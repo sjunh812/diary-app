@@ -91,6 +91,7 @@ import org.sjhstudio.diary.app.navigation.ListPane
 import org.sjhstudio.diary.app.navigation.ListStyleSettingsKey
 import org.sjhstudio.diary.app.navigation.LocalInListDetail
 import org.sjhstudio.diary.app.navigation.LocalRailWidth
+import org.sjhstudio.diary.app.navigation.MoodThemeSettingsKey
 import org.sjhstudio.diary.app.navigation.NoMotion
 import org.sjhstudio.diary.app.navigation.OpenRequestedScreens
 import org.sjhstudio.diary.app.navigation.PhotoViewerKey
@@ -157,6 +158,7 @@ import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
 import org.sjhstudio.diary.core.designsystem.theme.DiaryWriteSize
 import org.sjhstudio.diary.core.designsystem.theme.LocalScreenGutter
 import org.sjhstudio.diary.core.model.DateRange
+import org.sjhstudio.diary.core.model.FeatureIntro
 import org.sjhstudio.diary.core.model.Mood
 import org.sjhstudio.diary.core.model.Plan
 import org.sjhstudio.diary.core.model.SearchFilter
@@ -179,6 +181,7 @@ import org.sjhstudio.diary.feature.insight.AdvancedStatsRoute
 import org.sjhstudio.diary.feature.insight.InsightRoute
 import org.sjhstudio.diary.feature.search.SearchRoute
 import org.sjhstudio.diary.feature.settings.FontReplacedNotice
+import org.sjhstudio.diary.feature.welcome.FeatureIntroSheet
 import org.sjhstudio.diary.feature.write.WriteRoute
 import org.sjhstudio.diary.feature.write.WriteTarget
 
@@ -227,6 +230,22 @@ fun AppScaffold(startTab: TabScreen = HomeKey) {
     }
     AdRemovalSheets(adRemoval)
     FirstAdNotice(shell)
+    val adNotice by shell.adNotice.collectAsStateWithLifecycle()
+    val removalState by adRemoval.state.collectAsStateWithLifecycle()
+    val homeTop by koinInject<HomeTopState>().top.collectAsStateWithLifecycle()
+    // 위젯·알림으로 쓰기부터 열었으면 홈으로 돌아올 때 뜸
+    FeatureIntroHost(
+        canShow =
+            introCanShow(
+                homeInFront = !fullScreen && nav.tab == HomeKey && nav.current.size <= 1,
+                otherSheet = adNotice != AdNotice.None || !removalState.idle,
+                top = homeTop
+            )
+    ) { intro ->
+        when (intro) {
+            FeatureIntro.MOOD_THEMES -> nav.openInTab(SettingsKey, MoodThemeSettingsKey)
+        }
+    }
     // 홈 쓰기 버튼은 일기 유무를 읽은 뒤 표시. 미리 두면 빈 홈에서 보였다 사라짐
     val hasEntries by shell.hasEntries.collectAsStateWithLifecycle()
 
@@ -784,3 +803,30 @@ private val writeButtonEnter =
 private val writeButtonExit = fadeOut(tween(DiaryMotion.EXIT_MILLIS)) + scaleOut(tween(DiaryMotion.EXIT_MILLIS), WRITE_BUTTON_FROM)
 
 private const val WRITE_BUTTON_FROM = 0.8f
+
+/** 업데이트 뒤 한 번 띄우는 새 기능 안내(스펙 014). 띄우는 순간 본 것으로 적음 */
+@Composable
+private fun FeatureIntroHost(canShow: Boolean, onOpen: (FeatureIntro) -> Unit) {
+    val intros = koinViewModel<FeatureIntroViewModel>()
+    val state by intros.state.collectAsStateWithLifecycle()
+    when (val current = state) {
+        is IntroState.Due -> if (canShow) LaunchedEffect(current) { intros.show() }
+
+        // 홈 시트라 알림·위젯으로 다른 화면이 앞에 오면 접고, 홈에 돌아오면 다시 띄움
+        is IntroState.Showing ->
+            if (canShow) {
+                FeatureIntroSheet(
+                    current.intro,
+                    onOpen = {
+                        intros.opened()
+                        onOpen(current.intro)
+                    },
+                    onDismiss = intros::dismissed
+                )
+            } else {
+                LaunchedEffect(current) { intros.hide() }
+            }
+
+        null -> Unit
+    }
+}

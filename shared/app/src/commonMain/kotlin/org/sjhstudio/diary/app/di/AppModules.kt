@@ -13,6 +13,7 @@ import okio.Path.Companion.toPath
 import okio.SYSTEM
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
+import org.koin.core.scope.Scope
 import org.koin.dsl.module
 import org.sjhstudio.diary.app.Startup
 import org.sjhstudio.diary.app.StartupWork
@@ -51,6 +52,7 @@ import org.sjhstudio.diary.core.data.BackupRepository
 import org.sjhstudio.diary.core.data.ContextTips
 import org.sjhstudio.diary.core.data.DefaultSettingsRepository
 import org.sjhstudio.diary.core.data.DefaultWelcomeRepository
+import org.sjhstudio.diary.core.data.FeatureIntros
 import org.sjhstudio.diary.core.data.PlanRepository
 import org.sjhstudio.diary.core.data.PromptRepository
 import org.sjhstudio.diary.core.data.RestoreRepository
@@ -221,11 +223,10 @@ private fun coreModule(isDebug: Boolean) = module {
             }
         )
     }
-    single<WelcomeRepository> {
-        DefaultWelcomeRepository(WelcomeStore(get<DataStoreFactory>().welcome()), get(APP_SCOPE)) {
-            get<LegacyMigration>().report()?.entriesMigrated
-        }
-    }
+    // 시작 흐름과 새 기능 안내가 같은 파일을 씀. 한 파일에 DataStore는 하나
+    single { WelcomeStore(get<DataStoreFactory>().welcome()) }
+    single<WelcomeRepository> { DefaultWelcomeRepository(get(), get(APP_SCOPE)) { get<LegacyMigration>().report()?.entriesMigrated } }
+    single { featureIntros() }
     single<ContextTips> { get<WelcomeRepository>() }
     single { AdStore(get<DataStoreFactory>().ads()) }
     single { AdRepository(get(), get(), get(), get()) }
@@ -424,3 +425,8 @@ private val backupModule =
             )
         }
     }
+
+private fun Scope.featureIntros(): FeatureIntros {
+    val welcome = get<WelcomeRepository>()
+    return FeatureIntros(get(), { welcome.walkedThrough }, get<SettingsRepository>().settings)
+}

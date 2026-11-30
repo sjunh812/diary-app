@@ -64,6 +64,9 @@ interface WelcomeRepository : ContextTips {
     suspend fun letterRead()
 
     suspend fun onboardingFinished()
+
+    /** 이번 실행에 편지나 온보딩을 지남. 새 기능 안내가 그 바로 뒤에 쌓이지 않게 봄 */
+    val walkedThrough: Boolean get() = false
 }
 
 class DefaultWelcomeRepository(
@@ -72,6 +75,9 @@ class DefaultWelcomeRepository(
     private val today: () -> LocalDate = { Clock.System.todayIn(TimeZone.currentSystemDefault()) },
     private val migrated: suspend () -> Int?
 ) : WelcomeRepository {
+    override var walkedThrough = false
+        private set
+
     /** 보일 안내. 기록을 읽기 전이면 null */
     private val openTips = MutableStateFlow<Set<ContextTip>?>(null)
 
@@ -100,10 +106,14 @@ class DefaultWelcomeRepository(
     override suspend fun migratedEntries(): Int? = migrated()
 
     override suspend fun letterRead() {
+        walkedThrough = true
         store.letterSeen()
     }
 
-    override suspend fun onboardingFinished() = store.onboardingDone().let { }
+    override suspend fun onboardingFinished() {
+        walkedThrough = true
+        store.onboardingDone()
+    }
 
     override fun isOpen(tip: ContextTip): Boolean? {
         val unseen = openTips.value ?: return null

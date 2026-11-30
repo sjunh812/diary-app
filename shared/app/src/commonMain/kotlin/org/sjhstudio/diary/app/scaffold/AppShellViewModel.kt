@@ -212,6 +212,10 @@ val appShellModule =
         viewModel { AdRemovalViewModel(get()) }
         viewModel { FeedbackCardViewModel(get()) }
         viewModel { UpdateCardViewModel(get()) }
+        viewModel {
+            val telemetry = get<Telemetry>()
+            FeatureIntroViewModel(get()) { event, params -> telemetry.log(event, params) }
+        }
     }
 
 /** 잠금 화면이 앱을 덮은 동안 참 */

@@ -61,6 +61,7 @@ internal val LocalSheetButtonGap = staticCompositionLocalOf { 0.dp }
  * 내용이 90%를 넘으면 손잡이는 두고 내용만 스크롤. 낮은 폰과 가로 화면에서 아래 버튼이 잘리지 않음
  * 내용 사이 12, 글과 두 버튼 사이 24.
  * 내용에 지연 목록이나 세로 `weight`를 넣지 않음
+ * [art]는 제목 위 그림. 그림과 제목 사이는 24(결제 화면과 같음)
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,6 +70,7 @@ fun DiaryBottomSheet(
     modifier: Modifier = Modifier,
     title: String? = null,
     description: String? = null,
+    art: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val colors = DiaryTheme.colors
@@ -122,6 +124,9 @@ fun DiaryBottomSheet(
                                 .padding(start = DiarySpacing.x6, end = DiarySpacing.x6, top = DiarySpacing.x5, bottom = DiarySpacing.x8),
                         verticalArrangement = Arrangement.spacedBy(DiarySpacing.x3)
                     ) {
+                        if (art != null) {
+                            Box(Modifier.padding(bottom = DiarySpacing.x3)) { art() }
+                        }
                         // 제목과 설명은 한 묶음이라 다른 내용보다 가깝게
                         if (title != null) {
                             Column(verticalArrangement = Arrangement.spacedBy(DiarySpacing.x2)) {

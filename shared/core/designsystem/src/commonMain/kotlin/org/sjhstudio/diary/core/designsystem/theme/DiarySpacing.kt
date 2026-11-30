@@ -183,6 +183,15 @@ object DiaryArtSize {
     /** 요금제 칸·관리 카드 테두리. 고른 칸과 고르지 않은 고름 표시는 굵게 */
     val planBorder: Dp = 1.dp
     val planBorderSelected: Dp = 2.dp
+
+    /** 새 기능 안내 시트 그림 칸 높이(Figma "새 기능 안내 (W6)") */
+    val introHeight: Dp = 132.dp
+
+    /** 새 기능 안내 그림의 얼굴 크기. 얼굴 그림이 칸보다 크게 그려져 Figma 얼굴 52와 같아 보이는 값 */
+    val introFace: Dp = 46.dp
+
+    /** 새 기능 안내 점 줄의 점 */
+    val introDot: Dp = 6.dp
 }
 
 /** 네이티브 광고 크기(Figma "네이티브 광고") */

@@ -54,6 +54,7 @@
 | `settings_changed` | `name`(`font`·`text_size`·`theme`·`theme_color`·`mood_theme`·`reminder`·`auto_weather`·`auto_place`·`lock`·`biometric`·`relock_after`), `value`(열거형 ID 또는 참·거짓) |
 | `lock_result` | `result`(`ok`·`wrong`·`waiting`·`biometric_ok`·`biometric_cancel`) |
 | `migration_*` | `contracts/migration-flow.md` |
+| `feature_intro` | `intro`(안내 id, `mood_themes`), `action`(`shown`·`open`·`dismiss`). 스펙 014 FR-008 |
 
 Crashlytics에는 사용자 정의 키로 `migration_step`만 둔다. 로그(`Log`, `println`, `NSLog`)에 일기 글, 장소, 경로, 기분을 찍지 않는다.
 
