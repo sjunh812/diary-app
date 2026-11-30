@@ -72,6 +72,7 @@ import org.sjhstudio.diary.feature.backup.resources.file_read_failed
 import org.sjhstudio.diary.feature.backup.resources.file_read_needs_update
 import org.sjhstudio.diary.feature.backup.resources.file_read_no_space
 import org.sjhstudio.diary.feature.backup.resources.file_read_no_space_plain
+import org.sjhstudio.diary.feature.backup.resources.file_read_unreadable
 import org.sjhstudio.diary.feature.backup.resources.file_saved_body
 import org.sjhstudio.diary.feature.backup.resources.file_saved_title
 import org.sjhstudio.diary.feature.backup.resources.file_stop_action
@@ -247,6 +248,8 @@ internal fun readFailedText(failed: FileBackupUi.ReadFailed): String = when (fai
     RestoreFailure.NEEDS_UPDATE -> stringResource(Res.string.file_read_needs_update)
 
     RestoreFailure.BUSY -> stringResource(Res.string.restore_failed_busy_body)
+
+    RestoreFailure.UNREADABLE -> stringResource(Res.string.file_read_unreadable)
 
     RestoreFailure.NO_SPACE ->
         if (failed.bytesShort > 0) {

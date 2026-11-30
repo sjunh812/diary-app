@@ -391,7 +391,7 @@ internal fun ColumnScope.Failure(reason: RestoreFailure, onRetry: () -> Unit, on
             RestoreFailure.NO_SPACE -> Res.string.restore_failed_space_title to Res.string.restore_failed_space_body
             RestoreFailure.NEEDS_UPDATE -> Res.string.restore_needs_update to Res.string.restore_needs_update_body
             RestoreFailure.BUSY -> Res.string.restore_failed_busy_title to Res.string.restore_failed_busy_body
-            RestoreFailure.OTHER -> Res.string.restore_failed_other_title to Res.string.restore_failed_other_body
+            RestoreFailure.UNREADABLE, RestoreFailure.OTHER -> Res.string.restore_failed_other_title to Res.string.restore_failed_other_body
         }
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
         Spacer(Modifier.height(DiarySpacing.x10))

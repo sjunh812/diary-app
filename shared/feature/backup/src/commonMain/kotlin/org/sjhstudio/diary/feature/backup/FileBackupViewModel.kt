@@ -75,7 +75,7 @@ class FileBackupViewModel(private val restore: RestoreRepository) : ViewModel() 
 
     /** 파일 고르기 창을 열지 못했거나 고른 파일을 받지 못함 */
     fun pickFailed() {
-        _state.value = FileBackupUi.ReadFailed(RestoreFailure.OTHER)
+        _state.value = FileBackupUi.ReadFailed(RestoreFailure.UNREADABLE)
     }
 
     /** 사용자가 나가기로 해 멈춤. 만들던 파일은 지움 */

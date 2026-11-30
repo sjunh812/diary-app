@@ -225,6 +225,7 @@
     <string name="file_stop_action">Arrêter</string>
     <string name="file_stopped_notice">Le fichier de sauvegarde n’a pas été terminé, il est donc inutilisable.</string>
     <string name="file_read_failed">Ce n’est pas un fichier de sauvegarde, ou une partie est endommagée. Rien n’a changé sur cet appareil.</string>
+    <string name="file_read_unreadable">Impossible de lire tout le fichier. Choisissez-le à nouveau. Rien n’a changé sur cet appareil.</string>
     <string name="file_read_no_space">Espace insuffisant pour ouvrir ce fichier. Libérez %1$s et réessayez.</string>
     <string name="file_read_no_space_plain">Espace insuffisant pour ouvrir ce fichier. Libérez de l’espace et réessayez.</string>
     <string name="file_read_needs_update">Mettez l’app à jour pour restaurer cette sauvegarde.</string>

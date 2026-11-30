@@ -225,6 +225,7 @@
     <string name="file_stop_action">Parar</string>
     <string name="file_stopped_notice">O arquivo de backup não foi concluído, então não pode ser usado.</string>
     <string name="file_read_failed">Este não é um arquivo de backup, ou parte dele está danificada. Nada mudou neste dispositivo.</string>
+    <string name="file_read_unreadable">Não foi possível ler o arquivo inteiro. Escolha-o de novo. Nada mudou neste dispositivo.</string>
     <string name="file_read_no_space">Espaço insuficiente para abrir este arquivo. Libere %1$s e tente de novo.</string>
     <string name="file_read_no_space_plain">Espaço insuficiente para abrir este arquivo. Libere espaço e tente de novo.</string>
     <string name="file_read_needs_update">Atualize o app para restaurar este backup.</string>

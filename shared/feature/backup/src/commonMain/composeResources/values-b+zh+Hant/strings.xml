@@ -224,6 +224,7 @@
     <string name="file_stop_action">停止</string>
     <string name="file_stopped_notice">備份檔案沒有完成，因此無法使用。</string>
     <string name="file_read_failed">這不是備份檔案，或有部分已損壞。這部裝置上的內容都沒有變更。</string>
+    <string name="file_read_unreadable">無法讀取完整的檔案，請重新選擇。這部裝置上的內容都沒有變更。</string>
     <string name="file_read_no_space">空間不足，無法開啟這個檔案。請釋放%1$s空間後再試一次。</string>
     <string name="file_read_no_space_plain">空間不足，無法開啟這個檔案。請釋放一些空間後再試一次。</string>
     <string name="file_read_needs_update">請更新 App 以還原這份備份。</string>

@@ -33,6 +33,7 @@ import okio.Path
 import okio.Path.Companion.toPath
 import okio.Sink
 import okio.Source
+import okio.buffer
 import okio.openZip
 import org.sjhstudio.diary.core.data.BackupList
 import org.sjhstudio.diary.core.data.RestoreRepository
@@ -266,6 +267,8 @@ class RestoreController(
                 RestorePreparation.Failed(RestoreFailure.MISMATCH)
             } catch (_: RestoreNeedsUpdate) {
                 RestorePreparation.Failed(RestoreFailure.NEEDS_UPDATE)
+            } catch (_: RestoreUnreadable) {
+                outOfRoom() ?: RestorePreparation.Failed(RestoreFailure.UNREADABLE)
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
@@ -307,17 +310,22 @@ class RestoreController(
     private val restoring: Boolean
         get() = _state.value.let { it == RestoreState.WaitingForBackup || it == RestoreState.Merging || it is RestoreState.FetchingPhotos }
 
+    /** 머리로 형식부터 보고 백업일 때만 앱 안으로 옮김. 옮기다 끊긴 것은 깨진 파일과 따로 알림 */
     private suspend fun readFile(source: Source): RestorePreparation {
+        val picked = source.buffer()
+        val head = unreadableOnFailure { picked.peek().let { if (it.request(HEAD)) it.readByteString(HEAD) else ByteString.EMPTY } }
+        if (head != ZIP_HEAD && head != SQLITE_HEAD) throw RestoreMismatch()
         val incoming = workDir / INCOMING
         fileSystem.createDirectories(incoming)
         val path = incoming / PICKED
-        fileSystem.write(path) { writeAll(source) }
-        val head = fileSystem.read(path) { if (request(HEAD)) readByteString(HEAD) else ByteString.EMPTY }
-        return when {
-            head == ZIP_HEAD -> readZip(path)
-            head == SQLITE_HEAD -> readLegacy(path, zipped = false)
-            else -> throw RestoreMismatch()
-        }
+        unreadableOnFailure { fileSystem.write(path) { writeAll(picked) } }
+        return if (head == ZIP_HEAD) readZip(path) else readLegacy(path, zipped = false)
+    }
+
+    private inline fun <T> unreadableOnFailure(block: () -> T): T = try {
+        block()
+    } catch (_: IOException) {
+        throw RestoreUnreadable()
     }
 
     private suspend fun readZip(path: Path): RestorePreparation {

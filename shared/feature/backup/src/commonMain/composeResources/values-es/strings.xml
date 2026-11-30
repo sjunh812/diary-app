@@ -225,6 +225,7 @@
     <string name="file_stop_action">Detener</string>
     <string name="file_stopped_notice">El archivo de copia no se terminó, así que no se puede usar.</string>
     <string name="file_read_failed">No es un archivo de copia o una parte está dañada. No cambió nada en este dispositivo.</string>
+    <string name="file_read_unreadable">No se pudo leer el archivo completo. Elígelo de nuevo. No cambió nada en este dispositivo.</string>
     <string name="file_read_no_space">No hay espacio suficiente para abrir este archivo. Libera %1$s y vuelve a intentarlo.</string>
     <string name="file_read_no_space_plain">No hay espacio suficiente para abrir este archivo. Libera algo de espacio y vuelve a intentarlo.</string>
     <string name="file_read_needs_update">Actualiza la app para restaurar esta copia.</string>

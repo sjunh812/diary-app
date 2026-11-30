@@ -114,6 +114,59 @@ class BundleDamageTest {
     }
 
     @Test
+    fun reading_cut_off_halfway_is_not_called_damaged() = runTest {
+        scope = backgroundScope
+        val whole = bytes(export())
+        b.write("mine")
+        // 클라우드 파일을 받다 끊긴 것처럼 중간에 읽기가 실패함
+        val cutOff =
+            object : okio.Source {
+                private val data = Buffer().write(whole)
+                private var read = 0L
+
+                override fun read(sink: Buffer, byteCount: Long): Long {
+                    if (read > whole.size / 2) throw IOException("연결이 끊김")
+                    val n = data.read(sink, minOf(byteCount, 4096))
+                    if (n > 0) read += n
+                    return n
+                }
+
+                override fun timeout() = Timeout.NONE
+
+                override fun close() = Unit
+            }
+
+        val failed = assertIs<RestorePreparation.Failed>(b.controller(scope).prepareFile(cutOff))
+        assertEquals(RestoreFailure.UNREADABLE, failed.reason)
+        assertEquals(setOf("mine"), b.ids())
+        assertTrue(copiesLeft().isEmpty(), "읽다 만 사본이 남았다")
+    }
+
+    @Test
+    fun other_files_are_refused_before_copying() = runTest {
+        scope = backgroundScope
+        var read = 0L
+        val video =
+            object : okio.Source {
+                override fun read(sink: Buffer, byteCount: Long): Long {
+                    if (read >= 2_000_000) return -1
+                    sink.write(ByteArray(byteCount.toInt().coerceAtMost(8192)) { 1 })
+                    read += byteCount.coerceAtMost(8192)
+                    return byteCount.coerceAtMost(8192)
+                }
+
+                override fun timeout() = Timeout.NONE
+
+                override fun close() = Unit
+            }
+
+        val failed = assertIs<RestorePreparation.Failed>(b.controller(scope).prepareFile(video))
+        assertEquals(RestoreFailure.MISMATCH, failed.reason)
+        // 머리만 보고 거절해 큰 파일을 다 옮기지 않음
+        assertTrue(read < 100_000, "백업이 아닌 파일을 끝까지 옮겼다: $read")
+    }
+
+    @Test
     fun files_too_short_to_tell_are_refused() = runTest {
         scope = backgroundScope
 
@@ -358,14 +411,15 @@ class BundleDamageTest {
         assertTrue(copiesLeft().isEmpty())
     }
 
+    /** 공간이 있는데 옮기다 실패하면 공간 부족도, 깨진 파일도 아님 */
     @Test
-    fun a_broken_file_on_a_phone_with_space_is_still_a_broken_file() = runTest {
+    fun a_copy_failure_with_space_is_neither_full_nor_broken() = runTest {
         scope = backgroundScope
         val full = JammedFiles(fs) { it.name == "picked" }
 
         val failed = assertIs<RestorePreparation.Failed>(b.controller(scope, files = full).pick(export()))
 
-        assertEquals(RestoreFailure.MISMATCH, failed.reason)
+        assertEquals(RestoreFailure.UNREADABLE, failed.reason)
     }
 
     @Test

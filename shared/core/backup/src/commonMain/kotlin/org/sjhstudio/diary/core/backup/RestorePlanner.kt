@@ -37,6 +37,9 @@ class RestoreMismatch : Exception("backup does not match its manifest")
 /** 더 새 앱이 만든 묶음 파일 */
 class RestoreNeedsUpdate : Exception("backup needs a newer app")
 
+/** 고른 파일을 끝까지 읽지 못함 */
+class RestoreUnreadable : Exception("picked file could not be read")
+
 /**
  * 복원 파일에 적힌 이름은 남이 만든 값일 수 있음
  * 경로에 붙이기 전에 여기서 확인

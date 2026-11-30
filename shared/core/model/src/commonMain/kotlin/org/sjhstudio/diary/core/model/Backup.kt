@@ -212,6 +212,9 @@ enum class RestoreFailure {
 
     /** 복원이 도는 중이라 다른 백업을 받지 않음 */
     BUSY,
+
+    /** 고른 파일을 끝까지 읽지 못함. 파일이 깨졌다는 뜻은 아님 */
+    UNREADABLE,
     OTHER
 }
 
