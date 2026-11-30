@@ -160,9 +160,9 @@ class RestoreRoundTripTest {
     private inner class CountingDrive : DriveApi by drive {
         var downloads = 0
 
-        override suspend fun download(fileId: String, to: okio.Path, fromByte: Long): Long {
+        override suspend fun download(fileId: String, to: okio.Path): Long {
             downloads++
-            return drive.download(fileId, to, fromByte)
+            return drive.download(fileId, to)
         }
     }
 
@@ -472,7 +472,7 @@ class RestoreRoundTripTest {
         applier.apply(prepareFromDrive().plan, "drive")
         val broken =
             object : DriveApi by drive {
-                override suspend fun download(fileId: String, to: Path, fromByte: Long): Long = throw DriveException(BackupFailure.OFFLINE)
+                override suspend fun download(fileId: String, to: Path): Long = throw DriveException(BackupFailure.OFFLINE)
             }
 
         assertFailsWith<DriveException> {
@@ -541,9 +541,9 @@ class RestoreRoundTripTest {
         var seen: ContinuationInterceptor? = null
             private set
 
-        override suspend fun download(fileId: String, to: Path, fromByte: Long): Long {
+        override suspend fun download(fileId: String, to: Path): Long {
             seen = currentCoroutineContext()[ContinuationInterceptor]
-            return real.download(fileId, to, fromByte)
+            return real.download(fileId, to)
         }
     }
 

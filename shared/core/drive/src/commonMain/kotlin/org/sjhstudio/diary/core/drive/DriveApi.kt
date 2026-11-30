@@ -76,13 +76,10 @@ interface DriveApi {
     /** [from]부터 조각 하나 보냄 */
     suspend fun uploadChunk(session: UploadSession, from: Long, body: Path): ChunkResult
 
-    /** 끊긴 뒤 어디까지 올라갔는지 확인 */
-    suspend fun queryResumable(session: UploadSession): ChunkResult
-
     suspend fun get(fileId: String): DriveFile
 
-    /** [fromByte]부터 받아 [to]에 이어 쓰고 파일 크기 반환 */
-    suspend fun download(fileId: String, to: Path, fromByte: Long = 0): Long
+    /** 처음부터 받아 [to]에 새로 쓰고 파일 크기 반환 */
+    suspend fun download(fileId: String, to: Path): Long
 
     suspend fun trash(fileId: String)
 }

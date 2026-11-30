@@ -181,9 +181,9 @@ class ManifestDamageTest {
         goodBackup()
         val lost = phone.plant("lost.json", "{}".encodeToByteArray(), props)
         val gone = object : DriveApi by drive {
-            override suspend fun download(fileId: String, to: Path, fromByte: Long): Long {
+            override suspend fun download(fileId: String, to: Path): Long {
                 if (fileId == lost.id) throw DriveNotFound()
-                return drive.download(fileId, to, fromByte)
+                return drive.download(fileId, to)
             }
         }
 

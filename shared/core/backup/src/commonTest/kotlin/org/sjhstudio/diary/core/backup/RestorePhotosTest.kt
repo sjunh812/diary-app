@@ -731,15 +731,15 @@ private class CountingDownloads(private val real: DriveApi) : DriveApi by real {
     var downloads = 0
         private set
 
-    override suspend fun download(fileId: String, to: Path, fromByte: Long): Long {
+    override suspend fun download(fileId: String, to: Path): Long {
         downloads++
-        return real.download(fileId, to, fromByte)
+        return real.download(fileId, to)
     }
 }
 
 /** 로그인이 풀린 드라이브 */
 private class DeniedDrive(private val real: DriveApi) : DriveApi by real {
-    override suspend fun download(fileId: String, to: Path, fromByte: Long): Long = throw DriveUnauthorized()
+    override suspend fun download(fileId: String, to: Path): Long = throw DriveUnauthorized()
 }
 
 /** 첫 글자부터 쓰지 못하는 저장 위치 */

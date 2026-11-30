@@ -139,29 +139,16 @@ class KtorDriveApi(
         chunkResult(response)
     }
 
-    override suspend fun queryResumable(session: UploadSession): ChunkResult = call { token ->
-        chunkResult(
-            client.put(session.uri) {
-                bearer(token)
-                header(HttpHeaders.ContentRange, "bytes */${session.size}")
-                setBody(ByteArray(0))
-            }
-        )
-    }
-
     override suspend fun get(fileId: String): DriveFile = call { token ->
         parse(client.get("$API/files/${fileId.encodeURLParameter()}?fields=${FIELDS.encodeURLParameter()}") { bearer(token) }).asFile()
     }
 
-    override suspend fun download(fileId: String, to: Path, fromByte: Long): Long = call { token ->
-        var total = fromByte
-        client.prepareGet("$API/files/${fileId.encodeURLParameter()}?alt=media") {
-            bearer(token)
-            if (fromByte > 0) header(HttpHeaders.Range, "bytes=$fromByte-")
-        }.execute { response ->
+    override suspend fun download(fileId: String, to: Path): Long = call { token ->
+        var total = 0L
+        client.prepareGet("$API/files/${fileId.encodeURLParameter()}?alt=media") { bearer(token) }.execute { response ->
             if (response.status.value !in 200..299) throw failure(response)
             val channel = response.bodyAsChannel()
-            val sink = onDevice { if (fromByte > 0) fileSystem.appendingSink(to) else fileSystem.sink(to) }
+            val sink = onDevice { fileSystem.sink(to) }
             sink.buffer().use { out ->
                 val buffer = ByteArray(BUFFER)
                 while (true) {

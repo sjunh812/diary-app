@@ -191,11 +191,9 @@ class LargeBackupTest {
             return ChunkResult.Done(accept(lock.withLock { pending.getValue(session.uri) }, body))
         }
 
-        override suspend fun queryResumable(session: UploadSession) = ChunkResult.Expired
-
         override suspend fun get(fileId: String) = lock.withLock { files.getValue(fileId) }
 
-        override suspend fun download(fileId: String, to: Path, fromByte: Long) = 0L
+        override suspend fun download(fileId: String, to: Path) = 0L
 
         override suspend fun trash(fileId: String) {
             lock.withLock { files.remove(fileId) }

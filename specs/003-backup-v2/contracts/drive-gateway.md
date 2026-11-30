@@ -58,9 +58,8 @@ interface DriveApi {
     suspend fun uploadSmall(meta: NewFile, body: FileRef): DriveFile       // 5MB 이하: multipart 한 번
     suspend fun startResumable(meta: NewFile, size: Long): UploadSession   // 그보다 크면
     suspend fun uploadChunk(session: UploadSession, from: Long, body: FileRef): ChunkResult
-    suspend fun queryResumable(session: UploadSession): ChunkResult        // 끊긴 뒤 어디까지 갔는지
     suspend fun get(fileId: String): DriveFile
-    suspend fun download(fileId: String, to: FileRef, fromByte: Long): Long
+    suspend fun download(fileId: String, to: FileRef): Long                // 늘 처음부터 받아 새로 씀
     suspend fun setProperties(fileId: String, props: Map<String, String?>): DriveFile
     suspend fun trash(fileId: String)
 }
@@ -77,8 +76,8 @@ sealed interface ChunkResult {
 }
 ```
 
-- 큰 파일은 이어 올리기(resumable)로 올린다. 조각은 256KiB의 배수(8MiB)다. 끊기면 `queryResumable`로 받은 곳부터 다시 보낸다.
-  세션 주소는 `backup/state.json`에 남겨 앱이 다시 열려도 잇는다(일주일 동안 유효).
+- 큰 파일은 이어 올리기(resumable)로 올린다. 조각은 256KiB의 배수(8MiB)다. 연결이 끊기면 같은 조각을 다시 보내고,
+  세션이 없어지면(`Expired`) 처음부터 다시 올린다. 세션 주소는 기기에 남기지 않는다.
 - 본문은 파일에서 흘려 보낸다(`ChannelWriterContent` + Okio 소스). 사진 하나를 통째로 메모리에 올리지 않는다(SC-005).
 - 받은 파일 정보에는 늘 `id,name,size,parents,sha256Checksum,md5Checksum,appProperties,createdTime`을 달라고 한다.
 - 이전 버전 백업 찾기: `legacy_backup_file_id`가 있으면 `get`으로 먼저 보고, 없거나 실패하면 `name = 'note.db' and trashed = false`로 찾는다.

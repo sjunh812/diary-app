@@ -235,10 +235,10 @@ internal class CutDrive(private val real: DriveApi, private val after: Int) : Dr
     private val lock = Mutex()
     private var served = 0
 
-    override suspend fun download(fileId: String, to: Path, fromByte: Long): Long {
+    override suspend fun download(fileId: String, to: Path): Long {
         val allowed = lock.withLock { served++ < after }
         if (!allowed) throw DriveException(BackupFailure.OFFLINE)
-        return real.download(fileId, to, fromByte)
+        return real.download(fileId, to)
     }
 }
 

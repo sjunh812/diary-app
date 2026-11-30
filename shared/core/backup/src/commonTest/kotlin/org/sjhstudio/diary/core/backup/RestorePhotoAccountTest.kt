@@ -279,8 +279,8 @@ private class RequestCountingDrive(private val real: DriveApi) : DriveApi by rea
         return real.get(fileId)
     }
 
-    override suspend fun download(fileId: String, to: Path, fromByte: Long): Long {
+    override suspend fun download(fileId: String, to: Path): Long {
         downloads++
-        return real.download(fileId, to, fromByte)
+        return real.download(fileId, to)
     }
 }

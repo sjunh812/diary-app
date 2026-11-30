@@ -291,4 +291,26 @@ class ResumableUploadTest {
         assertEquals(2, sent.size)
         assertTrue(sent[0].body.contentEquals(sent[1].body))
     }
+
+    /** 남은 조각 위에 이어 쓰지 않고 늘 처음부터 새로 씀 */
+    @Test
+    fun a_download_replaces_a_leftover_file() = runTest {
+        fs.write(path) { writeUtf8("남은 조각") }
+        var range: String? = "없음"
+        val client =
+            HttpClient(MockEngine) {
+                engine {
+                    addHandler { request ->
+                        range = request.headers[HttpHeaders.Range]
+                        respond("사진", HttpStatusCode.OK)
+                    }
+                }
+            }
+
+        val size = KtorDriveApi(client, auth, fs, backoff = { backoffs++ }).download("f1", path)
+
+        assertEquals("사진", fs.read(path) { readUtf8() })
+        assertEquals("사진".encodeToByteArray().size.toLong(), size)
+        assertEquals(null, range)
+    }
 }

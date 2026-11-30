@@ -54,7 +54,7 @@ class PhotoFetcherTest {
         override suspend fun list(query: DriveQuery, pageToken: String?): DrivePage =
             DrivePage(photos.keys.map { DriveFile(it, "$it.jpg", null, emptyList(), null, null, emptyMap(), 0) }, null)
 
-        override suspend fun download(fileId: String, to: Path, fromByte: Long): Long {
+        override suspend fun download(fileId: String, to: Path): Long {
             lock.withLock {
                 most = maxOf(most, ++flying)
                 asked += fileId
