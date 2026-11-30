@@ -11,7 +11,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.center
 import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.util.lerp
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 
@@ -34,9 +36,21 @@ internal class PhotoZoom(private val photo: Size? = null) {
         private set
 
     /** 사진이 그려지는 칸의 크기 */
-    var container = Size.Zero
+    var container by mutableStateOf(Size.Zero)
+
+    /** 손을 떼거나 움직임이 끝난 배율. 움직이는 동안 다시 풀지 않게 따로 둠 */
+    private var settledScale by mutableFloatStateOf(1f)
 
     val zoomed: Boolean get() = scale > 1f
+
+    /**
+     * 사진을 풀 크기(px). 칸을 재기 전에는 null
+     * 멈춘 배율만큼 크게 풀어 키워도 선명. 원본보다 크게는 풀지 않음(Coil `Precision.INEXACT`)
+     */
+    val decodeSize: IntSize?
+        get() = container.takeIf { it.width > 0f && it.height > 0f }?.let {
+            IntSize(ceil(it.width * settledScale).toInt(), ceil(it.height * settledScale).toInt())
+        }
 
     /** 두 손가락 움직임 하나 반영. 손가락 사이 지점이 제자리에 남게 옮김 */
     fun transform(zoomChange: Float, pan: Offset, centroid: Offset) {
@@ -50,6 +64,7 @@ internal class PhotoZoom(private val photo: Size? = null) {
     /** 손을 뗐을 때. 살짝 커진 채로 남아 넘기기가 막히지 않게 */
     fun settle() {
         if (scale < SETTLE_ZOOM) snapTo(1f, Offset.Zero)
+        settledScale = scale
     }
 
     /** 두 번 눌렀을 때 갈 크기와 위치. 키웠으면 되돌리고, 아니면 누른 곳을 키움 */
@@ -71,6 +86,7 @@ internal class PhotoZoom(private val photo: Size? = null) {
         animate(0f, 1f, animationSpec = tween(durationMillis)) { fraction, _ ->
             snapTo(lerp(fromScale, toScale, fraction), lerp(fromOffset, toOffset, fraction))
         }
+        settledScale = toScale
     }
 
     private fun bounded(wanted: Offset, atScale: Float): Offset {

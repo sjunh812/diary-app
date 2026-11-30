@@ -2,6 +2,7 @@ package org.sjhstudio.diary.feature.home
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.IntSize
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -114,5 +115,40 @@ class PhotoZoomTest {
         zoom.settle()
 
         assertTrue(zoom.zoomed)
+    }
+
+    /** 처음에는 칸 크기로 풂 */
+    @Test
+    fun a_photo_is_decoded_at_the_size_of_its_box() {
+        assertEquals(IntSize(400, 800), landscape().decodeSize)
+    }
+
+    @Test
+    fun nothing_is_decoded_before_the_box_is_measured() {
+        assertEquals(null, PhotoZoom(Size(2000f, 1000f)).decodeSize)
+    }
+
+    /** 키우는 동안에는 그대로, 손을 뗀 배율만큼 크게 다시 풂 */
+    @Test
+    fun letting_go_after_zooming_decodes_at_the_zoomed_size() {
+        val zoom = landscape()
+        zoom.transform(2f, Offset.Zero, center)
+        assertEquals(IntSize(400, 800), zoom.decodeSize)
+
+        zoom.settle()
+
+        assertEquals(IntSize(800, 1600), zoom.decodeSize)
+    }
+
+    @Test
+    fun letting_go_just_above_its_own_size_decodes_at_the_box_size() {
+        val zoom = landscape()
+        zoom.transform(2f, Offset.Zero, center)
+        zoom.settle()
+        zoom.transform(0.515f, Offset.Zero, center)
+
+        zoom.settle()
+
+        assertEquals(IntSize(400, 800), zoom.decodeSize)
     }
 }
