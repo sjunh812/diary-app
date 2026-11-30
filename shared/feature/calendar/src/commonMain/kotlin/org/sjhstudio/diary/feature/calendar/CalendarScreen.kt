@@ -590,6 +590,7 @@ internal fun DayPanel(
                 val interaction = remember(row.id) { MutableInteractionSource() }
                 DiaryEntryLine(
                     row = row,
+                    dates = dates,
                     showDate = false,
                     dividerAbove = index > 0,
                     dateColumn = false,

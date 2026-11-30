@@ -164,6 +164,7 @@ private fun ListPreview(
                 CompositionLocalProvider(LocalScreenGutter provides Dp.Hairline) {
                     DiaryEntryLine(
                         sample,
+                        dates,
                         showDate = true,
                         dividerAbove = false,
                         modifier = Modifier.padding(top = DiarySpacing.x2),

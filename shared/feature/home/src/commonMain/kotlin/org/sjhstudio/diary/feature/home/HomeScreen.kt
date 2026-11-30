@@ -482,6 +482,7 @@ private fun Feed(
                 val clipped = remember(row.id) { ClippedFlag() }
                 DiaryEntryLine(
                     row = row,
+                    dates = dates,
                     showDate = newDay,
                     dividerAbove = index > 0 && !newMonth,
                     previewStyle = previewStyle,

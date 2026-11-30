@@ -59,6 +59,7 @@ import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
 import org.sjhstudio.diary.core.designsystem.theme.DiaryWriteSize
 import org.sjhstudio.diary.core.designsystem.theme.LocalScreenGutter
 import org.sjhstudio.diary.core.model.TrashedEntry
+import org.sjhstudio.diary.core.ui.DiaryDateFormat
 import org.sjhstudio.diary.core.ui.DiaryEntryFaceSize
 import org.sjhstudio.diary.core.ui.LoadFailed
 import org.sjhstudio.diary.core.ui.MoodFace
@@ -191,6 +192,7 @@ internal fun TrashScreen(
                 // 마지막 줄이 시스템 내비게이션에 가리지 않게 아래를 비움
                 val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + DiarySpacing.x6
                 val thisYear = rememberToday().year
+                val dates = rememberDiaryDateFormat()
                 LazyColumn(Modifier.widthIn(max = DiaryWriteSize.bodyMax).fillMaxWidth(), contentPadding = PaddingValues(bottom = bottom)) {
                     item {
                         DiaryNotice(
@@ -201,7 +203,7 @@ internal fun TrashScreen(
                     }
                     itemsIndexed(items, key = { _, item ->
                         item.row.id
-                    }) { index, item -> TrashRow(item, dividerAbove = index > 0, thisYear) { onPick(item.row.id) } }
+                    }) { index, item -> TrashRow(item, dividerAbove = index > 0, thisYear, dates) { onPick(item.row.id) } }
                 }
             }
         }
@@ -209,10 +211,9 @@ internal fun TrashScreen(
 }
 
 @Composable
-private fun TrashRow(item: TrashedEntry, dividerAbove: Boolean, thisYear: Int, onClick: () -> Unit) {
+private fun TrashRow(item: TrashedEntry, dividerAbove: Boolean, thisYear: Int, dates: DiaryDateFormat, onClick: () -> Unit) {
     val colors = DiaryTheme.colors
     val typography = DiaryTheme.typography
-    val dates = rememberDiaryDateFormat()
     val row = item.row
     // 올해가 아니면 연도까지. 작년 일기가 올해 날짜처럼 보이지 않게
     val day = if (row.date.year == thisYear) dates.monthDay(row.date) else dates.fullDate(row.date)

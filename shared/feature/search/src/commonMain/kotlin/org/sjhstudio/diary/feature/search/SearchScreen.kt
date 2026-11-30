@@ -391,6 +391,7 @@ private fun Results(
                 val interaction = remember { MutableInteractionSource() }
                 DiaryEntryLine(
                     row = row,
+                    dates = dates,
                     showDate = newDay,
                     dividerAbove = index > 0 && !newMonth,
                     previewStyle = previewStyle,
