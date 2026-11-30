@@ -18,6 +18,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.content.ChannelWriterContent
 import io.ktor.http.content.TextContent
 import io.ktor.http.encodeURLParameter
+import io.ktor.utils.io.ByteWriteChannel
 import io.ktor.utils.io.CancellationException
 import io.ktor.utils.io.readAvailable
 import io.ktor.utils.io.writeFully
@@ -87,18 +88,26 @@ class KtorDriveApi(
 
     override suspend fun uploadSmall(meta: NewFile, body: Path): DriveFile {
         val boundary = "diary-backup-boundary"
-        // 파일 읽기는 재시도할 일이 아니라 재시도 밖에서 읽음
-        val bytes = onDevice { fileSystem.read(body) { readByteArray() } }
         val head =
-            "--$boundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta.toJson()}\r\n" +
-                "--$boundary\r\nContent-Type: ${meta.mimeType}\r\n\r\n"
-        val tail = "\r\n--$boundary--"
+            buildString {
+                append("--$boundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta.toJson()}\r\n")
+                append("--$boundary\r\nContent-Type: ${meta.mimeType}\r\n\r\n")
+            }.encodeToByteArray()
+        val tail = "\r\n--$boundary--".encodeToByteArray()
+        // 파일 읽기 실패는 재시도할 일이 아니라 크기는 재시도 밖에서 읽음
+        val size = onDevice { fileSystem.metadata(body).size } ?: throw DriveLocalFileFailure()
+        val contentType = ContentType("multipart", "related").withParameter("boundary", boundary)
         return call { token ->
             parse(
-                client.post("$UPLOAD/files?uploadType=multipart&fields=${FIELDS.encodeURLParameter()}") {
-                    bearer(token)
-                    header(HttpHeaders.ContentType, "multipart/related; boundary=$boundary")
-                    setBody(head.encodeToByteArray() + bytes + tail.encodeToByteArray())
+                sendingFile(contentType, head.size + size + tail.size, {
+                    writeFully(head)
+                    writeFile(body, 0, size)
+                    writeFully(tail)
+                }) { content ->
+                    client.post("$UPLOAD/files?uploadType=multipart&fields=${FIELDS.encodeURLParameter()}") {
+                        bearer(token)
+                        setBody(content)
+                    }
                 }
             ).asFile()
         }
@@ -119,45 +128,14 @@ class KtorDriveApi(
     override suspend fun uploadChunk(session: UploadSession, from: Long, body: Path): ChunkResult = call { token ->
         val end = minOf(from + UPLOAD_CHUNK, session.size)
         val length = end - from
-        // 본문 쓰는 쪽에서 던지면 엔진마다 끝나는 모양이 달라 적어 두고 본문을 짧게 끝냄
-        var unreadable: DriveLocalFileFailure? = null
         val response =
-            try {
+            sendingFile(ContentType.Application.OctetStream, length, { writeFile(body, from, length) }) { content ->
                 client.put(session.uri) {
                     bearer(token)
                     header(HttpHeaders.ContentRange, "bytes $from-${end - 1}/${session.size}")
-                    setBody(
-                        ChannelWriterContent(
-                            body = {
-                                try {
-                                    onDevice { fileSystem.source(body) }.use { raw ->
-                                        raw.buffer().use { source ->
-                                            onDevice { source.skip(from) }
-                                            val buffer = ByteArray(BUFFER)
-                                            var left = length
-                                            while (left > 0) {
-                                                val read = onDevice { source.read(buffer, 0, minOf(left, BUFFER.toLong()).toInt()) }
-                                                if (read < 0) break
-                                                writeFully(buffer, 0, read)
-                                                left -= read
-                                            }
-                                        }
-                                    }
-                                } catch (error: DriveLocalFileFailure) {
-                                    unreadable = error
-                                }
-                            },
-                            contentType = ContentType.Application.OctetStream,
-                            contentLength = length
-                        )
-                    )
+                    setBody(content)
                 }
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                throw unreadable ?: error
             }
-        unreadable?.let { throw it }
         chunkResult(response)
     }
 
@@ -238,6 +216,59 @@ class KtorDriveApi(
             } catch (_: KotlinxIOException) {
                 if (attempt >= RETRIES) throw DriveException(BackupFailure.OFFLINE)
                 backoff(attempt++)
+            }
+        }
+    }
+
+    /**
+     * 기기 파일을 흘려 보내는 요청
+     * 본문 쓰는 쪽에서 던지면 엔진마다 끝나는 모양이 달라 적어 두고 본문을 짧게 끝냄
+     */
+    private suspend fun sendingFile(
+        contentType: ContentType,
+        length: Long,
+        write: suspend ByteWriteChannel.() -> Unit,
+        send: suspend (ChannelWriterContent) -> HttpResponse
+    ): HttpResponse {
+        var unreadable: DriveLocalFileFailure? = null
+        val content =
+            ChannelWriterContent(
+                body = {
+                    try {
+                        write()
+                    } catch (error: DriveLocalFileFailure) {
+                        unreadable = error
+                    }
+                },
+                contentType = contentType,
+                contentLength = length
+            )
+        // 파일을 못 읽어 요청이 실패했으면 그 까닭을 먼저 알림
+        val sent =
+            try {
+                Result.success(send(content))
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Result.failure(error)
+            }
+        unreadable?.let { throw it }
+        return sent.getOrThrow()
+    }
+
+    /** 파일의 [from]부터 [length]바이트 */
+    private suspend fun ByteWriteChannel.writeFile(path: Path, from: Long, length: Long) {
+        onDevice { fileSystem.source(path) }.use { raw ->
+            raw.buffer().use { source ->
+                onDevice { source.skip(from) }
+                val buffer = ByteArray(BUFFER)
+                var left = length
+                while (left > 0) {
+                    val read = onDevice { source.read(buffer, 0, minOf(left, BUFFER.toLong()).toInt()) }
+                    if (read < 0) break
+                    writeFully(buffer, 0, read)
+                    left -= read
+                }
             }
         }
     }
