@@ -236,7 +236,7 @@ class RestoreController(
 
     override suspend fun prepareFile(source: Source, byteSize: Long?): RestorePreparation = when {
         restoring -> busy()
-        else -> lacking(byteSize) ?: readingFile(source)
+        else -> readingFile(source, byteSize)
     }
 
     /** 옮기기 전에 공간 확인 */
@@ -259,10 +259,10 @@ class RestoreController(
      */
     private fun busy() = RestorePreparation.Failed(RestoreFailure.BUSY)
 
-    private suspend fun readingFile(source: Source): RestorePreparation = preparingCopy {
+    private suspend fun readingFile(source: Source, byteSize: Long?): RestorePreparation = preparingCopy {
         val result =
             try {
-                readFile(source)
+                readFile(source, byteSize)
             } catch (_: RestoreMismatch) {
                 RestorePreparation.Failed(RestoreFailure.MISMATCH)
             } catch (_: RestoreNeedsUpdate) {
@@ -310,11 +310,15 @@ class RestoreController(
     private val restoring: Boolean
         get() = _state.value.let { it == RestoreState.WaitingForBackup || it == RestoreState.Merging || it is RestoreState.FetchingPhotos }
 
-    /** 머리로 형식부터 보고 백업일 때만 앱 안으로 옮김. 옮기다 끊긴 것은 깨진 파일과 따로 알림 */
-    private suspend fun readFile(source: Source): RestorePreparation {
+    /**
+     * 머리로 형식부터 보고 백업일 때만 공간을 확인하고 앱 안으로 옮김
+     * 백업이 아닌 큰 파일에 공간 부족이라 하지 않고, 옮기다 끊긴 것은 깨진 파일과 따로 알림
+     */
+    private suspend fun readFile(source: Source, byteSize: Long?): RestorePreparation {
         val picked = source.buffer()
         val head = unreadableOnFailure { picked.peek().let { if (it.request(HEAD)) it.readByteString(HEAD) else ByteString.EMPTY } }
         if (head != ZIP_HEAD && head != SQLITE_HEAD) throw RestoreMismatch()
+        lacking(byteSize)?.let { return it }
         val incoming = workDir / INCOMING
         fileSystem.createDirectories(incoming)
         val path = incoming / PICKED

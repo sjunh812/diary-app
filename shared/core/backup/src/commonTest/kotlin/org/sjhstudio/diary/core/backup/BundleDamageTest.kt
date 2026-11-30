@@ -166,6 +166,18 @@ class BundleDamageTest {
         assertTrue(read < 100_000, "백업이 아닌 파일을 끝까지 옮겼다: $read")
     }
 
+    /** 공간이 적어도 백업이 아닌 큰 파일은 공간 부족이 아니라 백업이 아니라고 알림 */
+    @Test
+    fun a_big_other_file_on_a_full_phone_is_not_a_backup_not_no_space() = runTest {
+        scope = backgroundScope
+        b.freeBytes = 1024
+        val video = fileOf(ByteArray(64 * 1024) { 1 })
+
+        val failed = assertIs<RestorePreparation.Failed>(b.controller(scope).prepareFile(fs.source(video), 64 * 1024L))
+
+        assertEquals(RestoreFailure.MISMATCH, failed.reason)
+    }
+
     @Test
     fun files_too_short_to_tell_are_refused() = runTest {
         scope = backgroundScope
