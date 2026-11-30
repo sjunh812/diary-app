@@ -8,7 +8,7 @@ disable-model-invocation: false
 
 # PR 올리기와 리뷰 지적 처리
 
-2.0.0 출시(2026-11-15) 뒤 기능과 수정은 모두 PR로 `develop`에 넣는다.
+PR은 `/diary-flow`로 만든 기능에만 올린다. 대화로 받은 수정, 점검 고침, 문서는 최신 `develop` 위로 rebase해 바로 푸시한다(`docs/DECISIONS.md` "PR은 /diary-flow 기능에만 올린다").
 `/diary-flow`에서 개발이 끝나면 묻지 않고 푸시하고 PR을 올린다(사용자 결정 2026-11-15). 그 밖에는 사용자가 요청한 때만 올린다. 머지는 언제나 묻는다.
 
 ## 1. 올리기 전

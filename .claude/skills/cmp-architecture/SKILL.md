@@ -28,6 +28,10 @@ disable-model-invocation: false
 | DB·DAO·쿼리 | `shared/core/database` |
 | DataStore 설정 | `shared/core/datastore` |
 | 저장소(여러 출처를 묶는 일, 쓰기 규칙) | `shared/core/data` |
+| 백업 형식·복원 합치기 | `shared/core/backup` |
+| 구글 드라이브 호출 | `shared/core/drive` |
+| 1.7.4 기록 이전 | `shared/core/migration` |
+| 날씨 서비스 호출(네트워크, Ktor) | `shared/core/weather` |
 | 공통 화면 부품과 토큰 | `shared/core/designsystem` |
 | 여러 기능이 함께 쓰는 화면 조각, 안전한 코루틴 함수 | `shared/core/ui` |
 | 플랫폼 기능(expect/actual) | `shared/core/platform` |
