@@ -74,7 +74,8 @@ class WriteStorageFailureTest {
         advanceUntilIdle()
 
         assertTrue(vm.state.value.openFailed)
-        vm.onBodyChange("<p>빈 화면에 친 글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>빈 화면에 친 글</p>")
         advanceUntilIdle()
         vm.save()
         advanceUntilIdle()
@@ -93,7 +94,8 @@ class WriteStorageFailureTest {
         assertEquals(false, vm.state.value.loading)
         assertEquals(false, vm.state.value.openFailed)
         drafts.failReads = false
-        vm.onBodyChange("<p>바로 쓴다</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>바로 쓴다</p>")
         advanceUntilIdle()
         assertEquals(true, vm.state.value.canSave)
     }
@@ -104,7 +106,8 @@ class WriteStorageFailureTest {
         advanceUntilIdle()
         repository.failWrites = true
 
-        vm.onBodyChange("<p>날아가면 안 되는 글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>날아가면 안 되는 글</p>")
         advanceUntilIdle()
 
         assertTrue(vm.state.value.saveFailed)
@@ -116,11 +119,12 @@ class WriteStorageFailureTest {
         val vm = vm()
         advanceUntilIdle()
         repository.failWrites = true
-        vm.onBodyChange("<p>글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>글</p>")
         advanceUntilIdle()
 
         repository.failWrites = false
-        vm.onBodyChange("<p>글 더</p>")
+        editor.type("<p>글 더</p>")
         advanceUntilIdle()
 
         assertFalse(vm.state.value.saveFailed)
@@ -131,7 +135,8 @@ class WriteStorageFailureTest {
     fun going_to_the_background_with_a_full_disk_stays_quiet() = runTest(dispatcher) {
         val vm = vm()
         advanceUntilIdle()
-        vm.onBodyChange("<p>글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>글</p>")
         repository.failWrites = true
 
         vm.onStop()
@@ -145,7 +150,8 @@ class WriteStorageFailureTest {
         val vm = vm()
         val events = events(vm)
         advanceUntilIdle()
-        vm.onBodyChange("<p>글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>글</p>")
         repository.failWrites = true
 
         vm.close()
@@ -194,7 +200,8 @@ class WriteStorageFailureTest {
         val vm = vm()
         val events = events(vm)
         advanceUntilIdle()
-        vm.onBodyChange("<p>글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>글</p>")
         advanceTimeBy(2_000)
         repository.failWrites = true
 

@@ -129,9 +129,10 @@ class WriteViewModelTest {
         val vm = vm(repository)
         advanceUntilIdle()
 
-        vm.onBodyChange("<p>가</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>가</p>")
         advanceTimeBy(500)
-        vm.onBodyChange("<p>가나</p>")
+        editor.type("<p>가나</p>")
         advanceTimeBy(999)
         assertTrue(repository.saved.isEmpty())
 
@@ -145,7 +146,8 @@ class WriteViewModelTest {
         val vm = vm(repository)
         advanceUntilIdle()
 
-        vm.onBodyChange("<p>가</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>가</p>")
         vm.onStop()
         testScheduler.runCurrent()
 
@@ -266,10 +268,13 @@ class WriteViewModelTest {
         val repository = FakeDraftRepository(editable = mapOf("e1" to draft(key, body = "<p>옛 글</p>")))
         val vm = vm(repository, WriteTarget.Edit("e1"))
         advanceUntilIdle()
-        vm.onBodyChange("<p>새 글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>새 글</p>")
+        advanceUntilIdle()
 
         vm.onBodyLoaded("<p>편집기 모양</p>")
-        vm.onBodyChange("<p>편집기 모양</p>")
+        editor.type("<p>편집기 모양</p>")
+        advanceUntilIdle()
 
         assertEquals("<p>새 글</p>", vm.currentBody())
     }
@@ -293,7 +298,8 @@ class WriteViewModelTest {
         val vm = vm(repository)
         advanceUntilIdle()
 
-        vm.onBodyChange("<p>   </p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>   </p>", hasText = false)
         advanceUntilIdle()
 
         assertTrue(repository.saved.isEmpty())
@@ -319,7 +325,8 @@ class WriteViewModelTest {
         val events = events(vm)
         advanceUntilIdle()
 
-        vm.onBodyChange("<p>글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>글</p>")
         vm.save()
         advanceUntilIdle()
 
@@ -334,7 +341,8 @@ class WriteViewModelTest {
         val events = events(vm)
         advanceUntilIdle()
 
-        vm.onBodyChange("<p>글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>글</p>")
         vm.save()
         vm.save()
         advanceUntilIdle()
@@ -348,7 +356,8 @@ class WriteViewModelTest {
         val repository = FakeDraftRepository().apply { failCommit = true }
         val vm = vm(repository)
         advanceUntilIdle()
-        vm.onBodyChange("<p>글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>글</p>")
 
         vm.save()
         assertTrue(vm.state.value.saving)
@@ -365,11 +374,12 @@ class WriteViewModelTest {
         val vm = vm(repository)
         val events = events(vm)
         advanceUntilIdle()
-        vm.onBodyChange("<p>글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>글</p>")
         vm.save()
         advanceUntilIdle()
 
-        vm.onBodyChange("<p>글 더</p>")
+        editor.type("<p>글 더</p>")
         advanceUntilIdle()
         vm.save()
         vm.close()
@@ -387,7 +397,8 @@ class WriteViewModelTest {
         val vm = vm(repository)
         val events = events(vm)
         advanceUntilIdle()
-        vm.onBodyChange("<p>글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>글</p>")
 
         vm.save()
         vm.close()
@@ -404,7 +415,8 @@ class WriteViewModelTest {
         val vm = vm(repository)
         val events = events(vm)
         advanceUntilIdle()
-        vm.onBodyChange("<p>글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>글</p>")
 
         vm.close()
         vm.save()
@@ -421,7 +433,8 @@ class WriteViewModelTest {
         val events = events(vm)
         advanceUntilIdle()
 
-        vm.onBodyChange("<p>글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>글</p>")
         vm.save()
         advanceUntilIdle()
 
@@ -437,7 +450,8 @@ class WriteViewModelTest {
         val events = events(vm)
         advanceUntilIdle()
 
-        vm.onBodyChange("<p>글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>글</p>")
         vm.close()
         advanceUntilIdle()
 
@@ -502,7 +516,8 @@ class WriteViewModelTest {
         advanceUntilIdle()
 
         vm.startFresh()
-        vm.onBodyChange("<p>새 글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>새 글</p>")
         advanceUntilIdle()
 
         assertEquals(setOf("<p>쓰던 글</p>", "<p>새 글</p>"), repository.saved.map { it.bodyHtml }.toSet())
@@ -649,7 +664,8 @@ class WriteViewModelTest {
         vm.addPhotos(listOf(PickedImage { byteArrayOf(1) }))
         advanceUntilIdle()
 
-        vm.onBodyChange("<p>글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>글</p>")
         advanceUntilIdle()
 
         val stored = assertNotNull(repository.draft(repository.saved.single().key).first())
@@ -693,24 +709,6 @@ class WriteViewModelTest {
         viewModel.stopFindingPlace()
         advanceUntilIdle()
         assertEquals(PlaceLocating.Idle, viewModel.state.value.locating)
-    }
-
-    /** 편집기 흉내. HTML을 꺼낸 횟수 계산 */
-    private class FakeEditor(private val vm: WriteViewModel) {
-        var text = ""
-        var reads = 0
-
-        init {
-            vm.attachEditor {
-                reads++
-                text
-            }
-        }
-
-        fun type(html: String, hasText: Boolean = true) {
-            text = html
-            vm.onEditorChanged(hasText)
-        }
     }
 
     private class OnePlace(private val result: PlaceLookup, private val wait: Boolean = false) : PlaceFinder {

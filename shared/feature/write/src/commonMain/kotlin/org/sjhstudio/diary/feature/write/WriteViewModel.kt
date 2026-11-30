@@ -512,18 +512,6 @@ class WriteViewModel(
         changed(contentChanged = false)
     }
 
-    fun onBodyChange(html: String) {
-        if (applyBody(html)) changed()
-    }
-
-    private fun applyBody(html: String): Boolean {
-        val value = if (html == loadedBody) loadedSource else html
-        if (value == body) return false
-        body = value
-        dirty = true
-        return true
-    }
-
     /**
      * 쓰기 직전이나 화면을 떠날 때 불림
      * 앱이 꺼져도 마지막 입력이 남게 여기서 동기로 꺼냄(헌법 I)
@@ -532,7 +520,12 @@ class WriteViewModel(
         val read = editor ?: return
         if (!editorChanged) return
         editorChanged = false
-        applyBody(read())
+        val html = read()
+        val value = if (html == loadedBody) loadedSource else html
+        if (value != body) {
+            body = value
+            dirty = true
+        }
         refreshCanSave()
     }
 

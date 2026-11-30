@@ -99,7 +99,8 @@ class WriteDraftSafetyTest {
 
         vm.discardOffered()
         advanceUntilIdle()
-        vm.onBodyChange("<p>새 글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>새 글</p>")
         advanceTimeBy(2_000)
         advanceUntilIdle()
 
@@ -125,7 +126,8 @@ class WriteDraftSafetyTest {
         val vm = vm(repository)
         val events = events(vm)
         advanceUntilIdle()
-        vm.onBodyChange("<p>글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>글</p>")
 
         vm.close()
         vm.close()
@@ -158,7 +160,8 @@ class WriteDraftSafetyTest {
         val vm = vm(repository)
         val events = events(vm)
         advanceUntilIdle()
-        vm.onBodyChange("<p>글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>글</p>")
         vm.addPhotos(listOf(PickedImage { byteArrayOf(1) }))
         advanceUntilIdle()
         assertTrue(vm.state.value.addingPhotos)
@@ -202,7 +205,8 @@ class WriteDraftSafetyTest {
         val repository = FakeDraftRepository()
         val vm = vm(repository)
         advanceUntilIdle()
-        vm.onBodyChange("<p>글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>글</p>")
         vm.addPhotos(listOf(PickedImage { byteArrayOf(1) }, PickedImage { byteArrayOf(2) }))
         advanceUntilIdle()
 
@@ -223,7 +227,8 @@ class WriteDraftSafetyTest {
         val repository = FakeDraftRepository()
         val vm = vm(repository)
         advanceUntilIdle()
-        vm.onBodyChange("<p>글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>글</p>")
         vm.addPhotos(listOf(PickedImage { byteArrayOf(1) }, PickedImage { byteArrayOf(2) }, PickedImage { byteArrayOf(3) }))
         advanceUntilIdle()
         val before = repository.saved.single().photos

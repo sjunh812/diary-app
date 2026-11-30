@@ -86,7 +86,8 @@ class WritePlanTableTest {
         val plans = FakePlanRepository(Plan.PLUS)
         val viewModel = vm(plans)
         advanceUntilIdle()
-        viewModel.onBodyChange("<p>${Checklist.PREFIX}장보기</p>")
+        val editor = FakeEditor(viewModel)
+        editor.type("<p>${Checklist.PREFIX}장보기</p>")
         advanceUntilIdle()
 
         plans.plan.value = Plan.FREE
@@ -109,7 +110,8 @@ class WritePlanTableTest {
             val viewModel = vm(FakePlanRepository(plan), drafts, WriteTarget.Edit("e1"))
             advanceUntilIdle()
 
-            viewModel.onBodyChange("<p>${Checklist.OPEN} 끝낸 일</p>")
+            val editor = FakeEditor(viewModel)
+            editor.type("<p>${Checklist.OPEN} 끝낸 일</p>")
             viewModel.save()
             advanceUntilIdle()
 
