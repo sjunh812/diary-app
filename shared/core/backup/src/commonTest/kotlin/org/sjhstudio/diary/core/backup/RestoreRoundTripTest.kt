@@ -15,6 +15,7 @@ import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
@@ -639,6 +640,41 @@ class RestoreRoundTripTest {
         release.complete(Unit)
 
         untilTrue { store.current().rollbackUntil == null }
+    }
+
+    /** 앱을 열 때의 정리가 처음 하는 바꾸기의 사본을 지우지 않음 */
+    @Test
+    fun cleanup_while_a_first_replace_is_copying_keeps_its_copy() = runTest {
+        phoneB.entryDao().insertAll(listOf(entry("here")))
+        val store = BackupStore(InMemoryDataStore(emptyPreferences()))
+        val copying = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val manager =
+            RollbackManager(
+                phoneB,
+                MergeApplier(phoneB, { false }),
+                store,
+                FreeSpace { 1_000_000_000 },
+                fs,
+                dir / "b" / "backup",
+                {
+                    copying.complete(Unit)
+                    release.await()
+                    ManifestSettings()
+                },
+                {}
+            )
+        val replacing = launch(Dispatchers.Default) { manager.replace(listOf(MergeEntry(entry("new"), emptyList())), "drive") }
+        withContext(Dispatchers.Default) { withTimeout(5_000) { copying.await() } }
+        val cleaning = launch(Dispatchers.Default) { manager.expire() }
+        withContext(Dispatchers.Default) { delay(300) }
+        release.complete(Unit)
+        replacing.join()
+        cleaning.join()
+
+        assertNotNull(store.current().rollbackUntil)
+        assertTrue(manager.rollBack())
+        assertEquals(setOf("here"), phoneB.backupDao().allEntries().map { it.id }.toSet())
     }
 
     @Test
