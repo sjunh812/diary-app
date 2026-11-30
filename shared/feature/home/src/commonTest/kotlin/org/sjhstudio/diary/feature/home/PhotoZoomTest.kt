@@ -6,7 +6,6 @@ import androidx.compose.ui.unit.IntSize
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 // 사진 크게 보기의 크기와 위치
@@ -118,10 +117,10 @@ class PhotoZoomTest {
         assertTrue(zoom.zoomed)
     }
 
-    /** 처음에는 칸에 맞춘 크기로 풂 */
+    /** 처음에는 칸 크기로 풂 */
     @Test
-    fun a_photo_is_decoded_at_the_size_it_fills_in_its_box() {
-        assertEquals(IntSize(400, 200), landscape().decodeSize)
+    fun a_photo_is_decoded_at_the_size_of_its_box() {
+        assertEquals(IntSize(400, 800), landscape().decodeSize)
     }
 
     @Test
@@ -134,11 +133,11 @@ class PhotoZoomTest {
     fun letting_go_after_zooming_decodes_at_the_zoomed_size() {
         val zoom = landscape()
         zoom.transform(2f, Offset.Zero, center)
-        assertEquals(IntSize(400, 200), zoom.decodeSize)
+        assertEquals(IntSize(400, 800), zoom.decodeSize)
 
         zoom.settle()
 
-        assertEquals(IntSize(800, 400), zoom.decodeSize)
+        assertEquals(IntSize(800, 1600), zoom.decodeSize)
     }
 
     @Test
@@ -150,7 +149,7 @@ class PhotoZoomTest {
 
         zoom.settle()
 
-        assertEquals(IntSize(400, 200), zoom.decodeSize)
+        assertEquals(IntSize(400, 800), zoom.decodeSize)
     }
 
     /** 배율을 1·2·4배 단계로 묶어 손을 뗄 때마다 다른 크기로 다시 풀지 않음 */
@@ -163,7 +162,7 @@ class PhotoZoomTest {
         zoom.transform(3.7f / 3.2f, Offset.Zero, center)
         zoom.settle()
 
-        assertEquals(IntSize(1600, 800), first)
+        assertEquals(IntSize(1600, 3200), first)
         assertEquals(first, zoom.decodeSize)
     }
 
@@ -174,9 +173,8 @@ class PhotoZoomTest {
         zoom.transform(4f, Offset.Zero, Offset(800f, 1200f))
         zoom.settle()
 
-        val size = assertNotNull(zoom.decodeSize)
-        assertEquals(MAX_DECODE_SIDE, maxOf(size.width, size.height))
-        assertEquals(2f, size.width.toFloat() / size.height, 0.01f)
+        // 칸에 맞춘 사진은 6400×3200이라 0.64배로 줄인 상자. Coil이 그 안에 4096×2048로 풂
+        assertEquals(IntSize(4096, 6144), zoom.decodeSize)
     }
 
     /** 세로 폰의 가로 사진은 2배와 4배에서 더 크게 풀어 키운 만큼 선명 */
@@ -185,10 +183,20 @@ class PhotoZoomTest {
         val zoom = PhotoZoom(Size(4000f, 3000f)).apply { container = Size(1080f, 2400f) }
         zoom.transform(2f, Offset.Zero, Offset(540f, 1200f))
         zoom.settle()
-        assertEquals(IntSize(2160, 1620), zoom.decodeSize)
+        // 상자 안에서 사진은 2160×1620
+        assertEquals(IntSize(2160, 4800), zoom.decodeSize)
 
         zoom.transform(2f, Offset.Zero, Offset(540f, 1200f))
         zoom.settle()
-        assertEquals(IntSize(4096, 3072), zoom.decodeSize)
+        // 사진 긴 변이 4096이 되게 줄인 상자. 사진은 4096×3072
+        assertEquals(IntSize(4096, 9102), zoom.decodeSize)
+    }
+
+    /** 예전 앱에서 원본째 옮긴 사진은 회전 전 크기가 적혀 있어도 칸 크기로 풀어 흐리지 않음 */
+    @Test
+    fun a_photo_with_its_recorded_size_swapped_is_still_decoded_at_the_box_size() {
+        val zoom = PhotoZoom(Size(1920f, 1080f)).apply { container = Size(1080f, 2400f) }
+
+        assertEquals(IntSize(1080, 2400), zoom.decodeSize)
     }
 }
