@@ -2,10 +2,9 @@ package org.sjhstudio.diary.core.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import org.sjhstudio.diary.core.platform.locationGranted
 import platform.CoreLocation.CLLocationManager
 import platform.CoreLocation.CLLocationManagerDelegateProtocol
-import platform.CoreLocation.kCLAuthorizationStatusAuthorizedAlways
-import platform.CoreLocation.kCLAuthorizationStatusAuthorizedWhenInUse
 import platform.CoreLocation.kCLAuthorizationStatusDenied
 import platform.CoreLocation.kCLAuthorizationStatusNotDetermined
 import platform.CoreLocation.kCLAuthorizationStatusRestricted
@@ -25,14 +24,14 @@ private class IosLocationAccess : LocationAccess {
 
     override fun request(onResult: (Boolean) -> Unit) {
         if (manager.authorizationStatus != kCLAuthorizationStatusNotDetermined) {
-            onResult(manager.granted())
+            onResult(manager.locationGranted())
             return
         }
         waiter =
             AuthorizationWaiter {
                 waiter = null
                 manager.delegate = null
-                onResult(manager.granted())
+                onResult(manager.locationGranted())
             }
         manager.delegate = waiter
         manager.requestWhenInUseAuthorization()
@@ -46,9 +45,6 @@ private class IosLocationAccess : LocationAccess {
         val url = NSURL.URLWithString(UIApplicationOpenSettingsURLString) ?: return
         UIApplication.sharedApplication.openURL(url, options = emptyMap<Any?, Any>(), completionHandler = null)
     }
-
-    private fun CLLocationManager.granted(): Boolean =
-        authorizationStatus == kCLAuthorizationStatusAuthorizedWhenInUse || authorizationStatus == kCLAuthorizationStatusAuthorizedAlways
 }
 
 private class AuthorizationWaiter(private val onDecided: () -> Unit) :

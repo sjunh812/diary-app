@@ -79,7 +79,7 @@ internal actual val platformModule: Module =
         single<TelemetrySink> { IosTelemetry.sink }
         single<ReminderScheduler> { IosReminderScheduler() }
         single<NotificationPermission> { IosNotificationPermission() }
-        single<PlaceFinder> { IosPlaceFinder() }
+        single<PlaceFinder> { IosPlaceFinder(get()) }
         single<LocationState> { IosLocationState() }
         single<FontInstaller> { IosFontInstaller(get()) }
         single { DatabaseFactory(get()) }

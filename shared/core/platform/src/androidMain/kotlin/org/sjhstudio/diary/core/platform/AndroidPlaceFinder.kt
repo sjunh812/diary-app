@@ -1,16 +1,11 @@
 package org.sjhstudio.diary.core.platform
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.pm.PackageManager
 import android.location.Address
 import android.location.Geocoder
 import android.location.Location
-import android.location.LocationManager
 import android.os.Build
-import androidx.core.content.ContextCompat
-import androidx.core.location.LocationManagerCompat
 import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
@@ -25,11 +20,10 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.sjhstudio.diary.core.model.GeoPoint
 
 /** 위치를 한 번 읽고 기기 지오코더로 동네 이름을 찾음. 대략 위치만 허용돼도 그대로 씀 */
-class AndroidPlaceFinder(private val context: Context) : PlaceFinder {
+class AndroidPlaceFinder(private val context: Context, private val state: LocationState) : PlaceFinder {
     override suspend fun find(): PlaceLookup {
-        if (!hasPermission()) return PlaceLookup.Denied
-        val manager = context.getSystemService(LocationManager::class.java)
-        if (manager == null || !LocationManagerCompat.isLocationEnabled(manager)) return PlaceLookup.LocationOff
+        if (!state.granted()) return PlaceLookup.Denied
+        if (!state.servicesOn()) return PlaceLookup.LocationOff
         val location = withTimeoutOrNull(LOCATE_TIMEOUT_MILLIS) { currentLocation() } ?: return PlaceLookup.NotFound
         // 주소를 못 찾아도 날씨는 받을 수 있어 위치는 돌려줌
         val name = if (Geocoder.isPresent()) withTimeoutOrNull(ADDRESS_MILLIS) { address(location) }?.parts()?.label() else null
@@ -38,11 +32,6 @@ class AndroidPlaceFinder(private val context: Context) : PlaceFinder {
 
     private fun Address.parts() =
         PlaceParts(countryCode = countryCode, region = adminArea, city = locality, district = subLocality, street = thoroughfare)
-
-    private fun hasPermission(): Boolean =
-        listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION).any {
-            ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
-        }
 
     @SuppressLint("MissingPermission") // find()가 먼저 확인
     private suspend fun currentLocation(): Location? = suspendCancellableCoroutine { continuation ->

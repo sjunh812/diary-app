@@ -13,8 +13,6 @@ import platform.CoreLocation.CLLocation
 import platform.CoreLocation.CLLocationManager
 import platform.CoreLocation.CLLocationManagerDelegateProtocol
 import platform.CoreLocation.CLPlacemark
-import platform.CoreLocation.kCLAuthorizationStatusAuthorizedAlways
-import platform.CoreLocation.kCLAuthorizationStatusAuthorizedWhenInUse
 import platform.CoreLocation.kCLLocationAccuracyHundredMeters
 import platform.Foundation.NSError
 import platform.Foundation.timeIntervalSinceNow
@@ -24,20 +22,18 @@ import platform.darwin.NSObject
  * 위치를 한 번 읽고 기기 지오코더로 동네 이름을 찾음
  * CLGeocoder는 iOS 26에서 지원 중단 표시가 됐지만 대체 API가 iOS 26부터라 최소 버전 17에서는 이것을 씀
  */
-class IosPlaceFinder : PlaceFinder {
+class IosPlaceFinder(private val state: LocationState) : PlaceFinder {
     override suspend fun find(): PlaceLookup {
-        // 화면 스레드에서 부르면 화면이 멈출 수 있다고 Apple이 경고함
-        val servicesOn = withContext(Dispatchers.Default) { CLLocationManager.locationServicesEnabled() }
+        val servicesOn = state.servicesOn()
         return withContext(Dispatchers.Main) { lookup(servicesOn) }
     }
 
     @OptIn(ExperimentalForeignApi::class)
     private suspend fun lookup(servicesOn: Boolean): PlaceLookup {
-        val status = CLLocationManager().authorizationStatus
         return when {
             !servicesOn -> PlaceLookup.LocationOff
 
-            status != kCLAuthorizationStatusAuthorizedWhenInUse && status != kCLAuthorizationStatusAuthorizedAlways -> PlaceLookup.Denied
+            !state.granted() -> PlaceLookup.Denied
 
             else -> {
                 // 실내에서는 위치를 얻는 데만 몇 초가 걸림. 두 단계 시간을 나눠야 주소 변환할 시간이 남음

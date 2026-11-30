@@ -111,7 +111,7 @@ internal actual val platformModule: Module =
         single<TelemetrySink> { telemetrySink(androidContext()) }
         single<ReminderScheduler> { AndroidReminderScheduler(androidContext()) }
         single<NotificationPermission> { AndroidNotificationPermission(androidContext()) }
-        single<PlaceFinder> { AndroidPlaceFinder(androidContext()) }
+        single<PlaceFinder> { AndroidPlaceFinder(androidContext(), get()) }
         single<LocationState> { AndroidLocationState(androidContext()) }
         single<FontInstaller> { AndroidFontInstaller(androidContext(), get()) }
         single<FontWarmup> { AndroidFontWarmup(androidContext()) { font -> get<FontInstaller>().installedPath(font.id) } }
