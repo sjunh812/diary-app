@@ -22,7 +22,7 @@ All rights to the entries, photos, and other content you create belong to you. T
 | Product | What you get | Payment |
 | --- | --- | --- |
 | Remove Ads | Removes all ads from the app | One-time purchase, yours to keep |
-| Plus | Removes ads, up to 30 photos per entry, checklists, advanced stats | Yearly subscription, renews automatically |
+| Plus | Removes ads, up to 30 photos per entry, checklists, advanced stats, and more (other benefits are shown on the purchase screen) | Yearly subscription, renews automatically |
 
 - The price is the amount shown on the purchase screen.
 - Payments and refunds follow the policies of the store you downloaded the app from (Google Play or the App Store), and refunds are requested through that store.
