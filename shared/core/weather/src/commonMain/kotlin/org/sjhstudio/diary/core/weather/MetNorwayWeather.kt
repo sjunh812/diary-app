@@ -20,18 +20,18 @@ import org.sjhstudio.diary.core.model.GeoPoint
 
 /**
  * MET Norway Locationforecast 2.0
- * 좌표는 소수 둘째 자리로 뭉개 보내고, 응답은 `Expires`까지 메모리에만 둠
+ * 좌표는 소수 둘째 자리로 뭉개 보내고, 마지막 응답 하나만 `Expires`까지 메모리에 둠
  */
 class MetNorwayWeather(private val client: HttpClient, private val clock: Clock = Clock.System) : WeatherSource {
-    private class Cached(val slots: List<MetSlot>, val expires: Instant)
+    private class Cached(val place: GeoPoint, val slots: List<MetSlot>, val expires: Instant)
 
-    private val cache = mutableMapOf<GeoPoint, Cached>()
+    private var cached: Cached? = null
     private val lock = Mutex()
 
     override suspend fun current(point: GeoPoint): WeatherResult = lock.withLock {
         val place = point.rounded()
         val now = clock.now()
-        val slots = cache[place]?.takeIf { now < it.expires }?.slots ?: when (val fetched = fetch(place, now)) {
+        val slots = cached?.takeIf { it.place == place && now < it.expires }?.slots ?: when (val fetched = fetch(place, now)) {
             is Fetched.Slots -> fetched.slots
             Fetched.Offline -> return WeatherResult.Offline
             Fetched.Failed -> return WeatherResult.Failed
@@ -59,7 +59,7 @@ class MetNorwayWeather(private val client: HttpClient, private val clock: Clock 
             val slots = MetForecast.slots(response.bodyAsText())
             if (slots.isEmpty()) return@withTimeoutOrNull Fetched.Failed
             val expires = response.headers[HttpHeaders.Expires]?.let(::httpDate) ?: (now + DEFAULT_TTL)
-            cache[place] = Cached(slots, expires)
+            cached = Cached(place, slots, expires)
             Fetched.Slots(slots)
         } ?: Fetched.Failed
     } catch (error: CancellationException) {
