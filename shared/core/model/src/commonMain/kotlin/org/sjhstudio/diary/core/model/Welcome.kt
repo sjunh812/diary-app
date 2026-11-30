@@ -30,3 +30,12 @@ enum class ContextTip(val id: String, val byEvent: Boolean = false) {
     /** 1.7.4에서 3줄 보기를 껐던 사람에게 전체 보기를 이었다고 알림 */
     HOME_FULL_PREVIEW_KEPT("home_full_preview_kept", byEvent = true)
 }
+
+/**
+ * 업데이트 뒤 한 번 띄우는 새 기능 안내. [id]가 저장 값
+ * 나온 차례대로 두고, 새 안내는 맨 뒤에 더함
+ */
+enum class FeatureIntro(val id: String) {
+    /** 2.3.0 기분 15종과 기분 테마 */
+    MOOD_THEMES("mood_themes")
+}

@@ -6,6 +6,7 @@ import kotlin.time.Duration.Companion.seconds
 import org.sjhstudio.diary.core.model.BackupFailure
 import org.sjhstudio.diary.core.model.BodyTextSize
 import org.sjhstudio.diary.core.model.DiaryFont
+import org.sjhstudio.diary.core.model.FeatureIntro
 import org.sjhstudio.diary.core.model.MigrationFailureKind
 import org.sjhstudio.diary.core.model.MigrationStep
 import org.sjhstudio.diary.core.model.MoodTheme
@@ -31,6 +32,7 @@ object AnalyticsEvents {
     const val BACKUP_ROLLBACK = "backup_rollback"
     const val BACKUP_NUDGE = "backup_nudge"
     const val BACKUP_EXPORT = "backup_export"
+    const val FEATURE_INTRO = "feature_intro"
 
     /** contracts/app-shell.md 화면 키 이름 */
     val SCREENS =
@@ -155,7 +157,8 @@ object AnalyticsEvents {
             BACKUP_ROLLBACK to mapOf("result" to setOf("ok", "failed", "expired")),
             BACKUP_NUDGE to mapOf("action" to setOf("shown", "accept", "dismiss")),
             BACKUP_EXPORT to
-                mapOf("kind" to setOf("export", "import"), "result" to setOf("ok", "cancel", "failed"), "photos" to COUNT_BUCKETS.toSet())
+                mapOf("kind" to setOf("export", "import"), "result" to setOf("ok", "cancel", "failed"), "photos" to COUNT_BUCKETS.toSet()),
+            FEATURE_INTRO to mapOf("intro" to FeatureIntro.entries.map { it.id }.toSet(), "action" to setOf("shown", "open", "dismiss"))
         )
 
     /** 표에 맞으면 null, 아니면 어긋난 곳. 설명에는 이벤트와 키 이름만 넣고 값은 넣지 않음 */

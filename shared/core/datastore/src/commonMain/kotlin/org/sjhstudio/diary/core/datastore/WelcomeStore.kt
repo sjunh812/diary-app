@@ -25,7 +25,9 @@ data class WelcomePrefs(
     val lastTipDay: String? = null,
     val lastTip: String? = null,
     /** 3줄에서 잘린 일기를 상세로 연 횟수 */
-    val clippedOpens: Int = 0
+    val clippedOpens: Int = 0,
+    /** 본 새 기능 안내 */
+    val introsSeen: Set<String> = emptySet()
 )
 
 class WelcomeStore(private val dataStore: DataStore<Preferences>) {
@@ -38,7 +40,8 @@ class WelcomeStore(private val dataStore: DataStore<Preferences>) {
                 tipsOpened = it[TIPS_OPENED].orEmpty(),
                 lastTipDay = it[LAST_TIP_DAY],
                 lastTip = it[LAST_TIP],
-                clippedOpens = it[CLIPPED_OPENS] ?: 0
+                clippedOpens = it[CLIPPED_OPENS] ?: 0,
+                introsSeen = it[INTROS_SEEN].orEmpty()
             )
         }
 
@@ -59,6 +62,8 @@ class WelcomeStore(private val dataStore: DataStore<Preferences>) {
 
     suspend fun clippedOpens(count: Int) = dataStore.edit { it[CLIPPED_OPENS] = count }
 
+    suspend fun introsSeen(ids: Set<String>) = dataStore.edit { it[INTROS_SEEN] = it[INTROS_SEEN].orEmpty() + ids }
+
     private companion object {
         val LETTER_SEEN = booleanPreferencesKey("letter_seen")
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
@@ -67,5 +72,6 @@ class WelcomeStore(private val dataStore: DataStore<Preferences>) {
         val LAST_TIP_DAY = stringPreferencesKey("last_tip_day")
         val LAST_TIP = stringPreferencesKey("last_tip")
         val CLIPPED_OPENS = intPreferencesKey("clipped_opens")
+        val INTROS_SEEN = stringSetPreferencesKey("intros_seen")
     }
 }

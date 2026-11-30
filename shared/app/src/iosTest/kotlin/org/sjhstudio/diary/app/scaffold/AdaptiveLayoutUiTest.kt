@@ -50,6 +50,7 @@ import org.sjhstudio.diary.core.data.AdRepository
 import org.sjhstudio.diary.core.data.AppUpdateRepository
 import org.sjhstudio.diary.core.data.BackupRepository
 import org.sjhstudio.diary.core.data.DefaultWelcomeRepository
+import org.sjhstudio.diary.core.data.FeatureIntros
 import org.sjhstudio.diary.core.data.FreePlanRepository
 import org.sjhstudio.diary.core.data.NoAdPlayer
 import org.sjhstudio.diary.core.data.PlanRepository
@@ -64,6 +65,7 @@ import org.sjhstudio.diary.core.datastore.LockStore
 import org.sjhstudio.diary.core.datastore.PromptStore
 import org.sjhstudio.diary.core.datastore.WelcomeStore
 import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
+import org.sjhstudio.diary.core.model.AppSettings
 import org.sjhstudio.diary.core.model.DayMood
 import org.sjhstudio.diary.core.model.EntryRow
 import org.sjhstudio.diary.core.model.currentDate
@@ -129,6 +131,8 @@ class AdaptiveLayoutUiTest {
                     single { AdRemoval(MainScope()) { RewardResult.NotEarned } }
                     single<BackupRepository> { FakeBackupRepository() }
                     single<RestoreRepository> { FakeRestoreRepository() }
+                    // 새 기능 안내는 이번 실행에 온보딩을 지난 것으로 두어 띄우지 않음. 시험은 홈을 봄
+                    single { FeatureIntros(WelcomeStore(InMemoryDataStore(emptyPreferences())), { true }, flowOf(AppSettings())) }
                     single<WelcomeRepository> {
                         DefaultWelcomeRepository(WelcomeStore(InMemoryDataStore(emptyPreferences())), MainScope()) {
                             null

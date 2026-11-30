@@ -33,4 +33,11 @@
     <string name="onboarding_tablet_body">列表和日記並排顯示，\n接上鍵盤就能馬上寫。</string>
     <string name="onboarding_look_back_title">回顧過去的日子</string>
     <string name="onboarding_look_back_body">一眼看出心情的變化，\n還能依心情、天氣或日期範圍找日記。</string>
+    <!-- 새 기능 안내 시트(스펙 014) -->
+    <string name="intro_mood_title">心情主題登場了</string>
+    <string name="intro_mood_body">可以把心情表情換成喜歡的主題。</string>
+    <string name="intro_mood_point_moods">心情增加到 15 種</string>
+    <string name="intro_mood_point_themes">有 5 種免費主題、4 種 Plus 主題</string>
+    <string name="intro_close">關閉</string>
+    <string name="intro_mood_open">查看心情主題</string>
 </resources>
