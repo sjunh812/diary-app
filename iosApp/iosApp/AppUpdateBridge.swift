@@ -17,8 +17,16 @@ final class AppUpdateBridge: NSObject, IosUpdateBridge, SKStoreProductViewContro
             store.delegate = self
             store.loadProduct(withParameters: [SKStoreProductParameterITunesItemIdentifier: NSNumber(value: id)]) { [weak self] loaded, _ in
                 guard !loaded else { return }
-                store.dismiss(animated: true)
-                _ = self?.openStore(appId)
+                // 띄우는 애니메이션 중에 닫으면 무시됨. 띄우기를 마친 뒤 닫음
+                let close = {
+                    store.dismiss(animated: true)
+                    _ = self?.openStore(appId)
+                }
+                if let transition = store.transitionCoordinator {
+                    transition.animate(alongsideTransition: nil) { _ in close() }
+                } else {
+                    close()
+                }
             }
             top.present(store, animated: true)
             return true
