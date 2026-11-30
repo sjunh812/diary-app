@@ -50,7 +50,8 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
     private var afterConsentUpdate: [() -> Void] = []
     /// 받아 둔 동의 창. 띄울 때는 Kotlin `ConsentFormGate`가 정함
     private var consentForm: ConsentForm?
-    private var preparingConsentForm = false
+    /// 동의 창을 받는 동안 온 요청. nil이면 받는 중이 아님
+    private var consentFormWaiters: [(Bool) -> Void]?
     private var consentListener: ((KotlinBoolean, KotlinBoolean) -> Void)?
 
     override init() {
@@ -67,7 +68,8 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
         #endif
     }
 
-    var available: Bool { !nativeUnit.isEmpty }
+    /// 광고 단위가 하나라도 있으면 참. 광고마다 받을 때는 자기 단위를 봄
+    var available: Bool { !nativeUnit.isEmpty || !interstitialUnit.isEmpty || !rewardedUnit.isEmpty }
 
     /// 동의 정보를 받고, 광고를 받을 수 있으면 SDK를 한 번 켬. 등급은 첫 요청보다 먼저
     func warmUp() {
@@ -123,22 +125,32 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
 
     func prepareConsentForm(onReady: @escaping () -> Void, onFailed: @escaping () -> Void) {
         onMain { [self] in
-            guard available, consentForm == nil, !preparingConsentForm else { return }
+            // 어느 길로 끝나도 알려 Kotlin 문지기가 받는 중에 머물지 않게
+            let done = { (ready: Bool) in ready ? onReady() : onFailed() }
+            guard available else { return done(false) }
+            if consentForm != nil { return done(true) }
+            // 받는 중이면 같은 결과를 함께 받음
+            if consentFormWaiters != nil {
+                consentFormWaiters?.append(done)
+                return
+            }
+            consentFormWaiters = [done]
             whenConsentKnown { [self] in
-                // 답할 차례가 아니어도 끝을 알려 Kotlin 문지기가 받는 중에 머물지 않게
-                guard consentNeeded else { return onFailed() }
-                guard ConsentInformation.shared.formStatus == .available else { return onFailed() }
-                preparingConsentForm = true
+                guard consentNeeded, ConsentInformation.shared.formStatus == .available else {
+                    return finishConsentForm(nil)
+                }
                 ConsentForm.load { form, _ in
-                    DispatchQueue.main.async { [weak self] in
-                        guard let self else { return }
-                        preparingConsentForm = false
-                        consentForm = form
-                        form != nil ? onReady() : onFailed()
-                    }
+                    DispatchQueue.main.async { [weak self] in self?.finishConsentForm(form) }
                 }
             }
         }
+    }
+
+    private func finishConsentForm(_ form: ConsentForm?) {
+        consentForm = form
+        let waiters = consentFormWaiters ?? []
+        consentFormWaiters = nil
+        waiters.forEach { $0(form != nil) }
     }
 
     func presentConsentForm(onClosed: @escaping (KotlinBoolean) -> Void) {
@@ -197,7 +209,7 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
 
     func prepareInterstitial() {
         onMain { [self] in
-            guard available, !loadingInterstitial, !interstitialIsFresh else { return }
+            guard !interstitialUnit.isEmpty, !loadingInterstitial, !interstitialIsFresh else { return }
             interstitial = nil
             loadingInterstitial = true
             whenConsented { [self] allowed in
@@ -223,7 +235,7 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
     /// 광고를 받아 두지 못했어도 첫 전면 광고 차례에 물음. 창이 늘 같은 때 뜸
     func showInterstitial(onImpression: @escaping () -> Void, onDone: @escaping (KotlinBoolean) -> Void) {
         onMain { [self] in
-            guard available else {
+            guard !interstitialUnit.isEmpty else {
                 onDone(false)
                 return
             }
@@ -248,7 +260,7 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
 
     func loadRewarded(onLoaded: @escaping (KotlinBoolean) -> Void) {
         onMain { [self] in
-            guard available else {
+            guard !rewardedUnit.isEmpty else {
                 onLoaded(false)
                 return
             }
@@ -299,7 +311,7 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
 
     func loadNative(key: String, onLoaded: @escaping () -> Void, onDropped: @escaping () -> Void) {
         onMain { [self] in
-            guard available, natives[key] == nil, loaders[key] == nil else { return }
+            guard !nativeUnit.isEmpty, natives[key] == nil, loaders[key] == nil else { return }
             let loader = NativeLoader(unit: nativeUnit, screen: UIApplication.shared.topViewController) { [weak self] ad in
                 guard let self else { return }
                 loaders[key] = nil

@@ -20,7 +20,7 @@ import platform.UIKit.UIView
  * 광고 요청에 일기 내용을 넣지 않음(헌법 II)
  */
 interface IosAdBridge : IosConsentBridge {
-    /** 광고 단위가 있어야 true. 출시 빌드에 값이 없으면 광고를 부르지 않음 */
+    /** 광고 단위가 하나라도 있으면 true. 출시 빌드에 값이 없는 광고는 부르지 않음 */
     val available: Boolean
 
     fun warmUp()
