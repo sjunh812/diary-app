@@ -5,7 +5,7 @@
 - Developer: 서주냥, Korea
 - Platforms: iOS, iPadOS, Android (phones, tablets, foldables)
 - Languages: Korean, English, Japanese, Traditional Chinese, Spanish, Portuguese, German, French
-- Price: free to download. Free features stay free. Optional Remove Ads (one-time) and Plus (yearly subscription)
+- Price: free to download. Free features stay free. Optional Remove Ads (one-time) and Plus (yearly or monthly subscription)
 
 ## Features
 
@@ -13,7 +13,7 @@
 - Pick a mood from 15 moods; mood themes change every mood face in the app (5 free themes: Classic, Shapes, Gouache, Outline, Pixel; 4 Plus themes: Bubble, Doodle Pals, Fruit & Veg, Clay Faces)
 - Look back on moods by week, month, and year; calendar and search
 - Back up entries and photos to the user's own Google Drive; restore on a new phone, including between iPhone and Android
-- Passcode or biometric lock, drafts, 30-day trash, 10 fonts, 7 theme colors, list styles, text formatting
+- Passcode or biometric lock, drafts, 30-day trash, 11 fonts, 7 theme colors, list styles, text formatting
 - Plus: no ads, 30 photos per entry, advanced stats, custom theme color, Plus mood themes, checklists, keep formatting in the list
 
 ## Privacy

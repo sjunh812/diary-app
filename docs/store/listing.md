@@ -65,12 +65,12 @@ Play는 목록 태그를 받지 않아 줄머리표(•)로 쓰고 묶음 제목
 
 <b>테마와 화면</b>
 • 기분 테마 9가지 중에서 마음에 드는 그림을 골라요. 4가지는 Plus 전용이에요.
-• 테마 색은 7가지, 글꼴은 10종 중에서 골라요.
+• 테마 색은 7가지, 글꼴은 11종 중에서 골라요.
 • 글자 크기와 다크 모드도 원하는 대로 바꿀 수 있어요.
 • 목록은 피드, 카드, 사진 격자 세 가지로 볼 수 있어요.
 • 태블릿에서는 목록과 일기가 나란히 보여요.
 
-<b>Plus(연 구독)</b>
+<b>Plus(연·월 구독)</b>
 • 광고 없이 써요.
 • 한 편에 사진을 30장까지 넣어요.
 • 기분 테마를 4가지 더 고를 수 있어요.
@@ -106,12 +106,12 @@ Build a habit of writing one entry a day.
 
 <b>Themes and display</b>
 • Choose a look you like from 9 mood themes. 4 of them come with Plus.
-• Pick from 7 theme colors and 10 fonts.
+• Pick from 7 theme colors and 11 fonts.
 • Adjust text size and dark mode to suit you.
 • View your list as a feed, cards, or a photo grid.
 • On tablets, the list and entry appear side by side.
 
-<b>Plus (yearly subscription)</b>
+<b>Plus (yearly or monthly subscription)</b>
 • Write without ads.
 • Add up to 30 photos per entry.
 • Choose from 4 more mood themes.
@@ -147,12 +147,12 @@ Contact: sjunh812@naver.com
 
 <b>テーマと画面</b>
 • 9種類の気分テーマから好きな絵柄を選べます。そのうち4種類はPlus専用です。
-• テーマカラーは7色、フォントは10種類から選べます。
+• テーマカラーは7色、フォントは11種類から選べます。
 • 文字サイズやダークモードも好みに合わせて変えられます。
 • 一覧はフィード、カード、写真グリッドの3種類で表示できます。
 • タブレットでは一覧と日記が並んで表示されます。
 
-<b>Plus（年間サブスクリプション）</b>
+<b>Plus（年額・月額サブスクリプション）</b>
 • 広告なしで使えます。
 • 1件に写真を30枚まで追加できます。
 • 気分テーマをさらに4種類選べます。
@@ -218,12 +218,12 @@ Play 자세한 설명에서 `<b>`를 빼 묶음 제목을 그대로 두고, "태
 
 테마와 화면
 • 기분 테마 9가지 중에서 마음에 드는 그림을 골라요. 4가지는 Plus 전용이에요.
-• 테마 색은 7가지, 글꼴은 10종 중에서 골라요.
+• 테마 색은 7가지, 글꼴은 11종 중에서 골라요.
 • 글자 크기와 다크 모드도 원하는 대로 바꿀 수 있어요.
 • 목록은 피드, 카드, 사진 격자 세 가지로 볼 수 있어요.
 • iPad에서는 목록과 일기가 나란히 보여요.
 
-Plus(연 구독)
+Plus(연·월 구독)
 • 광고 없이 써요.
 • 한 편에 사진을 30장까지 넣어요.
 • 기분 테마를 4가지 더 고를 수 있어요.
@@ -235,7 +235,7 @@ Plus(연 구독)
 문의: sjunh812@naver.com
 
 Plus 구독 안내
-• 1년마다 자동으로 갱신돼요. 갱신 24시간 전까지 해지하지 않으면 다음 1년 요금이 결제돼요.
+• 고른 기간(1년 또는 1개월)마다 자동으로 갱신돼요. 갱신 24시간 전까지 해지하지 않으면 다음 기간 요금이 결제돼요.
 • 구독 관리와 해지는 설정 > Apple 계정 > 구독에서 할 수 있어요.
 
 이용약관: https://sjunh812.pages.dev/1day1diary/terms/
@@ -266,12 +266,12 @@ Backup and lock
 
 Themes and display
 • Choose a look you like from 9 mood themes. 4 of them come with Plus.
-• Pick from 7 theme colors and 10 fonts.
+• Pick from 7 theme colors and 11 fonts.
 • Adjust text size and dark mode to suit you.
 • View your list as a feed, cards, or a photo grid.
 • On iPad, the list and entry appear side by side.
 
-Plus (yearly subscription)
+Plus (yearly or monthly subscription)
 • Write without ads.
 • Add up to 30 photos per entry.
 • Choose from 4 more mood themes.
@@ -283,7 +283,7 @@ Plus (yearly subscription)
 Contact: sjunh812@naver.com
 
 About Plus
-• Renews automatically every year unless canceled at least 24 hours before the renewal date.
+• Renews automatically every year or month, depending on your plan, unless canceled at least 24 hours before the renewal date.
 • Manage or cancel in Settings > Apple Account > Subscriptions.
 
 Terms of Use: https://sjunh812.pages.dev/en/1day1diary/terms/
@@ -314,12 +314,12 @@ Privacy Policy: https://sjunh812.pages.dev/en/1day1diary/privacy/
 
 テーマと画面
 • 9種類の気分テーマから好きな絵柄を選べます。そのうち4種類はPlus専用です。
-• テーマカラーは7色、フォントは10種類から選べます。
+• テーマカラーは7色、フォントは11種類から選べます。
 • 文字サイズやダークモードも好みに合わせて変えられます。
 • 一覧はフィード、カード、写真グリッドの3種類で表示できます。
 • iPadでは一覧と日記が並んで表示されます。
 
-Plus（年間サブスクリプション）
+Plus（年額・月額サブスクリプション）
 • 広告なしで使えます。
 • 1件に写真を30枚まで追加できます。
 • 気分テーマをさらに4種類選べます。
@@ -331,7 +331,7 @@ Plus（年間サブスクリプション）
 お問い合わせ: sjunh812@naver.com
 
 Plusについて
-• 更新日の24時間前までに解約しない限り、1年ごとに自動更新されます。
+• 更新日の24時間前までに解約しない限り、選んだ期間（1年または1か月）ごとに自動更新されます。
 • 管理と解約は「設定」>「Apple アカウント」>「サブスクリプション」から行えます。
 
 利用規約: https://sjunh812.pages.dev/en/1day1diary/terms/
@@ -843,12 +843,12 @@ Play 자세한 설명 (572자)
 
 <b>主題與畫面</b>
 • 從9種心情主題中選喜歡的圖案，其中4種為 Plus 專屬。
-• 可選擇7種主題顏色和10種字型。
+• 可選擇7種主題顏色和11種字型。
 • 文字大小和深色模式也能依喜好調整。
 • 列表可用動態、卡片、照片格狀三種方式檢視。
 • 在平板上，列表和日記會並排顯示。
 
-<b>Plus（年訂閱）</b>
+<b>Plus（年或月訂閱）</b>
 • 無廣告寫日記。
 • 每篇最多加入30張照片。
 • 可再選4種心情主題。
@@ -884,12 +884,12 @@ App Store 설명 (722자)
 
 主題與畫面
 • 從9種心情主題中選喜歡的圖案，其中4種為 Plus 專屬。
-• 可選擇7種主題顏色和10種字型。
+• 可選擇7種主題顏色和11種字型。
 • 文字大小和深色模式也能依喜好調整。
 • 列表可用動態、卡片、照片格狀三種方式檢視。
 • 在 iPad 上，列表和日記會並排顯示。
 
-Plus（年訂閱）
+Plus（年或月訂閱）
 • 無廣告寫日記。
 • 每篇最多加入30張照片。
 • 可再選4種心情主題。
@@ -901,7 +901,7 @@ Plus（年訂閱）
 聯絡我們：sjunh812@naver.com
 
 關於 Plus
-• 除非在續訂日至少24小時前取消，否則每年會自動續訂。
+• 除非在續訂日至少24小時前取消，否則會依所選方案每年或每月自動續訂。
 • 可在「設定」>「Apple 帳號」>「訂閱項目」管理或取消。
 
 使用條款：https://sjunh812.pages.dev/en/1day1diary/terms/
@@ -952,12 +952,12 @@ Crea el hábito de escribir una entrada al día.
 
 <b>Temas y pantalla</b>
 • Elige entre 9 temas de ánimo el que más te guste. 4 son exclusivos de Plus.
-• Elige entre 7 colores de tema y 10 fuentes.
+• Elige entre 7 colores de tema y 11 fuentes.
 • Ajusta el tamaño del texto y el modo oscuro a tu gusto.
 • Ve tu lista como feed, tarjetas o cuadrícula de fotos.
 • En tablets, la lista y la entrada se muestran lado a lado.
 
-<b>Plus (suscripción anual)</b>
+<b>Plus (suscripción anual o mensual)</b>
 • Escribe sin anuncios.
 • Agrega hasta 30 fotos por entrada.
 • Elige entre 4 temas de ánimo más.
@@ -993,12 +993,12 @@ Copia de seguridad y bloqueo
 
 Temas y pantalla
 • Elige entre 9 temas de ánimo el que más te guste. 4 son exclusivos de Plus.
-• Elige entre 7 colores de tema y 10 fuentes.
+• Elige entre 7 colores de tema y 11 fuentes.
 • Ajusta el tamaño del texto y el modo oscuro a tu gusto.
 • Ve tu lista como feed, tarjetas o cuadrícula de fotos.
 • En iPad, la lista y la entrada se muestran lado a lado.
 
-Plus (suscripción anual)
+Plus (suscripción anual o mensual)
 • Escribe sin anuncios.
 • Agrega hasta 30 fotos por entrada.
 • Elige entre 4 temas de ánimo más.
@@ -1010,7 +1010,7 @@ Plus (suscripción anual)
 Contacto: sjunh812@naver.com
 
 Acerca de Plus
-• Se renueva automáticamente cada año, salvo que la canceles al menos 24 horas antes de la fecha de renovación.
+• Se renueva automáticamente cada año o cada mes, según tu plan, salvo que la canceles al menos 24 horas antes de la fecha de renovación.
 • Adminístrala o cancélala en Configuración > Cuenta de Apple > Suscripciones.
 
 Términos de uso: https://sjunh812.pages.dev/en/1day1diary/terms/
@@ -1061,12 +1061,12 @@ Crie o hábito de escrever uma entrada por dia.
 
 <b>Temas e tela</b>
 • Escolha entre 9 temas de humor o que mais combina com você. 4 são exclusivos do Plus.
-• Escolha entre 7 cores de tema e 10 fontes.
+• Escolha entre 7 cores de tema e 11 fontes.
 • Ajuste o tamanho do texto e o modo escuro do seu jeito.
 • Veja a lista como feed, cartões ou grade de fotos.
 • Em tablets, a lista e a entrada aparecem lado a lado.
 
-<b>Plus (assinatura anual)</b>
+<b>Plus (assinatura anual ou mensal)</b>
 • Escreva sem anúncios.
 • Adicione até 30 fotos por entrada.
 • Escolha entre mais 4 temas de humor.
@@ -1102,12 +1102,12 @@ Backup e bloqueio
 
 Temas e tela
 • Escolha entre 9 temas de humor o que mais combina com você. 4 são exclusivos do Plus.
-• Escolha entre 7 cores de tema e 10 fontes.
+• Escolha entre 7 cores de tema e 11 fontes.
 • Ajuste o tamanho do texto e o modo escuro do seu jeito.
 • Veja a lista como feed, cartões ou grade de fotos.
 • No iPad, a lista e a entrada aparecem lado a lado.
 
-Plus (assinatura anual)
+Plus (assinatura anual ou mensal)
 • Escreva sem anúncios.
 • Adicione até 30 fotos por entrada.
 • Escolha entre mais 4 temas de humor.
@@ -1119,7 +1119,7 @@ Plus (assinatura anual)
 Contato: sjunh812@naver.com
 
 Sobre o Plus
-• A assinatura é renovada automaticamente todo ano, a menos que seja cancelada pelo menos 24 horas antes da data de renovação.
+• A assinatura é renovada automaticamente todo ano ou todo mês, conforme o plano, a menos que seja cancelada pelo menos 24 horas antes da data de renovação.
 • Gerencie ou cancele em Ajustes > Conta Apple > Assinaturas.
 
 Termos de Uso: https://sjunh812.pages.dev/en/1day1diary/terms/
@@ -1170,12 +1170,12 @@ Gewöhn dir an, jeden Tag einen Eintrag zu schreiben.
 
 <b>Designs und Anzeige</b>
 • Wähle aus 9 Stimmungsthemen das, das dir gefällt. 4 davon gibt es mit Plus.
-• Wähle aus 7 Designfarben und 10 Schriften.
+• Wähle aus 7 Designfarben und 11 Schriften.
 • Passe Textgröße und dunklen Modus nach deinem Geschmack an.
 • Zeige deine Liste als Feed, Karten oder Fotoraster an.
 • Auf Tablets stehen Liste und Eintrag nebeneinander.
 
-<b>Plus (Jahresabo)</b>
+<b>Plus (Jahres- oder Monatsabo)</b>
 • Schreib ohne Werbung.
 • Füge bis zu 30 Fotos pro Eintrag hinzu.
 • Wähle aus 4 weiteren Stimmungsthemen.
@@ -1211,12 +1211,12 @@ Backup und Sperre
 
 Designs und Anzeige
 • Wähle aus 9 Stimmungsthemen das, das dir gefällt. 4 davon gibt es mit Plus.
-• Wähle aus 7 Designfarben und 10 Schriften.
+• Wähle aus 7 Designfarben und 11 Schriften.
 • Passe Textgröße und dunklen Modus nach deinem Geschmack an.
 • Zeige deine Liste als Feed, Karten oder Fotoraster an.
 • Auf dem iPad stehen Liste und Eintrag nebeneinander.
 
-Plus (Jahresabo)
+Plus (Jahres- oder Monatsabo)
 • Schreib ohne Werbung.
 • Füge bis zu 30 Fotos pro Eintrag hinzu.
 • Wähle aus 4 weiteren Stimmungsthemen.
@@ -1228,7 +1228,7 @@ Plus (Jahresabo)
 Kontakt: sjunh812@naver.com
 
 Über Plus
-• Das Abo verlängert sich jedes Jahr automatisch, wenn du nicht mindestens 24 Stunden vor dem Verlängerungsdatum kündigst.
+• Das Abo verlängert sich je nach Tarif jährlich oder monatlich automatisch, wenn du nicht mindestens 24 Stunden vor dem Verlängerungsdatum kündigst.
 • Verwalten oder kündigen kannst du es unter Einstellungen > Apple Account > Abonnements.
 
 Nutzungsbedingungen: https://sjunh812.pages.dev/en/1day1diary/terms/
@@ -1279,12 +1279,12 @@ Prenez l’habitude d’écrire une entrée par jour.
 
 <b>Thèmes et affichage</b>
 • Choisissez parmi 9 thèmes d’humeur celui qui vous plaît. 4 sont réservés à Plus.
-• Choisissez parmi 7 couleurs de thème et 10 polices.
+• Choisissez parmi 7 couleurs de thème et 11 polices.
 • Réglez la taille du texte et le mode sombre à votre goût.
 • Affichez votre liste en fil, en cartes ou en grille de photos.
 • Sur tablette, la liste et l’entrée s’affichent côte à côte.
 
-<b>Plus (abonnement annuel)</b>
+<b>Plus (abonnement annuel ou mensuel)</b>
 • Écrivez sans pub.
 • Ajoutez jusqu’à 30 photos par entrée.
 • Choisissez parmi 4 thèmes d’humeur en plus.
@@ -1320,12 +1320,12 @@ Sauvegarde et verrouillage
 
 Thèmes et affichage
 • Choisissez parmi 9 thèmes d’humeur celui qui vous plaît. 4 sont réservés à Plus.
-• Choisissez parmi 7 couleurs de thème et 10 polices.
+• Choisissez parmi 7 couleurs de thème et 11 polices.
 • Réglez la taille du texte et le mode sombre à votre goût.
 • Affichez votre liste en fil, en cartes ou en grille de photos.
 • Sur iPad, la liste et l’entrée s’affichent côte à côte.
 
-Plus (abonnement annuel)
+Plus (abonnement annuel ou mensuel)
 • Écrivez sans pub.
 • Ajoutez jusqu’à 30 photos par entrée.
 • Choisissez parmi 4 thèmes d’humeur en plus.
@@ -1337,7 +1337,7 @@ Plus (abonnement annuel)
 Contact : sjunh812@naver.com
 
 À propos de Plus
-• L’abonnement se renouvelle automatiquement chaque année, sauf résiliation au moins 24 heures avant la date de renouvellement.
+• L’abonnement se renouvelle automatiquement chaque année ou chaque mois, selon votre formule, sauf résiliation au moins 24 heures avant la date de renouvellement.
 • Gérez-le ou résiliez-le dans Réglages > Compte Apple > Abonnements.
 
 Conditions d’utilisation : https://sjunh812.pages.dev/en/1day1diary/terms/
