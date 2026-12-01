@@ -80,7 +80,7 @@ internal fun AdFreeSheetContent(
                 } else if (noPrice) {
                     PhraseText(stringResource(Res.string.plus_no_store), style = typography.body.copy(color = colors.textSecondary))
                 }
-                when (state.buyNotice) {
+                when (state.adFreeNotice) {
                     PlusMessage.Failed -> PhraseText(
                         stringResource(Res.string.plus_failed),
                         style = typography.body.copy(color = colors.danger)

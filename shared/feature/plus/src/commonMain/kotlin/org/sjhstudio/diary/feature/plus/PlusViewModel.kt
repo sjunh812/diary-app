@@ -26,8 +26,8 @@ data class PlusUiState(
     val products: List<StoreProduct> = emptyList(),
     val loading: Boolean = true,
     val busy: Boolean = false,
-    /** 방금 결제의 결과. 실패나 보류일 때만 있음. 광고 제거 시트는 토스트가 없는 화면에서도 열려 시트가 직접 보임 */
-    val buyNotice: PlusMessage? = null,
+    /** 방금 광고 제거 결제의 결과. 실패나 보류일 때만 있음. 시트는 토스트가 없는 화면에서도 열려 직접 보임 */
+    val adFreeNotice: PlusMessage? = null,
     /** 방금 구매 복원의 결과. 찾지 못했거나 실패했을 때만 있고, 시트가 직접 보임 */
     val restoreNotice: PlusMessage? = null,
     /** 결제 화면이 한 번 띄울 안내. 띄운 뒤 [PlusViewModel.messageShown]으로 지움 */
@@ -122,6 +122,7 @@ class PlusViewModel(plans: PlanRepository, private val purchases: PurchaseReposi
             _purchased.trySend(id)
             return
         }
+        _state.update { it.copy(adFreeNotice = null) }
         viewModelScope.launchSafely {
             val result = attempt { purchases.buy(id) }
             val notice =
@@ -130,7 +131,15 @@ class PlusViewModel(plans: PlanRepository, private val purchases: PurchaseReposi
                     PurchaseResult.PENDING -> PlusMessage.Pending
                     else -> null
                 }
-            _state.update { it.copy(buyNotice = notice, restoreNotice = null, message = notice ?: it.message) }
+            // 광고 제거는 시트가, Plus는 결제 화면 토스트가 알림
+            val adFree = id == ProductId.AD_FREE
+            _state.update {
+                it.copy(
+                    adFreeNotice = notice.takeIf { adFree },
+                    restoreNotice = null,
+                    message = notice.takeUnless { adFree } ?: it.message
+                )
+            }
             if (result == PurchaseResult.DONE) _purchased.send(id)
         }
     }
@@ -138,7 +147,7 @@ class PlusViewModel(plans: PlanRepository, private val purchases: PurchaseReposi
     fun messageShown() = _state.update { it.copy(message = null) }
 
     /** 시트를 닫음. 다시 열 때 지난 안내가 남아 있지 않게 지움 */
-    fun failureShown() = _state.update { it.copy(buyNotice = null, restoreNotice = null) }
+    fun failureShown() = _state.update { it.copy(adFreeNotice = null, restoreNotice = null) }
 
     /** 스토어가 예외를 던져도 실패로 돌려 버튼이 눌린 채로 멈추지 않게 함 */
     private suspend fun attempt(call: suspend () -> PurchaseResult): PurchaseResult {
@@ -166,7 +175,7 @@ class PlusViewModel(plans: PlanRepository, private val purchases: PurchaseReposi
                     PurchaseResult.CANCELLED -> null
                 }
             _state.update {
-                it.copy(buyNotice = null, restoreNotice = message.takeUnless { message == PlusMessage.Restored }, message = message)
+                it.copy(adFreeNotice = null, restoreNotice = message.takeUnless { message == PlusMessage.Restored }, message = message)
             }
         }
     }

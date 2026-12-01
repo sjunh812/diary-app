@@ -118,13 +118,13 @@ private fun AdFreeNoPrice() = DiaryTheme(darkTheme = false) { AdFreeSheetContent
 @Preview(name = "광고 제거 시트 · 결제 실패", locale = "ko")
 @Composable
 private fun AdFreeFailed() = DiaryTheme(darkTheme = false) {
-    AdFreeSheetContent(AdFreePriced.copy(buyNotice = PlusMessage.Failed), {}, {}, {})
+    AdFreeSheetContent(AdFreePriced.copy(adFreeNotice = PlusMessage.Failed), {}, {}, {})
 }
 
 @Preview(name = "광고 제거 시트 · 결제 승인 기다림", locale = "ko")
 @Composable
 private fun AdFreePending() = DiaryTheme(darkTheme = false) {
-    AdFreeSheetContent(AdFreePriced.copy(buyNotice = PlusMessage.Pending), {}, {}, {})
+    AdFreeSheetContent(AdFreePriced.copy(adFreeNotice = PlusMessage.Pending), {}, {}, {})
 }
 
 /** 스토어가 주는 원화 가격 */
