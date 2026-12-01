@@ -7,7 +7,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -326,8 +325,12 @@ internal fun CalendarPanel(
         // 폰에서는 큰 제목이 머리에, 오늘·달 넘기기 단추가 위 바에 있음
         Weekdays(dates)
         Spacer(Modifier.height(DiarySpacing.x1_5))
-        // 이웃 달을 미리 그려 그 달 기분과 일기를 먼저 읽음
-        HorizontalPager(pager, Modifier.fillMaxWidth(), beyondViewportPageCount = 1, verticalAlignment = Alignment.Top) { page ->
+        // 이웃 달은 그리지 않고 기분만 미리 읽음. 세 달을 한꺼번에 그리면 탭을 열 때 첫 프레임이 무거움
+        // 넘기기 시작하면 Pager가 다음 달을 미리 짜 둠
+        for (page in listOf(pager.currentPage - 1, pager.currentPage + 1)) {
+            if (page in 0 until pager.pageCount) key(page) { moods(monthOfPage(page)).collectAsStateWithLifecycle() }
+        }
+        HorizontalPager(pager, Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) { page ->
             val month = monthOfPage(page)
             val cells = remember(month) { monthCells(month) }
             MonthGrid(month, cells, gridMoods(month, cells, moods), today, selected, lastMonth, twoPane, dates, onSelect)
@@ -397,13 +400,12 @@ private fun MonthGrid(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(DiarySpacing.x1)) {
         for (week in cells.chunked(DAYS_IN_WEEK)) {
-            // 기기 글자를 키워도 날짜가 잘리지 않게 칸이 내용만큼 자람
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+            // 칸마다 얼굴 자리를 늘 두어 한 줄의 칸 높이가 같음. 줄 높이를 내용에 맞추려 두 번 재지 않음
+            // 기기 글자를 키우면 칸이 함께 자라 날짜가 잘리지 않음
+            Row(Modifier.fillMaxWidth()) {
                 for (index in 0 until DAYS_IN_WEEK) {
                     val date = week[index]
-                    Box(
-                        Modifier.weight(1f).heightIn(min = if (wide) DiaryCalendarSize.cellWide else DiaryCalendarSize.cell).fillMaxHeight()
-                    ) {
+                    Box(Modifier.weight(1f)) {
                         val inMonth = date.yearMonth == month
                         // 넘길 수 없는 달(첫 달 앞, 일기가 있는 마지막 달 뒤)의 날은 누르지 않음
                         DayCell(
@@ -451,15 +453,17 @@ private fun DayCell(
         if (onClick == null) {
             Modifier
         } else {
+            // 모서리를 clip으로 깎지 않고 바탕을 모양대로 칠함. 칸마다 레이어가 생겨 달력을 처음 그릴 때 무거웠음
+            // 고르지 않은 칸은 화면 바탕과 같아 칠하지 않음
             Modifier
                 .diaryPress(interaction, colors.textPrimary, DiaryShapes.r12)
-                .clip(DiaryShapes.r12)
-                .background(if (selected) colors.selected else colors.canvas)
+                .then(if (selected) Modifier.background(colors.selected, DiaryShapes.r12) else Modifier)
                 .clickable(interactionSource = interaction, indication = null, onClick = onClick)
         }
     Column(
         Modifier
-            .fillMaxSize()
+            .fillMaxWidth()
+            .heightIn(min = if (wide) DiaryCalendarSize.cellWide else DiaryCalendarSize.cell)
             .then(press)
             .clearAndSetSemantics {
                 contentDescription = description
@@ -473,8 +477,7 @@ private fun DayCell(
         Box(
             Modifier
                 .defaultMinSize(DiaryCalendarSize.todayWidth, DiaryCalendarSize.todayHeight)
-                .clip(DiaryShapes.full)
-                .background(if (today) colors.accent else Color.Transparent),
+                .then(if (today) Modifier.background(colors.accent, DiaryShapes.full) else Modifier),
             contentAlignment = Alignment.Center
         ) {
             BasicText(
@@ -493,7 +496,9 @@ private fun DayCell(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        if (day != null) {
+        if (day == null) {
+            Spacer(Modifier.size(faceSize))
+        } else {
             // 흐리게 그릴 때 옆으로 비켜 겹친 원이 잘리지 않게 칸 폭만큼 그림
             Box(Modifier.fillMaxWidth().alpha(if (outside) DiaryStateAlpha.DISABLED_CONTENT else 1f), contentAlignment = Alignment.Center) {
                 DayFace(
