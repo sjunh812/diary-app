@@ -91,14 +91,16 @@ class MigrationFollowUpTest {
     fun app_open_and_settings_retries_share_one_run() = runTest {
         val release = CompletableDeferred<Unit>()
         var runs = 0
+        var step = MigrationStep.DEFERRED
         val migration =
             object : LegacyMigration by NoLegacyMigration {
-                override suspend fun state(): MigrationState = MigrationState(step = MigrationStep.DEFERRED)
+                override suspend fun state(): MigrationState = MigrationState(step = step)
 
                 override suspend fun retryDeferred(db: DiaryDatabase, onlyAfterUpdate: Boolean): MigrationResult {
                     runs++
                     release.await()
-                    return MigrationResult.AlreadyFinished(MigrationState(step = MigrationStep.DONE))
+                    step = MigrationStep.DONE
+                    return MigrationResult.AlreadyFinished(MigrationState(step = step))
                 }
             }
         TempDir().use { dir ->
@@ -115,6 +117,40 @@ class MigrationFollowUpTest {
                 opening.await()
                 settings.await()
                 assertEquals(1, runs)
+            } finally {
+                db.close()
+            }
+        }
+    }
+
+    /** 업데이트 직후가 아니라 앱 열기 작업이 아무것도 안 옮겼으면, 기다리던 설정의 다시 시도가 한 번 더 돎 */
+    @Test
+    fun settings_retry_runs_again_when_the_app_open_run_skipped() = runTest {
+        val release = CompletableDeferred<Unit>()
+        val kinds = mutableListOf<Boolean>()
+        val migration =
+            object : LegacyMigration by NoLegacyMigration {
+                override suspend fun state(): MigrationState = MigrationState(step = MigrationStep.DEFERRED)
+
+                override suspend fun retryDeferred(db: DiaryDatabase, onlyAfterUpdate: Boolean): MigrationResult {
+                    kinds += onlyAfterUpdate
+                    if (onlyAfterUpdate) release.await()
+                    return MigrationResult.AlreadyFinished(MigrationState(step = MigrationStep.DEFERRED))
+                }
+            }
+        TempDir().use { dir ->
+            val env = MigrationEnv(dir)
+            val db = env.open(env.paths.databasePath.toString())
+            try {
+                val followUp = MigrationFollowUp(migration, backgroundScope) { db }
+                val opening = async { followUp.run() }
+                testScheduler.advanceUntilIdle()
+                val settings = async { followUp.retryDeferredNow() }
+                testScheduler.advanceUntilIdle()
+                release.complete(Unit)
+                opening.await()
+                settings.await()
+                assertEquals(listOf(true, false), kinds)
             } finally {
                 db.close()
             }
