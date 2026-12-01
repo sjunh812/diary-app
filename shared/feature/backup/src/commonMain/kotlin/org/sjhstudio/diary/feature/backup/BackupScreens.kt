@@ -718,15 +718,13 @@ fun BackupOptionsRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
             }
         }
     }
+    LaunchedEffect(viewModel) { viewModel.disconnected.collect { back() } }
     Box(modifier.fillMaxSize()) {
         BackupOptionsScreen(
             status = status,
             onChangeAccount = viewModel::changeAccount,
             onPhotosOnCellular = viewModel::setPhotosOnCellular,
-            onDisconnect = {
-                viewModel.disconnect()
-                onBack()
-            },
+            onDisconnect = viewModel::disconnect,
             onBack = onBack
         )
         DiaryToastHost(

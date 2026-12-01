@@ -147,8 +147,16 @@ class BackupViewModel(private val controller: BackupRepository, private val rest
         }
     }
 
+    private val _disconnected = Channel<Unit>(Channel.BUFFERED)
+
+    /** 연결 해제가 저장된 뒤 한 번 옴. 화면은 그때 닫아 저장이 끊기지 않음 */
+    val disconnected: Flow<Unit> = _disconnected.receiveAsFlow()
+
     fun disconnect() {
-        viewModelScope.launchWrite { controller.disconnect() }
+        viewModelScope.launchWrite {
+            controller.disconnect()
+            _disconnected.send(Unit)
+        }
     }
 }
 
