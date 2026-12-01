@@ -332,7 +332,7 @@ internal fun PaywallScreen(
 
 /**
  * 결제 화면 위쪽: 배지, 제목, 혜택 체크 목록, [모두 보기]
- * [fit] 높이에 다 들어가지 않으면 그림만 남는 높이에 맞춰 줄임. 글과 혜택은 줄이지 않음
+ * [fit] 높이에 다 들어가지 않으면 배지 그림만 남는 높이에 맞춰 줄임. 그림 위아래 여백과 글·혜택은 그대로
  */
 @Composable
 private fun PaywallTop(adFreeOwned: Boolean, from: PlusBenefit?, newBenefits: Set<PlusBenefit>, onSeeAll: () -> Unit, fit: Dp) {
@@ -340,39 +340,39 @@ private fun PaywallTop(adFreeOwned: Boolean, from: PlusBenefit?, newBenefits: Se
     val text: @Composable () -> Unit = { PaywallTopText(adFreeOwned, from, newBenefits, onSeeAll) }
     Layout(contents = listOf(art, text)) { (artItems, textItems), constraints ->
         val textPlace = textItems.first().measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
-        val full = DiaryArtSize.paywallArtArea.roundToPx()
-        val room = if (fit != Dp.Infinity) fit.roundToPx() - textPlace.height else full
-        val artHeight = room.coerceIn((full * PAYWALL_ART_MIN_SCALE).toInt(), full)
-        val artPlace = artItems.first().measure(Constraints.fixed(textPlace.width, artHeight))
-        layout(textPlace.width, artHeight + textPlace.height) {
+        val gaps = (PAYWALL_ART_TOP + PAYWALL_ART_BOTTOM).roundToPx()
+        val full = DiaryArtSize.plusHalo.roundToPx()
+        val room = if (fit != Dp.Infinity) fit.roundToPx() - textPlace.height - gaps else full
+        val badge = room.coerceIn((full * PAYWALL_ART_MIN_SCALE).toInt(), full)
+        val artPlace = artItems.first().measure(Constraints.fixed(textPlace.width, badge + gaps))
+        layout(textPlace.width, artPlace.height + textPlace.height) {
             artPlace.place(0, 0)
-            textPlace.place(0, artHeight)
+            textPlace.place(0, artPlace.height)
         }
     }
 }
 
-/** 배지 그림과 위아래 여백. 받은 높이에 맞춰 통째로 줄임 */
+/** 배지 그림과 위아래 여백. 여백은 그대로 두고 그림만 받은 높이에 맞춰 줄임 */
 @Composable
 private fun PaywallArt() {
-    BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        val scale = maxHeight / DiaryArtSize.paywallArtArea
-        Column(
-            Modifier
-                .requiredHeight(DiaryArtSize.paywallArtArea)
-                .fillMaxWidth()
-                .graphicsLayer {
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+        // 떠 있는 아이콘이 파동 위로 조금 나와 스크롤 칸 끝에 잘리지 않게
+        Spacer(Modifier.height(PAYWALL_ART_TOP))
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+            val scale = maxHeight / DiaryArtSize.plusHalo
+            PlusBadgeArt(
+                Modifier.requiredHeight(DiaryArtSize.plusHalo).graphicsLayer {
                     scaleX = scale
                     scaleY = scale
-                },
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // 떠 있는 아이콘이 파동 위로 조금 나와 스크롤 칸 끝에 잘리지 않게
-            Spacer(Modifier.height(DiarySpacing.x3))
-            PlusBadgeArt()
-            Spacer(Modifier.height(DiarySpacing.x5))
+                }
+            )
         }
+        Spacer(Modifier.height(PAYWALL_ART_BOTTOM))
     }
 }
+
+private val PAYWALL_ART_TOP = DiarySpacing.x3
+private val PAYWALL_ART_BOTTOM = DiarySpacing.x5
 
 @Composable
 private fun PaywallTopText(adFreeOwned: Boolean, from: PlusBenefit?, newBenefits: Set<PlusBenefit>, onSeeAll: () -> Unit) {
@@ -547,7 +547,7 @@ private fun CheckLine(content: @Composable () -> Unit) {
     val colors = DiaryTheme.colors
     Row(horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x2_5), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(DiaryArtSize.planMark).clip(DiaryShapes.full).background(colors.selected), contentAlignment = Alignment.Center) {
-            DiaryIcon(DiaryIcons.Check, contentDescription = null, tint = colors.accentText, size = DiaryArtSize.planCheck)
+            DiaryIcon(DiaryIcons.CheckSmall, contentDescription = null, tint = colors.accentText, size = DiaryArtSize.planCheck)
         }
         content()
     }
@@ -783,7 +783,7 @@ private fun PlanMark(selected: Boolean) {
     val shape = Modifier.size(DiaryArtSize.planMark).clip(DiaryShapes.full)
     if (selected) {
         Box(shape.background(colors.accentIcon), contentAlignment = Alignment.Center) {
-            DiaryIcon(DiaryIcons.Check, contentDescription = null, tint = colors.onAccent, size = DiaryArtSize.planCheck)
+            DiaryIcon(DiaryIcons.CheckSmall, contentDescription = null, tint = colors.onAccent, size = DiaryArtSize.planCheck)
         }
     } else {
         Box(shape.border(DiaryArtSize.planBorderSelected, colors.lineStrong, DiaryShapes.full))

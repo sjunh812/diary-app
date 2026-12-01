@@ -33,6 +33,9 @@ object DiaryIcons {
 
     /** 고름 표시 체크. 고른 탭처럼 선을 2.25로 굵게(Figma icon/check) */
     val CheckSelected: ImageVector by lazy { lucide("check-selected", "M20 6 9 17l-5-5", strokeWidth = SELECTED_STROKE) }
+
+    /** 원 22 안의 작은 체크 14(혜택 체크, 요금제 고름). 작게 그려도 Figma 선 굵기 2.25가 되게 굵힘 */
+    val CheckSmall: ImageVector by lazy { lucide("check-small", "M20 6 9 17l-5-5", strokeWidth = SMALL_CHECK_STROKE) }
     val Close: ImageVector by lazy { lucide("x", "M18 6 6 18", "m6 6 12 12") }
     val CircleCheck: ImageVector by lazy { lucide("circle-check", CIRCLE, "m16 9-5.5 5.5L8 12") }
 
@@ -564,3 +567,6 @@ object DiaryIcons {
 
 /** 고른 것을 나타내는 아이콘 선 굵기(고른 탭과 같음) */
 private const val SELECTED_STROKE = 2.25f
+
+// 14로 줄여 그릴 때 2.25가 되는 굵기(24 기준)
+private const val SMALL_CHECK_STROKE = 3.85f
