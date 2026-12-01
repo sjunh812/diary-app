@@ -555,6 +555,7 @@ https://sjunh812.pages.dev/ja/1day1diary/
 | 2026-12-01 (콘테스트 제출) | INDIE FRONTIER 2026 모집 글에 작품 답글 "【作品】1日1日記（アプリ部門）"을 `/ja/` 사이트 링크와 태그 두 개로 올림(참가 표명만으로는 응모가 끝나지 않는다는 주최자 안내에 따름). 모집 글 리포스트 상태 확인. 새 앱 소개 계정은 찾지 못했고, @FablessBridge·@horidashi_app 신청에는 아직 답 없음 | 없음 | 없음 |
 | 2026-12-01 (저녁 답글) | 첫 앱을 낸 @In_apuri, 앱 시상식에서 상을 받은 @Shin_Engineer, 앱 판을 낸 독서 스탬프 랠리 @Book_Meyer 축하. 옛 일기를 다시 읽은 @AQ_ruka, 수첩의 날 "좋은 일 3가지" 아이디어를 올린 문구회사 @ShachihataBS에 공감. 알림의 답글은 모두 하트를 누른 상태였음. 새 팔로워 중 개발자 @tachiuo_2026 맞팔(암호화폐 계정은 뺌) | 없음 | @tachiuo_2026 |
 | 2026-12-01 (일기 고민 답글) | 일기 앱 추천을 구하는 최근 글은 없어 홍보 답글은 올리지 않음. 5년 일기를 다시 산 @sqim2z에 응원, 내년 덕질 수첩을 해 보려는 @e8_wt2w에 공감(앱 이름·링크 없음) | 없음 | 없음 |
+| 2026-12-01 (맞팔 기대 팔로우) | 최근 "개인 개발자와 연결되고 싶다" 태그나 맞팔을 밝힌 개인 개발자 10명을 팔로우. 팔로워 수가 아주 많은 계정과 개발이 아닌 계정은 뺌 | 없음 | @daylingogo, @mazusitemiru, @Toocre8, @Yuu_game0412, @In_apuri, @low_wins_game, @TsuriikoNAVI, @taijin_sikou_, @aoi_myapp, @kaz_yoshida_web |
 
 ### Zenn / Qiita 기술 글 뼈대
 
