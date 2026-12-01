@@ -1,5 +1,5 @@
 {
-  "originHash" : "9f794fb26a5ff1d178b451cb9f4a9e728b2723629d73a701f122f34a64929ca0",
+  "originHash" : "786d47f3a922ec1b92083f7ee1367b557e96cdc8e25cf4e4c73bbf692e5a37bd",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -29,6 +29,15 @@
       }
     },
     {
+      "identity" : "applovin-max-swift-package",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/AppLovin/AppLovin-MAX-Swift-Package.git",
+      "state" : {
+        "revision" : "ddf923e9b9de295d1c2425053cf14b32735246a8",
+        "version" : "13.7.0"
+      }
+    },
+    {
       "identity" : "firebase-ios-sdk",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/firebase/firebase-ios-sdk",
@@ -44,6 +53,14 @@
       "state" : {
         "revision" : "0208e2681ec81f8a9c81084696f60fcce26cb7ee",
         "version" : "3.7.0"
+      }
+    },
+    {
+      "identity" : "googleads-mobile-ios-mediation-applovin",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/googleads/googleads-mobile-ios-mediation-applovin",
+      "state" : {
+        "revision" : "5a50776a706e62006135c6ee2dcc70b90c669aee"
       }
     },
     {

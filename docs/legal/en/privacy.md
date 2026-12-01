@@ -67,6 +67,7 @@ We use the companies below to run the service. While you use the app, informatio
 | --- | --- | --- | --- |
 | Google LLC (Firebase Analytics, Crashlytics) | US | Usage statistics, crash reports | Usage statistics and crash reports in section 2 |
 | Google LLC (AdMob) | US | Showing ads | Ad information in section 2 |
+| AppLovin Corporation | US | Showing ads (bidding through AdMob) | Ad information in section 2 |
 | RevenueCat, Inc. | US | Verifying and restoring purchases | Purchase information in section 2 |
 | Norwegian Meteorological Institute (MET Norway) | Norway | Providing weather (if automatic weather is on) | Location rounded to about 1 km, IP address |
 

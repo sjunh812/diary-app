@@ -65,6 +65,7 @@
 | --- | --- | --- | --- |
 | Google LLC (Firebase Analytics, Crashlytics) | 미국 | 사용 통계, 오류 기록 | 2번의 사용 통계, 오류 기록 |
 | Google LLC (AdMob) | 미국 | 광고 표시 | 2번의 광고 정보 |
+| AppLovin Corporation | 미국 | 광고 표시(AdMob을 통한 광고 입찰) | 2번의 광고 정보 |
 | RevenueCat, Inc. | 미국 | 구매 확인과 복원 | 2번의 구매 정보 |
 | Norwegian Meteorological Institute (MET Norway) | 노르웨이 | 날씨 정보 제공(자동 입력을 켠 경우) | 약 1km 단위로 줄인 위치, IP 주소 |
 

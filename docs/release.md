@@ -110,6 +110,7 @@ Android 값은 `sh scripts/release/set-secrets.sh <업로드 키 .jks> [Play 서
 | Crashlytics | 진단(크래시 로그, 기기 정보, 설치 ID) | 크래시 데이터 | [Firebase Android](https://firebase.google.com/docs/android/play-data-disclosure), [iOS](https://firebase.google.com/docs/ios/app-store-data-collection) |
 | Analytics | 앱 활동, 기기 ID | 사용 데이터 | 바꿀 때 Google Analytics 공개 문서로 다시 본다 |
 | AdMob | 대략 위치(IP), 상호작용, 진단, 광고 ID | 기기 ID, 광고 데이터 등("추적에 사용") + ATT, `SKAdNetworkItems` | [AdMob Android](https://developers.google.com/admob/android/privacy/play-data-disclosure), [iOS](https://developers.google.com/admob/ios/privacy/data-disclosure) |
+| AppLovin(AdMob 입찰) | AdMob 줄과 같은 종류(광고 ID, 대략 위치, 상호작용, 진단). 공유 대상에 AppLovin을 더한다 | AdMob 줄과 같은 종류, "추적에 사용". `SKAdNetworkItems`에 AppLovin ID(`ludvb6z3bs`)가 이미 있다 | 붙이는 판을 낼 때 AppLovin의 Play·App Store 데이터 안내를 열어 콘솔 값을 다시 본다(`docs/DECISIONS.md` 2026-12-01) |
 | 구매 기록(RevenueCat) | 금융 정보 > 구매 기록, 앱 기능 | 구매 > 구매 기록, 앱 기능 | `PrivacyInfo.xcprivacy`와 처리방침에 있다. 콘솔 신고 값은 바꿀 때 다시 본다 |
 | 현재 위치 | 정확한 위치: 수집, 공유 아님, 임시 처리, 선택, 앱 기능. 앱은 좌표를 저장하거나 우리 쪽으로 보내지 않지만 운영체제 주소 변환이 구글 서버로 보낼 수 있고 정확한 위치 권한을 요청해서 신고한다 | 같은 기준으로 다시 본다 | 아래 위치정보법 |
 | 날씨 자동 입력 | 대략적인 위치: 수집, 공유 아님, 임시 처리, 선택, 앱 기능. 켠 사람만 약 1km로 뭉갠 위치를 MET Norway에 보낸다. 자동 입력이 든 업데이트를 낼 때 더한다 | 대략적인 위치: 앱 기능, 연결 안 됨, 추적 안 함. 같은 때 더한다 | 처리방침 1·4항(2026-11-30 시행) |
