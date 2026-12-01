@@ -29,8 +29,14 @@ class AndroidPlaceFinder(private val context: Context, private val state: Locati
         return PlaceLookup.Found(name, GeoPoint(location.latitude, location.longitude))
     }
 
-    private fun Address.parts() =
-        PlaceParts(countryCode = countryCode, region = adminArea, city = locality, district = subLocality, street = thoroughfare)
+    // 영국은 도시가 locality가 아니라 subAdminArea(Greater London, Edinburgh)로 옴
+    private fun Address.parts() = PlaceParts(
+        countryCode = countryCode,
+        region = adminArea,
+        city = locality ?: subAdminArea,
+        district = subLocality,
+        street = thoroughfare
+    )
 
     @SuppressLint("MissingPermission") // find()가 먼저 확인
     private suspend fun currentLocation(): Location? = suspendCancellableCoroutine { continuation ->
