@@ -413,10 +413,7 @@ internal fun WriteScreen(state: WriteUiState, actions: WriteActions, bodyStyle: 
             MoodSheet(
                 mood = state.mood,
                 onMood = vm::selectMood,
-                onClear = {
-                    state.mood?.let(vm::selectMood)
-                    sheet = null
-                },
+                onClear = { state.mood?.let(vm::selectMood) },
                 onDismiss = { sheet = null }
             )
 
@@ -431,14 +428,8 @@ internal fun WriteScreen(state: WriteUiState, actions: WriteActions, bodyStyle: 
                         onOpenSettings = locationAccess::openSettings
                     )
                 },
-                onWeather = {
-                    vm.selectWeather(it, fromSheet = true)
-                    sheet = null
-                },
-                onClear = {
-                    vm.selectWeather(null)
-                    sheet = null
-                },
+                onWeather = { vm.selectWeather(it, fromSheet = true) },
+                onClear = { vm.selectWeather(null) },
                 onDismiss = { sheet = null }
             )
 

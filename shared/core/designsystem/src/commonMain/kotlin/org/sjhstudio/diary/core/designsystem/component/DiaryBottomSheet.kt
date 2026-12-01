@@ -27,6 +27,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -40,6 +41,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import org.sjhstudio.diary.core.designsystem.theme.DiaryShapes
 import org.sjhstudio.diary.core.designsystem.theme.DiarySpacing
 import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
@@ -53,6 +55,21 @@ private const val MAX_HEIGHT_RATIO = 0.9f
  * 시트마다 버튼을 슬롯으로 넘기지 않게 버튼 쪽에서 판단
  */
 internal val LocalSheetButtonGap = staticCompositionLocalOf { 0.dp }
+
+/** [DiaryBottomSheet] 내용이 받는 범위 */
+interface DiarySheetScope : ColumnScope {
+    /**
+     * 시트 안에서 고른 뒤 닫기. 내려가는 움직임이 끝난 뒤 시트의 onDismiss를 부름
+     * 부모가 시트를 바로 빼면 움직임 없이 한 번에 사라짐
+     */
+    fun close()
+}
+
+private class SheetScope(column: ColumnScope, private val onClose: () -> Unit) :
+    DiarySheetScope,
+    ColumnScope by column {
+    override fun close() = onClose()
+}
 
 /**
  * 떠 있는 바텀 시트(`docs/design.md` 바텀 시트, TDS BottomSheet, SEED 최대 폭 480)
@@ -71,15 +88,18 @@ fun DiaryBottomSheet(
     title: String? = null,
     description: String? = null,
     art: (@Composable () -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit
+    content: @Composable DiarySheetScope.() -> Unit
 ) {
     val colors = DiaryTheme.colors
     val maxHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } * MAX_HEIGHT_RATIO
     DismissBehindKeyboard()
     var typingInside by remember { mutableStateOf(false) }
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    val close: () -> Unit = { scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() } }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = sheetState,
         containerColor = Color.Transparent,
         scrimColor = colors.scrim,
         dragHandle = null,
@@ -136,7 +156,7 @@ fun DiaryBottomSheet(
                                 }
                             }
                         }
-                        content()
+                        SheetScope(this, close).content()
                     }
                 }
             }

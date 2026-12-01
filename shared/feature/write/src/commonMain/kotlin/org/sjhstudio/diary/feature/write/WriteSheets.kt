@@ -121,6 +121,8 @@ internal fun MoodSheet(mood: Mood?, onMood: (Mood) -> Unit, onClear: () -> Unit,
     val scope = rememberCoroutineScope()
     // 한 번 고르면 시트가 닫히는 중. 그사이 또 눌러 같은 기분이 풀리지 않게 받지 않음
     var closing by remember { mutableStateOf(false) }
+    // 고르는 순간 지우기 버튼이 생기면 닫히기 전에 시트가 한 번 커짐. 연 때의 값으로 둠
+    val clearable = remember { mood != null }
     DiaryBottomSheet(
         onDismiss = onDismiss,
         title = stringResource(Res.string.write_mood_title),
@@ -130,14 +132,19 @@ internal fun MoodSheet(mood: Mood?, onMood: (Mood) -> Unit, onClear: () -> Unit,
             if (!closing) {
                 closing = true
                 onMood(picked)
-                // 칸이 커지는 순간을 본 뒤 닫음
+                // 칸이 커지는 순간을 본 뒤 내려 닫음
                 scope.launch {
                     delay(DiaryMotion.EXIT_MILLIS.toLong())
-                    onDismiss()
+                    this@DiaryBottomSheet.close()
                 }
             }
         })
-        if (mood != null) ClearButton(onClear)
+        if (clearable) {
+            ClearButton {
+                onClear()
+                close()
+            }
+        }
     }
 }
 
@@ -150,14 +157,24 @@ internal fun WeatherSheet(
     onClear: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    // 고르는 순간 지우기 버튼이 생기면 닫히며 시트가 한 번 커짐. 연 때의 값으로 둠
+    val clearable = remember { weather != null }
     DiaryBottomSheet(
         onDismiss = onDismiss,
         title = stringResource(Res.string.write_weather_title),
         description = stringResource(Res.string.write_weather_body)
     ) {
-        WeatherGrid(weather, onWeather)
+        WeatherGrid(weather, { picked ->
+            onWeather(picked)
+            close()
+        })
         autoLine()
-        if (weather != null) ClearButton(onClear)
+        if (clearable) {
+            ClearButton {
+                onClear()
+                close()
+            }
+        }
     }
 }
 
