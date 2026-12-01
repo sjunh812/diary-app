@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 하단 탭·레일(contracts/app-shell.md) -->
+    <!-- 하단 탭·레일 -->
     <string name="tab_home">ホーム</string>
     <string name="tab_calendar">カレンダー</string>
     <string name="tab_insight">ふりかえり</string>
@@ -26,5 +26,5 @@
     <string name="ad_notice_title">全画面広告は1日1回です</string>
     <string name="ad_notice_body">日記を保存した後にだけ、少しの間表示されます。</string>
     <string name="ad_notice_ok">OK</string>
-    <string name="write_failed">保存できませんでした。デバイスの空き容量を確認してください。</string>
+    <string name="write_failed">保存できませんでした。しばらくしてからもう一度お試しください。</string>
 </resources>

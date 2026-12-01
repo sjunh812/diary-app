@@ -47,7 +47,7 @@
     <string name="lock_note_no_device_lock">Votre appareil n’a pas de verrouillage de l’écran : si vous oubliez votre code, vous ne pourrez pas en choisir un nouveau.</string>
     <string name="lock_confirm_title">Saisissez votre code actuel</string>
     <string name="lock_settings_method">Mode de verrouillage</string>
-    <string name="pin_setup_save_failed">Impossible d’enregistrer le code. Vérifiez le stockage et saisissez-le à nouveau.</string>
+    <string name="pin_setup_save_failed">Impossible d’enregistrer le code. Saisissez-le à nouveau dans un instant.</string>
     <string name="lock_key_unavailable">Impossible de vérifier votre code pour le moment. Réessayez dans un moment.</string>
-    <string name="lock_off_failed">Impossible de désactiver le verrouillage. Vérifiez le stockage et réessayez.</string>
+    <string name="lock_off_failed">Impossible de désactiver le verrouillage. Réessayez dans un instant.</string>
 </resources>

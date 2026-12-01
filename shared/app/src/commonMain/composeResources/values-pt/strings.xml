@@ -25,5 +25,5 @@
     <string name="ad_notice_title">Anúncios em tela cheia aparecem uma vez por dia</string>
     <string name="ad_notice_body">Eles aparecem rapidinho só depois que você salva uma entrada.</string>
     <string name="ad_notice_ok">OK</string>
-    <string name="write_failed">Não foi possível salvar. Verifique o armazenamento do dispositivo.</string>
+    <string name="write_failed">Não foi possível salvar. Tente de novo daqui a pouco.</string>
 </resources>

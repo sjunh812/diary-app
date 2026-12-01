@@ -25,5 +25,5 @@
     <string name="ad_notice_title">全螢幕廣告一天只出現一次</string>
     <string name="ad_notice_body">只會在你儲存日記後短暫顯示。</string>
     <string name="ad_notice_ok">確定</string>
-    <string name="write_failed">無法儲存，請檢查裝置的儲存空間。</string>
+    <string name="write_failed">無法儲存，請稍後再試一次。</string>
 </resources>

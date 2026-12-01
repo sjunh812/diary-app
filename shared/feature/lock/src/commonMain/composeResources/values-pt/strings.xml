@@ -47,7 +47,7 @@
     <string name="lock_note_no_device_lock">Seu dispositivo não tem bloqueio de tela, então, se esquecer a senha, não poderá criar uma nova.</string>
     <string name="lock_confirm_title">Digite sua senha atual</string>
     <string name="lock_settings_method">Forma de bloqueio</string>
-    <string name="pin_setup_save_failed">Não foi possível salvar a senha. Verifique o armazenamento e digite de novo.</string>
+    <string name="pin_setup_save_failed">Não foi possível salvar a senha. Digite de novo daqui a pouco.</string>
     <string name="lock_key_unavailable">Não é possível verificar sua senha agora. Tente de novo em instantes.</string>
-    <string name="lock_off_failed">Não foi possível desativar o bloqueio. Verifique o armazenamento e tente de novo.</string>
+    <string name="lock_off_failed">Não foi possível desativar o bloqueio. Tente de novo daqui a pouco.</string>
 </resources>

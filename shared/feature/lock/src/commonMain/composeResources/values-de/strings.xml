@@ -51,7 +51,7 @@
     <string name="lock_note_no_device_lock">Dein Gerät hat keine Displaysperre. Wenn du den Code vergisst, kannst du keinen neuen festlegen.</string>
     <string name="lock_confirm_title">Aktuellen Code eingeben</string>
     <string name="lock_settings_method">Sperrmethode</string>
-    <string name="pin_setup_save_failed">Code konnte nicht gespeichert werden. Prüfe deinen Speicher und gib ihn erneut ein.</string>
+    <string name="pin_setup_save_failed">Code konnte nicht gespeichert werden. Gib ihn gleich noch einmal ein.</string>
     <string name="lock_key_unavailable">Der Code kann gerade nicht geprüft werden. Versuch es gleich noch einmal.</string>
-    <string name="lock_off_failed">Sperre konnte nicht ausgeschaltet werden. Prüfe deinen Speicher und versuch es noch einmal.</string>
+    <string name="lock_off_failed">Sperre konnte nicht ausgeschaltet werden. Versuch es gleich noch einmal.</string>
 </resources>

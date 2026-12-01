@@ -25,5 +25,5 @@
     <string name="ad_notice_title">Pub plein écran une fois par jour</string>
     <string name="ad_notice_body">Elle s’affiche brièvement, seulement après l’enregistrement d’une entrée.</string>
     <string name="ad_notice_ok">OK</string>
-    <string name="write_failed">Enregistrement impossible. Vérifiez le stockage de votre appareil.</string>
+    <string name="write_failed">Enregistrement impossible. Réessayez dans un instant.</string>
 </resources>
