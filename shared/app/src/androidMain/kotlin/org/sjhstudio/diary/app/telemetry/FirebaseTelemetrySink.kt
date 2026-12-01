@@ -19,18 +19,7 @@ private class FirebaseTelemetrySink(context: Context) : TelemetrySink {
 
     override fun log(event: String, params: Map<String, String>) {
         val bundle = Bundle()
-        params.forEach { (key, value) ->
-            bundle.putString(
-                if (event ==
-                    AnalyticsEvents.SCREEN_VIEW
-                ) {
-                    FirebaseAnalytics.Param.SCREEN_NAME
-                } else {
-                    key
-                },
-                value
-            )
-        }
+        firebaseParams(event, params).forEach(bundle::putString)
         analytics.logEvent(event, bundle)
     }
 
@@ -56,6 +45,14 @@ private class ReportedError(domain: String, code: Long) : Exception("$domain $co
 
 /** 처리된 예외를 보고할 때 쓰는 껍데기. 이름에 원래 예외 종류만 담음 */
 private class CaughtException(kind: String) : Exception(kind)
+
+/** 화면 보기는 Firebase 표준 이름으로. 화면 이름과 종류 모두 화면 키(iOS `FirebaseReporter`와 같음) */
+internal fun firebaseParams(event: String, params: Map<String, String>): Map<String, String> {
+    // AnalyticsEvents 표의 화면 키. 정해진 화면 이름만 지나옴
+    val screen = params["screen"]
+    if (event != AnalyticsEvents.SCREEN_VIEW || screen == null) return params
+    return mapOf(FirebaseAnalytics.Param.SCREEN_NAME to screen, FirebaseAnalytics.Param.SCREEN_CLASS to screen)
+}
 
 /** `google-services.json` 없이 만든 빌드는 Firebase가 꺼져 있어 아무것도 보내지 않음 */
 fun telemetrySink(context: Context): TelemetrySink =

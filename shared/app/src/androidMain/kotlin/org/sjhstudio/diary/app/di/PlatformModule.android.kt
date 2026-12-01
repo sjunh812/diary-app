@@ -1,8 +1,6 @@
 package org.sjhstudio.diary.app.di
 
 import android.app.Application
-import android.content.Context
-import android.os.Build
 import androidx.core.content.pm.PackageInfoCompat
 import kotlin.time.Clock
 import kotlin.uuid.ExperimentalUuidApi
@@ -190,21 +188,10 @@ internal actual val platformModule: Module =
                     openDatabase = factory::createAt,
                     imageSize = AndroidImageSizeReader,
                     events = get(),
-                    versionCode = versionCode(androidContext()),
+                    versionCode = get<BackupAppInfo>().versionCode,
                     makeThumbnail = get<ThumbnailRepository>()::ensure,
                     shrink = ThumbnailEncoder(ImageDecoder::writeThumbnail)
                 )
             )
         }
     }
-
-/** 설치된 앱의 versionCode. 업데이트 뒤 다시 읽기의 버전 비교용 */
-private fun versionCode(context: Context): Int {
-    val info = context.packageManager.getPackageInfo(context.packageName, 0)
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-        info.longVersionCode.toInt()
-    } else {
-        @Suppress("DEPRECATION")
-        info.versionCode
-    }
-}

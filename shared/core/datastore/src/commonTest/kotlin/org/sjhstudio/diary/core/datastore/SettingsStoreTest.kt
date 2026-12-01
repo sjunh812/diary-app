@@ -155,4 +155,46 @@ class SettingsStoreTest {
             assertEquals("card", dataStore.data.first()[stringPreferencesKey("list_style")])
         }
     }
+
+    /** 이 빌드가 모르는 값(새 버전의 글꼴 같은)은 다른 설정을 바꿔도 원문 그대로. 앱을 되돌렸다 올려도 고른 값이 남음 */
+    @Test
+    fun unknown_values_survive_unrelated_updates() = runTest {
+        TestDataStores().use { stores ->
+            val dataStore = stores.factory.settings()
+            dataStore.edit {
+                it[stringPreferencesKey("font")] = "future_font"
+                it[stringPreferencesKey("body_text_size")] = "huge"
+                it[stringPreferencesKey("theme_mode")] = "sepia"
+                it[stringPreferencesKey("list_style")] = "grid"
+                it[stringPreferencesKey("preview_length")] = "ten_lines"
+                it[intPreferencesKey("reminder_minute_of_day")] = 2000
+            }
+            val store = SettingsStore(dataStore)
+
+            store.update { it.copy(reminderEnabled = true) }
+
+            val raw = dataStore.data.first()
+            assertEquals("future_font", raw[stringPreferencesKey("font")])
+            assertEquals("huge", raw[stringPreferencesKey("body_text_size")])
+            assertEquals("sepia", raw[stringPreferencesKey("theme_mode")])
+            assertEquals("grid", raw[stringPreferencesKey("list_style")])
+            assertEquals("ten_lines", raw[stringPreferencesKey("preview_length")])
+            assertEquals(2000, raw[intPreferencesKey("reminder_minute_of_day")])
+            assertEquals(true, store.settings.first().reminderEnabled)
+        }
+    }
+
+    /** 바꾼 설정은 모르는 값 위에 덮어씀 */
+    @Test
+    fun changing_an_unknown_value_writes_the_new_one() = runTest {
+        TestDataStores().use { stores ->
+            val dataStore = stores.factory.settings()
+            dataStore.edit { it[stringPreferencesKey("font")] = "future_font" }
+            val store = SettingsStore(dataStore)
+
+            store.update { it.copy(font = DiaryFont.OWNGLYPH_WISEELIST) }
+
+            assertEquals("ownglyph_wiseelist", dataStore.data.first()[stringPreferencesKey("font")])
+        }
+    }
 }

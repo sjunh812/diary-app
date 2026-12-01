@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -27,7 +28,8 @@ import org.sjhstudio.diary.core.model.ThemeMode
 /**
  * 앱 설정 `settings.preferences_pb`
  * 키 이름, 타입, 기본값은 data-model.md 설정 표 그대로
- * 모르는 값은 기본값으로 읽고, 이 저장소가 모르는 키(목록 보기 같은)는 건드리지 않음
+ * 모르는 값은 기본값으로 읽되 그 설정을 바꾸기 전까지 원문을 지우지 않음
+ * 이 저장소가 모르는 키는 건드리지 않음
  */
 class SettingsStore(private val dataStore: DataStore<Preferences>) {
     val settings: Flow<AppSettings> =
@@ -36,8 +38,21 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
             .map { it.toAppSettings() }
 
     suspend fun update(transform: (AppSettings) -> AppSettings) {
-        dataStore.edit { preferences -> preferences.write(transform(preferences.toAppSettings())) }
+        dataStore.edit { preferences ->
+            val before = preferences.toAppSettings()
+            val old = before.toPreferences()
+            val new = transform(before).toPreferences()
+            // 바뀐 값과 아직 없는 키만 씀. 모르는 값을 기본값으로 읽은 키는 원문 그대로 둠
+            (old.keys + new.keys).forEach { key ->
+                val value = new[key]
+                if (value != old[key] || (value != null && key !in preferences)) preferences.setRaw(key, value)
+            }
+        }
     }
+
+    private fun AppSettings.toPreferences(): Map<Preferences.Key<*>, Any> = mutablePreferencesOf().apply {
+        write(this@toPreferences)
+    }.asMap()
 
     private fun Preferences.toAppSettings(): AppSettings {
         val account = this[Keys.LEGACY_BACKUP_ACCOUNT]
@@ -92,7 +107,7 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
         this[Keys.LEGACY_PREVIEW_CHECKED] = settings.list.legacyChecked
         this[Keys.BODY_TEXT_SIZE] = settings.bodyTextSize.id
         this[Keys.THEME_MODE] = settings.themeMode.id
-        // 원문 그대로 다시 써 모르는 색 이름이나 깨진 값을 지우지 않음
+        // 원문 그대로 읽고 써 모르는 색 이름이나 깨진 값을 지우지 않음
         setOrRemove(Keys.THEME_COLOR, settings.theme.colorId)
         setOrRemove(Keys.CUSTOM_THEME_COLOR, settings.theme.customHex)
         setOrRemove(Keys.MOOD_THEME, settings.moodLook.themeId)
@@ -151,4 +166,10 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
 
 internal fun <T> MutablePreferences.setOrRemove(key: Preferences.Key<T>, value: T?) {
     if (value == null) remove(key) else this[key] = value
+}
+
+// 같은 키를 쓴 값이라 타입이 맞음
+@Suppress("UNCHECKED_CAST")
+private fun MutablePreferences.setRaw(key: Preferences.Key<*>, value: Any?) {
+    if (value == null) remove(key) else this[key as Preferences.Key<Any>] = value
 }

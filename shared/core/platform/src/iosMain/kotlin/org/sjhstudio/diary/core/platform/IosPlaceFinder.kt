@@ -24,26 +24,18 @@ import platform.darwin.NSObject
  */
 class IosPlaceFinder(private val state: LocationState) : PlaceFinder {
     override suspend fun find(): PlaceLookup {
-        val servicesOn = state.servicesOn()
-        return withContext(Dispatchers.Main) { lookup(servicesOn) }
+        // 위치 관리자는 화면 스레드에서 다룸. 위치 서비스 확인은 스스로 뒤로 옮김
+        return withContext(Dispatchers.Main) { state.unavailable() ?: lookup() }
     }
 
     @OptIn(ExperimentalForeignApi::class)
-    private suspend fun lookup(servicesOn: Boolean): PlaceLookup {
-        return when {
-            !servicesOn -> PlaceLookup.LocationOff
-
-            !state.granted() -> PlaceLookup.Denied
-
-            else -> {
-                // 실내에서는 위치를 얻는 데만 몇 초가 걸림. 두 단계 시간을 나눠야 주소 변환할 시간이 남음
-                val location = recentLocation() ?: withTimeoutOrNull(LOCATE_MILLIS) { currentLocation() } ?: return PlaceLookup.NotFound
-                // 주소를 못 찾아도 날씨는 받을 수 있어 위치는 돌려줌
-                val name = withTimeoutOrNull(ADDRESS_MILLIS) { placemark(location) }?.parts()?.label()
-                val point = location.coordinate.useContents { GeoPoint(latitude, longitude) }
-                PlaceLookup.Found(name, point)
-            }
-        }
+    private suspend fun lookup(): PlaceLookup {
+        // 실내에서는 위치를 얻는 데만 몇 초가 걸림. 두 단계 시간을 나눠야 주소 변환할 시간이 남음
+        val location = recentLocation() ?: withTimeoutOrNull(LOCATE_MILLIS) { currentLocation() } ?: return PlaceLookup.NotFound
+        // 주소를 못 찾아도 날씨는 받을 수 있어 위치는 돌려줌
+        val name = withTimeoutOrNull(ADDRESS_MILLIS) { placemark(location) }?.parts()?.label()
+        val point = location.coordinate.useContents { GeoPoint(latitude, longitude) }
+        return PlaceLookup.Found(name, point)
     }
 
     // 한국 주소는 subLocality가 동·읍·면, 군은 subAdministrativeArea, 시는 locality로 옴

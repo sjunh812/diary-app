@@ -15,3 +15,10 @@ object NoLocationState : LocationState {
 
     override suspend fun servicesOn(): Boolean = false
 }
+
+/** 위치를 읽을 수 없는 까닭. 두 플랫폼이 같은 순서로 권한부터 봄. 읽을 수 있으면 null */
+suspend fun LocationState.unavailable(): PlaceLookup? = when {
+    !granted() -> PlaceLookup.Denied
+    !servicesOn() -> PlaceLookup.LocationOff
+    else -> null
+}

@@ -23,11 +23,18 @@ import platform.Foundation.timeZoneForSecondsFromGMT
 internal actual fun rememberPlatformDateFormat(language: String): DiaryDateFormat {
     val current = NSLocale.currentLocale
     val device = current.localeIdentifier
-    return remember(language, device) {
-        val is24Hour = usesTwentyFourHour(current)
+    // 24시간 표기를 바꿔도 지역 이름은 그대로라 따로 키로 둠(Android와 같음)
+    val is24Hour = twentyFourHour(current)
+    return remember(language, device, is24Hour) {
         formats.getOrPut(Triple(language, device, is24Hour)) { platformFormat(language, device, is24Hour) }
     }
 }
+
+// 시스템은 지역·시각 설정이 바뀔 때만 currentLocale을 새로 만듦. 같은 객체면 다시 재지 않음
+private var hourCache: Pair<NSLocale, Boolean>? = null
+
+private fun twentyFourHour(locale: NSLocale): Boolean =
+    hourCache?.takeIf { it.first === locale }?.second ?: usesTwentyFourHour(locale).also { hourCache = locale to it }
 
 // 목록 줄마다 형식 열두 개를 새로 만들지 않게 같은 언어·지역·시각 표기면 하나를 같이 씀. 화면 스레드에서만 씀
 private val formats = mutableMapOf<Triple<String, String, Boolean>, IosDateFormat>()

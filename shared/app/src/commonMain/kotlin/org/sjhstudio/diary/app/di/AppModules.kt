@@ -205,22 +205,23 @@ private fun coreModule(isDebug: Boolean) = module {
             bootstrapLegacyLock = { legacyLock?.run() },
             bootstrapLegacySettings = { legacySettings?.run() },
             bootstrapLegacyPreview = { legacyPreview?.run() },
+            afterReady = listOf({ get<ReminderRepository>().reschedule() }),
             platformWork = { getOrNull<StartupWork>()?.run() },
             knowFont = { getOrNull<FontInstaller>()?.installedPath(it.font.id) },
             warmFont = { getOrNull<FontWarmup>()?.warm(it.font) },
-            afterReady = {
-                // 탭을 처음 열 때 팁 자리가 늦게 생기지 않게 맨 먼저 읽음
-                get<ContextTips>().load()
-                get<ReminderRepository>().reschedule()
-                // 고른 글꼴이 받는 글꼴인데 없으면 받기 시작(이전 직후 포함)
-                // 따로 돌아 다른 일을 막지 않음
-                get<ChosenFontDownload>().start()
-                // 글꼴 설정 화면이 받아 둔 글꼴을 처음부터 맞게 그리게 파일 확인을 미리 해 둠
-                getOrNull<FontInstaller>()?.let { installer -> DiaryFont.entries.forEach { installer.installedPath(it.id) } }
-                get<AdRepository>().warmUp()
-                // 의견 카드·리뷰 창 기준일
-                get<PromptRepository>().start()
-            }
+            afterOpen =
+                listOf(
+                    // 탭을 처음 열 때 팁 자리가 늦게 생기지 않게 맨 먼저 읽음
+                    { get<ContextTips>().load() },
+                    // 고른 글꼴이 받는 글꼴인데 없으면 받기 시작(이전 직후 포함)
+                    // 따로 돌아 다른 일을 막지 않음
+                    { get<ChosenFontDownload>().start() },
+                    // 글꼴 설정 화면이 받아 둔 글꼴을 처음부터 맞게 그리게 파일 확인을 미리 해 둠
+                    { getOrNull<FontInstaller>()?.let { installer -> DiaryFont.entries.forEach { installer.installedPath(it.id) } } },
+                    { get<AdRepository>().warmUp() },
+                    // 의견 카드·리뷰 창 기준일
+                    { get<PromptRepository>().start() }
+                )
         )
     }
     // 시작 흐름과 새 기능 안내가 같은 파일을 씀. 한 파일에 DataStore는 하나
@@ -292,7 +293,7 @@ private val diaryDataModule =
         single { WriteMediaPath { name -> (get<AppFiles>().mediaDirectory.toPath() / name).toString() } }
         // 이전이 끝난 기기의 후속 작업
         // 일기 DB는 이전이 끝난 뒤에만 꺼냄
-        single { MigrationFollowUp(get()) { get<DiaryDatabase>() } }
+        single { MigrationFollowUp(get(), get(APP_SCOPE)) { get<DiaryDatabase>() } }
     }
 
 /** 백업·복원. 드라이브와 일기 DB는 처음 쓸 때 열림 */
