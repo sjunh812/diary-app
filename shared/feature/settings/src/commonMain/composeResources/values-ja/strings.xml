@@ -212,9 +212,9 @@
     <string name="clay_look_value">%1$s · %2$s</string>
     <string name="settings_convenience">便利な機能</string>
     <string name="auto_weather">天気を自動で入力</string>
-    <string name="auto_weather_body">新しい日記に今の天気を入れます</string>
+    <string name="auto_weather_body">新しい日記に今の天気を入れます。</string>
     <string name="auto_place">場所を自動で入力</string>
-    <string name="auto_place_body">新しい日記に今いる場所を入れます</string>
+    <string name="auto_place_body">新しい日記に今いる場所を入れます。</string>
     <string name="auto_denied">位置情報が許可されていないため、オンにしませんでした</string>
     <string name="auto_cannot_ask">オンにするには位置情報の許可が必要です</string>
     <string name="auto_permission_off">位置情報が許可されていません</string>

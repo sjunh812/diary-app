@@ -55,6 +55,7 @@
     <string name="backup_line_days">Último backup há %1$d dias</string>
     <string name="backup_line_today">hoje às %1$s</string>
     <string name="backup_line_yesterday">ontem às %1$s</string>
+    <string name="backup_value_off">Desativado</string>
     <plurals name="backup_photos_unusable">
         <item quantity="one">%1$s foto não foi encontrada, então ficou sem backup.</item>
         <item quantity="other">%1$s fotos não foram encontradas, então ficaram sem backup.</item>

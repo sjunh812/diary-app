@@ -94,7 +94,7 @@ fun MoodThemeSettingsScreen(
                 .widthIn(max = DiaryWriteSize.settingsMax)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(vertical = DiarySpacing.x2)
+                .padding(top = DiarySpacing.x5, bottom = DiarySpacing.x2)
                 .selectableGroup()
         ) {
             for (theme in MoodTheme.entries) {

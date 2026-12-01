@@ -9,6 +9,7 @@ import org.sjhstudio.diary.core.data.AdPrivacy
 import org.sjhstudio.diary.core.data.BackupRepository
 import org.sjhstudio.diary.core.data.diary.TrashRepository
 import org.sjhstudio.diary.core.migration.MigrationFollowUp
+import org.sjhstudio.diary.core.model.BackupConnection
 
 val settingsFeatureModule =
     module {
@@ -31,7 +32,9 @@ val settingsFeatureModule =
                 showsMigrationReport = { showsMigrationReport(get()) },
                 fonts = get(),
                 notifications = get(),
-                lastBackupAt = get<BackupRepository>().status.map { it.lastSuccessAt }.distinctUntilChanged(),
+                backup = get<BackupRepository>().status
+                    .map { SettingsBackup(it.connection != BackupConnection.NotConnected, it.lastSuccessAt) }
+                    .distinctUntilChanged(),
                 adPrivacyRequired = get<AdPrivacy>().choicesRequired,
                 telemetry = get()
             )

@@ -165,7 +165,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(
                 onListStyle = { open(ListStyleSettingsKey) },
                 onTrash = { open(TrashKey) },
                 onBackup = { open(BackupSettingsKey) },
-                backupValue = state.lastBackupAt?.let { settingsBackupValue(it) },
+                backupValue = state.backup?.let { settingsBackupValue(it.connected, it.lastSuccessAt) },
                 onLetter = { push(LetterKey) },
                 onTerms = { openWeb(LegalLinks.terms(language)) },
                 onPrivacy = { openWeb(LegalLinks.privacy(language)) },

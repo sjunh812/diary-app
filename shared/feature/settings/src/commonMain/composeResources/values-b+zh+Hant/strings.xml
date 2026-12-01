@@ -203,9 +203,9 @@
     <string name="clay_look_value">%1$s · %2$s</string>
     <string name="settings_convenience">便利功能</string>
     <string name="auto_weather">自動填入天氣</string>
-    <string name="auto_weather_body">在新日記中填入目前的天氣</string>
+    <string name="auto_weather_body">在新日記中填入目前的天氣。</string>
     <string name="auto_place">自動填入地點</string>
-    <string name="auto_place_body">在新日記中填入目前的位置</string>
+    <string name="auto_place_body">在新日記中填入目前的位置。</string>
     <string name="auto_denied">位置權限已關閉，所以沒有開啟</string>
     <string name="auto_cannot_ask">需要允許位置權限才能開啟</string>
     <string name="auto_permission_off">位置權限已關閉</string>

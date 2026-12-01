@@ -47,8 +47,8 @@ data class SettingsUiState(
     val trashCount: Int = 0,
     /** 확정된 요금제. 재설치 직후 스토어 답이 오기 전에는 null이고 그동안 Plus 카드를 그리지 않음 */
     val plan: Plan? = null,
-    /** 마지막으로 끝까지 올린 백업 시각. 한 번도 없으면 null */
-    val lastBackupAt: Instant? = null,
+    /** 백업 연결과 마지막 성공 시각. 아직 읽지 못했으면 null */
+    val backup: SettingsBackup? = null,
     /**
      * 쓰기 알림은 켰지만 기기 설정에서 알림을 막아 오지 않음
      * 알림을 켰는데 허용을 아직 읽지 않았으면 null. 시각을 먼저 그리면 곧 꺼짐으로 바뀜
@@ -72,6 +72,9 @@ data class SettingsUiState(
     val loaded: Boolean = false
 )
 
+/** 설정 [백업과 복원] 줄이 보는 값. 연결하지 않았으면 꺼짐 */
+data class SettingsBackup(val connected: Boolean, val lastSuccessAt: Instant?)
+
 /** 테마 화면 상태. 설정과 요금제만 봐서 다른 읽기를 기다리지 않음 */
 data class ThemeUiState(val mode: ThemeMode, val theme: ThemeChoice, val listStyle: ListStyle, val canCustom: Boolean?)
 
@@ -83,7 +86,7 @@ class SettingsViewModel(
     showsMigrationReport: suspend () -> Boolean,
     fonts: FontInstaller,
     private val notifications: NotificationAllowance,
-    lastBackupAt: Flow<Instant?> = flowOf(null),
+    backup: Flow<SettingsBackup?> = flowOf(null),
     adPrivacyRequired: Flow<Boolean> = flowOf(false),
     private val telemetry: Telemetry
 ) : ViewModel() {
@@ -120,7 +123,7 @@ class SettingsViewModel(
             SettingsUiState(app, lockSettings, report, trashed, currentPlan, loaded = true)
         }
             // 백업 상태를 읽지 못해도 설정은 그대로 그림
-            .combine(lastBackupAt.onEmpty { emit(null) }) { state, backedUp -> state.copy(lastBackupAt = backedUp) }
+            .combine(backup.onEmpty { emit(null) }) { state, backedUp -> state.copy(backup = backedUp) }
             .combine(notifications.allowed) { state, allowed ->
                 state.copy(reminderBlocked = if (state.settings.reminderEnabled) allowed?.not() else false)
             }

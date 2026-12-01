@@ -55,6 +55,7 @@
     <string name="backup_line_days">上次備份是%1$d天前</string>
     <string name="backup_line_today">今天 %1$s</string>
     <string name="backup_line_yesterday">昨天 %1$s</string>
+    <string name="backup_value_off">關閉</string>
     <plurals name="backup_photos_unusable">
         <item quantity="other">找不到%1$s張照片，因此沒有備份。</item>
     </plurals>

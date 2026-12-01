@@ -55,6 +55,7 @@
     <string name="backup_line_days">前回のバックアップ %1$d日前</string>
     <string name="backup_line_today">今日 %1$s</string>
     <string name="backup_line_yesterday">昨日 %1$s</string>
+    <string name="backup_value_off">オフ</string>
     <plurals name="backup_photos_unusable"><item quantity="other">見つからない写真%1$s枚はバックアップできませんでした。</item></plurals>
     <plurals name="backup_photos_waiting"><item quantity="other">写真%1$s枚はWi-Fi接続時にアップロードします。</item></plurals>
     <plurals name="backup_photos_next"><item quantity="other">写真%1$s枚は次のバックアップでアップロードします。</item></plurals>

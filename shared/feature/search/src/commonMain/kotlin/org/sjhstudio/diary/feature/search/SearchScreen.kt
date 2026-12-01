@@ -277,7 +277,8 @@ private fun FilterChips(
     LazyRow(
         Modifier.fillMaxWidth(),
         // 초기화 칩 자리는 접혀 있어도 칩 사이 간격을 받음. 그만큼 앞 여백에서 뺌
-        contentPadding = PaddingValues(start = gutter - DiarySpacing.x2, end = gutter, top = DiarySpacing.x2, bottom = DiarySpacing.x2),
+        // 입력창 줄과 칩 터치 영역의 남는 높이가 있어 위는 2만 둠. 보이는 간격 12
+        contentPadding = PaddingValues(start = gutter - DiarySpacing.x2, end = gutter, top = DiarySpacing.x0_5, bottom = DiarySpacing.x2),
         horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x2)
     ) {
         // 조건이 있을 때만 맨 앞에 펼침. 끝에 두면 칩이 많을 때 밀어야 보임(eBay Playbook 칩 가로 스크롤)

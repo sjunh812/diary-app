@@ -630,7 +630,7 @@ private fun PaywallBuy(
                     stringResource(Res.string.plus_ads_only),
                     onAdFree,
                     Modifier.align(Alignment.CenterHorizontally),
-                    size = DiaryButtonSize.Header,
+                    size = DiaryButtonSize.Medium,
                     kind = DiaryButtonKind.Text
                 )
                 Spacer(Modifier.height(DiarySpacing.x1))
