@@ -45,7 +45,7 @@ class BackupViewModel(private val controller: BackupRepository, private val rest
 
     /**
      * 저장해 둔 상태를 읽기 전이나 읽지 못하면 null.
-     * 기본값을 그리면 켜 둔 백업이 잠깐 또는 계속 꺼짐으로 보여 홈 줄과 백업 화면은 이 값을 봄
+     * 기본값을 그리면 켜 둔 백업이 잠깐 또는 계속 꺼짐으로 보여 화면은 모두 이 값을 봄
      */
     val loadedStatus: StateFlow<BackupStatus?> =
         statusRead.map { (it as? StatusRead.Loaded)?.status }.stateInSafely(viewModelScope, WhileUiSubscribed, null)
@@ -53,12 +53,6 @@ class BackupViewModel(private val controller: BackupRepository, private val rest
     /** 상태를 읽지 못함. 홈 줄과 백업 화면이 다시 시도를 보임 */
     val statusFailed: StateFlow<Boolean> =
         statusRead.map { it == StatusRead.Failed }.stateInSafely(viewModelScope, WhileUiSubscribed, false)
-
-    /** 백업 설정(B13)처럼 연결한 뒤에만 여는 화면이 봄 */
-    val status: StateFlow<BackupStatus> =
-        statusRead.map {
-            (it as? StatusRead.Loaded)?.status ?: BackupStatus()
-        }.stateInSafely(viewModelScope, WhileUiSubscribed, BackupStatus())
 
     fun retryStatus() {
         statusRetries.tryEmit(Unit)

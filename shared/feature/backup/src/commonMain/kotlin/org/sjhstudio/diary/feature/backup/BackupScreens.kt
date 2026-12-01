@@ -704,7 +704,7 @@ private fun lastBackupText(at: Instant): String = stringResource(Res.string.back
 @Composable
 fun BackupOptionsRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val viewModel = koinViewModel<BackupViewModel>()
-    val status by viewModel.status.collectAsStateWithLifecycle()
+    val loaded by viewModel.loadedStatus.collectAsStateWithLifecycle()
     val connectFailure by viewModel.connectFailure.collectAsStateWithLifecycle()
     val toast = remember { DiaryToastState() }
     val busy = stringResource(Res.string.backup_account_busy)
@@ -721,7 +721,9 @@ fun BackupOptionsRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
         }
     }
     LaunchedEffect(viewModel) { viewModel.disconnected.collect { back() } }
-    Box(modifier.fillMaxSize()) {
+    Box(modifier.fillMaxSize().background(DiaryTheme.colors.canvas)) {
+        // 읽기 전에 기본값을 그리면 켜 둔 모바일 데이터 사진 올리기가 잠깐 꺼짐으로 보임
+        val status = loaded ?: return@Box
         BackupOptionsScreen(
             status = status,
             onChangeAccount = viewModel::changeAccount,

@@ -124,9 +124,10 @@ class RollbackManager(
             replaced = true
         } finally {
             if (!replaced) {
-                fileSystem.deleteRecursively(slot)
                 // 되돌릴 시각은 트랜잭션 안에서 먼저 적힘. 커밋이 실패했으면 앞선 바꾸기의 시각으로 돌려 그 사본을 계속 가리키게 함
+                // 사본 지우기보다 먼저. 지우기가 실패해도 시각은 돌아감
                 quietly { store.update { it.copy(rollbackUntil = before) } }
+                fileSystem.deleteRecursively(slot)
             }
         }
         clearOlderCopies(slot)
