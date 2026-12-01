@@ -73,7 +73,7 @@
     <string name="write_checklist_plus_body">Votre texte est toujours là, et vos listes à cocher existantes continuent de fonctionner.</string>
     <string name="tip_photo_reorder">Maintenez une photo appuyée, puis faites-la glisser pour changer l’ordre.</string>
     <string name="write_weather_fetching">Récupération de la météo actuelle</string>
-    <string name="write_weather_auto">Météo ajoutée automatiquement</string>
+    <string name="write_weather_auto">Météo de votre position actuelle</string>
     <string name="write_weather_failed">Impossible de récupérer la météo</string>
     <string name="write_place_fetching">Recherche de votre position actuelle</string>
     <string name="write_auto_offline">Vous n’êtes pas connecté à Internet</string>

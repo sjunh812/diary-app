@@ -73,7 +73,7 @@
     <string name="write_checklist_plus_body">Tu texto sigue aquí y las listas de tareas que ya tienes siguen funcionando.</string>
     <string name="tip_photo_reorder">Mantén presionada una foto y arrástrala para cambiar el orden.</string>
     <string name="write_weather_fetching">Obteniendo el tiempo actual</string>
-    <string name="write_weather_auto">Tiempo añadido automáticamente</string>
+    <string name="write_weather_auto">Tiempo de tu ubicación actual</string>
     <string name="write_weather_failed">No se pudo obtener el tiempo</string>
     <string name="write_place_fetching">Buscando tu ubicación actual</string>
     <string name="write_auto_offline">No tienes conexión a internet</string>

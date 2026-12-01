@@ -73,7 +73,7 @@
     <string name="write_checklist_plus_body">Your writing is still here, and checklists you already have keep working.</string>
     <string name="tip_photo_reorder">Press and hold a photo, then drag to change the order.</string>
     <string name="write_weather_fetching">Getting the current weather</string>
-    <string name="write_weather_auto">Weather added automatically</string>
+    <string name="write_weather_auto">Weather at your current location</string>
     <string name="write_weather_failed">Couldn't get the weather</string>
     <string name="write_place_fetching">Finding your current location</string>
     <string name="write_auto_offline">You're not connected to the internet</string>

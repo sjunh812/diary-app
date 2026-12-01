@@ -73,7 +73,7 @@
     <string name="write_checklist_plus_body">你寫的內容都還在，已經有的核取清單也能繼續使用。</string>
     <string name="tip_photo_reorder">按住照片後拖曳，即可變更順序。</string>
     <string name="write_weather_fetching">正在取得目前的天氣</string>
-    <string name="write_weather_auto">這是自動填入的天氣</string>
+    <string name="write_weather_auto">已填入目前位置的天氣</string>
     <string name="write_weather_failed">無法取得天氣</string>
     <string name="write_place_fetching">正在尋找目前的位置</string>
     <string name="write_auto_offline">尚未連上網路</string>

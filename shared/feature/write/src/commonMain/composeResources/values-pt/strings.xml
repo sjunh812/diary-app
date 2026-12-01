@@ -73,7 +73,7 @@
     <string name="write_checklist_plus_body">Seu texto continua aqui, e as checklists que você já tem continuam funcionando.</string>
     <string name="tip_photo_reorder">Toque e segure uma foto e arraste para mudar a ordem.</string>
     <string name="write_weather_fetching">Obtendo o clima atual</string>
-    <string name="write_weather_auto">Clima adicionado automaticamente</string>
+    <string name="write_weather_auto">Clima da sua localização atual</string>
     <string name="write_weather_failed">Não foi possível obter o clima</string>
     <string name="write_place_fetching">Buscando sua localização atual</string>
     <string name="write_auto_offline">Você não está conectado à internet</string>

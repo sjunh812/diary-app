@@ -73,7 +73,7 @@
     <string name="write_checklist_plus_body">Dein Text ist noch da, und vorhandene Checklisten funktionieren weiter.</string>
     <string name="tip_photo_reorder">Halte ein Foto gedrückt und zieh es, um die Reihenfolge zu ändern.</string>
     <string name="write_weather_fetching">Aktuelles Wetter wird abgerufen</string>
-    <string name="write_weather_auto">Automatisch eingetragenes Wetter</string>
+    <string name="write_weather_auto">Wetter an deinem aktuellen Standort</string>
     <string name="write_weather_failed">Wetter konnte nicht abgerufen werden</string>
     <string name="write_place_fetching">Aktueller Standort wird gesucht</string>
     <string name="write_auto_offline">Keine Internetverbindung</string>
