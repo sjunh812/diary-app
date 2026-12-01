@@ -24,6 +24,7 @@ import org.sjhstudio.diary.core.model.RollbackInfo
 import org.sjhstudio.diary.core.model.quietly
 import org.sjhstudio.diary.core.ui.WhileUiSubscribed
 import org.sjhstudio.diary.core.ui.launchSafely
+import org.sjhstudio.diary.core.ui.launchWrite
 import org.sjhstudio.diary.core.ui.stateInSafely
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -119,11 +120,11 @@ class BackupViewModel(private val controller: BackupRepository, private val rest
     fun backUpNow(cellularOnce: Boolean = false) = controller.backUpNow(cellularOnce)
 
     fun setAuto(enabled: Boolean) {
-        viewModelScope.launchSafely { quietly { controller.setAuto(enabled) } }
+        viewModelScope.launchWrite { controller.setAuto(enabled) }
     }
 
     fun setPhotosOnCellular(enabled: Boolean) {
-        viewModelScope.launchSafely { quietly { controller.setPhotosOnCellular(enabled) } }
+        viewModelScope.launchWrite { controller.setPhotosOnCellular(enabled) }
     }
 
     private val _accountChanges = Channel<AccountChange>(Channel.BUFFERED)
@@ -147,7 +148,7 @@ class BackupViewModel(private val controller: BackupRepository, private val rest
     }
 
     fun disconnect() {
-        viewModelScope.launchSafely { quietly { controller.disconnect() } }
+        viewModelScope.launchWrite { controller.disconnect() }
     }
 }
 
