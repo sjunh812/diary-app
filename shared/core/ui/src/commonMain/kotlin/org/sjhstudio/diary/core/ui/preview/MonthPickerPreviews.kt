@@ -16,7 +16,7 @@ import org.sjhstudio.diary.core.ui.DiaryMonthPicker
 private fun Sample(dark: Boolean) = DiaryTheme(darkTheme = dark) {
     Box(Modifier.background(DiaryTheme.colors.surface).padding(DiarySpacing.x6)) {
         val month = YearMonth(2026, 7)
-        DiaryMonthPicker(month, {}) { DiaryMonthDays(month, isPicked = { false }, onPick = {}) }
+        DiaryMonthPicker(month, {}) { DiaryMonthDays(it, isPicked = { false }, onPick = {}) }
     }
 }
 

@@ -75,11 +75,11 @@ private fun WeekSheet(
         DiaryMonthPicker(
             month,
             onChange = { shown = it.index.coerceIn(first, last) },
-            hasPrevious = shown > first,
-            hasNext = shown < last
-        ) {
+            first = monthAt(first),
+            last = monthAt(last)
+        ) { page ->
             DiaryMonthDays(
-                month,
+                page,
                 isPicked = { false },
                 onPick = { onPick(StatsPeriod.Week.of(it)) },
                 enabled = { it >= earliest && StatsPeriod.Week.of(it).start <= today },

@@ -394,8 +394,8 @@ internal fun DateTimeSheet(date: LocalDate, time: LocalTime, onDone: (LocalDate,
     var minute by rememberSaveable { mutableIntStateOf(time.hour * 60 + time.minute) }
     // 고르는 날짜는 뒤 상단 바와 달력의 동그라미가 이미 보여 시트 제목을 따로 두지 않음
     DiaryBottomSheet(onDismiss = onDismiss) {
-        DiaryMonthPicker(month, onChange = { month = it }) {
-            DiaryMonthDays(month, isPicked = { it == picked }, onPick = { picked = it })
+        DiaryMonthPicker(month, onChange = { month = it }) { shown ->
+            DiaryMonthDays(shown, isPicked = { it == picked }, onPick = { picked = it })
         }
         BasicText(stringResource(Res.string.write_time), style = DiaryTheme.typography.label.copy(color = colors.textSecondary))
         // 창이 낮은 폰에서는 6주인 달과 바퀴 다섯 칸이 한 시트에 들어가지 않아 세 칸으로 줄임

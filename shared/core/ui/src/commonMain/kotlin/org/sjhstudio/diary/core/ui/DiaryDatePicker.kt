@@ -13,13 +13,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,21 +58,23 @@ import org.sjhstudio.diary.core.ui.resources.ui_previous_month
 
 /**
  * 시트 안의 달력
- * 화살표로 한 달씩 넘기고, 연월 제목을 누르면 날짜 칸 자리에 연·월 휠이 나와 먼 달로 바로 감
+ * 날짜 칸을 좌우로 밀거나 화살표로 한 달씩 넘기고, 연월 제목을 누르면 날짜 칸 자리에 연·월 휠이 나와 먼 달로 바로 감
  * 제목을 다시 누르면 고른 달의 날짜 칸으로 돌아옴
- * [days]는 날짜 칸, [hasPrevious]·[hasNext]가 false면 그쪽 화살표를 흐리게
+ * [days]는 그 달의 날짜 칸. [first]~[last] 밖으로는 넘기지 않고 끝 쪽 화살표를 흐리게
  */
 @Composable
 fun DiaryMonthPicker(
     month: YearMonth,
     onChange: (YearMonth) -> Unit,
     modifier: Modifier = Modifier,
-    hasPrevious: Boolean = true,
-    hasNext: Boolean = true,
-    days: @Composable () -> Unit
+    first: YearMonth = YearMonth(FIRST_YEAR, 1),
+    last: YearMonth = YearMonth(currentDate().year + FUTURE_YEARS, MONTHS),
+    days: @Composable (YearMonth) -> Unit
 ) {
     val dates = rememberDiaryDateFormat()
     var wheel by rememberSaveable { mutableStateOf(false) }
+    val hasPrevious = month > first
+    val hasNext = month < last
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(DiarySpacing.x3)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             // 휠을 여는 동안 화살표는 쓸 일 없음
@@ -99,10 +106,36 @@ fun DiaryMonthPicker(
                 onChange = { year, number -> onChange(YearMonth(year, number)) }
             )
         } else {
-            days()
+            MonthPages(month, first, last, onChange, days)
         }
     }
 }
+
+/**
+ * 날짜 칸을 좌우로 넘기는 칸(달력 탭과 같은 넘기기)
+ * 화살표·휠로 바뀐 달은 그 쪽으로 넘기고, 손으로 넘겨 멈춘 달은 [onChange]로 알림
+ */
+@Composable
+private fun MonthPages(
+    month: YearMonth,
+    first: YearMonth,
+    last: YearMonth,
+    onChange: (YearMonth) -> Unit,
+    days: @Composable (YearMonth) -> Unit
+) {
+    val pager = rememberPagerState(initialPage = first.monthsUntil(month)) { first.monthsUntil(last) + 1 }
+    val target = first.monthsUntil(month)
+    LaunchedEffect(target) { if (pager.currentPage != target) pager.animateScrollToPage(target) }
+    val shown by rememberUpdatedState(month)
+    val change by rememberUpdatedState(onChange)
+    LaunchedEffect(pager, first) {
+        snapshotFlow { pager.settledPage }.collect { page -> first.shifted(page).takeIf { it != shown }?.let(change) }
+    }
+    // 6주인 달과 5주인 달이 섞여도 위에 맞춰 날짜 칸 첫 줄이 흔들리지 않게
+    HorizontalPager(pager, Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) { page -> days(first.shifted(page)) }
+}
+
+private fun YearMonth.monthsUntil(other: YearMonth): Int = (other.year - year) * MONTHS + (other.month.number - month.number)
 
 @Composable
 private fun MonthTitle(text: String, open: Boolean, modifier: Modifier, onClick: () -> Unit) {
@@ -282,3 +315,6 @@ private const val HALF_TURN = 180f
  * 이보다 옛 일기가 있으면 그 해부터 보임
  */
 private const val FIRST_YEAR = 2010
+
+// 미래 날짜도 고를 수 있어 넘길 수 있는 끝을 넉넉히 둠
+private const val FUTURE_YEARS = 10

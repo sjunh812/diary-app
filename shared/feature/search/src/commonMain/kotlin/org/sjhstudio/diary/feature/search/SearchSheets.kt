@@ -174,9 +174,9 @@ internal fun RangeSheet(initial: DateRange?, today: LocalDate, onDone: (DateRang
             onStart = { active = DiaryDateSlot.Start },
             onEnd = { active = DiaryDateSlot.End }.takeIf { start != null }
         )
-        DiaryMonthPicker(month, onChange = { month = it }) {
+        DiaryMonthPicker(month, onChange = { month = it }) { shown ->
             DiaryMonthDays(
-                month = month,
+                month = shown,
                 isPicked = { it == start || it == end },
                 inRange = { day -> start?.let { from -> end?.let { to -> day in from..to } } ?: false },
                 onPick = { day ->
