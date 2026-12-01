@@ -102,9 +102,12 @@ fun ReminderTimeSheet(minuteOfDay: Int, is24Hour: Boolean, onDismiss: () -> Unit
         DiaryTimeWheel(minuteOfDay = picked, onChange = { picked = it }, is24Hour = is24Hour)
         DiaryButtonPair(
             stringResource(DsRes.string.ds_close),
-            onDismiss,
+            { close() },
             stringResource(Res.string.reminder_save),
-            { onSave(picked) },
+            {
+                onSave(picked)
+                close()
+            },
             size = DiaryButtonSize.XLarge
         )
     }
@@ -144,10 +147,7 @@ fun ReminderSettingsRoute(onBack: () -> Unit) {
             minuteOfDay = state.minuteOfDay,
             is24Hour = format.is24Hour,
             onDismiss = { picking = false },
-            onSave = { minute ->
-                picking = false
-                viewModel.setTime(minute)
-            }
+            onSave = viewModel::setTime
         )
     }
 }

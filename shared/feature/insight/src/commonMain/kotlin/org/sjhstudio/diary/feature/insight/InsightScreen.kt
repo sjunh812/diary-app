@@ -356,10 +356,7 @@ internal fun InsightScreen(
             period,
             today,
             first,
-            onPick = {
-                picking = false
-                onJump(it)
-            },
+            onPick = onJump,
             onDismiss = { picking = false }
         )
     }

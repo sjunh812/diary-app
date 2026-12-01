@@ -183,8 +183,8 @@ fun EntryDetailRoute(
     if (more && current != null) {
         DiaryBottomSheet(onDismiss = { more = false }) {
             DiarySheetAction(DiaryIcons.Share, stringResource(Res.string.detail_share), colors.textPrimary) {
-                more = false
                 share(shareText(current.entry))
+                close()
             }
             DiarySheetAction(DiaryIcons.Trash, stringResource(Res.string.detail_trash), colors.danger) {
                 more = false

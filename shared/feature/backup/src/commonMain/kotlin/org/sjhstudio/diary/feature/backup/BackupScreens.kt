@@ -274,7 +274,7 @@ fun BackupConnectFailedSheet(failure: BackupFailure, onDismiss: () -> Unit, modi
     ) {
         DiaryButton(
             stringResource(Res.string.backup_connect_failed_close),
-            onDismiss,
+            { close() },
             Modifier.fillMaxWidth(),
             size = DiaryButtonSize.XLarge
         )
@@ -309,7 +309,7 @@ fun BackupFoundSheet(entry: BackupEntry, onLater: () -> Unit, onRestore: () -> U
             )
             DiaryButtonPair(
                 stringResource(Res.string.restore_found_later),
-                onLater,
+                { this@DiaryBottomSheet.close() },
                 stringResource(Res.string.restore_found_action),
                 onRestore,
                 size = DiaryButtonSize.XLarge

@@ -110,7 +110,7 @@ fun FeatureIntroSheet(intro: FeatureIntro, onOpen: () -> Unit, onDismiss: () -> 
         }
         DiaryButtonPair(
             secondary = stringResource(Res.string.intro_close),
-            onSecondary = onDismiss,
+            onSecondary = { close() },
             primary = stringResource(content.open),
             onPrimary = onOpen,
             size = DiaryButtonSize.XLarge

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -74,7 +75,7 @@ internal fun MoodSheet(selected: Set<Mood>, onApply: (Set<Mood>) -> Unit, onDism
         DiaryMoodGrid({ it in draft }, { draft = if (it in draft) draft - it else draft + it })
         SheetButtons({ draft = emptySet() }) {
             onApply(draft)
-            onDismiss()
+            close()
         }
     }
 }
@@ -90,7 +91,7 @@ internal fun WeatherSheet(selected: Set<Weather>, onApply: (Set<Weather>) -> Uni
         DiaryWeatherGrid({ it in draft }, { draft = if (it in draft) draft - it else draft + it })
         SheetButtons({ draft = emptySet() }) {
             onApply(draft)
-            onDismiss()
+            close()
         }
     }
 }
@@ -131,18 +132,25 @@ internal fun PeriodSheet(
     onCustom: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    // 고르면 직접 선택 설명 줄이 빠져 내려가는 동안 시트가 줄어듦. 연 때의 값으로 둠
+    val shown = remember { selected }
+    val shownRange = remember { customRange }
     DiaryBottomSheet(onDismiss = onDismiss, title = stringResource(Res.string.search_chip_period)) {
         // 고르기 목록 줄끼리는 시트 내용 간격 없이 붙임
         Column {
             for (period in SearchPeriod.entries) {
                 val isCustom = period == SearchPeriod.Custom
                 // 직접 선택한 기간은 줄 아래에 짧게 보여 시트를 열면 무엇을 골랐는지 바로 알게
-                val description = if (isCustom && period == selected) customRange else null
-                DiarySheetChoiceRow(periodLabel(period), period == selected, onClick = {
+                val description = if (isCustom && period == shown) shownRange else null
+                DiarySheetChoiceRow(periodLabel(period), period == shown, onClick = {
                     when {
+                        // 다음 시트로 바뀜
                         isCustom -> onCustom()
-                        period == selected -> onPick(null)
-                        else -> onPick(period)
+
+                        else -> {
+                            onPick(period.takeUnless { it == shown })
+                            this@DiaryBottomSheet.close()
+                        }
                     }
                 }, description = description)
             }
@@ -207,7 +215,12 @@ internal fun RangeSheet(initial: DateRange?, today: LocalDate, onDone: (DateRang
         val from = start
         DiaryButton(
             stringResource(Res.string.search_done),
-            { if (from != null) onDone(DateRange(from, end ?: from)) },
+            {
+                if (from != null) {
+                    onDone(DateRange(from, end ?: from))
+                    close()
+                }
+            },
             Modifier.fillMaxWidth().padding(top = DiarySpacing.x3),
             size = DiaryButtonSize.XLarge,
             enabled = from != null

@@ -254,10 +254,7 @@ fun HomeRoute(
             shown = current,
             years = remember(months) { months.map { it.year }.distinct().sorted() },
             enabled = { it in months },
-            onPick = { month ->
-                picking = false
-                viewModel.jumpTo(month)
-            },
+            onPick = viewModel::jumpTo,
             onDismiss = { picking = false }
         )
     }

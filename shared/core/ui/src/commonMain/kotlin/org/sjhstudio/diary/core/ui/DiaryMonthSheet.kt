@@ -81,7 +81,10 @@ fun DiaryMonthSheet(
                 Row(horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x2)) {
                     for (number in quarter) {
                         val month = YearMonth(year, number)
-                        MonthCell(dates.monthShort(month.onDay(1)), month == shown, enabled(month), Modifier.weight(1f)) { onPick(month) }
+                        MonthCell(dates.monthShort(month.onDay(1)), month == shown, enabled(month), Modifier.weight(1f)) {
+                            onPick(month)
+                            this@DiaryBottomSheet.close()
+                        }
                     }
                 }
             }
@@ -105,7 +108,10 @@ fun DiaryYearSheet(
             for (row in years.toList().chunked(CELLS_IN_ROW)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x2)) {
                     for (year in row) {
-                        MonthCell(dates.year(LocalDate(year, 1, 1)), year == shown, enabled = true, Modifier.weight(1f)) { onPick(year) }
+                        MonthCell(dates.year(LocalDate(year, 1, 1)), year == shown, enabled = true, Modifier.weight(1f)) {
+                            onPick(year)
+                            this@DiaryBottomSheet.close()
+                        }
                     }
                     // 해가 모자란 줄도 칸 폭은 같게
                     repeat(CELLS_IN_ROW - row.size) { Spacer(Modifier.weight(1f)) }

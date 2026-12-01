@@ -41,16 +41,25 @@ fun EntryMenu(
     onTrash: () -> Unit
 ) {
     val colors = DiaryTheme.colors
+    // 즐겨찾기를 누르면 내려가는 동안 글이 "해제"로 바뀌지 않게 연 때의 값으로 둠
+    val starred = remember { favorite }
     DiaryBottomSheet(onDismiss = onDismiss) {
+        // 고른 일을 하고 내려 닫음. 수정은 화면이 바뀌어 바로 닫음
+        val thenClose: (() -> Unit) -> () -> Unit = { work ->
+            {
+                work()
+                close()
+            }
+        }
         DiarySheetAction(DiaryIcons.EditText, stringResource(Res.string.entry_menu_edit), colors.textPrimary, onClick = onEdit)
         DiarySheetAction(
-            if (favorite) DiaryIcons.StarOff else DiaryIcons.StarOutline,
-            stringResource(if (favorite) Res.string.entry_menu_unfavorite else Res.string.entry_menu_favorite),
+            if (starred) DiaryIcons.StarOff else DiaryIcons.StarOutline,
+            stringResource(if (starred) Res.string.entry_menu_unfavorite else Res.string.entry_menu_favorite),
             colors.textPrimary,
-            onClick = onFavorite
+            onClick = thenClose(onFavorite)
         )
-        DiarySheetAction(DiaryIcons.Share, stringResource(Res.string.entry_menu_share), colors.textPrimary, onClick = onShare)
-        DiarySheetAction(DiaryIcons.Trash, stringResource(Res.string.entry_menu_trash), colors.danger, onClick = onTrash)
+        DiarySheetAction(DiaryIcons.Share, stringResource(Res.string.entry_menu_share), colors.textPrimary, onClick = thenClose(onShare))
+        DiarySheetAction(DiaryIcons.Trash, stringResource(Res.string.entry_menu_trash), colors.danger, onClick = thenClose(onTrash))
     }
 }
 
@@ -137,17 +146,8 @@ fun EntryMenuFor(id: String, favorite: Boolean, work: EntryMenuWork, onDismiss: 
             onDismiss()
             onEdit(id)
         },
-        onFavorite = {
-            onDismiss()
-            work.toggleFavorite(id)
-        },
-        onShare = {
-            onDismiss()
-            work.share(id)
-        },
-        onTrash = {
-            onDismiss()
-            work.moveToTrash(id)
-        }
+        onFavorite = { work.toggleFavorite(id) },
+        onShare = { work.share(id) },
+        onTrash = { work.moveToTrash(id) }
     )
 }

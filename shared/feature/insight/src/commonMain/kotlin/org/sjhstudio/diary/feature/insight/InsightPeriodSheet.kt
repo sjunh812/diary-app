@@ -81,7 +81,10 @@ private fun WeekSheet(
             DiaryMonthDays(
                 page,
                 isPicked = { false },
-                onPick = { onPick(StatsPeriod.Week.of(it)) },
+                onPick = {
+                    onPick(StatsPeriod.Week.of(it))
+                    this@DiaryBottomSheet.close()
+                },
                 enabled = { it >= earliest && StatsPeriod.Week.of(it).start <= today },
                 isPickedWeek = { it == week.start }
             )
