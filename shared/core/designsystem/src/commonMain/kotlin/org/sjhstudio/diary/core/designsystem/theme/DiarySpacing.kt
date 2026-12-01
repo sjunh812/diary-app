@@ -181,8 +181,8 @@ object DiaryArtSize {
     val planBorder: Dp = 1.dp
     val planBorderSelected: Dp = 2.dp
 
-    /** 새 기능 안내 시트 그림 칸 높이(Figma "새 기능 안내 (W6)") */
-    val introHeight: Dp = 132.dp
+    /** 새 기능 안내 시트 그림 칸 높이(Figma "새 기능 안내 (W6)"). 얼굴 52 위아래 32 */
+    val introHeight: Dp = 116.dp
 
     /** 새 기능 안내 그림의 얼굴 크기. 얼굴 그림이 칸보다 크게 그려져 Figma 얼굴 52와 같아 보이는 값 */
     val introFace: Dp = 46.dp
