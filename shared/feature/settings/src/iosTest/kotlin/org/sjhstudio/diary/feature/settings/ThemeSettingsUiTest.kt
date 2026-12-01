@@ -30,7 +30,7 @@ import org.sjhstudio.diary.feature.settings.resources.theme_light
 import org.sjhstudio.diary.feature.settings.resources.theme_plus_title
 import org.sjhstudio.diary.feature.settings.resources.theme_swatch_plus
 
-// 테마 화면(스펙 010 US1~US4, US6). 이름은 리소스에서 읽어 언어와 상관없이 찾음
+// 테마 화면. 이름은 리소스에서 읽어 언어와 상관없이 찾음
 @OptIn(ExperimentalTestApi::class)
 class ThemeSettingsUiTest {
     private val radio = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)

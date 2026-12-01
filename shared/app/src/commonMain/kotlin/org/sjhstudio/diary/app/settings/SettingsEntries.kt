@@ -27,6 +27,7 @@ import org.sjhstudio.diary.app.gate.toastBottomOverApp
 import org.sjhstudio.diary.app.navigation.BackupOptionsKey
 import org.sjhstudio.diary.app.navigation.BackupSettingsKey
 import org.sjhstudio.diary.app.navigation.ClayLookSettingsKey
+import org.sjhstudio.diary.app.navigation.ConvenienceSettingsKey
 import org.sjhstudio.diary.app.navigation.FileBackupKey
 import org.sjhstudio.diary.app.navigation.FontLicenseKey
 import org.sjhstudio.diary.app.navigation.FontSettingsKey
@@ -49,6 +50,7 @@ import org.sjhstudio.diary.app.navigation.SettingsListPane
 import org.sjhstudio.diary.app.navigation.TextSizeSettingsKey
 import org.sjhstudio.diary.app.navigation.ThemeSettingsKey
 import org.sjhstudio.diary.app.navigation.TrashKey
+import org.sjhstudio.diary.app.navigation.WriteConvenienceKey
 import org.sjhstudio.diary.app.navigation.tabRoot
 import org.sjhstudio.diary.app.scaffold.FeedbackCardViewModel
 import org.sjhstudio.diary.app.scaffold.UpdateCardViewModel
@@ -84,7 +86,7 @@ import org.sjhstudio.diary.feature.migration.rememberMigrationActions
 import org.sjhstudio.diary.feature.plus.PlusBenefit
 import org.sjhstudio.diary.feature.plus.PlusRoute
 import org.sjhstudio.diary.feature.settings.ClayLookSettingsScreen
-import org.sjhstudio.diary.feature.settings.FEATURE_SURVEY_URL
+import org.sjhstudio.diary.feature.settings.ConvenienceSettingsRoute
 import org.sjhstudio.diary.feature.settings.FontLicenseRoute
 import org.sjhstudio.diary.feature.settings.FontSettingsRoute
 import org.sjhstudio.diary.feature.settings.LibraryLicenseRoute
@@ -100,6 +102,7 @@ import org.sjhstudio.diary.feature.settings.SettingsScreen
 import org.sjhstudio.diary.feature.settings.SettingsViewModel
 import org.sjhstudio.diary.feature.settings.TextSizeSettingsScreen
 import org.sjhstudio.diary.feature.settings.ThemeSettingsScreen
+import org.sjhstudio.diary.feature.settings.featureSurveyUrl
 import org.sjhstudio.diary.feature.settings.rememberFeedbackLink
 import org.sjhstudio.diary.feature.settings.storeReviewUrl
 import org.sjhstudio.diary.feature.trash.TrashRoute
@@ -155,13 +158,14 @@ fun EntryProviderScope<NavKey>.settingsEntries(
                 onTheme = { open(ThemeSettingsKey) },
                 onMoodTheme = { open(MoodThemeSettingsKey) },
                 onReminder = { open(ReminderSettingsKey) },
+                onConvenience = { open(ConvenienceSettingsKey) },
                 onLock = { open(LockSettingsKey) },
                 onMigrationReport = { open(MigrationReportKey) },
                 onLicenses = { open(LicensesKey) },
                 onListStyle = { open(ListStyleSettingsKey) },
                 onTrash = { open(TrashKey) },
                 onBackup = { open(BackupSettingsKey) },
-                backupValue = state.lastBackupAt?.let { settingsBackupValue(it) },
+                backupValue = state.backup?.let { settingsBackupValue(it.connected, it.lastSuccessAt) },
                 onLetter = { push(LetterKey) },
                 onTerms = { openWeb(LegalLinks.terms(language)) },
                 onPrivacy = { openWeb(LegalLinks.privacy(language)) },
@@ -209,6 +213,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(
         val device = remember { deviceInfo() }
         val feedback = rememberFeedbackLink(app.versionName, device.os, device.model)
         val openLink = rememberOpenLink()
+        val language = diaryLanguage()
         val toast = remember { DiaryToastState() }
         val feedbackCard = koinViewModel<FeedbackCardViewModel>()
         val scope = rememberCoroutineScope()
@@ -220,9 +225,9 @@ fun EntryProviderScope<NavKey>.settingsEntries(
                     onBack = pop,
                     // 설문을 열지 못하면 메일
                     onFeedback = {
-                        // 홈 의견 카드도 다시 띄우지 않음(스펙 007 FR-005)
+                        // 홈 의견 카드도 다시 띄우지 않음
                         feedbackCard.surveyOpened()
-                        val opened = openLink(FEATURE_SURVEY_URL) || openLink(feedback.url)
+                        val opened = openLink(featureSurveyUrl(language)) || openLink(feedback.url)
                         if (!opened) scope.launch { toast.show(feedback.noMail) }
                     }
                 )
@@ -287,8 +292,12 @@ fun EntryProviderScope<NavKey>.settingsEntries(
         MoodThemeSettingsPage(onClayLook = { push(ClayLookSettingsKey) }, onPlus = { push(PlusKey(PlusBenefit.MOOD_THEME)) }, onBack = pop)
     }
     entry<ClayLookSettingsKey>(metadata = SettingsDetailPane) { ClayLookSettingsPage(onBack = pop) }
-    entry<FontSettingsKey>(metadata = SettingsDetailPane) { FontSettingsRoute(onBack = pop) }
+    entry<FontSettingsKey>(metadata = SettingsDetailPane) {
+        FontSettingsRoute(onBack = pop, appVersion = koinInject<BackupAppInfo>().versionName)
+    }
     entry<ReminderSettingsKey>(metadata = SettingsDetailPane) { ReminderSettingsRoute(onBack = pop) }
+    entry<ConvenienceSettingsKey>(metadata = SettingsDetailPane) { ConvenienceSettingsRoute(onBack = pop) }
+    entry<WriteConvenienceKey>(metadata = FullScreenEntry) { ConvenienceSettingsRoute(onBack = pop) }
     entry<LockSettingsKey>(metadata = SettingsDetailPane) { LockSettingsRoute(onBack = pop) }
     entry<MigrationReportKey>(metadata = SettingsDetailPane) { MigrationReportPage(onBack = pop) }
     entry<LicensesKey>(metadata = SettingsDetailPane) {
@@ -330,7 +339,7 @@ private fun ClayLookSettingsPage(onBack: () -> Unit) {
 
 /**
  * 설정 > 기록 이전 결과
- * 문의하기는 복구 문의 시트를 먼저 띄움(FR-010a)
+ * 문의하기는 복구 문의 시트를 먼저 띄움
  */
 @Composable
 private fun MigrationReportPage(onBack: () -> Unit) {
@@ -379,6 +388,7 @@ private fun settingsPane(key: NavKey): SettingsPane? = when (key) {
     MoodThemeSettingsKey, ClayLookSettingsKey -> SettingsPane.MOOD_THEME
     ListStyleSettingsKey -> SettingsPane.LIST_STYLE
     ReminderSettingsKey -> SettingsPane.REMINDER
+    ConvenienceSettingsKey -> SettingsPane.CONVENIENCE
     LockSettingsKey -> SettingsPane.LOCK
     LicensesKey -> SettingsPane.LICENSES
     MigrationReportKey -> SettingsPane.MIGRATION_REPORT

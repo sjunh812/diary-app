@@ -14,7 +14,7 @@ private const val UPDATE_ARGUMENT = "diaryUpdate"
 private const val FAKE_VERSION = "99.0"
 
 /**
- * 개발 빌드에서만 새 버전을 흉내(스펙 009)
+ * 개발 빌드에서만 새 버전을 흉내
  * 실행 인자 `-diaryUpdate available|note|required`. [업데이트]는 실제 App Store 화면을 띄움
  * 출시 빌드는 부르지 않음
  */

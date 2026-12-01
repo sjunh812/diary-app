@@ -5,8 +5,11 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.PagingSource
+import androidx.room3.withWriteTransaction
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,6 +17,7 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
@@ -52,7 +56,9 @@ class DefaultEntryRepository(
     private val db: DiaryDatabase,
     private val mediaDir: Path,
     private val clock: Clock = Clock.System,
-    private val photoRefreshEvery: Duration = PHOTO_REFRESH_EVERY
+    private val photoRefreshEvery: Duration = PHOTO_REFRESH_EVERY,
+    /** 미리보기 만들기. 화면 스레드 밖 */
+    private val compute: CoroutineDispatcher = Dispatchers.Default
 ) : EntryRepository {
     private val entries get() = db.entryDao()
     private val media get() = db.mediaDao()
@@ -77,7 +83,7 @@ class DefaultEntryRepository(
         val mode = MutableStateFlow(modes.first())
         val factory =
             InvalidatingPagingSourceFactory {
-                EntryRowPagingSource(if (favoritesOnly) entries.favoriteEntries() else entries.visibleEntries()) {
+                EntryRowPagingSource(if (favoritesOnly) entries.favoriteEntries() else entries.visibleEntries(), compute = compute) {
                     pageRows(it, mode = mode.value)
                 }
             }
@@ -173,7 +179,7 @@ class DefaultEntryRepository(
     ) { rows, ids, _ ->
         val photos = media.forRows(rows.map { it.id })
         rows.map { it.toRow(photos[it.id].orEmpty(), mediaDir).copy(keptBoth = it.id in ids) }
-    }.rejoiningAfterFirst()
+    }.flowOn(compute).rejoiningAfterFirst()
 
     /** 보일 두 판 표시. 같은 값은 다시 내지 않아 일기를 저장할 때마다 다시 읽지 않음 */
     private fun shownMarks(): Flow<Set<String>> = marks.shownMarks().map { it.toHashSet() }.distinctUntilChanged()
@@ -201,19 +207,20 @@ class DefaultEntryRepository(
                 from = filter.period?.start?.toString(),
                 to = filter.period?.end?.toString()
             )
-        return EntryRowPagingSource(source) { pageRows(it, query) }
+        return EntryRowPagingSource(source, compute = compute) { pageRows(it, query) }
     }
 
     override suspend fun toggleFavorite(id: String) = entries.toggleFavorite(id, nowMillis())
 
+    // 읽기부터 쓰기까지 한 트랜잭션이라 같은 일기 저장이 끼어 체크가 덮이지 않음
     override suspend fun toggleCheck(id: String, index: Int) {
-        entries.edit(id) { entry ->
-            Checklist.toggleInHtml(entry.bodyHtml, index)?.let { body ->
-                entry.copy(bodyHtml = body, plainText = toPlainText(body), updatedAt = nowMillis())
-            }
+        db.withWriteTransaction {
+            val entry = entries.get(id) ?: return@withWriteTransaction
+            val body = Checklist.toggleInHtml(entry.bodyHtml, index) ?: return@withWriteTransaction
+            entries.update(entry.copy(bodyHtml = body, plainText = toPlainText(body), updatedAt = nowMillis()))
+            // 고치다 남겨 둔 글을 저장해도 지금 누른 체크가 사라지지 않게. 바뀐 때만 표시
+            db.draftDao().markEntryChanged(id)
         }
-        // 고치다 남겨 둔 글을 저장해도 지금 누른 체크가 사라지지 않게
-        db.draftDao().markEntryChanged(id)
     }
 
     // 짝 표시는 남김. 짝이 휴지통에 있으면 표시가 숨고, 되돌리면 다시 보임

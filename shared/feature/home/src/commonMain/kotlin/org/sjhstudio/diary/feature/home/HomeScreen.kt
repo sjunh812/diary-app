@@ -23,7 +23,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -69,7 +68,6 @@ import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
 import org.sjhstudio.diary.core.designsystem.theme.DiaryWriteSize
 import org.sjhstudio.diary.core.designsystem.theme.LocalScreenGutter
 import org.sjhstudio.diary.core.model.ContextTip
-import org.sjhstudio.diary.core.model.EntryRow
 import org.sjhstudio.diary.core.model.ListStyle
 import org.sjhstudio.diary.core.model.MonthCount
 import org.sjhstudio.diary.core.model.PreviewLength
@@ -133,12 +131,10 @@ fun HomeRoute(
     onListStyle: (() -> Unit)? = null
 ) {
     val viewModel = koinViewModel<HomeViewModel>()
-    val allRows = viewModel.allRows.collectAsLazyPagingItems()
-    val favoriteRows = viewModel.favoriteRows.collectAsLazyPagingItems()
+    val rows = viewModel.rows.collectAsLazyPagingItems()
     val favoritesOnly by viewModel.favoritesOnly.collectAsStateWithLifecycle()
-    val rows = if (favoritesOnly) favoriteRows else allRows
     // 첫 목록을 읽어야 다 그려진 것(시작 시간 측정 기준)
-    ReportDrawnWhen { allRows.loadState.refresh !is LoadState.Loading }
+    ReportDrawnWhen { rows.loadState.refresh !is LoadState.Loading }
     val allMonths by viewModel.allMonths.collectAsStateWithLifecycle()
     val favoriteMonths by viewModel.favoriteMonths.collectAsStateWithLifecycle()
     val monthCounts = if (favoritesOnly) favoriteMonths else allMonths
@@ -167,14 +163,14 @@ fun HomeRoute(
     }
     val dates = rememberDiaryDateFormat()
     val today = rememberToday()
-    var picking by remember { mutableStateOf(false) }
+    var picking by rememberSaveable { mutableStateOf(false) }
     var menuFor by rememberSaveable { mutableStateOf<String?>(null) }
     // 스크롤마다 다시 그리지 않게 맨 위 줄의 달이 바뀔 때만 값이 바뀜
     val shown by remember(rows, list, grid, monthCounts, today) {
         derivedStateOf {
             val first = if (style == ListStyle.PHOTO_GRID) grid.firstVisibleItemIndex else list.firstVisibleItemIndex
             val position = (first - LIST_TOP_ITEMS).coerceAtLeast(0)
-            val loaded = if (position < rows.itemCount) rows.peek(position)?.date else null
+            val loaded = if (position < rows.itemCount) rows.peekRow(position)?.date else null
             // 달별 편수를 끝내 못 읽어도 목록 읽기가 끝나면 오늘 달로. 제목이 빈 채로 남지 않게
             val counts = monthCounts ?: emptyList<MonthCount>().takeIf { rows.loadState.refresh !is LoadState.Loading }
             shownMonth(loaded, counts, position, today)
@@ -192,6 +188,7 @@ fun HomeRoute(
         today = today,
         previewStyle = diaryPreviewTextStyle(look.font, look.size) { family },
         onToggleFavorites = viewModel::toggleFavoritesOnly,
+        onShowAll = viewModel::showAll,
         onPickMonth = { picking = true },
         onOpen = onOpen,
         onOpenClippedRow = viewModel::clippedOpened,
@@ -222,7 +219,7 @@ fun HomeRoute(
                                 if (previewLength != PreviewLength.FULL) add(ContextTip.HOME_FULL_PREVIEW)
                             }
                             // 목록 보기가 설정 안에만 있어 처음 한 번 알림. 일기가 생기고 아직 기본 피드일 때만
-                            if (style == ListStyle.FEED && rows.itemCount >= LIST_STYLE_TIP_AFTER) add(ContextTip.HOME_LIST_STYLE)
+                            if (style == ListStyle.FEED && rows.entryCount >= LIST_STYLE_TIP_AFTER) add(ContextTip.HOME_LIST_STYLE)
                         }
                     },
                 onListStyle = onListStyle ?: {},
@@ -234,7 +231,7 @@ fun HomeRoute(
     menuFor?.let { id ->
         EntryMenuFor(
             id,
-            favorite = rows.itemSnapshotList.items.firstOrNull { it.id == id }?.isFavorite == true,
+            favorite = rows.itemSnapshotList.items.any { it is HomeItem.Entry && it.row.id == id && it.row.isFavorite },
             work = viewModel.menu,
             onDismiss = { menuFor = null },
             onEdit = onEdit
@@ -278,7 +275,7 @@ internal fun shownMonth(loaded: LocalDate?, counts: List<MonthCount>?, position:
 @Composable
 internal fun HomeScreen(
     title: String,
-    rows: LazyPagingItems<EntryRow>,
+    rows: LazyPagingItems<HomeItem>,
     list: LazyListState,
     grid: LazyGridState,
     style: ListStyle,
@@ -294,6 +291,7 @@ internal fun HomeScreen(
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenClippedRow: () -> Unit = {},
+    onShowAll: () -> Unit = {},
     backupLine: @Composable () -> Unit = {},
     backupAlert: @Composable () -> Unit = {},
     header: DiaryCollapsingHeaderState = rememberDiaryCollapsingHeaderState(),
@@ -302,15 +300,10 @@ internal fun HomeScreen(
 ) {
     Box(modifier.fillMaxSize().background(DiaryTheme.colors.canvas).statusBarsPadding(), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = DiaryWriteSize.bodyMax).fillMaxSize()) {
-            // 일기가 없으면 고를 달도 없음
-            // 불러오는 동안은 마지막으로 다 불러왔을 때의 답 유지. 즐겨찾기를 켜고 끌 때 화살표가 반짝이지 않게
-            val loadedEmpty = if (rows.loadState.refresh is LoadState.NotLoading) rows.itemCount == 0 else null
-            // 처음 다 읽기 전에는 null이고 숨김. 보였다 숨기면 일기 없는 첫 실행에서 반짝이고, 숨겼다 보이면 목록과 같이 나옴
-            // 전체와 즐겨찾기 목록마다 따로. 즐겨찾기를 끄는 순간 즐겨찾기의 빈 안내가 전체 목록에 남지 않게
-            var lastEmpty by remember(rows) { mutableStateOf<Boolean?>(null) }
-            SideEffect { loadedEmpty?.let { lastEmpty = it } }
-            val noMonths = loadedEmpty ?: lastEmpty ?: true
-            val pickMonth = onPickMonth.takeUnless { noMonths }
+            // 다시 읽는 동안은 앞 목록이 남아 빈 안내와 고를 달도 그 목록을 따름. 즐겨찾기를 켜고 끌 때 반짝이지 않음
+            val empty = rows.empty
+            // 일기가 없으면 고를 달도 없음. 처음 다 읽기 전에는 숨김. 보였다 숨기면 일기 없는 첫 실행에서 반짝임
+            val pickMonth = onPickMonth.takeIf { rows.entryCount > 0 }
             // 스크롤하면 큰 제목과 백업 줄이 접히고 바에 작은 제목이 나타남(`docs/design.md` 탭 상단 바)
             // 백업 줄은 접힌 동안 감추고, 손봐야 할 때만 바에 경고 단추
             // 작은 제목은 큰 제목이 가려진 만큼만 따름. 머리 전체로 재면 큰 제목이 다 가려지기 전에 진해져 겹쳐 보임
@@ -337,7 +330,7 @@ internal fun HomeScreen(
             val refresh = rows.loadState.refresh
             Box(Modifier.weight(1f).nestedScroll(header.connection)) {
                 when {
-                    rows.itemCount > 0 -> {
+                    rows.entryCount > 0 -> {
                         val dates = rememberDiaryDateFormat()
                         when (style) {
                             ListStyle.FEED ->
@@ -362,32 +355,25 @@ internal fun HomeScreen(
                         }
                     }
 
-                    // 목록 위 카드 아래로 차례로 쌓음. 겹쳐 두면 빈 안내나 뼈대가 카드를 덮음
-                    refresh is LoadState.NotLoading ->
-                        Column {
-                            ListTop(listTop, Modifier.padding(horizontal = LocalScreenGutter.current))
-                            Box(Modifier.testTag(HOME_EMPTY_TAG)) { Empty(favoritesOnly, onWrite, onToggleFavorites) }
-                        }
-
                     refresh is LoadState.Error -> LoadFailed(rows::retry)
 
-                    // 빈 홈에서 첫 일기를 쓰고 돌아와 다시 읽는 동안은 빈 안내를 그대로 둠. 뼈대가 스쳤다 목록이 되지 않게
-                    lastEmpty == true ->
+                    // 목록 위 카드 아래로 차례로 쌓음. 겹쳐 두면 빈 안내나 뼈대가 카드를 덮음
+                    // 빈 홈에서 첫 일기를 쓰고 돌아와 다시 읽는 동안도 빈 안내가 남음. 뼈대가 스쳤다 목록이 되지 않게
+                    empty != null ->
                         Column {
                             ListTop(listTop, Modifier.padding(horizontal = LocalScreenGutter.current))
-                            Box(Modifier.testTag(HOME_EMPTY_TAG)) { Empty(favoritesOnly, onWrite, onToggleFavorites) }
+                            Box(Modifier.testTag(HOME_EMPTY_TAG)) { Empty(empty.favoritesOnly, onWrite, onShowAll) }
                         }
 
                     else ->
                         Column {
                             ListTop(listTop, Modifier.padding(horizontal = LocalScreenGutter.current))
-                            // 곧 나올 목록과 같은 꼴. 처음 읽기는 늘 늦어 기다리지 않고 바로, 다시 읽기는 0.3초 뒤
-                            val delayed = lastEmpty != null
+                            // 곧 나올 목록과 같은 꼴. 앞 목록이 없는 첫 읽기뿐이라 기다리지 않고 바로
                             Box(Modifier.testTag(HOME_SKELETON_TAG)) {
                                 when (style) {
-                                    ListStyle.FEED -> SkeletonEntryRows(Modifier.padding(top = DiarySpacing.x4), delayed = delayed)
-                                    ListStyle.CARD -> SkeletonEntryCards(Modifier.padding(top = DiarySpacing.x4), delayed = delayed)
-                                    ListStyle.PHOTO_GRID -> SkeletonPhotoGrid(delayed = delayed)
+                                    ListStyle.FEED -> SkeletonEntryRows(Modifier.padding(top = DiarySpacing.x4), delayed = false)
+                                    ListStyle.CARD -> SkeletonEntryCards(Modifier.padding(top = DiarySpacing.x4), delayed = false)
+                                    ListStyle.PHOTO_GRID -> SkeletonPhotoGrid(delayed = false)
                                 }
                             }
                         }
@@ -448,7 +434,7 @@ private fun Empty(favoritesOnly: Boolean, onWrite: () -> Unit, onShowAll: () -> 
 /** 달이 바뀌면 달 머리, 날이 바뀌면 날짜 열을 보임. 그날 둘째 줄부터 날짜 열은 비움 */
 @Composable
 private fun Feed(
-    rows: LazyPagingItems<EntryRow>,
+    rows: LazyPagingItems<HomeItem>,
     list: LazyListState,
     selectedId: String?,
     today: LocalDate,
@@ -465,13 +451,13 @@ private fun Feed(
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = DiarySpacing.x14 + DiarySpacing.x6)) {
         item(key = LIST_TOP_KEY, contentType = LIST_TOP_KEY) { ListTop(listTop, Modifier.padding(horizontal = LocalScreenGutter.current)) }
         loadMoreFailed(rows.loadState.prepend is LoadState.Error, rows::retry, "prepend_failed")
-        items(count = rows.itemCount, key = rows.itemKey { it.id }, contentType = { "entry" }) { index ->
-            val row = rows[index]
+        items(count = rows.itemCount, key = rows.itemKey { it.key }, contentType = { "entry" }) { index ->
+            val row = rows.rowAt(index)
             if (row == null) {
                 Spacer(Modifier.fillMaxWidth().height(DiarySpacing.x14 + DiarySpacing.x14))
                 return@items
             }
-            val previous = if (index > 0) rows.peek(index - 1) else null
+            val previous = if (index > 0) rows.peekRow(index - 1) else null
             val (newMonth, newDay) = entryMarks(index, row, previous)
             Column {
                 if (newMonth && index > 0) {
@@ -482,6 +468,7 @@ private fun Feed(
                 val clipped = remember(row.id) { ClippedFlag() }
                 DiaryEntryLine(
                     row = row,
+                    dates = dates,
                     showDate = newDay,
                     dividerAbove = index > 0 && !newMonth,
                     previewStyle = previewStyle,
@@ -502,10 +489,7 @@ private fun Feed(
                             )
                 )
                 // 광고 없는 사람에게 빈 틈이 남지 않게 여백은 광고에만
-                if (isAdSlot(
-                        index
-                    )
-                ) {
+                if (isAdSlot(index)) {
                     adSlot(adOrder(index), Modifier.padding(horizontal = LocalScreenGutter.current, vertical = DiarySpacing.x3))
                 }
             }
@@ -553,7 +537,7 @@ private const val RESELECT_JUMP = LIST_TOP_ITEMS
 internal class ClippedFlag(var value: Boolean = false)
 
 /**
- * 목록 위 팁 자리. 열린 첫 팁 하나만(스펙 008 FR-011)
+ * 목록 위 팁 자리. 열린 첫 팁 하나만
  * 옛 설정 이음 > 전체 보기 > 목록 보기 순서
  */
 @Composable

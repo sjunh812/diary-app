@@ -23,7 +23,7 @@ import platform.LocalAuthentication.LAPolicyDeviceOwnerAuthentication
 import platform.LocalAuthentication.LAPolicyDeviceOwnerAuthenticationWithBiometrics
 
 /**
- * `LAContext`(research R12).
+ * `LAContext`.
  * 열기는 `.deviceOwnerAuthenticationWithBiometrics`, 분실은 `.deviceOwnerAuthentication`(생체 또는 기기 암호)
  * Face ID 문구는 `Info.plist`의 `NSFaceIDUsageDescription`
  */

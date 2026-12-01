@@ -6,11 +6,13 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.OutgoingContent
 import io.ktor.http.headersOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import okio.IOException
 import okio.Path.Companion.toPath
@@ -227,5 +229,112 @@ class ResumableUploadTest {
         assertFailsWith<IOException> { drive.download("f1", "/no/such/folder/a.jpg".toPath()) }
 
         assertEquals(0, backoffs)
+    }
+
+    /** 작은 파일 올리기 요청의 본문과 머리말 */
+    private class SmallUpload(val content: OutgoingContent, val contentType: String?, val body: ByteArray)
+
+    private fun recording(sent: MutableList<SmallUpload>, failFirst: Int = 0): KtorDriveApi {
+        val client =
+            HttpClient(MockEngine) {
+                expectSuccess = false
+                engine {
+                    addHandler { request ->
+                        sent += SmallUpload(request.body, request.body.contentType?.toString(), request.body.toByteArray())
+                        if (sent.size <= failFirst) throw okio.IOException("끊김")
+                        respond(fileJson, HttpStatusCode.OK)
+                    }
+                }
+            }
+        return KtorDriveApi(client, auth, fs, backoff = { backoffs++ })
+    }
+
+    @Test
+    fun a_small_upload_sends_meta_and_file_as_one_multipart_body() = runTest {
+        val photo = ByteArray(300) { it.toByte() }
+        fs.write(path) { write(photo) }
+        val sent = mutableListOf<SmallUpload>()
+
+        val file = recording(sent).uploadSmall(NewFile("a.jpg", "p", "image/jpeg"), path)
+
+        assertEquals("f1", file.id)
+        val upload = sent.single()
+        assertEquals("multipart/related; boundary=diary-backup-boundary", upload.contentType)
+        assertEquals(upload.body.size.toLong(), upload.content.contentLength)
+        val head =
+            "--diary-backup-boundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" +
+                """{"name":"a.jpg","mimeType":"image/jpeg","parents":["p"]}""" +
+                "\r\n--diary-backup-boundary\r\nContent-Type: image/jpeg\r\n\r\n"
+        val tail = "\r\n--diary-backup-boundary--"
+        assertTrue((head.encodeToByteArray() + photo + tail.encodeToByteArray()).contentEquals(upload.body))
+    }
+
+    /** 파일을 메모리에 통째로 올리지 않고 흘려 보냄 */
+    @Test
+    fun a_small_upload_streams_the_file() = runTest {
+        fs.write(path) { write(ByteArray(300)) }
+        val sent = mutableListOf<SmallUpload>()
+
+        recording(sent).uploadSmall(NewFile("a.jpg", null, "image/jpeg"), path)
+
+        assertIs<OutgoingContent.WriteChannelContent>(sent.single().content)
+    }
+
+    @Test
+    fun a_small_upload_sends_the_whole_file_again_after_a_drop() = runTest {
+        val photo = ByteArray(300) { it.toByte() }
+        fs.write(path) { write(photo) }
+        val sent = mutableListOf<SmallUpload>()
+
+        recording(sent, failFirst = 1).uploadSmall(NewFile("a.jpg", null, "image/jpeg"), path)
+
+        assertEquals(2, sent.size)
+        assertTrue(sent[0].body.contentEquals(sent[1].body))
+    }
+
+    /** 크기를 잰 뒤 파일이 짧아지면 덜 보내지 않고 기기 파일 문제로 알림(다시 보내기를 되풀이하지 않음) */
+    @Test
+    fun a_file_shorter_than_its_size_is_a_device_file_failure() = runTest {
+        fs.write(path) { write(ByteArray(300)) }
+        val shrunk =
+            object : okio.ForwardingFileSystem(fs) {
+                override fun metadataOrNull(path: okio.Path) = super.metadataOrNull(path)?.let { it.copy(size = (it.size ?: 0) + 100) }
+            }
+        val client =
+            HttpClient(MockEngine) {
+                expectSuccess = false
+                engine {
+                    addHandler { request ->
+                        request.body.toByteArray()
+                        respond(fileJson, HttpStatusCode.OK)
+                    }
+                }
+            }
+        val api = KtorDriveApi(client, auth, shrunk, backoff = { backoffs++ })
+
+        assertFailsWith<DriveLocalFileFailure> { api.uploadSmall(NewFile("a.jpg", null, "image/jpeg"), path) }
+        assertEquals(0, backoffs)
+    }
+
+    /** 남은 조각 위에 이어 쓰지 않고 늘 처음부터 새로 씀 */
+    @Test
+    fun a_download_replaces_a_leftover_file() = runTest {
+        fs.write(path) { writeUtf8("남은 조각") }
+        var range: String? = "없음"
+        val client =
+            HttpClient(MockEngine) {
+                engine {
+                    addHandler { request ->
+                        range = request.headers[HttpHeaders.Range]
+                        respond("사진", HttpStatusCode.OK)
+                    }
+                }
+            }
+
+        val size = KtorDriveApi(client, auth, fs, backoff = { backoffs++ }).download("f1", path)
+
+        assertEquals("사진", fs.read(path) { readUtf8() })
+        assertEquals("사진".encodeToByteArray().size.toLong(), size)
+        assertEquals(null, range)
     }
 }

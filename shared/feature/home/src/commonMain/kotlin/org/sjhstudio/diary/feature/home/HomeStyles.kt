@@ -33,7 +33,6 @@ import org.sjhstudio.diary.core.designsystem.theme.DiaryHomeSize
 import org.sjhstudio.diary.core.designsystem.theme.DiarySpacing
 import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
 import org.sjhstudio.diary.core.designsystem.theme.LocalScreenGutter
-import org.sjhstudio.diary.core.model.EntryRow
 import org.sjhstudio.diary.core.ui.DiaryDateFormat
 import org.sjhstudio.diary.core.ui.DiaryEntryCard
 import org.sjhstudio.diary.core.ui.DiaryGridCellContent
@@ -47,7 +46,7 @@ import org.sjhstudio.diary.core.ui.monthHeader
  */
 @Composable
 internal fun CardList(
-    rows: LazyPagingItems<EntryRow>,
+    rows: LazyPagingItems<HomeItem>,
     list: LazyListState,
     selectedId: String?,
     today: LocalDate,
@@ -68,12 +67,12 @@ internal fun CardList(
     ) {
         item(key = LIST_TOP_KEY, contentType = LIST_TOP_KEY) { ListTop(listTop, Modifier.padding(horizontal = DiarySpacing.x4)) }
         loadMoreFailed(rows.loadState.prepend is LoadState.Error, rows::retry, "prepend_failed")
-        items(count = rows.itemCount, key = rows.itemKey { it.id }, contentType = { "card" }) { index ->
-            val row = rows[index]
+        items(count = rows.itemCount, key = rows.itemKey { it.key }, contentType = { "card" }) { index ->
+            val row = rows.rowAt(index)
             if (row == null) {
                 Box(Modifier.padding(top = DiarySpacing.x3).fillMaxWidth().aspectRatio(CARD_PLACEHOLDER_RATIO))
             } else {
-                val previous = if (index > 0) rows.peek(index - 1) else null
+                val previous = if (index > 0) rows.peekRow(index - 1) else null
                 Column(
                     Modifier.padding(top = if (index > 0) DiarySpacing.x3 else Dp.Hairline),
                     verticalArrangement = Arrangement.spacedBy(DiarySpacing.x3)
@@ -104,10 +103,10 @@ internal fun CardList(
     }
 }
 
-/** 사진 격자(FR-018). 사진 없는 일기는 첫 글을 대신 보여 일기가 빠지지 않게 */
+/** 사진 격자. 사진 없는 일기는 첫 글을 대신 보여 일기가 빠지지 않게 */
 @Composable
 internal fun PhotoGrid(
-    rows: LazyPagingItems<EntryRow>,
+    rows: LazyPagingItems<HomeItem>,
     grid: LazyGridState,
     selectedId: String?,
     today: LocalDate,
@@ -129,8 +128,8 @@ internal fun PhotoGrid(
             ListTop(listTop, Modifier.padding(horizontal = LocalScreenGutter.current - DiarySpacing.x0_5))
         }
         loadMoreFailed(rows.loadState.prepend is LoadState.Error, rows::retry, "prepend_failed")
-        items(count = rows.itemCount, key = rows.itemKey { it.id }, contentType = { "photo" }) { index ->
-            val row = rows[index]
+        items(count = rows.itemCount, key = rows.itemKey { it.key }, contentType = { "photo" }) { index ->
+            val row = rows.rowAt(index)
             val interaction = remember { MutableInteractionSource() }
             Box(
                 Modifier

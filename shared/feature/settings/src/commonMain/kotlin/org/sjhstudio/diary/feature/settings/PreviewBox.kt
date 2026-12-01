@@ -24,7 +24,7 @@ import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
 internal fun PreviewBox(label: String, sample: String, sampleStyle: TextStyle, modifier: Modifier = Modifier) =
     PreviewBox(label, modifier) { PhraseText(sample, style = sampleStyle.copy(color = DiaryTheme.colors.textPrimary)) }
 
-/** 견본 자리에 일기 줄처럼 다른 것을 그리는 상자(목록 보기, 스펙 008) */
+/** 견본 자리에 일기 줄처럼 다른 것을 그리는 상자(목록 보기) */
 @Composable
 internal fun PreviewBox(label: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val colors = DiaryTheme.colors

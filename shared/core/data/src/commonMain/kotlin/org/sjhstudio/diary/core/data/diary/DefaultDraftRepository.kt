@@ -29,7 +29,7 @@ import org.sjhstudio.diary.core.model.richtext.RichTextSanitizer
 import org.sjhstudio.diary.core.model.richtext.toPlainText
 
 /**
- * 저장 조건(FR-002): 글, 사진, 기분 가운데 하나는 있어야 함
+ * 저장 조건: 글, 사진, 기분 가운데 하나는 있어야 함
  * [hasText]는 본문을 아직 HTML로 꺼내지 않았을 때 넘김
  */
 fun Draft.canSave(hasText: Boolean = toPlainText(bodyHtml).isNotBlank()): Boolean = hasText || photos.isNotEmpty() || mood != null
@@ -116,8 +116,8 @@ class DefaultDraftRepository(
         }
     }
 
-    override suspend fun removePhoto(key: DraftKey, index: Int): DraftPhoto? = inOrder(key) {
-        drafts.removeMediaAt(key.value, index)?.let { DraftPhoto(it.fileName, it.sha256, it.width, it.height, it.byteSize) }
+    override suspend fun removePhoto(key: DraftKey, fileName: String, near: Int): DraftPhoto? = inOrder(key) {
+        drafts.removeMedia(key.value, fileName, near)?.let { DraftPhoto(it.fileName, it.sha256, it.width, it.height, it.byteSize) }
     }
 
     override suspend fun restorePhoto(key: DraftKey, photo: DraftPhoto, index: Int): Boolean = inOrder(key) {
@@ -131,40 +131,45 @@ class DefaultDraftRepository(
 
     override suspend fun reorderPhotos(key: DraftKey, order: List<Int>) = inOrder(key) { drafts.reorderMedia(key.value, order) }
 
+    // 읽기부터 쓰기까지 한 트랜잭션. 그사이 복원 합치기가 바꾼 일기를 덮어쓰지 않게
     @OptIn(ExperimentalUuidApi::class)
     override suspend fun commit(key: DraftKey): String = inOrder(key) {
-        val draft = requireNotNull(drafts.get(key.value)) { "임시 저장본이 없다" }
-        val rows = drafts.media(key.value)
-        val now = clock.now().toEpochMilliseconds()
-        // 복원으로 일기가 사라졌어도 쓴 글은 새 일기로 남김
-        val old = (key as? DraftKey.Edit)?.let { entries.get(it.entryId) }
-        val oldMedia = old?.let { media.forEntry(it.id) }.orEmpty()
-        val photosChanged = photosChanged(key, oldMedia)
-        val id = old?.id ?: Uuid.random().toString()
-        val entry = draft.toEntry(id, old, now, photosChanged)
-        val edited = entry != old || photosChanged
-        if (old != null && draft.entryChanged && edited) return@inOrder keepBoth(key, draft, rows, old, now)
-        drafts.commit(key.value, entry, mediaRows(id, rows, oldMedia, now), entries, media)
-        id
+        db.withWriteTransaction {
+            val draft = requireNotNull(drafts.get(key.value)) { "임시 저장본이 없다" }
+            val rows = drafts.media(key.value)
+            val now = clock.now().toEpochMilliseconds()
+            // 복원으로 일기가 사라졌어도 쓴 글은 새 일기로 남김
+            val old = (key as? DraftKey.Edit)?.let { entries.get(it.entryId) }
+            val oldMedia = old?.let { media.forEntry(it.id) }.orEmpty()
+            val photosChanged = photosChanged(key, oldMedia)
+            val id = old?.id ?: Uuid.random().toString()
+            val entry = draft.toEntry(id, old, now, photosChanged)
+            val edited = entry != old || photosChanged
+            if (old != null && draft.entryChanged && edited) {
+                keepBoth(key, draft, rows, old, now)
+            } else {
+                drafts.commit(key.value, entry, mediaRows(id, rows, oldMedia, now), entries, media)
+                id
+            }
+        }
     }
 
     /**
      * 복원이 바꾼 일기를 남겨 둔 글로 덮어쓰지 않음
      * 합치기의 둘 다 남기기처럼 표시해 사용자가 상세에서 고르게 함
+     * [commit]의 트랜잭션 안에서 불림
      */
     @OptIn(ExperimentalUuidApi::class)
     private suspend fun keepBoth(key: DraftKey, draft: DraftEntity, rows: List<DraftMediaEntity>, old: EntryEntity, now: Long): String {
         val id = Uuid.random().toString()
         val copy = draft.toEntry(id, null, now, photosChanged = true)
-        db.withWriteTransaction {
-            drafts.commit(key.value, copy, mediaRows(id, rows, emptyList(), now), entries, media)
-            db.backupDao().mark(
-                listOf(
-                    MergeMarkEntity(old.id, KEPT_BOTH, id, SOURCE_DRAFT, now),
-                    MergeMarkEntity(id, KEPT_BOTH, old.id, SOURCE_DRAFT, now)
-                )
+        drafts.commit(key.value, copy, mediaRows(id, rows, emptyList(), now), entries, media)
+        db.backupDao().mark(
+            listOf(
+                MergeMarkEntity(old.id, KEPT_BOTH, id, SOURCE_DRAFT, now),
+                MergeMarkEntity(id, KEPT_BOTH, old.id, SOURCE_DRAFT, now)
             )
-        }
+        )
         return id
     }
 
@@ -195,7 +200,7 @@ class DefaultDraftRepository(
                 legacyCreateDate = old?.legacyCreateDate,
                 legacyLocation = old?.legacyLocation
             )
-        // 보이는 값이 바뀔 때만 고친 시각을 올림(스펙 003 합치기가 씀)
+        // 보이는 값이 바뀔 때만 고친 시각을 올림(합치기가 씀)
         // 사진의 더하기, 빼기, 순서도 보이는 값
         return if (old == null || (entry == old && !photosChanged)) entry else entry.copy(updatedAt = now)
     }

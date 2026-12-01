@@ -30,7 +30,7 @@ import platform.darwin.DISPATCH_QUEUE_PRIORITY_DEFAULT
 import platform.darwin.dispatch_get_global_queue
 
 /**
- * Swift의 GoogleSignIn을 부르는 다리. iosApp이 앱을 켤 때 등록(research R2)
+ * Swift의 GoogleSignIn을 부르는 다리. iosApp이 앱을 켤 때 등록
  * 값이 없으면 빈 문자열을 넘김
  */
 interface IosDriveBridge {

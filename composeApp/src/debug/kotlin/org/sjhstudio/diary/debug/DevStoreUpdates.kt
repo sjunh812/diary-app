@@ -30,7 +30,7 @@ enum class DevUpdate(val label: String, val summary: String) {
 }
 
 /**
- * 개발 빌드에서 Play 없이 새 버전 흐름을 끝까지 돌아 봄(스펙 009)
+ * 개발 빌드에서 Play 없이 새 버전 흐름을 끝까지 돌아 봄
  * 받기는 3초 동안 진행을 흉내 내고, 다시 시작하면 흉내를 끄고 앱을 다시 켬
  */
 class DevStoreUpdates(private val context: Context, private val real: StoreUpdates, private val scope: CoroutineScope) : StoreUpdates {

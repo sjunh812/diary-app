@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 하단 탭·레일(contracts/app-shell.md) -->
+    <!-- 하단 탭·레일 -->
     <string name="tab_home">Home</string>
     <string name="tab_calendar">Calendar</string>
     <string name="tab_insight">Insights</string>
@@ -26,5 +26,5 @@
     <string name="ad_notice_title">Full-screen ads appear once a day</string>
     <string name="ad_notice_body">They show briefly only after you save an entry.</string>
     <string name="ad_notice_ok">OK</string>
-    <string name="write_failed">Couldn't save. Check your device's storage.</string>
+    <string name="write_failed">Couldn't save. Try again in a moment.</string>
 </resources>

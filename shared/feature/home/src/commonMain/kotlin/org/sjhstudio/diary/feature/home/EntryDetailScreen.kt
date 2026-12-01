@@ -104,7 +104,7 @@ import org.sjhstudio.diary.feature.home.resources.detail_unfavorite
 
 /**
  * 일기 상세(Figma "일기 상세 (S3)")
- * 날짜, 기분·시각·날씨·장소 한 줄, 사진, 본문 순. 공유는 서식 없는 글(FR-019)
+ * 날짜, 기분·시각·날씨·장소 한 줄, 사진, 본문 순. 공유는 서식 없는 글
  * 넓은 화면 오른쪽 칸에서는 [onBack]이 null
  */
 @Composable
@@ -245,8 +245,8 @@ internal fun Body(
             style = DiaryTheme.typography.title1.copy(color = colors.textPrimary)
         )
         // 줄 안쪽(위 4, 아래 8)은 붙었을 때 위 줄·본문과 띄우는 자리. 위 줄 아래에 이미 빈 곳이 있어 위는 좁게
-        // 쉴 때 날짜·줄·사진 사이는 전과 같은 16
-        Spacer(Modifier.height(DiarySpacing.x3))
+        // 날짜·줄은 머리 한 묶음이라 8, 줄·사진은 묶음이 바뀌어 24
+        Spacer(Modifier.height(DiarySpacing.x1))
         Box(
             Modifier
                 .fillMaxWidth()
@@ -256,7 +256,7 @@ internal fun Body(
         ) {
             MetaRow(detail, content)
         }
-        Spacer(Modifier.height(DiarySpacing.x2))
+        Spacer(Modifier.height(DiarySpacing.x4))
         Column(content, verticalArrangement = Arrangement.spacedBy(DiarySpacing.x4)) {
             detail.keptBothWith?.let { other ->
                 DiaryStatusBox(

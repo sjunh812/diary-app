@@ -9,7 +9,7 @@ import kotlinx.datetime.number
 import kotlinx.datetime.onDay
 import kotlinx.datetime.plus
 
-/** 돌아보기 기간(FR-028). 이전·다음은 같은 종류로 한 칸씩, 첫날이 든 기간 앞으로·오늘이 든 기간 뒤로는 가지 않음 */
+/** 돌아보기 기간. 이전·다음은 같은 종류로 한 칸씩, 첫날이 든 기간 앞으로·오늘이 든 기간 뒤로는 가지 않음 */
 sealed interface StatsPeriod {
     /** 전체면 null */
     val range: DateRange?

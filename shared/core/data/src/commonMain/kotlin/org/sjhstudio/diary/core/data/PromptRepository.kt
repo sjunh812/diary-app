@@ -35,7 +35,7 @@ fun interface StoreReview {
 }
 
 /**
- * 의견 카드와 리뷰 창을 언제 보일지 정하는 곳(스펙 007)
+ * 의견 카드와 리뷰 창을 언제 보일지 정하는 곳
  * 일기 내용은 읽지 않고 새로 쓴 편 수만 봄
  * 기록을 읽지 못하면 묻지 않음. 리뷰 요청일을 못 적으면 그 프로세스 안에서만 다시 묻지 않음
  */
@@ -56,7 +56,7 @@ class PromptRepository(
      */
     private val askedDayInProcess = MutableStateFlow<String?>(null)
 
-    /** 홈 맨 위 의견 카드. 백업 카드와의 순서는 화면이 정함(FR-014) */
+    /** 홈 맨 위 의견 카드. 백업 카드와의 순서는 화면이 정함 */
     @OptIn(ExperimentalCoroutinesApi::class)
     val feedbackCard: Flow<Boolean> =
         combine(store.prefs, askedDayInProcess) { prefs, askedDay -> prefs to askedDay }

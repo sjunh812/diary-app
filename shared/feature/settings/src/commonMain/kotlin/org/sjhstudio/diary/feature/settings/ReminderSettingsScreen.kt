@@ -49,7 +49,7 @@ import org.sjhstudio.diary.feature.settings.resources.reminder_time
 import org.sjhstudio.diary.feature.settings.resources.settings_reminder
 
 /**
- * 매일 알림(Figma "매일 알림 (R1)", "매일 알림 상태")
+ * 매일 알림(Figma "매일 알림", "매일 알림 상태")
  * 설정 > 매일 알림
  * 켜면 알림 시각 줄이 생기고, 그 줄을 누르면 바텀 시트의 휠로 고름
  * 알림을 끄면 시각 줄을 숨김
@@ -98,7 +98,8 @@ fun ReminderSettingsScreen(
 fun ReminderTimeSheet(minuteOfDay: Int, is24Hour: Boolean, onDismiss: () -> Unit, onSave: (Int) -> Unit) {
     var picked by rememberSaveable { mutableIntStateOf(minuteOfDay) }
     DiaryBottomSheet(onDismiss = onDismiss, title = stringResource(Res.string.reminder_time)) {
-        DiaryTimeWheel(minuteOfDay = minuteOfDay, onChange = { picked = it }, is24Hour = is24Hour)
+        // 회전 뒤에도 돌려 둔 값에서 시작
+        DiaryTimeWheel(minuteOfDay = picked, onChange = { picked = it }, is24Hour = is24Hour)
         DiaryButtonPair(
             stringResource(DsRes.string.ds_close),
             onDismiss,

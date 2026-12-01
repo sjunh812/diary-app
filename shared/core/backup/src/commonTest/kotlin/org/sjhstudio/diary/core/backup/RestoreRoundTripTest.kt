@@ -2,7 +2,9 @@ package org.sjhstudio.diary.core.backup
 
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.room3.Room
+import kotlin.concurrent.Volatile
 import kotlin.coroutines.ContinuationInterceptor
+import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.random.Random
 import kotlin.test.AfterTest
@@ -13,12 +15,16 @@ import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -29,6 +35,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import okio.ByteString.Companion.toByteString
 import okio.FileSystem
+import okio.IOException
 import okio.Path
 import okio.SYSTEM
 import org.sjhstudio.diary.core.database.DiaryDatabase
@@ -154,9 +161,9 @@ class RestoreRoundTripTest {
     private inner class CountingDrive : DriveApi by drive {
         var downloads = 0
 
-        override suspend fun download(fileId: String, to: okio.Path, fromByte: Long): Long {
+        override suspend fun download(fileId: String, to: okio.Path): Long {
             downloads++
-            return drive.download(fileId, to, fromByte)
+            return drive.download(fileId, to)
         }
     }
 
@@ -217,6 +224,30 @@ class RestoreRoundTripTest {
         assertEquals(first.map { it.entry.snapshotName }, saved.map { it.snapshotName })
         assertEquals(first.map { it.entry.entryCount }, saved.map { it.entryCount })
         assertEquals(downloads, counting.downloads)
+    }
+
+    /** 목록 파일 읽기와 풀기가 부르는 쪽(화면 스레드)에서 돌지 않음 */
+    @Test
+    fun the_list_does_not_run_on_the_calling_thread() = runTest {
+        backUp()
+        val watching = WatchingDrive(drive)
+
+        RestoreCatalog(watching, fs, dir / "b" / "backup").list()
+
+        assertEquals(Dispatchers.IO, watching.seen)
+    }
+
+    @Test
+    fun the_saved_list_does_not_run_on_the_calling_thread() = runTest {
+        backUp()
+        val work = dir / "b" / "backup"
+        RestoreCatalog(drive, fs, work).list()
+        val io = RecordingDispatcher()
+
+        val saved = RestoreCatalog(drive, fs, work, io = io).saved()
+
+        assertEquals(1, saved.size)
+        assertTrue(io.used)
     }
 
     @Test
@@ -442,7 +473,7 @@ class RestoreRoundTripTest {
         applier.apply(prepareFromDrive().plan, "drive")
         val broken =
             object : DriveApi by drive {
-                override suspend fun download(fileId: String, to: Path, fromByte: Long): Long = throw DriveException(BackupFailure.OFFLINE)
+                override suspend fun download(fileId: String, to: Path): Long = throw DriveException(BackupFailure.OFFLINE)
             }
 
         assertFailsWith<DriveException> {
@@ -495,14 +526,25 @@ class RestoreRoundTripTest {
         assertEquals(false, (done as RestoreState.Done).result.lockWasOn)
     }
 
+    /** 이 디스패처로 옮겨 돌았는지 적음 */
+    private class RecordingDispatcher : CoroutineDispatcher() {
+        @Volatile
+        var used = false
+
+        override fun dispatch(context: CoroutineContext, block: Runnable) {
+            used = true
+            Dispatchers.IO.dispatch(context, block)
+        }
+    }
+
     /** 내려받기가 어느 디스패처에서 도는지 적음 */
     private class WatchingDrive(private val real: DriveApi) : DriveApi by real {
         var seen: ContinuationInterceptor? = null
             private set
 
-        override suspend fun download(fileId: String, to: Path, fromByte: Long): Long {
+        override suspend fun download(fileId: String, to: Path): Long {
             seen = currentCoroutineContext()[ContinuationInterceptor]
-            return real.download(fileId, to, fromByte)
+            return real.download(fileId, to)
         }
     }
 
@@ -598,6 +640,64 @@ class RestoreRoundTripTest {
         release.complete(Unit)
 
         untilTrue { store.current().rollbackUntil == null }
+    }
+
+    /** 앱을 열 때의 정리가 처음 하는 바꾸기의 사본을 지우지 않음 */
+    @Test
+    fun cleanup_while_a_first_replace_is_copying_keeps_its_copy() = runTest {
+        phoneB.entryDao().insertAll(listOf(entry("here")))
+        val store = BackupStore(InMemoryDataStore(emptyPreferences()))
+        val copying = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val manager =
+            RollbackManager(
+                phoneB,
+                MergeApplier(phoneB, { false }),
+                store,
+                FreeSpace { 1_000_000_000 },
+                fs,
+                dir / "b" / "backup",
+                {
+                    copying.complete(Unit)
+                    release.await()
+                    ManifestSettings()
+                },
+                {}
+            )
+        val replacing = launch(Dispatchers.Default) { manager.replace(listOf(MergeEntry(entry("new"), emptyList())), "drive") }
+        withContext(Dispatchers.Default) { withTimeout(5_000) { copying.await() } }
+        val cleaning = launch(Dispatchers.Default) { manager.expire() }
+        withContext(Dispatchers.Default) { delay(300) }
+        release.complete(Unit)
+        replacing.join()
+        cleaning.join()
+
+        assertNotNull(store.current().rollbackUntil)
+        assertTrue(manager.rollBack())
+        assertEquals(setOf("here"), phoneB.backupDao().allEntries().map { it.id }.toSet())
+    }
+
+    @Test
+    fun rollback_is_done_even_if_settings_cannot_be_written() = runTest {
+        phoneB.entryDao().insertAll(listOf(entry("here")))
+        val store = BackupStore(InMemoryDataStore(emptyPreferences()))
+        val manager =
+            RollbackManager(
+                phoneB,
+                MergeApplier(phoneB, { false }),
+                store,
+                FreeSpace { 1_000_000_000 },
+                fs,
+                dir / "b" / "backup",
+                { ManifestSettings() },
+                { throw IOException("설정 파일을 쓰지 못함") }
+            )
+        manager.replace(listOf(MergeEntry(entry("new"), emptyList())), "drive")
+
+        // 일기는 이미 돌아왔으니 성공이고, 되돌리기 안내도 거둠
+        assertTrue(manager.rollBack())
+        assertEquals(setOf("here"), phoneB.backupDao().allEntries().map { it.id }.toSet())
+        assertNull(store.current().rollbackUntil)
     }
 
     @Test

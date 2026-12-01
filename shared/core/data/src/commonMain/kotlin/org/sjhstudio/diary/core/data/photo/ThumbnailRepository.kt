@@ -17,7 +17,7 @@ fun interface ThumbnailEncoder {
 }
 
 /**
- * 썸네일(스펙 001 research R9, FR-036·FR-037)
+ * 썸네일
  * `thumbs/<sha256>.jpg`, 긴 변 480px, JPEG 80
  * 원본에서 다시 만들 수 있는 파생 파일이라 백업에 넣지 않고, 캐시가 아닌 백업 제외 폴더에 둠
  * 없거나 지워졌으면 처음 찾을 때 만듦
@@ -69,7 +69,7 @@ class ThumbnailRepository(
     }
 
     companion object {
-        /** 목록 사진 칸 64dp는 4배 밀도에서 256px, 휴대폰 격자 칸 약 130dp는 3배에서 390px라 480이면 충분(R9) */
+        /** 목록 사진 칸 64dp는 4배 밀도에서 256px, 휴대폰 격자 칸 약 130dp는 3배에서 390px라 480이면 충분 */
         const val MAX_SIDE = 480
         const val QUALITY = 80
         private const val EXTENSION = "jpg"

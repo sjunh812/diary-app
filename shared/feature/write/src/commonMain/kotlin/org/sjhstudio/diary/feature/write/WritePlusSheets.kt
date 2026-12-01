@@ -30,7 +30,7 @@ internal fun ChecklistPlusSheet(onPlus: () -> Unit, onDismiss: () -> Unit) {
     ) {
         DiaryButtonPair(
             secondary = stringResource(Res.string.write_limit_later),
-            onSecondary = onDismiss,
+            onSecondary = { close() },
             primary = stringResource(Res.string.write_limit_plus),
             onPrimary = onPlus,
             size = DiaryButtonSize.XLarge
@@ -51,7 +51,7 @@ internal fun PhotoLimitSheet(limit: Int, onPlus: () -> Unit, onDismiss: () -> Un
     ) {
         DiaryButtonPair(
             secondary = stringResource(Res.string.write_limit_later),
-            onSecondary = onDismiss,
+            onSecondary = { close() },
             primary = stringResource(Res.string.write_limit_plus),
             onPrimary = onPlus,
             size = DiaryButtonSize.XLarge

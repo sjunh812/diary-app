@@ -2,29 +2,44 @@ package org.sjhstudio.diary.feature.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import org.jetbrains.compose.resources.getString
 import org.koin.compose.viewmodel.koinViewModel
 import org.sjhstudio.diary.core.data.SettingsRepository
 import org.sjhstudio.diary.core.designsystem.component.DiaryToastResult
 import org.sjhstudio.diary.core.designsystem.component.DiaryToastState
 import org.sjhstudio.diary.core.model.DiaryFont
+import org.sjhstudio.diary.core.model.orElseOnFailure
+import org.sjhstudio.diary.core.model.quietly
+import org.sjhstudio.diary.core.ui.launchSafely
 import org.sjhstudio.diary.feature.settings.resources.Res
 import org.sjhstudio.diary.feature.settings.resources.font_replaced_change
 import org.sjhstudio.diary.feature.settings.resources.font_replaced_notice
 
-/** 옛 글꼴이 새 앱에 없어 다른 글꼴로 옮겼으면 그 글꼴을 한 번만 내줌 */
+/**
+ * 옛 글꼴이 새 앱에 없어 다른 글꼴로 옮겼으면 그 글꼴을 한 번만 내줌
+ * 읽기·지우기가 실패해도 앱이 꺼지지 않음. 화면 모델이 살아 있는 동안 한 번만 읽음
+ */
 class FontReplacedNoticeViewModel(private val settings: SettingsRepository) : ViewModel() {
-    /**
-     * 알릴 것이 있으면 지금 글꼴을 내주고 표시를 지움
-     * 다시 부르면 null.
-     */
-    suspend fun take(): DiaryFont? {
-        val current = settings.settings.first()
-        if (current.fontReplacedFrom == null) return null
-        settings.clearFontReplacedNotice()
-        return current.font
+    private val _notice = Channel<DiaryFont>(Channel.BUFFERED)
+
+    /** 알릴 글꼴. 화면을 돌려도 한 번만 옴 */
+    val notice: Flow<DiaryFont> = _notice.receiveAsFlow()
+
+    init {
+        viewModelScope.launchSafely {
+            val current = orElseOnFailure(null) { settings.settings.first() } ?: return@launchSafely
+            if (current.fontReplacedFrom == null) return@launchSafely
+            _notice.send(current.font)
+            quietly { settings.clearFontReplacedNotice() }
+        }
     }
 }
 
@@ -36,9 +51,11 @@ class FontReplacedNoticeViewModel(private val settings: SettingsRepository) : Vi
 @Composable
 fun FontReplacedNotice(toast: DiaryToastState, onChange: () -> Unit) {
     val viewModel = koinViewModel<FontReplacedNoticeViewModel>()
+    val change by rememberUpdatedState(onChange)
     LaunchedEffect(viewModel) {
-        val font = viewModel.take() ?: return@LaunchedEffect
-        val message = getString(Res.string.font_replaced_notice, getString(font.label()))
-        if (toast.show(message, getString(Res.string.font_replaced_change)) == DiaryToastResult.ActionPerformed) onChange()
+        viewModel.notice.collect { font ->
+            val message = getString(Res.string.font_replaced_notice, getString(font.label()))
+            if (toast.show(message, getString(Res.string.font_replaced_change)) == DiaryToastResult.ActionPerformed) change()
+        }
     }
 }

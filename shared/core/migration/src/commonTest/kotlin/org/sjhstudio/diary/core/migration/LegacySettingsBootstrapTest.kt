@@ -15,7 +15,7 @@ import org.sjhstudio.diary.core.model.MigrationStep
 import org.sjhstudio.diary.core.model.ThemeMode
 import org.sjhstudio.diary.core.testing.InMemoryDataStore
 
-// 옛 설정 잇기를 언제 하는지(스펙 001 T067)
+// 옛 설정 잇기를 언제 하는지
 class LegacySettingsBootstrapTest {
     private val store = SettingsStore(InMemoryDataStore<Preferences>(emptyPreferences()))
 

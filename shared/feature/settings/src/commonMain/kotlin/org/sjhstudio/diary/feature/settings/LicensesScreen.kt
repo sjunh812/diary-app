@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -38,16 +39,19 @@ import org.sjhstudio.diary.core.designsystem.theme.LocalScreenGutter
 import org.sjhstudio.diary.core.model.DiaryFont
 import org.sjhstudio.diary.core.ui.loadFailedRetryLabel
 import org.sjhstudio.diary.feature.settings.resources.Res
+import org.sjhstudio.diary.feature.settings.resources.licenses_group_data
 import org.sjhstudio.diary.feature.settings.resources.licenses_group_fonts
 import org.sjhstudio.diary.feature.settings.resources.licenses_group_libraries
 import org.sjhstudio.diary.feature.settings.resources.licenses_libraries_failed
 import org.sjhstudio.diary.feature.settings.resources.licenses_text_failed
+import org.sjhstudio.diary.feature.settings.resources.licenses_weather_license
+import org.sjhstudio.diary.feature.settings.resources.licenses_weather_source
 import org.sjhstudio.diary.feature.settings.resources.settings_licenses
 
 /**
  * 오픈소스 라이선스(Figma "오픈소스 라이선스 (I1)")
  * 설정 > 정보 > 오픈소스 라이선스
- * 글꼴 10종은 `docs/design.md` 표 순서, 앱에 들어간 라이브러리는 이름순
+ * 글꼴 11종은 `docs/design.md` 표 순서, 앱에 들어간 라이브러리는 이름순
  * 누르면 전문(I2)으로 감
  * 라이브러리가 150개가 넘어 지연 목록에 담음
  */
@@ -65,7 +69,17 @@ fun LicensesScreen(
     Column(modifier.fillMaxSize().background(colors.canvas).systemBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         DiaryTopBar(title = stringResource(Res.string.settings_licenses), onBack = onBack)
         LazyColumn(Modifier.widthIn(max = DiaryWriteSize.settingsMax).fillMaxWidth()) {
-            item(key = "fonts") { DiarySettingsHeader(stringResource(Res.string.licenses_group_fonts)) }
+            // 날씨 자동 입력의 출처 표기(CC BY 4.0)
+            item(key = "data") {
+                val uri = LocalUriHandler.current
+                DiarySettingsHeader(stringResource(Res.string.licenses_group_data))
+                DiarySettingsRow(
+                    stringResource(Res.string.licenses_weather_source),
+                    onClick = { runCatching { uri.openUri(MET_LICENSE_URL) } },
+                    description = stringResource(Res.string.licenses_weather_license)
+                )
+            }
+            item(key = "fonts") { DiarySettingsHeader(stringResource(Res.string.licenses_group_fonts), gapAbove = true) }
             items(FONT_NOTICES, key = { "font-${it.font.id}" }) { notice ->
                 DiarySettingsRow(
                     stringResource(notice.font.label()),
@@ -95,6 +109,8 @@ fun LicensesScreen(
         }
     }
 }
+
+private const val MET_LICENSE_URL = "https://api.met.no/doc/License"
 
 /**
  * 라이선스 전문(Figma "오픈소스 라이선스 상태" I2)

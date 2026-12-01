@@ -20,6 +20,12 @@
     <string name="write_discard_edit_title">Discard your changes?</string>
     <string name="write_photo_no_space">Your device is out of storage, so some photos weren't added</string>
     <string name="write_photo_unreadable">Some photos couldn't be read</string>
+    <string name="write_photo_add_failed">Couldn't add photos</string>
+    <string name="write_photo_remove_failed">Couldn't remove the photo</string>
+    <string name="write_photo_undo_failed">Couldn't bring the photo back</string>
+    <string name="write_photo_move_failed">Couldn't change the photo order</string>
+    <string name="write_discard_failed">Couldn't discard this entry</string>
+    <string name="write_close_failed">Couldn't close. Your writing is still here.</string>
     <string name="write_save_failed">Couldn't save. Your writing is still here, so tap Save again.</string>
     <string name="write_open_failed">Couldn't open this entry. Close and open it again.</string>
     <string name="write_format_bold">Bold</string>
@@ -72,4 +78,16 @@
     <string name="write_checklist_plus_title">Checklists are part of Plus</string>
     <string name="write_checklist_plus_body">Your writing is still here, and checklists you already have keep working.</string>
     <string name="tip_photo_reorder">Press and hold a photo, then drag to change the order.</string>
+    <string name="write_weather_fetching">Getting the current weather</string>
+    <string name="write_weather_auto">Weather at your current location</string>
+    <string name="write_weather_failed">Couldn't get the weather</string>
+    <string name="write_place_fetching">Finding your current location</string>
+    <string name="write_auto_offline">You're not connected to the internet</string>
+    <string name="write_auto_location_off">Location is turned off on this device</string>
+    <string name="write_auto_permission_off">Location access is off</string>
+    <string name="write_auto_retry">Try Again</string>
+    <string name="write_auto_finding">Getting</string>
+    <string name="tip_auto_fill">Weather and place can be added automatically.</string>
+    <string name="tip_auto_fill_on">Turn On</string>
+    <string name="tip_location_off">Location access is off.</string>
 </resources>

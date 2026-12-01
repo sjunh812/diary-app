@@ -5,7 +5,7 @@ import org.sjhstudio.diary.core.database.EntryTextRow
 import org.sjhstudio.diary.core.model.PreviewLength
 import org.sjhstudio.diary.core.model.richtext.PreviewText
 
-// 목록 미리보기 글 읽기와 찾기 미리보기(스펙 002 FR-025, 스펙 008)
+// 목록 미리보기 글 읽기와 찾기 미리보기
 
 /** 찾기 미리보기에 넣는 최대 글자. 3줄을 넘지 않음 */
 private const val PREVIEW_CHARS = PreviewText.THREE_LINES_CHARS
@@ -53,7 +53,7 @@ internal suspend fun EntryDao.previewTextsOf(
 private val WHITESPACE = Regex("[\\s\u00A0\u3000\u2028\u2029\u0085]+")
 private const val SLICE_MARGIN = 40
 
-/** 찾은 글자가 잘리지 않게 그 앞에서부터 보여 줌(FR-025) */
+/** 찾은 글자가 잘리지 않게 그 앞에서부터 보여 줌 */
 internal fun preview(source: String, query: String): String {
     val found = if (query.isEmpty()) -1 else source.indexOf(query, ignoreCase = true)
     // 긴 일기 전체를 다듬지 않게 보일 곳 근처만 잘라 냄

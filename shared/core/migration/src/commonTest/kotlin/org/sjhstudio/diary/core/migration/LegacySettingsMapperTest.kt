@@ -10,7 +10,7 @@ import org.sjhstudio.diary.core.model.LegacyBackupLink
 import org.sjhstudio.diary.core.model.MigratedSetting
 import org.sjhstudio.diary.core.model.ThemeMode
 
-// 옛 설정 옮기기(스펙 001 T065, data-model.md DiaryFont·BodyTextSize 표)
+// 옛 설정 옮기기(data-model.md DiaryFont·BodyTextSize 표)
 class LegacySettingsMapperTest {
     private fun map(pref: Map<String, Any> = emptyMap(), pref2: Map<String, Any> = emptyMap()) = LegacySettingsMapper.map(pref, pref2)
 
@@ -20,7 +20,7 @@ class LegacySettingsMapperTest {
             mapOf(
                 -1 to DiaryFont.PRETENDARD, 0 to DiaryFont.PRETENDARD, 100 to DiaryFont.SYSTEM,
                 1 to DiaryFont.NANUM_CHEER, 5 to DiaryFont.NANUM_CHEER,
-                2 to DiaryFont.CHANGWON_ROUND, 7 to DiaryFont.CHANGWON_ROUND, 11 to DiaryFont.CHANGWON_ROUND,
+                2 to DiaryFont.KYOBO_2019, 7 to DiaryFont.CHANGWON_ROUND, 11 to DiaryFont.CHANGWON_ROUND,
                 3 to DiaryFont.NANUM_JEOMGGOL,
                 4 to DiaryFont.RIX_WATERMELON, 10 to DiaryFont.RIX_WATERMELON,
                 6 to DiaryFont.SEJONG_GEULGGOT, 13 to DiaryFont.SEJONG_GEULGGOT,
@@ -35,9 +35,9 @@ class LegacySettingsMapperTest {
     /** 같은 글꼴이 없으면 옛 이름을 남겨 처음 열 때 한 번 알림 */
     @Test
     fun replaced_font_keeps_the_old_name() {
-        for (same in listOf(-1, 0, 3, 100)) assertNull(map(mapOf("font_key" to same)).fontReplacedFrom, "font_key $same")
+        // 교보손글씨(2)는 새 앱에 다시 들어와 같은 글꼴
+        for (same in listOf(-1, 0, 2, 3, 100)) assertNull(map(mapOf("font_key" to same)).fontReplacedFrom, "font_key $same")
         assertEquals("국립공원 꼬미체", map(mapOf("font_key" to 1)).fontReplacedFrom)
-        assertEquals("교보손글씨체", map(mapOf("font_key" to 2)).fontReplacedFrom)
         assertEquals("미니콩다방체", map(mapOf("font_key" to 5)).fontReplacedFrom)
         assertEquals("ACC 어린이 마음고운체", map(mapOf("font_key" to 13)).fontReplacedFrom)
         assertNull(map(mapOf("font_key" to 99)).fontReplacedFrom)

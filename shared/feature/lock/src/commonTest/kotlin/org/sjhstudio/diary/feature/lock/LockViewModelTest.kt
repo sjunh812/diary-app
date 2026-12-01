@@ -33,7 +33,7 @@ import org.sjhstudio.diary.core.testing.FakePinKeyStore
 import org.sjhstudio.diary.core.testing.InMemoryDataStore
 import org.sjhstudio.diary.core.testing.TestTelemetry
 
-// 잠금 화면과 비밀번호 정하기의 입력 흐름(스펙 001 T061)
+// 잠금 화면과 비밀번호 정하기의 입력 흐름
 @OptIn(ExperimentalCoroutinesApi::class)
 class LockViewModelTest {
     private val dispatcher = StandardTestDispatcher()

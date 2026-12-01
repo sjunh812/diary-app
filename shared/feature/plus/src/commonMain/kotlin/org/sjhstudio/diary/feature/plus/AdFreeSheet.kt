@@ -32,6 +32,7 @@ import org.sjhstudio.diary.feature.plus.resources.adfree_price
 import org.sjhstudio.diary.feature.plus.resources.adfree_title
 import org.sjhstudio.diary.feature.plus.resources.plus_failed
 import org.sjhstudio.diary.feature.plus.resources.plus_no_store
+import org.sjhstudio.diary.feature.plus.resources.plus_pending
 import org.sjhstudio.diary.feature.plus.resources.plus_retry
 
 /**
@@ -48,7 +49,11 @@ fun AdFreeSheet(onDismiss: () -> Unit, onDayOff: (() -> Unit)? = null) {
     LaunchedEffect(viewModel) { viewModel.load() }
     val dismiss by rememberUpdatedState(onDismiss)
     LaunchedEffect(viewModel) { viewModel.purchased.collect { if (it == ProductId.AD_FREE) dismiss() } }
-    DisposableEffect(viewModel) { onDispose(viewModel::failureShown) }
+    // 열 때와 닫을 때 지난 결과를 지움. 앱 틀의 뷰모델은 오래 살아 지난 실패가 남을 수 있음
+    DisposableEffect(viewModel) {
+        viewModel.failureShown()
+        onDispose(viewModel::failureShown)
+    }
     AdFreeSheetContent(
         state = state,
         onDismiss = onDismiss,
@@ -79,8 +84,18 @@ internal fun AdFreeSheetContent(
                 } else if (noPrice) {
                     PhraseText(stringResource(Res.string.plus_no_store), style = typography.body.copy(color = colors.textSecondary))
                 }
-                if (state.buyFailed) {
-                    PhraseText(stringResource(Res.string.plus_failed), style = typography.body.copy(color = colors.danger))
+                when (state.adFreeNotice) {
+                    PlusMessage.Failed -> PhraseText(
+                        stringResource(Res.string.plus_failed),
+                        style = typography.body.copy(color = colors.danger)
+                    )
+
+                    PlusMessage.Pending -> PhraseText(
+                        stringResource(Res.string.plus_pending),
+                        style = typography.body.copy(color = colors.textSecondary)
+                    )
+
+                    else -> Unit
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(DiarySpacing.x2)) {

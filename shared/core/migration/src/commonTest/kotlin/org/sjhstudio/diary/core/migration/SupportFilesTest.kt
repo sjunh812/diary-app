@@ -7,7 +7,7 @@ import kotlin.time.Duration.Companion.hours
 import org.sjhstudio.diary.core.testing.TestClock
 
 class SupportFilesTest {
-    /** 메일 앱이 첨부를 읽을 시간을 두고, 하루가 지나면 지움(FR-010a) */
+    /** 메일 앱이 첨부를 읽을 시간을 두고, 하루가 지나면 지움 */
     @Test
     fun bundle_is_kept_for_a_day_then_deleted() {
         TempDir().use { dir ->

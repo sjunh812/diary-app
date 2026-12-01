@@ -20,6 +20,12 @@
     <string name="write_discard_edit_title">Annuler vos modifications ?</string>
     <string name="write_photo_no_space">Le stockage de votre appareil est plein, certaines photos n’ont pas été ajoutées</string>
     <string name="write_photo_unreadable">Certaines photos n’ont pas pu être lues</string>
+    <string name="write_photo_add_failed">Impossible d’ajouter les photos</string>
+    <string name="write_photo_remove_failed">Impossible de retirer la photo</string>
+    <string name="write_photo_undo_failed">Impossible de rétablir la photo</string>
+    <string name="write_photo_move_failed">Impossible de changer l’ordre des photos</string>
+    <string name="write_discard_failed">Impossible de supprimer cette entrée</string>
+    <string name="write_close_failed">Fermeture impossible. Votre texte est toujours là.</string>
     <string name="write_save_failed">Enregistrement impossible. Votre texte est toujours là, touchez à nouveau « Enregistrer ».</string>
     <string name="write_open_failed">Impossible d’ouvrir cette entrée. Fermez-la et rouvrez-la.</string>
     <string name="write_format_bold">Gras</string>
@@ -72,4 +78,16 @@
     <string name="write_checklist_plus_title">Les listes à cocher sont une fonction Plus</string>
     <string name="write_checklist_plus_body">Votre texte est toujours là, et vos listes à cocher existantes continuent de fonctionner.</string>
     <string name="tip_photo_reorder">Maintenez une photo appuyée, puis faites-la glisser pour changer l’ordre.</string>
+    <string name="write_weather_fetching">Récupération de la météo actuelle</string>
+    <string name="write_weather_auto">Météo de votre position actuelle</string>
+    <string name="write_weather_failed">Impossible de récupérer la météo</string>
+    <string name="write_place_fetching">Recherche de votre position actuelle</string>
+    <string name="write_auto_offline">Vous n’êtes pas connecté à Internet</string>
+    <string name="write_auto_location_off">La localisation est désactivée sur cet appareil</string>
+    <string name="write_auto_permission_off">L’accès à la position est désactivé</string>
+    <string name="write_auto_retry">Réessayer</string>
+    <string name="write_auto_finding">Récupération</string>
+    <string name="tip_auto_fill">La météo et le lieu peuvent être ajoutés automatiquement.</string>
+    <string name="tip_auto_fill_on">Activer</string>
+    <string name="tip_location_off">L’accès à la position est désactivé.</string>
 </resources>

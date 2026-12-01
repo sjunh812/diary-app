@@ -1,7 +1,7 @@
 package org.sjhstudio.diary.core.model.richtext
 
 /**
- * 본문 HTML을 허용 목록만 남기고 정리(스펙 002 contracts/rich-text-html.md)
+ * 본문 HTML을 허용 목록만 남기고 정리(contracts/rich-text-html.md)
  *
  * - `p`, `br`, `b`(`strong`도 `b`로), `u`, `ul`, `li`만 남기고 속성은 모두 버림
  * - `span`은 팔레트 안의 `color`, `background-color`만 남김. 남길 것이 없으면 태그를 버리고 글은 남김

@@ -9,6 +9,7 @@ import kotlin.test.assertNull
 import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.collect
@@ -204,6 +205,36 @@ class CalendarViewModelTest {
         first.cancel()
 
         assertEquals(setOf(day), model.moods(month).value.keys)
+    }
+
+    /** 달 일기가 연달아 바뀌면 앞서 미리 읽던 것을 멈추고 새로 읽음. 읽기가 쌓이지 않음 */
+    @Test
+    fun a_month_change_cancels_the_previous_prefetch() = runTest {
+        val day = LocalDate(2026, 9, 3)
+        val month = YearMonth(2026, 9)
+        val moods = MutableSharedFlow<Map<LocalDate, DayMood>>()
+        var reading = 0
+        val entries =
+            object : EntryRepository by FakeEntryRepository() {
+                override fun month(month: YearMonth): Flow<Map<LocalDate, DayMood>> = moods
+
+                override fun day(date: LocalDate): Flow<List<EntryRow>> = flow {
+                    reading++
+                    try {
+                        awaitCancellation()
+                    } finally {
+                        reading--
+                    }
+                }
+            }
+        val model = CalendarViewModel(entries, FakeSettingsRepository(), NoFonts, today = { today }, saved = SavedStateHandle())
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.moods(month).collect() }
+
+        moods.emit(mapOf(day to DayMood(day, null, 1)))
+        moods.emit(mapOf(day to DayMood(day, null, 2)))
+        advanceUntilIdle()
+
+        assertEquals(1, reading)
     }
 
     /** 켜 둔 채 자정을 넘기면 오늘을 보던 사람은 새 오늘을 봄 */

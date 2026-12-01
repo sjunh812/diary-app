@@ -1,8 +1,6 @@
 package org.sjhstudio.diary.app.di
 
 import android.app.Application
-import android.content.Context
-import android.os.Build
 import androidx.core.content.pm.PackageInfoCompat
 import kotlin.time.Clock
 import kotlin.uuid.ExperimentalUuidApi
@@ -66,6 +64,7 @@ import org.sjhstudio.diary.core.platform.AndroidDeviceName
 import org.sjhstudio.diary.core.platform.AndroidDriveAuthorizer
 import org.sjhstudio.diary.core.platform.AndroidFontInstaller
 import org.sjhstudio.diary.core.platform.AndroidFreeSpace
+import org.sjhstudio.diary.core.platform.AndroidLocationState
 import org.sjhstudio.diary.core.platform.AndroidNetworkState
 import org.sjhstudio.diary.core.platform.AndroidNotificationPermission
 import org.sjhstudio.diary.core.platform.AndroidPlaceFinder
@@ -78,6 +77,7 @@ import org.sjhstudio.diary.core.platform.DriveAuthorizer
 import org.sjhstudio.diary.core.platform.FontInstaller
 import org.sjhstudio.diary.core.platform.FreeSpace
 import org.sjhstudio.diary.core.platform.ImageDecoder
+import org.sjhstudio.diary.core.platform.LocationState
 import org.sjhstudio.diary.core.platform.NetworkState
 import org.sjhstudio.diary.core.platform.NotificationPermission
 import org.sjhstudio.diary.core.platform.PlaceFinder
@@ -109,7 +109,8 @@ internal actual val platformModule: Module =
         single<TelemetrySink> { telemetrySink(androidContext()) }
         single<ReminderScheduler> { AndroidReminderScheduler(androidContext()) }
         single<NotificationPermission> { AndroidNotificationPermission(androidContext()) }
-        single<PlaceFinder> { AndroidPlaceFinder(androidContext()) }
+        single<PlaceFinder> { AndroidPlaceFinder(androidContext(), get()) }
+        single<LocationState> { AndroidLocationState(androidContext()) }
         single<FontInstaller> { AndroidFontInstaller(androidContext(), get()) }
         single<FontWarmup> { AndroidFontWarmup(androidContext()) { font -> get<FontInstaller>().installedPath(font.id) } }
         single { DatabaseFactory(androidContext(), get()) }
@@ -149,17 +150,18 @@ internal actual val platformModule: Module =
                 databasePath = files.databasePath.toPath()
             )
         }
-        single<LegacyArchive> { SnapshotLegacyArchive(FileSystem.SYSTEM, get(), Clock.System, TimeZone.currentSystemDefault()) }
+        // 보기 화면마다 새로. 한 번 읽은 사진 목록이 다음 보기까지 남지 않음
+        factory<LegacyArchive> { SnapshotLegacyArchive(FileSystem.SYSTEM, get(), Clock.System, TimeZone.currentSystemDefault()) }
         single { OriginalExporter(FileSystem.SYSTEM, get()) }
-        // 복구 문의 묶음(FR-010a)
+        // 복구 문의 묶음
         // 삭제 시점은 SupportFiles가 정함
         single {
             SupportBundle(FileSystem.SYSTEM, get(), SupportFiles(FileSystem.SYSTEM, get<MigrationPaths>().migrationDir, Clock.System))
         }
         // 이전 단계 알림
-        // 출시 빌드는 사용 통계만, 개발 빌드는 강제 종료 훅이 이 자리를 덮어씀(quickstart §3)
+        // 출시 빌드는 사용 통계만, 개발 빌드는 강제 종료 훅이 이 자리를 덮어씀
         single<MigrationEvents> { MigrationTelemetry(get()) }
-        // 1.7.x 잠금과 설정을 이전보다 먼저 이음(research R16)
+        // 1.7.x 잠금과 설정을 이전보다 먼저 이음
         // 이전을 시작한 뒤에는 하지 않음
         single {
             LegacyLockBootstrap(FileSystem.SYSTEM, get<MigrationPaths>().legacy, { get<LegacyMigration>().state().step }, get(), get())
@@ -186,21 +188,10 @@ internal actual val platformModule: Module =
                     openDatabase = factory::createAt,
                     imageSize = AndroidImageSizeReader,
                     events = get(),
-                    versionCode = versionCode(androidContext()),
+                    versionCode = get<BackupAppInfo>().versionCode,
                     makeThumbnail = get<ThumbnailRepository>()::ensure,
                     shrink = ThumbnailEncoder(ImageDecoder::writeThumbnail)
                 )
             )
         }
     }
-
-/** 설치된 앱의 versionCode. 업데이트 뒤 다시 읽기(FR-011)의 버전 비교용 */
-private fun versionCode(context: Context): Int {
-    val info = context.packageManager.getPackageInfo(context.packageName, 0)
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-        info.longVersionCode.toInt()
-    } else {
-        @Suppress("DEPRECATION")
-        info.versionCode
-    }
-}

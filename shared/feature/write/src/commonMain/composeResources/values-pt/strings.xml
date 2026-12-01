@@ -20,6 +20,12 @@
     <string name="write_discard_edit_title">Descartar suas alterações?</string>
     <string name="write_photo_no_space">O dispositivo está sem armazenamento, então algumas fotos não foram adicionadas</string>
     <string name="write_photo_unreadable">Não foi possível ler algumas fotos</string>
+    <string name="write_photo_add_failed">Não foi possível adicionar as fotos</string>
+    <string name="write_photo_remove_failed">Não foi possível remover a foto</string>
+    <string name="write_photo_undo_failed">Não foi possível recuperar a foto</string>
+    <string name="write_photo_move_failed">Não foi possível mudar a ordem das fotos</string>
+    <string name="write_discard_failed">Não foi possível descartar esta entrada</string>
+    <string name="write_close_failed">Não foi possível fechar. Seu texto continua aqui.</string>
     <string name="write_save_failed">Não foi possível salvar. Seu texto continua aqui, então toque em Salvar de novo.</string>
     <string name="write_open_failed">Não foi possível abrir esta entrada. Feche e abra de novo.</string>
     <string name="write_format_bold">Negrito</string>
@@ -72,4 +78,16 @@
     <string name="write_checklist_plus_title">Checklists fazem parte do Plus</string>
     <string name="write_checklist_plus_body">Seu texto continua aqui, e as checklists que você já tem continuam funcionando.</string>
     <string name="tip_photo_reorder">Toque e segure uma foto e arraste para mudar a ordem.</string>
+    <string name="write_weather_fetching">Obtendo o clima atual</string>
+    <string name="write_weather_auto">Clima da sua localização atual</string>
+    <string name="write_weather_failed">Não foi possível obter o clima</string>
+    <string name="write_place_fetching">Buscando sua localização atual</string>
+    <string name="write_auto_offline">Você não está conectado à internet</string>
+    <string name="write_auto_location_off">A localização está desativada neste dispositivo</string>
+    <string name="write_auto_permission_off">O acesso à localização está desativado</string>
+    <string name="write_auto_retry">Tentar de novo</string>
+    <string name="write_auto_finding">Obtendo</string>
+    <string name="tip_auto_fill">O clima e o local podem ser adicionados automaticamente.</string>
+    <string name="tip_auto_fill_on">Ativar</string>
+    <string name="tip_location_off">O acesso à localização está desativado.</string>
 </resources>

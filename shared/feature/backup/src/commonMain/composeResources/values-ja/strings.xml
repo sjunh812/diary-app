@@ -55,6 +55,7 @@
     <string name="backup_line_days">前回のバックアップ %1$d日前</string>
     <string name="backup_line_today">今日 %1$s</string>
     <string name="backup_line_yesterday">昨日 %1$s</string>
+    <string name="backup_value_off">オフ</string>
     <plurals name="backup_photos_unusable"><item quantity="other">見つからない写真%1$s枚はバックアップできませんでした。</item></plurals>
     <plurals name="backup_photos_waiting"><item quantity="other">写真%1$s枚はWi-Fi接続時にアップロードします。</item></plurals>
     <plurals name="backup_photos_next"><item quantity="other">写真%1$s枚は次のバックアップでアップロードします。</item></plurals>
@@ -223,6 +224,7 @@
     <string name="file_stop_action">中止</string>
     <string name="file_stopped_notice">ファイルを最後まで作成できませんでした。作成中のファイルは使えません。</string>
     <string name="file_read_failed">バックアップファイルではないか、一部が壊れています。このデバイスの日記はそのままです。</string>
+    <string name="file_read_unreadable">ファイルを最後まで読み込めませんでした。もう一度選んでください。このデバイスの日記はそのままです。</string>
     <string name="file_read_no_space">ファイルを読み込む空き容量が%1$s足りません。空き容量を増やしてからもう一度お試しください。</string>
     <string name="file_read_no_space_plain">ファイルを読み込む空き容量が足りません。空き容量を増やしてからもう一度お試しください。</string>
     <string name="file_read_needs_update">アプリをアップデートすると復元できます。</string>

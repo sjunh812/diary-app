@@ -25,7 +25,7 @@ import org.sjhstudio.diary.feature.home.resources.update_card_restart
 import org.sjhstudio.diary.feature.home.resources.update_card_title_required
 import org.sjhstudio.diary.feature.home.resources.update_card_update
 
-// 새 버전 카드: 상태마다 맞는 글과 버튼이 보이고, 버튼이 각자 할 일을 부르는지(스펙 009)
+// 새 버전 카드: 상태마다 맞는 글과 버튼이 보이고, 버튼이 각자 할 일을 부르는지
 @OptIn(ExperimentalTestApi::class)
 class UpdateCardUiTest {
     private val progressBar = SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)

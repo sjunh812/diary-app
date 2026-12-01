@@ -34,7 +34,7 @@ data class MigrationReportUiState(
 )
 
 /**
- * 설정 > 기록 이전 결과(FR-010, FR-011)
+ * 설정 > 기록 이전 결과
  * 이전 직후 결과 화면과 같은 숫자를 보임
  * 일부만 옮겨진 기기는 앱 업데이트 뒤 못 읽은 일기를 한 번 더 읽으므로 다시 시도 버튼이 없음
  * 새 일기부터 쓰기로 넘어간 기기만 여기서 다시 시도
@@ -47,14 +47,23 @@ class MigrationReportViewModel(
      * 시험에서는 시험 디스패처로 바꿈
      */
     private val background: CoroutineDispatcher = Dispatchers.Default,
-    /** 미뤄 둔 이전을 다시 함(`MigrationFollowUp.retryDeferredNow`) */
-    private val retryDeferred: suspend () -> MigrationResult = { MigrationResult.NoLegacy }
+    /**
+     * 미뤄 둔 이전을 다시 함(`MigrationFollowUp.retryDeferredNow`)
+     * 앱 범위에서 돌아 화면을 떠나도 끝까지 감
+     */
+    private val retryDeferred: suspend () -> MigrationResult = { MigrationResult.NoLegacy },
+    /** 앞서 누른 다시 시도가 아직 도는지(`MigrationFollowUp.retryingDeferred`) */
+    private val retryingDeferred: () -> Boolean = { false }
 ) : ViewModel() {
     private val _state = MutableStateFlow(MigrationReportUiState())
     val state: StateFlow<MigrationReportUiState> = _state.asStateFlow()
 
     init {
-        viewModelScope.launchSafely { load() }
+        viewModelScope.launchSafely {
+            load()
+            // 화면을 떠난 뒤에도 도는 다시 시도면 그 결과를 이어서 기다림
+            if (retryingDeferred()) retry()
+        }
     }
 
     fun retry() {
@@ -64,7 +73,8 @@ class MigrationReportViewModel(
             // 화면을 떠나 취소된 것은 실패가 아님
             val result =
                 orElseOnFailure(null) { withContext(background) { retryDeferred() } }
-            if (result is MigrationResult.Finished) {
+            // 앱을 열 때의 후속 작업이 먼저 끝냈으면 이미 끝난 결과
+            if (result is MigrationResult.Finished || result is MigrationResult.AlreadyFinished) {
                 load()
             } else {
                 _state.value = _state.value.copy(retry = MigrationRetry.Failed)

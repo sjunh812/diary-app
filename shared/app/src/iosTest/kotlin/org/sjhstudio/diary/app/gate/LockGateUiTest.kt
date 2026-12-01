@@ -52,7 +52,7 @@ import org.sjhstudio.diary.core.testing.FakePinKeyStore
 import org.sjhstudio.diary.core.testing.InMemoryDataStore
 import org.sjhstudio.diary.feature.lock.lockFeatureModule
 
-// 잠금 관문(스펙 001 T055, contracts/lock.md, research R13)
+// 잠금 관문(contracts/lock.md)
 // 잠긴 동안 안쪽 화면은 그리지 않고, 열면 보던 상태 그대로 돌아옴
 // 생체 인증을 취소하면 숫자판이 남음
 @OptIn(ExperimentalTestApi::class)

@@ -23,7 +23,7 @@ fun interface ImageSizeReader {
 }
 
 /**
- * `photos.json` 한 줄: 레거시 경로 → 해시(research R8)
+ * `photos.json` 한 줄: 레거시 경로 → 해시
  * 사진 자체는 `media/`에 있음
  */
 @Serializable
@@ -35,7 +35,7 @@ data class ImportedPhoto(val media: Media, val record: PhotoRecord) {
 }
 
 /**
- * 옛 앱 사진을 `media/<sha256>.<ext>`로 한 번만 복사(contracts/legacy-mapping.md "사진", research R8)
+ * 옛 앱 사진을 `media/<sha256>.<ext>`로 한 번만 복사(contracts/legacy-mapping.md "사진")
  * 원본(캐시 사진)은 읽기만 함
  * 긴 변이 [PhotoStore.MAX_SIDE]를 넘는 사진은 새로 붙인 사진처럼 줄인 사본을 둠. 백업이 드라이브를 덜 씀
  * 줄이지 못하면 원본 그대로 복사해 사진을 잃지 않음

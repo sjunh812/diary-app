@@ -11,11 +11,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.center
 import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.util.lerp
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 internal const val MAX_ZOOM = 4f
+internal const val MAX_DECODE_SIDE = 4096
+private val DECODE_LEVELS = listOf(1f, 2f, MAX_ZOOM)
 internal const val DOUBLE_TAP_ZOOM = 2.5f
 
 /** 이보다 작게 키운 채 손을 떼면 원래 크기로 */
@@ -34,9 +38,26 @@ internal class PhotoZoom(private val photo: Size? = null) {
         private set
 
     /** 사진이 그려지는 칸의 크기 */
-    var container = Size.Zero
+    var container by mutableStateOf(Size.Zero)
+
+    /** 손을 떼거나 움직임이 끝난 배율. 움직이는 동안 다시 풀지 않게 따로 둠 */
+    private var settledScale by mutableFloatStateOf(1f)
 
     val zoomed: Boolean get() = scale > 1f
+
+    /**
+     * 사진을 풀 크기(px). 칸을 재기 전에는 null
+     * 멈춘 배율을 1·2·4배 단계로 올려 풀어 키워도 선명하고 같은 그림을 다시 씀
+     * 원본보다 크게는 풀지 않고(Coil `Precision.INEXACT`), 옮겨 온 큰 원본 사진도 긴 변은 [MAX_DECODE_SIDE]까지
+     */
+    val decodeSize: IntSize?
+        get() = container.takeIf { it.width > 0f && it.height > 0f }?.let {
+            // 상자는 칸 모양 그대로(사진 비율은 Coil이 맞춤). 기록된 사진 크기는 회전 전 값일 수 있어 상한을 셀 때만 씀
+            val fitted = fittedSize()
+            val level = DECODE_LEVELS.first { level -> settledScale <= level }
+            val fit = min(1f, MAX_DECODE_SIDE / (max(fitted.width, fitted.height) * level))
+            IntSize((it.width * level * fit).roundToInt(), (it.height * level * fit).roundToInt())
+        }
 
     /** 두 손가락 움직임 하나 반영. 손가락 사이 지점이 제자리에 남게 옮김 */
     fun transform(zoomChange: Float, pan: Offset, centroid: Offset) {
@@ -50,6 +71,7 @@ internal class PhotoZoom(private val photo: Size? = null) {
     /** 손을 뗐을 때. 살짝 커진 채로 남아 넘기기가 막히지 않게 */
     fun settle() {
         if (scale < SETTLE_ZOOM) snapTo(1f, Offset.Zero)
+        settledScale = scale
     }
 
     /** 두 번 눌렀을 때 갈 크기와 위치. 키웠으면 되돌리고, 아니면 누른 곳을 키움 */
@@ -71,6 +93,7 @@ internal class PhotoZoom(private val photo: Size? = null) {
         animate(0f, 1f, animationSpec = tween(durationMillis)) { fraction, _ ->
             snapTo(lerp(fromScale, toScale, fraction), lerp(fromOffset, toOffset, fraction))
         }
+        settledScale = toScale
     }
 
     private fun bounded(wanted: Offset, atScale: Float): Offset {

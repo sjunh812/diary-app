@@ -24,6 +24,7 @@ open class DiaryApplication :
         super.onCreate()
         initKoin(isDebug = BuildConfig.DEBUG) { androidContext(this@DiaryApplication) }
         // 첫 화면 전에 설정과 잠금을 읽음(contracts/app-shell.md 시작 순서 1)
+        // 화면 없이 깨도(부팅, 알림, 자동 백업) 지나는 자리라 화면 일은 MainActivity가 시작
         get<Startup>().start()
     }
 

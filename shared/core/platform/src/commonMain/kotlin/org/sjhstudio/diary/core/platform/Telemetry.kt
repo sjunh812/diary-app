@@ -4,7 +4,7 @@ import org.sjhstudio.diary.core.model.MigrationStep
 
 /**
  * 사용 통계와 비정상 종료 보고를 실제로 보내는 쪽
- * Android는 Firebase Analytics·Crashlytics, iOS는 Swift가 Firebase iOS SDK로 구현해 넘김(research R21)
+ * Android는 Firebase Analytics·Crashlytics, iOS는 Swift가 Firebase iOS SDK로 구현해 넘김
  */
 interface TelemetrySink {
     fun log(event: String, params: Map<String, String>)

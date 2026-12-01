@@ -33,6 +33,7 @@ import org.sjhstudio.diary.core.data.SettingsRepository
 import org.sjhstudio.diary.core.database.DiaryDatabase
 import org.sjhstudio.diary.core.datastore.AdStore
 import org.sjhstudio.diary.core.datastore.SettingsStore
+import org.sjhstudio.diary.core.datastore.WelcomeStore
 import org.sjhstudio.diary.core.designsystem.component.DiaryBottomSheet
 import org.sjhstudio.diary.core.designsystem.component.DiarySettingsHeader
 import org.sjhstudio.diary.core.designsystem.component.DiarySettingsRow
@@ -40,12 +41,14 @@ import org.sjhstudio.diary.core.designsystem.component.DiarySheetChoiceRow
 import org.sjhstudio.diary.core.designsystem.component.DiaryTopBar
 import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
 import org.sjhstudio.diary.core.model.AppSettings
+import org.sjhstudio.diary.core.model.FeatureIntro
 import org.sjhstudio.diary.core.model.Plan
 import org.sjhstudio.diary.core.model.ThemeChoice
 import org.sjhstudio.diary.core.model.ThemeMode
 import org.sjhstudio.diary.core.platform.AppFiles
 import org.sjhstudio.diary.core.platform.BackupAlertPoster
 import org.sjhstudio.diary.core.ui.rememberThemeBrand
+import org.sjhstudio.diary.feature.welcome.title
 import org.sjhstudio.diary.helper.AlarmReceiver
 
 /**
@@ -118,6 +121,11 @@ class DevModeActivity : ComponentActivity() {
             description = "광고 없는 24시간을 바로 끝내요."
         )
         DiarySettingsRow(
+            "새 기능 안내",
+            onClick = { runAndTell("다음에 앱을 열면 새 기능 안내가 떠요.") { get<WelcomeStore>().clearIntrosSeen() } },
+            description = "본 기록을 지워서 업데이트 뒤처럼 다시 떠요."
+        )
+        DiarySettingsRow(
             "테마 색",
             onClick = { runAndTell("라벤더로 되돌렸어요.") { settings.update { it.copy(theme = ThemeChoice()) } } },
             description = "라벤더로 되돌리고 직접 고른 색을 지워요."
@@ -128,6 +136,26 @@ class DevModeActivity : ComponentActivity() {
     private fun ScreenSection() {
         DiarySettingsHeader("화면", gapAbove = true)
         SCREENS.forEach { (name, screen) -> DiarySettingsRow(name, onClick = { open(screen) }) }
+        FeatureIntroRow()
+    }
+
+    /** 지금까지 낸 새 기능 안내를 골라 띄움. 안내를 더하면 목록에 저절로 들어옴 */
+    @Composable
+    private fun FeatureIntroRow() {
+        var showing by rememberSaveable { mutableStateOf(false) }
+        DiarySettingsRow("새 기능 안내", onClick = { showing = true }, value = "${FeatureIntro.entries.size}개")
+        if (showing) {
+            DiaryBottomSheet(onDismiss = { showing = false }, title = "새 기능 안내") {
+                Column(Modifier.fillMaxWidth()) {
+                    FeatureIntro.entries.reversed().forEach { intro ->
+                        DiarySheetChoiceRow(intro.title(), selected = false, onClick = {
+                            showing = false
+                            open(ScreenCatalogActivity.FEATURE_INTRO) { putExtra(ScreenCatalogActivity.EXTRA_INTRO, intro.id) }
+                        })
+                    }
+                }
+            }
+        }
     }
 
     @Composable
@@ -157,8 +185,8 @@ class DevModeActivity : ComponentActivity() {
 
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
 
-    private fun open(screen: String) {
-        startActivity(Intent(this, ScreenCatalogActivity::class.java).putExtra(ScreenCatalogActivity.EXTRA_SCREEN, screen))
+    private fun open(screen: String, extras: Intent.() -> Unit = {}) {
+        startActivity(Intent(this, ScreenCatalogActivity::class.java).putExtra(ScreenCatalogActivity.EXTRA_SCREEN, screen).apply(extras))
     }
 
     private fun notify(kind: String) {

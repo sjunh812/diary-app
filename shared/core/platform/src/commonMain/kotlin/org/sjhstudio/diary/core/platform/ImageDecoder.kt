@@ -1,7 +1,7 @@
 package org.sjhstudio.diary.core.platform
 
 /**
- * 사진을 줄여 JPEG로 씀(썸네일, 스펙 001 research R9, FR-036·FR-037)
+ * 사진을 줄여 JPEG로 씀(썸네일)
  * 원본은 읽기만 하고, 사진 방향(EXIF)을 반영해 똑바로 선 그림으로 씀
  */
 expect object ImageDecoder {

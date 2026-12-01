@@ -21,6 +21,7 @@ import org.sjhstudio.diary.core.model.Weather
 import org.sjhstudio.diary.core.model.richtext.PreviewText
 import org.sjhstudio.diary.core.ui.DiaryMonthSheet
 import org.sjhstudio.diary.feature.home.HomeScreen
+import org.sjhstudio.diary.feature.home.toHomeItems
 
 private val Today = LocalDate(2026, 10, 31)
 private val Done = LoadState.NotLoading(endOfPaginationReached = true)
@@ -33,21 +34,12 @@ private val Rows =
         EntryRow("3", LocalDate(2026, 9, 30), LocalTime(20, 30), "제주 마지막 날.", Mood.COOL, Weather.SUNNY, "제주 애월", false, emptyList())
     )
 
-/** 줄마다 쓴 일정(스펙 008). 3줄과 전체 */
+/** 줄마다 쓴 일정. 3줄과 전체 */
 private const val SCHEDULE = "09:00 병원 예약\n11:00 은행 들르기\n14:00 팀 회의\n16:30 택배 보내기\n18:00 장보기"
 
-private val ScheduleRows =
-    listOf(
-        EntryRow("s1", Today, LocalTime(9, 0), SCHEDULE, Mood.GOOD, Weather.SUNNY, "우리 집", false, emptyList()),
-        EntryRow(
-            "s2", Today,
-            LocalTime(
-                9,
-                0
-            ),
-            SCHEDULE, Mood.GOOD, Weather.SUNNY, "우리 집", false, emptyList(), previewLines = PreviewText.UNLIMITED
-        )
-    )
+private val ScheduleRow = EntryRow("s1", Today, LocalTime(9, 0), SCHEDULE, Mood.GOOD, Weather.SUNNY, "우리 집", false, emptyList())
+
+private val ScheduleRows = listOf(ScheduleRow, ScheduleRow.copy(id = "s2", previewLines = PreviewText.UNLIMITED))
 
 @Composable
 private fun Home(
@@ -57,7 +49,7 @@ private fun Home(
     style: ListStyle = ListStyle.FEED,
     failed: Boolean = false
 ) = DiaryTheme(darkTheme = dark) {
-    val data = if (failed) PagingData.empty(Failed) else PagingData.from(rows)
+    val data = (if (failed) PagingData.empty(Failed) else PagingData.from(rows)).toHomeItems(favoritesOnly)
     HomeScreen(
         title = "2026년 10월",
         rows = flowOf(data).collectAsLazyPagingItems(),

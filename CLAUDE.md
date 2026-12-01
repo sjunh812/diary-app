@@ -1,18 +1,21 @@
 # 1일 1일기
 
-바쁜 사람을 위한 간편한 일기장. 지금 버전은 Java/Kotlin View 기반 안드로이드 앱(`app/`, 1.7.4(35), `org.sjhstudio.diary`)이고,
-Compose Multiplatform으로 다시 만들어 Play에는 업데이트, App Store에는 새로 낸다. 리뉴얼 기획은 `docs/PRD.md`에 있다.
+바쁜 사람을 위한 간편한 일기장(`org.sjhstudio.diary`). Java/Kotlin View 앱 1.7.4(35, `app/`)를 Compose Multiplatform으로 다시 만들어
+Play에는 2.0.0부터 업데이트로, App Store에는 2.0.1부터 새 앱으로 냈다. 지금 버전은 2.3.0(52)이다. 리뉴얼 기획은 `docs/PRD.md`에 있다.
 
 ## 문서
 
 | 문서 | 내용 |
 | --- | --- |
-| `docs/PRD.md` | 리뉴얼 기획 총괄: 목표, 범위, 단계, 열린 결정 |
+| `docs/PRD.md` | 리뉴얼 기획 총괄: 목표, 범위, 단계 |
 | `docs/migration.md` | 기존 기록 이전. 저장 형식을 건드리기 전에 반드시 본다 |
 | `docs/backup.md` | 백업·복원·동기화 설계 |
 | `docs/design.md` | 디자인 시스템과 넓은 화면 규칙 |
 | `docs/business.md` | 수익 모델과 무료/유료 범위 |
-| `docs/release.md` | 스토어 출시 준비(스크린샷, 소개 문구, 개인정보처리방침) |
+| `docs/release.md` | 스토어 출시 준비(출시 국가, 결제·광고 키, 개인정보처리방침, App Store 제출) |
+| `docs/store/listing.md` | 스토어 문구, 키워드, 출시 노트, 스크린샷 머리말 |
+| `docs/marketing-posts.md` | 홍보 글 초안 |
+| `docs/web-review.md` | 웹 버전 검토(정한 것 없음) |
 | `docs/DECISIONS.md` | 결정 기록과 열린 결정 |
 | `.specify/memory/constitution.md` | Spec Kit 헌법. 아래 "지켜야 할 선"과 같은 내용 |
 
@@ -23,11 +26,11 @@ Compose Multiplatform으로 다시 만들어 Play에는 업데이트, App Store�
 헌법 원칙의 요약이다. 넘는 요청이 오면 멈추고 어느 원칙에 걸리는지 말한 뒤 묻는다.
 
 1. **기록은 잃지 않는다.** 이전과 복원은 원본을 고치거나 지우지 않고, 복사하고 검증한 뒤에 바꾼다. 복원은 합치기가 기본이다. 백업에 사진이 들어간다. 사진과 DB는 캐시에 두지 않는다.
-2. **일기는 사용자 것이다.** 내용, 사진, 주소, 기분은 사용자가 고른 저장소 말고는 나가지 않는다. 사용 통계, 비정상 종료 보고, 광고, 로그에 넣지 않는다. 회원 계정을 만들지 않는다. 예외는 깨진 일기를 고쳐 받으려고 사용자가 스스로 문의 메일에 첨부한 예전 일기 파일 하나이고, 고쳐 돌려준 뒤 바로 지운다(2026-11-01). 또 사용자가 [내 위치 가져오기]를 누른 때만 좌표를 운영체제의 주소 변환에 넘기고 좌표는 남기지 않는다(2026-11-05).
+2. **일기는 사용자 것이다.** 내용, 사진, 주소, 기분은 사용자가 고른 저장소 말고는 나가지 않는다. 사용 통계, 비정상 종료 보고, 광고, 로그에 넣지 않는다. 회원 계정을 만들지 않는다. 예외는 깨진 일기를 고쳐 받으려고 사용자가 스스로 문의 메일에 첨부한 예전 일기 파일 하나이고, 고쳐 돌려준 뒤 바로 지운다(2026-11-01). 또 위치는 사용자가 [내 위치 가져오기]를 누른 때(2026-11-05)와, 설정에서 날씨·장소 자동 채우기를 켠 뒤 오늘 새 일기를 열 때(기본 꺼짐, 2026-11-27)만 읽는다. 좌표는 운영체제 주소 변환과 날씨 서비스(뭉갠 위치)에만 넘기고 남기지 않는다.
 3. **지금 무료인 기능은 계속 무료다.** 1.7.4의 무료 기능과 사진 포함 백업은 무료로 둔다. 예외로 한 편 새 사진은 무료 10장·Plus 30장이고 이전된 사진은 모두 남긴다. 일기 상세·작성 화면과 저장, 잠금, 백업·복원, 이전, 편지·온보딩, 설정에는 광고가 없고(태블릿 두 칸에서 상세가 열려 있으면 옆 목록에도 없다, 2026-11-07) 저장은 광고에 묶지 않는다. 전면 광고는 하루 1번, 일기를 저장해 작성 화면이 닫힐 때만이다. 새 일기와 수정 모두 저장이다(2026-11-16).
 4. **돈이 드는 서버를 두지 않는다.** 일기와 사진은 사용자 본인의 클라우드에 둔다. 작은 서버 일은 카드 없이 쓰는 무료 플랜에서만.
 5. **심플하고 맛있게.** 토큰만 쓰고, 강조는 한두 곳. 꾸미기는 일기 본문 안에서만(고른 글꼴과 브랜드색 자리의 고른 테마 색만 앱 전체에 쓴다, 2026-11-04·2026-11-22). 디자인 시스템은 하나다. 개발 전에 토스·당근과 유명 앱의
-   디자인 시스템에 대어 보고, 고칠 것은 문서와 Figma부터 고친다.
+   디자인 시스템에 대어보고, 고칠 것은 문서와 Figma부터 고친다.
 6. **어떤 기기에서도 편하다.** 폰, 폴더블, 태블릿, iPad. 안드로이드와 iOS 기능은 같다.
 7. **근거를 갖고 만든다.** 레퍼런스를 실제로 찾아 출처와 함께. 기능은 `/diary-flow` 순서로.
 
@@ -35,7 +38,7 @@ Compose Multiplatform으로 다시 만들어 Play에는 업데이트, App Store�
 
 기능은 `/diary-flow`(기획 → Figma 프로토타입 → Figma 디자인 → 디자인 점검 → 개발 → 마무리)로 만든다. 마무리는 커밋, 푸시, PR까지다. 출시 뒤로는 개발이 끝나면 묻지 않고 PR을 올리고, 머지는 묻는다(2026-11-15). Spec Kit 스킬(`/speckit-*`)은 이 흐름 안에서 부른다.
 
-디자인 점검은 화면을 개발로 넘기기 전에 Figma 디자인을 토스 TDS, 당근 SEED, Apple HIG, Material 3와 유명 앱에 대어 보는 단계다(UI/UX, 여백,
+디자인 점검은 화면을 개발로 넘기기 전에 Figma 디자인을 토스 TDS, 당근 SEED, Apple HIG, Material 3와 유명 앱에 대어보는 단계다(UI/UX, 여백,
 글자 크기·굵기 같은 것). 고칠 것이 나오면 `docs/design.md`와 Figma를 먼저 고치고 개발한다. 결과는 `specs/<번호>/design-review.md`에 남긴다
 (사용자 요청 2026-11-01, `docs/design.md` "개발 전 디자인 점검").
 
@@ -51,27 +54,30 @@ Compose Multiplatform으로 다시 만들어 Play에는 업데이트, App Store�
 | `/release-prep` | 버전 올리기, Baseline Profile, 글꼴 모듈 시험, 태그 |
 | `/cmp-architecture` | 코드를 쓰거나 리뷰할 때 구조·기술 기준(모듈 자리, 주입, 화면 모델, 시험, 성능, iOS) |
 | `/self-review` | PR 전 셀프 코드 리뷰 양식(사용자가 겪을 일, Android·CMP 필수 확인, 코드 관례, 정렬·import, 주석)과 등급 표 |
+| `/release-check` | 배포 전 6단계 점검(데이터 보존 → 테스트 → 디자인 → 코드 리뷰 → 문구 → 출시 점검). 지난 출시 뒤 바뀐 것 중심, 고칠 것이 없을 때까지 1번부터 반복 |
+| `/full-check` | 같은 6단계를 앱 전체(모든 코드, Figma 전체, 모든 문서·문구)로. 진행 방식은 `/release-check`를 따름 |
 
 ## 레퍼런스
 
 기능을 만들거나 고칠 때는 말하지 않아도 레퍼런스를 찾아 근거로 삼는다. 화면과 흐름은 토스, 당근, 배민과 해외 앱(Apple, Material,
 Day One 등), 일기 기능은 국내외 일기 앱이다. 공식 문서, 스토어, 지원 페이지, 디자인 시스템 문서에서 확인한 것만 출처와 함께 적는다.
 
-## 아키텍처 (제안, `docs/DECISIONS.md`에서 확정)
+## 아키텍처
 
 - Compose Multiplatform, Android + iOS. 오발있 저장소와 같은 축(Kotlin 2.4, CMP 1.12, AGP 9.3, Koin 4, Navigation 3,
   `build-logic` convention plugin)을 써서 두 프로젝트의 지식을 나눠 쓴다.
-- 모듈: `composeApp`(안드로이드 앱, Glance 위젯), `iosApp`(Xcode 프로젝트, WidgetKit 확장), `shared/app`(화면 전환 뼈대),
-  `shared/core/{model,database,datastore,data,backup,drive,migration,designsystem,ui,platform,testing}`, `shared/feature/*`, `benchmarks`
+- 모듈: `composeApp`(안드로이드 앱), `iosApp`(Xcode 프로젝트), `shared/app`(화면 전환 뼈대),
+  `shared/core/{model,database,datastore,data,backup,drive,migration,weather,designsystem,ui,platform,testing}`, `shared/feature/*`, `benchmarks`.
+  위젯(Glance, WidgetKit 확장)은 아직 없다(R2 예정)
   (스펙 001 plan.md, 구조 비교는 research.md).
 - 라이브러리(2026-10-31 조사, 버전은 스펙 001 research R2 표로 고정): DB는 Room 3 + `BundledSQLiteDriver`(FTS5, `VACUUM INTO`),
   설정은 DataStore, 에디터는 compose-rich-editor, 이미지는 Coil 3, 사진 선택은 FileKit, 움직이는 그림은 Compottie(Lottie),
-  결제는 RevenueCat(Android는 Android SDK, iOS는 KMP SDK `purchases-kmp-core`), 위젯은 Glance(Android)와 SwiftUI WidgetKit(iOS, App Group의 JSON 스냅샷을 읽음),
+  결제는 RevenueCat(Android는 Android SDK, iOS는 KMP SDK `purchases-kmp-core`), 위젯은 Glance(Android)와 SwiftUI WidgetKit(iOS, App Group의 JSON 스냅샷을 읽음, R2 예정), 날씨 요청은 Ktor(`shared/core/weather`),
   생체 인증은 expect/actual(BiometricPrompt, LAContext). 레거시 DB는 Room이 아니라 날 SQL로 읽는다(`docs/migration.md`).
 - `applicationId`는 `org.sjhstudio.diary` 그대로, Play 앱 서명 키 그대로, `versionCode`는 37부터(36은 만들고 내지 않은 1.7.5가 썼다), `minSdk`는 24 그대로(D4). 구글 드라이브 OAuth는 지금과
   같은 Google Cloud 프로젝트를 쓴다(이전 백업이 보이려면 필요, `docs/migration.md`).
 - 레거시 `app/` 모듈은 이전 코드가 레거시 형식을 다 다룰 때까지 참고용으로 남긴다.
-- 구조와 코드는 Now in Android(Google)와 널리 쓰이는 CMP 오픈소스 프로젝트(JetBrains KotlinConf 앱 등)를 실제로 열어 보고 근거로
+- 구조와 코드는 Now in Android(Google)와 널리 쓰이는 CMP 오픈소스 프로젝트(JetBrains KotlinConf 앱 등)를 실제로 열어보고 근거로
   정한다: 모듈 나누기, convention plugin, 데이터 계층과 오프라인 우선, 화면 상태와 단방향 흐름, 시험 구성, 성능(Baseline Profile,
   안정적인 Compose 상태, 지연 목록 키). 유지보수와 성능을 먼저 본다(사용자 요청 2026-10-31). 스펙 001 계획에서 비교표를 남긴다.
 
@@ -92,7 +98,7 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -sdk iphonesimulator 
   -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath iosApp/build build
 ```
 
-- iOS 실기기 화면 시험은 `iosApp/DiaryUITests`(기능 `FeatureFlow`, 샌드박스 구매 `PurchaseFlow`, 드라이브 왕복 `DriveFlow`)에 있다. 만들고 돌리는 법은 `iosApp/uitest.yml` 머리에 있다. 로그인·결제 확인은 사람이 누르고, 시험은 기다린다.
+- iOS 실기기 화면 시험은 `iosApp/DiaryUITests`(기능 `FeatureFlow`, 샌드박스 구매 `PurchaseFlow`, 드라이브 왕복 `DriveFlow` 등)에 있다. 만들고 돌리는 법은 `iosApp/uitest.yml` 머리에 있다. 로그인·결제 확인은 사람이 누르고, 시험은 기다린다.
 - 실기기 빌드도 `-derivedDataPath iosApp/build`를 쓴다. 다른 폴더를 쓰면 Xcode가 받은 라이브러리의 git 저장소를 안드로이드 스튜디오가 이 프로젝트의 저장소로 잡는다(2026-11-14).
 
 - 첫 안드로이드 빌드가 `installGitHooks`로 `.githooks`를 켠다. 그 뒤로는 제목이 커밋 규칙에 맞지 않으면 커밋이 막힌다.
@@ -109,7 +115,7 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -sdk iphonesimulator 
 - 개발자 모드(`composeApp/src/debug`의 `DevModeActivity`)는 개발 빌드의 설정 맨 아래 줄로 들어가고 출시 빌드에는 없다. iOS에는 아직 없다. 화면과 기능은 `PlanRepository`만 본다.
 - 결제는 `StoreBilling`이 정한다. Android는 `Billing.kt`, iOS는 `IosBilling.kt`가 RevenueCat을 `StoreClient`로 감싼다. 키가 없는 빌드는 구매가 없는 무료 앱이다.
 - 광고는 `AdRepository`가 정한다. Android는 `AdMobPlayer`, iOS는 Swift `GoogleAdsBridge`를 `IosAdPlayer`가 감싼다. 개발 빌드는 시험 광고만 받는다. 광고 ID는 Android `local.properties`, iOS `iosApp/iosApp/Local.xcconfig`(`docs/release.md`).
-- 온보딩 로띠는 `python3 -I scripts/lottie/make_onboarding.py`로 만든다. 색은 `@accent` 같은 자리표시로 두고 `OnboardingArt.kt`가 토큰 값으로 바꾼다.
+- 온보딩 로띠는 `python3 -I scripts/lottie/make_onboarding.py`로 만든다. 색은 `@accent` 같은 자리표시로 두고 `DiaryLottie.kt`가 토큰 값으로 바꾼다.
 - iOS Xcode 프로젝트의 원본은 `iosApp/project.yml`이다. 고친 뒤 `cd iosApp && xcodegen generate`로 다시 만든다.
   빌드 단계가 `:shared:app:embedAndSignAppleFrameworkForXcode`를 불러 Shared 프레임워크를 만든다.
 - 레거시 `app/`은 이 빌드에 없다. 1.7.4 APK는 `94179a4`를 따로 체크아웃해 그 시절 래퍼(Gradle 8.9)와 JBR 17로 만든다.
@@ -138,7 +144,8 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -sdk iphonesimulator 
 - **type**: `feat`(새 기능), `fix`(버그 고침), `refactor`(동작은 그대로 구조만, 예전 `refact` 대신), `perf`, `test`, `docs`,
   `style`(포맷만), `build`(Gradle·의존성), `ci`, `chore`(그 밖, 버전 올림은 `chore(release)`), `revert`.
 - **scope**(있으면): 바뀐 곳 하나를 짧게. `app`, `designsystem`, `database`, `migration`, `backup`, `home`, `write`, `calendar`,
-  `search`, `insight`, `trash`, `widget`, `ios`, `android`, `spec`(Spec Kit 문서), `design`(Figma·디자인 문서).
+  `search`, `insight`, `trash`, `settings`, `plus`, `ads`, `billing`, `weather`, `platform`, `ui`, `widget`, `ios`, `android`,
+  `release`(출시 문서·버전), `store`(스토어 등록정보), `legal`(처리방침·약관), `site`(소개 사이트), `spec`(Spec Kit 문서), `design`(Figma·디자인 문서).
 - **제목**: 한국어, 50자 안팎, 명사형으로 끝내고 마침표 없음. 무엇을 했는지만 쓰고 어떻게는 본문에 쓴다.
 - **누구나 읽히게**: 이 일을 모르는 사람이 제목과 본문만 읽고 무엇이 왜 바뀌었는지 알 수 있게 쓴다. 쉬운 말로 짧게 쓰고, 작업 번호(T041),
   조사 번호(R8), 줄임말만으로 설명하지 않는다. 필요하면 근거는 꼬리말 `Refs:`로 뺀다(사용자 요청 2026-11-01).

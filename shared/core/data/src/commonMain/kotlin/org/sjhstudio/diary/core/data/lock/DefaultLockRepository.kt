@@ -18,8 +18,8 @@ import org.sjhstudio.diary.core.model.RelockAfter
 import org.sjhstudio.diary.core.platform.PinKeyStore
 
 /**
- * 확인값은 `HMAC-SHA256(기기 키, salt ‖ PIN의 ASCII 바이트)`를 Base64로 적은 것(research R11)
- * 비교는 상수 시간, 5번 연달아 틀리면 30초 기다림(FR-020)
+ * 확인값은 `HMAC-SHA256(기기 키, salt ‖ PIN의 ASCII 바이트)`를 Base64로 적은 것
+ * 비교는 상수 시간, 5번 연달아 틀리면 30초 기다림
  * 틀린 횟수와 기다림 끝 시각은 파일에 있어 앱을 다시 켜도 이어짐
  * 공간이 꽉 차 파일에 못 적으면 메모리에 들고 있다가 다음에 함께 적음
  * 앱이 떠 있는 동안은 횟수 제한이 그대로 걸림

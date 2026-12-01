@@ -19,6 +19,7 @@ import org.sjhstudio.diary.core.data.RemoteValues
 import org.sjhstudio.diary.core.platform.IosDriveBridge
 import org.sjhstudio.diary.core.platform.IosReminderScheduler
 import org.sjhstudio.diary.core.platform.NoTelemetrySink
+import org.sjhstudio.diary.core.platform.SystemPrompt
 import org.sjhstudio.diary.core.platform.TelemetrySink
 
 /** iosApp의 `iOSApp.init`에서 Koin을 켜고 시작 단계를 돌림(contracts/app-shell.md 시작 순서 1) */
@@ -43,6 +44,7 @@ fun startApp(
     if (Platform.isDebugBinary) {
         applyDebugPlan()
         applyDebugUpdate()
+        applyDebugIntro()
     }
     val koin = KoinPlatform.getKoin()
     koin.get<Startup>().start()
@@ -67,7 +69,7 @@ interface FirebaseReporting {
     /** 전면 광고 원격 스위치(Remote Config `interstitial_enabled`). 받지 못하면 마지막 값, 처음이면 켜짐 */
     fun interstitialEnabled(): Boolean
 
-    /** 새 버전 안내 원격 값(스펙 009). 받지 못했거나 없는 키는 빈 문자열 */
+    /** 새 버전 안내 원격 값. 받지 못했거나 없는 키는 빈 문자열 */
     fun remoteString(key: String): String
 }
 
@@ -83,7 +85,7 @@ internal object IosReview {
     var bridge: IosStoreReviewBridge? = null
 }
 
-/** 새 버전 안내(스펙 009). Swift App Store 화면 다리와 원격 값 */
+/** 새 버전 안내. Swift App Store 화면 다리와 원격 값 */
 internal object IosUpdate {
     var bridge: IosUpdateBridge? = null
 
@@ -110,7 +112,7 @@ private fun FirebaseReporting.asSink(): TelemetrySink {
     }
 }
 
-/** Swift의 GoogleSignIn 구현이 맞추는 모양. 공유 프레임워크에 그대로 나감(스펙 003 research R2) */
+/** Swift의 GoogleSignIn 구현이 맞추는 모양. 공유 프레임워크에 그대로 나감 */
 interface GoogleDrive {
     fun connect(hint: String?, done: (key: String?, email: String?, error: String?, errorDomain: String?, errorCode: Long) -> Unit)
 
@@ -136,13 +138,21 @@ internal object IosDrive {
 }
 
 /**
- * 앱이 비활성일 때 화면을 덮을지(iosApp `PrivacyCover`, FR-018)
+ * 앱이 비활성이거나 배경으로 갈 때 화면을 덮을지(iosApp `PrivacyCover`)
  * 잠금이 켜져 있고 지금 풀려 있을 때만. 잠긴 화면은 일기가 없어 덮지 않음(Face ID 창마다 깜빡임 방지)
+ * 앱이 띄운 권한 창에 답하는 동안의 비활성은 덮지 않음. 배경으로 가면 늘 덮음
  */
-fun isPrivacyCoverNeeded(): Boolean = KoinPlatform.getKoin().get<LockController>().let {
+fun isPrivacyCoverNeeded(background: Boolean): Boolean = KoinPlatform.getKoin().get<LockController>().let {
     it.lockEnabled &&
-        it.state.value == LockState.Unlocked
+        it.state.value == LockState.Unlocked &&
+        (background || !SystemPrompt.showing)
 }
+
+/** Swift가 띄우는 시스템 권한 창(추적)이 열림 */
+fun systemPromptStarted() = SystemPrompt.started()
+
+/** Swift가 띄운 시스템 권한 창(추적)이 닫힘 */
+fun systemPromptEnded() = SystemPrompt.ended()
 
 /**
  * 사용자가 알림을 누름
@@ -158,7 +168,7 @@ class BackupTaskHandle internal constructor(private val job: Job) {
 }
 
 /**
- * 백그라운드 작업용. 때가 됐으면 백업하고, 끝나거나 멈추면 [done]에 성공 여부를 알림(research R15)
+ * 백그라운드 작업용. 때가 됐으면 백업하고, 끝나거나 멈추면 [done]에 성공 여부를 알림
  * 사용자가 누른 백업·복원의 시간은 [BackgroundTime]이 받아 둠
  */
 fun runDailyBackup(done: (Boolean) -> Unit): BackupTaskHandle {

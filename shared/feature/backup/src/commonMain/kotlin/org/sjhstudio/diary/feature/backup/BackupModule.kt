@@ -51,7 +51,7 @@ suspend fun backupReadme(): String = getString(Res.string.backup_readme_body)
 
 /**
  * 7일 실패 알림의 제목과 본문
- * 일기 내용과 개수는 넣지 않음(FR-016)
+ * 일기 내용과 개수는 넣지 않음
  */
 suspend fun backupAlertText(failure: BackupFailure?): Pair<String, String> {
     val body =

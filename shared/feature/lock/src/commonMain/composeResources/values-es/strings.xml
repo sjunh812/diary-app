@@ -47,7 +47,7 @@
     <string name="lock_note_no_device_lock">Tu dispositivo no tiene bloqueo de pantalla, así que si olvidas tu código no podrás crear uno nuevo.</string>
     <string name="lock_confirm_title">Introduce tu código actual</string>
     <string name="lock_settings_method">Método de bloqueo</string>
-    <string name="pin_setup_save_failed">No se pudo guardar el código. Revisa el almacenamiento y vuelve a introducirlo.</string>
+    <string name="pin_setup_save_failed">No se pudo guardar el código. Vuelve a introducirlo en un momento.</string>
     <string name="lock_key_unavailable">No se puede comprobar tu código ahora. Vuelve a intentarlo en un momento.</string>
-    <string name="lock_off_failed">No se pudo desactivar el bloqueo. Revisa el almacenamiento y vuelve a intentarlo.</string>
+    <string name="lock_off_failed">No se pudo desactivar el bloqueo. Vuelve a intentarlo en un momento.</string>
 </resources>

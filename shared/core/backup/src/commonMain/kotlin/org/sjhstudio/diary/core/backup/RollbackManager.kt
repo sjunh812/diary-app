@@ -9,7 +9,10 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -51,6 +54,9 @@ class RollbackManager(
     private val dir = rootDir / "rollback"
     private val json = Json { ignoreUnknownKeys = true }
 
+    // 바꾸기·되돌리기·정리는 같은 사본 폴더를 씀. 앱을 열 때의 정리가 만드는 중인 사본을 지우지 않게 하나씩
+    private val copies = Mutex()
+
     /**
      * 사본은 `rollback/<되돌릴 수 있는 마지막 시각>/`에 둠
      * 저장해 둔 그 시각이 지금 쓸 사본을 가리킴
@@ -64,7 +70,9 @@ class RollbackManager(
     /** 바꾸기가 넣은 일기 ID. 되돌릴 때 이 밖의 일기는 모두 남김 */
     private fun insertedIn(slot: Path) = slot / "inserted.json"
 
-    val info: Flow<RollbackInfo?> = store.prefs.map { prefs -> prefs.rollbackUntil?.takeIf { it > clock.now() }?.let { info(it) } }
+    /** 다른 백업 설정이 바뀌어도 사본을 다시 열지 않게 되돌릴 시각만 봄 */
+    val info: Flow<RollbackInfo?> =
+        store.prefs.map { it.rollbackUntil }.distinctUntilChanged().map { until -> until?.takeIf { it > clock.now() }?.let { info(it) } }
 
     private suspend fun info(until: Instant): RollbackInfo? {
         val copy = copyIn(slot(until))
@@ -90,7 +98,7 @@ class RollbackManager(
      * 끝나기 전에는 앞선 사본을 지우지 않음
      * 실패해도 앞선 바꾸기는 되돌릴 수 있고, 일기 사본도 남기지 않음
      */
-    suspend fun replace(backup: List<MergeEntry>, source: String) {
+    suspend fun replace(backup: List<MergeEntry>, source: String) = copies.withLock {
         val needed = databaseBytes() * 2
         if (freeSpace.bytes() < needed) throw NoRoomForRollback()
         val until = clock.now() + KEEP_FOR
@@ -116,9 +124,10 @@ class RollbackManager(
             replaced = true
         } finally {
             if (!replaced) {
-                fileSystem.deleteRecursively(slot)
                 // 되돌릴 시각은 트랜잭션 안에서 먼저 적힘. 커밋이 실패했으면 앞선 바꾸기의 시각으로 돌려 그 사본을 계속 가리키게 함
+                // 사본 지우기보다 먼저. 지우기가 실패해도 시각은 돌아감
                 quietly { store.update { it.copy(rollbackUntil = before) } }
+                fileSystem.deleteRecursively(slot)
             }
         }
         clearOlderCopies(slot)
@@ -140,7 +149,7 @@ class RollbackManager(
      * 바꾸기 전으로 되돌림
      * 바꾼 뒤에 쓰거나 고친 일기는 합치기 규칙으로 함께 남김
      */
-    suspend fun rollBack(): Boolean {
+    suspend fun rollBack(): Boolean = copies.withLock {
         val until = store.current().rollbackUntil ?: return false
         val copy = copyIn(slot(until))
         if (!fileSystem.exists(copy)) return false
@@ -173,23 +182,29 @@ class RollbackManager(
             applier.apply(applier.plan(newer), SOURCE_ROLLBACK)
             db.draftDao().markAllEntriesChanged()
         }
-        applySettings(json.decodeFromString(ManifestSettings.serializer(), saved))
-        finish()
+        // 일기는 이미 돌아옴. 설정 쓰기와 사본 정리는 곁일이라 실패해도 되돌리기는 성공
+        quietly { applySettings(json.decodeFromString(ManifestSettings.serializer(), saved)) }
+        quietly { finish() }
         return true
     }
 
     /**
      * 앱을 열 때 호출
-     * 7일이 지났으면 사본 삭제
+     * 7일이 지났으면 사본 삭제. 되돌리기가 끝났는데 지우지 못한 사본도 이때 지움
      */
-    suspend fun expire() {
-        val until = store.current().rollbackUntil ?: return
-        if (clock.now() >= until) finish()
+    suspend fun expire() = copies.withLock {
+        val until = store.current().rollbackUntil
+        if (until == null) {
+            quietly { fileSystem.deleteRecursively(dir) }
+        } else if (clock.now() >= until) {
+            finish()
+        }
     }
 
+    /** 되돌리기 안내부터 거두고, 사본 지우기는 곁일. 남은 사본은 앱을 열 때 [expire]가 지움 */
     private suspend fun finish() {
-        fileSystem.deleteRecursively(dir)
         store.update { it.copy(rollbackUntil = null) }
+        quietly { fileSystem.deleteRecursively(dir) }
     }
 
     private suspend fun clearAll() {

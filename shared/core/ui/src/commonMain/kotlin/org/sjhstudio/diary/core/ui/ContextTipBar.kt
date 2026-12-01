@@ -19,7 +19,7 @@ import org.sjhstudio.diary.core.ui.resources.tip_close
 
 /**
  * [tip]을 처음 만날 때 한 번 보임
- * 안내마다 따로, 닫거나 할 일을 누를 때까지 보임(스펙 004 FR-011)
+ * 안내마다 따로, 닫거나 할 일을 누를 때까지 보임
  * [action]을 누르면 할 일을 한 것이라 다시 띄우지 않음(Apple TipKit `actionPerformed`)
  * 보일지는 [ContextTips]가 쥐고, 화면에 들어올 때 한 번 정함
  * 밖에서 끝내도 떠날 때까지 둠
@@ -59,7 +59,7 @@ fun ContextTipBar(tip: ContextTip, text: String, modifier: Modifier = Modifier, 
 }
 
 /**
- * 같은 자리 후보 가운데 지금 열린 첫 팁(스펙 008 FR-011)
+ * 같은 자리 후보 가운데 지금 열린 첫 팁
  * 한 자리에 팁을 여럿 두면 모두 그날 첫 팁으로 보여, 하나만 고른 뒤 그림
  */
 @Composable

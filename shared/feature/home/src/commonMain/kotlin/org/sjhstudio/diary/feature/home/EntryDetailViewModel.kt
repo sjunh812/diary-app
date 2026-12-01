@@ -33,7 +33,7 @@ sealed interface EntryDetailState {
     data class Ready(val detail: EntryDetail) : EntryDetailState
 }
 
-/** 일기 상세. 휴지통으로 옮기면 [trashed]로 알려 앱 틀이 되돌리기를 띄움(FR-032) */
+/** 일기 상세. 휴지통으로 옮기면 [trashed]로 알려 앱 틀이 되돌리기를 띄움 */
 class EntryDetailViewModel(
     private val entryId: String,
     private val entries: EntryRepository,

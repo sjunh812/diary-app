@@ -24,6 +24,7 @@ import org.sjhstudio.diary.core.model.RollbackInfo
 import org.sjhstudio.diary.core.model.quietly
 import org.sjhstudio.diary.core.ui.WhileUiSubscribed
 import org.sjhstudio.diary.core.ui.launchSafely
+import org.sjhstudio.diary.core.ui.launchWrite
 import org.sjhstudio.diary.core.ui.stateInSafely
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -44,7 +45,7 @@ class BackupViewModel(private val controller: BackupRepository, private val rest
 
     /**
      * 저장해 둔 상태를 읽기 전이나 읽지 못하면 null.
-     * 기본값을 그리면 켜 둔 백업이 잠깐 또는 계속 꺼짐으로 보여 홈 줄과 백업 화면은 이 값을 봄
+     * 기본값을 그리면 켜 둔 백업이 잠깐 또는 계속 꺼짐으로 보여 화면은 모두 이 값을 봄
      */
     val loadedStatus: StateFlow<BackupStatus?> =
         statusRead.map { (it as? StatusRead.Loaded)?.status }.stateInSafely(viewModelScope, WhileUiSubscribed, null)
@@ -53,16 +54,11 @@ class BackupViewModel(private val controller: BackupRepository, private val rest
     val statusFailed: StateFlow<Boolean> =
         statusRead.map { it == StatusRead.Failed }.stateInSafely(viewModelScope, WhileUiSubscribed, false)
 
-    /** 백업 설정(B13)처럼 연결한 뒤에만 여는 화면이 봄 */
-    val status: StateFlow<BackupStatus> =
-        statusRead.map {
-            (it as? StatusRead.Loaded)?.status ?: BackupStatus()
-        }.stateInSafely(viewModelScope, WhileUiSubscribed, BackupStatus())
-
     fun retryStatus() {
         statusRetries.tryEmit(Unit)
     }
 
+    // 연결·계정 바꾸기·연결 해제가 함께 쓰는 "계정 작업 중". 둘이 엇갈리면 끊은 계정이 다시 저장될 수 있음
     private val _connecting = MutableStateFlow(false)
     val connecting: StateFlow<Boolean> = _connecting.asStateFlow()
 
@@ -86,8 +82,9 @@ class BackupViewModel(private val controller: BackupRepository, private val rest
     /** 방금 연결에 실패한 까닭 */
     val connectFailure: StateFlow<BackupFailure?> = controller.connectFailure
 
+    /** 못 적으면 카드가 남으니 공통 안내로 알림 */
     fun dismissNudge() {
-        viewModelScope.launchSafely { quietly { controller.dismissNudge() } }
+        viewModelScope.launchWrite { controller.dismissNudge() }
     }
 
     /**
@@ -119,11 +116,11 @@ class BackupViewModel(private val controller: BackupRepository, private val rest
     fun backUpNow(cellularOnce: Boolean = false) = controller.backUpNow(cellularOnce)
 
     fun setAuto(enabled: Boolean) {
-        viewModelScope.launchSafely { quietly { controller.setAuto(enabled) } }
+        viewModelScope.launchWrite { controller.setAuto(enabled) }
     }
 
     fun setPhotosOnCellular(enabled: Boolean) {
-        viewModelScope.launchSafely { quietly { controller.setPhotosOnCellular(enabled) } }
+        viewModelScope.launchWrite { controller.setPhotosOnCellular(enabled) }
     }
 
     private val _accountChanges = Channel<AccountChange>(Channel.BUFFERED)
@@ -146,8 +143,27 @@ class BackupViewModel(private val controller: BackupRepository, private val rest
         }
     }
 
+    private val _disconnected = Channel<Unit>(Channel.BUFFERED)
+
+    /** 연결 해제가 저장된 뒤 한 번 옴. 화면은 그때 닫아 저장이 끊기지 않음 */
+    val disconnected: Flow<Unit> = _disconnected.receiveAsFlow()
+
+    /**
+     * 도는 동안 다시 확인하거나 계정을 바꾸려 해도 한 번만 끊음. 두 번 닫히면 백업 화면까지 닫힘
+     * 성공하면 이 화면이 닫히므로 계정 작업 중을 풀지 않음. 화면 항목마다 화면 모델이 따로라 백업 첫 화면에는 남지 않음
+     */
     fun disconnect() {
-        viewModelScope.launchSafely { quietly { controller.disconnect() } }
+        if (!_connecting.compareAndSet(expect = false, update = true)) return
+        viewModelScope.launchWrite {
+            var done = false
+            try {
+                controller.disconnect()
+                done = true
+                _disconnected.send(Unit)
+            } finally {
+                if (!done) _connecting.value = false
+            }
+        }
     }
 }
 

@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 /**
- * 테마 색이 바꾸는 브랜드색 자리 토큰 한 벌(스펙 010 FR-003)
+ * 테마 색이 바꾸는 브랜드색 자리 토큰 한 벌
  * 회색 구조, 기분 색, 삭제 빨강, 본문 글자색은 테마와 상관없음
  */
 @Immutable

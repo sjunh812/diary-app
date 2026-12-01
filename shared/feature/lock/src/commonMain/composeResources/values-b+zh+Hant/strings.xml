@@ -45,7 +45,7 @@
     <string name="lock_note_no_device_lock">裝置沒有設定螢幕鎖定，忘記密碼時將無法設定新密碼。</string>
     <string name="lock_confirm_title">輸入目前的密碼</string>
     <string name="lock_settings_method">鎖定方式</string>
-    <string name="pin_setup_save_failed">無法儲存密碼，請檢查儲存空間後再輸入一次。</string>
+    <string name="pin_setup_save_failed">無法儲存密碼，請稍後再輸入一次。</string>
     <string name="lock_key_unavailable">目前無法確認密碼，請稍後再試一次。</string>
-    <string name="lock_off_failed">無法關閉鎖定，請檢查儲存空間後再試一次。</string>
+    <string name="lock_off_failed">無法關閉鎖定，請稍後再試一次。</string>
 </resources>

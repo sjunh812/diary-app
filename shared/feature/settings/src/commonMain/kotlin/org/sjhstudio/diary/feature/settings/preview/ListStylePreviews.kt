@@ -9,7 +9,7 @@ import org.sjhstudio.diary.core.model.ListStyle
 import org.sjhstudio.diary.core.model.PreviewLength
 import org.sjhstudio.diary.feature.settings.ListStyleSettingsScreen
 
-// 목록 보기(스펙 008) 프리뷰. 피드 3줄·5줄, 카드 전체, Plus 서식, 사진 격자
+// 목록 보기 프리뷰. 피드 3줄·5줄, 카드 전체, Plus 서식, 사진 격자
 
 @Composable
 private fun ListStyleSample(list: ListPreferences, canFormat: Boolean = false, dark: Boolean = false) = DiaryTheme(darkTheme = dark) {

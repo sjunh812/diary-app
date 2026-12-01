@@ -54,6 +54,8 @@ class MainActivity : FragmentActivity() {
         // 그 사이 관문은 바탕뿐이라 빈 화면이 스침. 일기 목록은 기다리지 않음(첫 목록은 뼈대가 맡음)
         // 막대 높이를 받기 전 첫 그림은 화면이 위로 붙었다가 내려앉아 큰 제목이 위에서 떨어지는 것처럼 보여 그것도 기다림
         val startup = get<Startup>()
+        // 결제·글꼴 받기·광고 준비는 화면이 열릴 때만. 알림·부팅으로 깬 프로세스는 하지 않음
+        startup.open()
         installSplashScreen().setKeepOnScreenCondition {
             !startup.ready || !insetsKnown || !(startup.screenShown || firstScreenWaited)
         }

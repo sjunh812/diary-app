@@ -60,13 +60,13 @@ final class FeatureFlow: DeviceTestCase {
         typeBody("First entry on a real device. Today was calm.")
         shot("write-typed")
         tap("저장")
-        // 저장해 작성 화면이 닫히면 상세 위에 첫 전면 광고 안내, 이어서 추적 허용 창과 광고(2026-11-16 결정)
+        // 저장해 작성 화면이 닫히면 상세 위에 첫 전면 광고 안내, 이어서 추적 허용 창과 광고
         sleep(1)
         shot("notice-after-save")
         if element("전면 광고는 하루 한 번이에요").waitForExistence(timeout: 4) { tap("확인") }
         handleSystemAlert()
         closeAdIfShown()
-        // 광고를 닫으면 그 일기 상세(FR-012)
+        // 광고를 닫으면 그 일기 상세
         shot("detail-after-save")
         tapIfExists("즐겨찾기 추가")
         shot("detail-favorited")
@@ -253,7 +253,7 @@ final class FeatureFlow: DeviceTestCase {
         startNewEntry()
         sleep(1)
         typeBody("Draft that must survive a kill.")
-        // 임시 저장은 마지막 입력 1초 뒤(FR-009 몇 초 안)
+        // 임시 저장은 마지막 입력 1초 뒤
         sleep(2)
         shot("draft-typed")
         app.terminate()
@@ -535,7 +535,7 @@ final class FeatureFlow: DeviceTestCase {
             return
         }
     }
-    /** 목록 미리보기 팁: 3줄에서 잘린 일기를 세 번 열면 전체 보기 팁(스펙 008 US4). 팁은 하루 하나라 다른 팁이 뜬 날이면 안 뜸 */
+    /** 목록 미리보기 팁: 3줄에서 잘린 일기를 세 번 열면 전체 보기 팁. 팁은 하루 하나라 다른 팁이 뜬 날이면 안 뜸 */
     func testPreviewTips() {
         app.launch()
         sleep(2)
@@ -589,7 +589,7 @@ final class FeatureFlow: DeviceTestCase {
         if tip.exists { XCTFail("전체로 보기 뒤에도 팁이 남음") }
     }
 
-    /** 새 버전 카드(스펙 009). 개발 빌드의 흉내 인자로 띄우고 [업데이트]로 앱 위 App Store 화면을 엶. 일기는 만들지 않음 */
+    /** 새 버전 카드. 개발 빌드의 흉내 인자로 띄우고 [업데이트]로 앱 위 App Store 화면을 엶. 일기는 만들지 않음 */
     func testUpdateCard() {
         app.launchArguments = ["-diaryUpdate", "note"]
         app.launch()

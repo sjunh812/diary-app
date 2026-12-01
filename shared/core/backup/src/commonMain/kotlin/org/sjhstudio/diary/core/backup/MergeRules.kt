@@ -12,7 +12,7 @@ enum class MergeAction { ADD, KEEP, REPLACE, KEEP_BOTH }
 /**
  * 드라이브·묶음 파일 합치기 규칙
  * 쓰기 없이 돌려 미리보기 숫자도 여기서 냄
- * 지금 기기의 일기는 지우지 않음(FR-022)
+ * 지금 기기의 일기는 지우지 않음
  */
 object MergeRules {
     /**

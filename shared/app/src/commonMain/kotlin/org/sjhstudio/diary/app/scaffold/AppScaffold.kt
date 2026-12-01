@@ -91,6 +91,7 @@ import org.sjhstudio.diary.app.navigation.ListPane
 import org.sjhstudio.diary.app.navigation.ListStyleSettingsKey
 import org.sjhstudio.diary.app.navigation.LocalInListDetail
 import org.sjhstudio.diary.app.navigation.LocalRailWidth
+import org.sjhstudio.diary.app.navigation.MoodThemeSettingsKey
 import org.sjhstudio.diary.app.navigation.NoMotion
 import org.sjhstudio.diary.app.navigation.OpenRequestedScreens
 import org.sjhstudio.diary.app.navigation.PhotoViewerKey
@@ -105,6 +106,7 @@ import org.sjhstudio.diary.app.navigation.TABS
 import org.sjhstudio.diary.app.navigation.TAB_ROOT
 import org.sjhstudio.diary.app.navigation.TabNavigation
 import org.sjhstudio.diary.app.navigation.TabScreen
+import org.sjhstudio.diary.app.navigation.WriteConvenienceKey
 import org.sjhstudio.diary.app.navigation.WriteKey
 import org.sjhstudio.diary.app.navigation.coverTransition
 import org.sjhstudio.diary.app.navigation.coversAll
@@ -156,6 +158,7 @@ import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
 import org.sjhstudio.diary.core.designsystem.theme.DiaryWriteSize
 import org.sjhstudio.diary.core.designsystem.theme.LocalScreenGutter
 import org.sjhstudio.diary.core.model.DateRange
+import org.sjhstudio.diary.core.model.FeatureIntro
 import org.sjhstudio.diary.core.model.Mood
 import org.sjhstudio.diary.core.model.Plan
 import org.sjhstudio.diary.core.model.SearchFilter
@@ -178,6 +181,7 @@ import org.sjhstudio.diary.feature.insight.AdvancedStatsRoute
 import org.sjhstudio.diary.feature.insight.InsightRoute
 import org.sjhstudio.diary.feature.search.SearchRoute
 import org.sjhstudio.diary.feature.settings.FontReplacedNotice
+import org.sjhstudio.diary.feature.welcome.FeatureIntroSheet
 import org.sjhstudio.diary.feature.write.WriteRoute
 import org.sjhstudio.diary.feature.write.WriteTarget
 
@@ -208,9 +212,9 @@ fun AppScaffold(startTab: TabScreen = HomeKey) {
     // 앱 틀 전체에 하나 두는 토스트. 글꼴 바뀜, 복원·백업 소식처럼 화면을 넘나드는 알림
     val toast = remember { DiaryToastState() }
     FontReplacedNotice(toast) { nav.openInTab(SettingsKey, FontSettingsKey) }
-    // 쓰기, 사진 크게 보기, 결제는 전체 화면이라 탭과 레일을 덮음
+    // 쓰기, 쓰기 위 편의 기능, 사진 크게 보기, 결제는 전체 화면이라 탭과 레일을 덮음
     val writing = nav.top is WriteKey
-    val fullScreen = writing || nav.top is PhotoViewerKey || nav.top is PlusKey
+    val fullScreen = writing || nav.top is WriteConvenienceKey || nav.top is PhotoViewerKey || nav.top is PlusKey
     // 파일 불러오기는 일기를 지우지 않으니 다른 탭에 쌓인 화면(쓰던 일기 포함)을 비울 까닭 없음
     BundleStoppedNotice(toast) { nav.openInTab(SettingsKey, FileBackupKey) }
     BackupSkipNotice(toast)
@@ -226,6 +230,25 @@ fun AppScaffold(startTab: TabScreen = HomeKey) {
     }
     AdRemovalSheets(adRemoval)
     FirstAdNotice(shell)
+    val adNotice by shell.adNotice.collectAsStateWithLifecycle()
+    val removalState by adRemoval.state.collectAsStateWithLifecycle()
+    val homeTop by koinInject<HomeTopState>().top.collectAsStateWithLifecycle()
+    // 새 기능 시트가 뜰 차례이거나 떠 있는 동안 홈 팁을 띄우지 않음. 시트 아래에서 팁이 "오늘 본 팁"으로 적히지 않게
+    val introState by koinViewModel<FeatureIntroViewModel>().state.collectAsStateWithLifecycle()
+    val introPending = introState != null
+    // 위젯·알림으로 쓰기부터 열었으면 홈으로 돌아올 때 뜸
+    FeatureIntroHost(
+        canShow =
+            introCanShow(
+                homeInFront = !fullScreen && nav.tab == HomeKey && nav.current.size <= 1,
+                otherSheet = adNotice != AdNotice.None || !removalState.idle,
+                top = homeTop
+            )
+    ) { intro ->
+        when (intro) {
+            FeatureIntro.MOOD_THEMES -> nav.openInTab(SettingsKey, MoodThemeSettingsKey)
+        }
+    }
     // 홈 쓰기 버튼은 일기 유무를 읽은 뒤 표시. 미리 두면 빈 홈에서 보였다 사라짐
     val hasEntries by shell.hasEntries.collectAsStateWithLifecycle()
 
@@ -314,6 +337,7 @@ fun AppScaffold(startTab: TabScreen = HomeKey) {
                     Modifier.fillMaxSize(),
                     bottomInset = barInset,
                     onToastHeight = { toastHeight = it },
+                    introPending = introPending,
                     rail =
                         if (wide) {
                             {
@@ -326,7 +350,7 @@ fun AppScaffold(startTab: TabScreen = HomeKey) {
                                     }
                                 Box(covered.onSizeChanged { railWidth = with(density) { it.width.toDp() } }) {
                                     DiaryNavigationRail(items, selected, onSelect, header = {
-                                        DiaryWriteButton(writeLabel, onWrite, Modifier.padding(bottom = DiarySpacing.x8))
+                                        DiaryWriteButton(writeLabel, onWrite, Modifier.padding(bottom = DiarySpacing.x8 + DiarySpacing.x1))
                                     })
                                 }
                             }
@@ -438,6 +462,7 @@ private fun ContentWithToast(
     modifier: Modifier,
     bottomInset: Dp = Dp.Hairline,
     onToastHeight: (Dp) -> Unit = {},
+    introPending: Boolean = false,
     rail: (@Composable () -> Unit)? = null
 ) {
     Box(modifier) {
@@ -457,6 +482,7 @@ private fun ContentWithToast(
             notify = { message -> scope.launch { toast.show(if (message == Message.Saved) saved else draftKept) } },
             showText = { text -> scope.launch { toast.show(text) } },
             modifier = Modifier.fillMaxSize(),
+            introPending = introPending,
             onTrashed = { id ->
                 // 알림이 사라진 뒤에도 앱 틀은 그대로라 화면이 닫혀도 되돌릴 수 있음
                 scope.launch { if (toast.show(trashed, undo) == DiaryToastResult.ActionPerformed) shell.onRestore(id) }
@@ -494,6 +520,8 @@ private fun Content(
     notify: (Message) -> Unit,
     showText: (String) -> Unit,
     modifier: Modifier,
+    /** 새 기능 시트가 뜰 차례이거나 떠 있음. 그동안 홈 팁을 띄우지 않음 */
+    introPending: Boolean,
     onTrashed: (String) -> Unit
 ) {
     val pop: () -> Unit = nav::back
@@ -562,11 +590,11 @@ private fun Content(
                                 }
                             }
                         },
-                        // 카드가 없을 때만 목록 보기 팁이 그 자리를 씀
+                        // 카드가 없고 새 기능 시트가 없을 때만 목록 팁이 그 자리를 씀
                         onListStyle = {
                             nav.openTab(SettingsKey)
                             nav.push(ListStyleSettingsKey)
-                        }.takeIf { top == HomeTop.Empty },
+                        }.takeIf { top == HomeTop.Empty && !introPending },
                         onOpen = nav::openEntry,
                         onWrite = onWrite,
                         onSearch = { nav.push(SearchKey()) },
@@ -660,7 +688,7 @@ private fun Content(
                         target = target,
                         onSaved = { id ->
                             pop()
-                            // 수정은 보던 상세로 돌아가고, 새 일기는 그 일기의 상세로 감(FR-012)
+                            // 수정은 보던 상세로 돌아가고, 새 일기는 그 일기의 상세로 감
                             if ((nav.top as? EntryDetailKey)?.entryId != id) nav.openEntry(id)
                             notify(Message.Saved)
                             shell.onSaved(id)
@@ -669,7 +697,8 @@ private fun Content(
                             pop()
                             if (kept) notify(Message.DraftKept)
                         },
-                        onPlus = { nav.push(PlusKey()) }
+                        onPlus = { nav.push(PlusKey()) },
+                        onConvenience = { nav.push(WriteConvenienceKey) }
                     )
                 }
             }
@@ -782,3 +811,30 @@ private val writeButtonEnter =
 private val writeButtonExit = fadeOut(tween(DiaryMotion.EXIT_MILLIS)) + scaleOut(tween(DiaryMotion.EXIT_MILLIS), WRITE_BUTTON_FROM)
 
 private const val WRITE_BUTTON_FROM = 0.8f
+
+/** 업데이트 뒤 한 번 띄우는 새 기능 안내. 띄우는 순간 본 것으로 적음 */
+@Composable
+private fun FeatureIntroHost(canShow: Boolean, onOpen: (FeatureIntro) -> Unit) {
+    val intros = koinViewModel<FeatureIntroViewModel>()
+    val state by intros.state.collectAsStateWithLifecycle()
+    when (val current = state) {
+        is IntroState.Due -> if (canShow) LaunchedEffect(current) { intros.show() }
+
+        // 홈 시트라 알림·위젯으로 다른 화면이 앞에 오면 접고, 홈에 돌아오면 다시 띄움
+        is IntroState.Showing ->
+            if (canShow) {
+                FeatureIntroSheet(
+                    current.intro,
+                    onOpen = {
+                        intros.opened()
+                        onOpen(current.intro)
+                    },
+                    onDismiss = intros::dismissed
+                )
+            } else {
+                LaunchedEffect(current) { intros.hide() }
+            }
+
+        null -> Unit
+    }
+}

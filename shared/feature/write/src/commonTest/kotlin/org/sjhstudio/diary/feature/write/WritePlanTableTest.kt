@@ -86,7 +86,8 @@ class WritePlanTableTest {
         val plans = FakePlanRepository(Plan.PLUS)
         val viewModel = vm(plans)
         advanceUntilIdle()
-        viewModel.onBodyChange("<p>${Checklist.PREFIX}장보기</p>")
+        val editor = FakeEditor(viewModel)
+        editor.type("<p>${Checklist.PREFIX}장보기</p>")
         advanceUntilIdle()
 
         plans.plan.value = Plan.FREE
@@ -98,7 +99,7 @@ class WritePlanTableTest {
         assertEquals(true, viewModel.state.value.canSave)
     }
 
-    /** 구독이 끝나도 이미 쓴 체크리스트는 수정해 저장할 수 있음(FR-020) */
+    /** 구독이 끝나도 이미 쓴 체크리스트는 수정해 저장할 수 있음 */
     @Test
     fun an_old_checklist_can_be_saved_on_every_plan() = runTest(dispatcher) {
         for ((plan) in table) {
@@ -109,7 +110,8 @@ class WritePlanTableTest {
             val viewModel = vm(FakePlanRepository(plan), drafts, WriteTarget.Edit("e1"))
             advanceUntilIdle()
 
-            viewModel.onBodyChange("<p>${Checklist.OPEN} 끝낸 일</p>")
+            val editor = FakeEditor(viewModel)
+            editor.type("<p>${Checklist.OPEN} 끝낸 일</p>")
             viewModel.save()
             advanceUntilIdle()
 

@@ -12,6 +12,8 @@ import org.sjhstudio.diary.core.data.photo.PhotoStore
 import org.sjhstudio.diary.core.data.photo.ThumbnailEncoder
 import org.sjhstudio.diary.core.database.DiaryDatabase
 import org.sjhstudio.diary.core.database.DiaryDatabaseConstructor
+import org.sjhstudio.diary.core.database.EntryEntity
+import org.sjhstudio.diary.core.database.EntryListRow
 import org.sjhstudio.diary.core.database.asEntity
 import org.sjhstudio.diary.core.database.configured
 import org.sjhstudio.diary.core.model.Draft
@@ -67,6 +69,9 @@ internal fun photo(id: String, entryId: String, order: Int, status: MediaStatus 
     legacyPath = legacyPath,
     createdAt = T0
 )
+
+/** 본문을 다 담은 목록 줄. 잘라 읽은 줄과 미리보기를 견줌 */
+internal fun EntryEntity.wholeListRow(): EntryListRow = EntryListRow(id, date, time, plainText, mood, weather, placeName, isFavorite)
 
 internal suspend fun DiaryDatabase.seed(vararg entries: Entry) = entryDao().insertAll(entries.map { it.asEntity() })
 

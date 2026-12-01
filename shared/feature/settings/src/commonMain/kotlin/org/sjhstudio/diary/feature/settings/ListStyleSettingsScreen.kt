@@ -77,7 +77,7 @@ import org.sjhstudio.diary.feature.settings.resources.plus_badge
 import org.sjhstudio.diary.feature.settings.resources.settings_list_style
 
 /**
- * 목록 보기(FR-018, 스펙 008)
+ * 목록 보기
  * 맨 위 견본은 홈과 같은 일기 줄·카드·격자 칸으로 고른 대로 그림
  * 고르면 바로 바뀌고 기억함. 서식 보기는 Plus만 켤 수 있고, 아니면 Plus 안내 시트
  * [canFormat]이 null이면 요금제를 아직 모름. 산 사람에게 꺼짐이나 Plus 안내를 보이지 않게 저장한 값을 누를 수 없게 보임
@@ -110,10 +110,10 @@ fun ListStyleSettingsScreen(
                 formatting = formatting,
                 previewStyle = previewStyle,
                 today = today,
-                // 상자 아래 8과 첫 묶음 머리 위 20(Figma G4)
-                modifier = Modifier.padding(horizontal = LocalScreenGutter.current).padding(top = DiarySpacing.x4, bottom = DiarySpacing.x2)
+                // 상자와 첫 묶음 머리 사이는 설정 묶음 사이와 같게. 좁으면 머리가 상자와 줄 사이에 떠 보임
+                modifier = Modifier.padding(horizontal = LocalScreenGutter.current).padding(top = DiarySpacing.x4, bottom = DiarySpacing.x5)
             )
-            DiarySettingsHeader(stringResource(Res.string.list_group_style))
+            DiarySettingsHeader(stringResource(Res.string.list_group_style), gapAbove = true)
             for (style in ListStyle.entries) {
                 DiarySettingsChoiceRow(stringResource(style.label()), selected = list.listStyle == style, onClick = { onStyle(style) })
             }
@@ -164,6 +164,7 @@ private fun ListPreview(
                 CompositionLocalProvider(LocalScreenGutter provides Dp.Hairline) {
                     DiaryEntryLine(
                         sample,
+                        dates,
                         showDate = true,
                         dividerAbove = false,
                         modifier = Modifier.padding(top = DiarySpacing.x2),

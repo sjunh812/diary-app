@@ -1,4 +1,4 @@
-// 설정과 잠금 저장소(DataStore 파일 둘, research R16)
+// 설정과 잠금 저장소(DataStore 파일 둘)
 plugins {
     alias(libs.plugins.diary.kmp.library)
 }

@@ -2,8 +2,10 @@ package org.sjhstudio.diary.feature.settings
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,6 +34,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.sjhstudio.diary.core.designsystem.component.DiarySettingsChoiceRow
+import org.sjhstudio.diary.core.designsystem.component.DiaryTag
 import org.sjhstudio.diary.core.designsystem.component.DiaryToastHost
 import org.sjhstudio.diary.core.designsystem.component.DiaryToastState
 import org.sjhstudio.diary.core.designsystem.component.DiaryTopBar
@@ -49,6 +52,7 @@ import org.sjhstudio.diary.feature.settings.resources.Res
 import org.sjhstudio.diary.feature.settings.resources.font_download
 import org.sjhstudio.diary.feature.settings.resources.font_downloading
 import org.sjhstudio.diary.feature.settings.resources.font_failed
+import org.sjhstudio.diary.feature.settings.resources.font_new_tag
 import org.sjhstudio.diary.feature.settings.resources.font_no_space
 import org.sjhstudio.diary.feature.settings.resources.font_not_from_store
 import org.sjhstudio.diary.feature.settings.resources.font_offline
@@ -64,7 +68,13 @@ import org.sjhstudio.diary.feature.settings.resources.settings_font
  * 누르면 받고, 다 받으면 바로 바뀜
  */
 @Composable
-fun FontSettingsScreen(state: FontUiState, onSelect: (DiaryFont) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun FontSettingsScreen(
+    state: FontUiState,
+    onSelect: (DiaryFont) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    newFonts: Set<DiaryFont> = emptySet()
+) {
     val colors = DiaryTheme.colors
     val selected = state.settings.font
     Column(modifier.fillMaxSize().background(colors.canvas).systemBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -77,13 +87,13 @@ fun FontSettingsScreen(state: FontUiState, onSelect: (DiaryFont) -> Unit, onBack
                 diaryBodyTextStyle(selected, state.settings.bodyTextSize) { installedFamily },
                 Modifier.padding(horizontal = LocalScreenGutter.current, vertical = DiarySpacing.x4)
             )
-            for (font in FONT_ORDER) FontRow(font, state, selected == font) { onSelect(font) }
+            for (font in FONT_ORDER) FontRow(font, state, selected == font, font in newFonts) { onSelect(font) }
         }
     }
 }
 
 @Composable
-private fun FontRow(font: DiaryFont, state: FontUiState, selected: Boolean, onClick: () -> Unit) {
+private fun FontRow(font: DiaryFont, state: FontUiState, selected: Boolean, new: Boolean, onClick: () -> Unit) {
     val colors = DiaryTheme.colors
     val name = stringResource(font.label())
     val ready = state.isReady(font)
@@ -92,7 +102,13 @@ private fun FontRow(font: DiaryFont, state: FontUiState, selected: Boolean, onCl
         label = name,
         selected = selected,
         onClick = onClick,
-        title = { FontName(font, name, ready, state.installedPaths[font]) },
+        title = {
+            // 새로 들어온 글꼴은 옆에 회색 꼬리표. 다음 기능 업데이트 때 저절로 빠짐
+            Row(horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x1_5), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f, fill = false)) { FontName(font, name, ready, state.installedPaths[font]) }
+                if (new) DiaryTag(stringResource(Res.string.font_new_tag))
+            }
+        },
         trailing =
             when {
                 selected -> null
@@ -157,7 +173,7 @@ private fun FontName(font: DiaryFont, name: String, ready: Boolean, installedPat
  * 앱 틀은 이것만 부름
  */
 @Composable
-fun FontSettingsRoute(onBack: () -> Unit) {
+fun FontSettingsRoute(onBack: () -> Unit, appVersion: String = "") {
     val viewModel = koinViewModel<FontSettingsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val toast = remember { DiaryToastState() }
@@ -174,7 +190,8 @@ fun FontSettingsRoute(onBack: () -> Unit) {
         }
     }
     Box(Modifier.fillMaxSize()) {
-        FontSettingsScreen(state, onSelect = viewModel::select, onBack = onBack)
+        val newFonts = remember(appVersion) { newFontsIn(appVersion) }
+        FontSettingsScreen(state, onSelect = viewModel::select, onBack = onBack, newFonts = newFonts)
         DiaryToastHost(
             toast,
             Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = DiarySpacing.x4),

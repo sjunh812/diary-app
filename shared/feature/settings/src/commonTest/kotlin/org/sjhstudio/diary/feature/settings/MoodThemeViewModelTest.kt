@@ -23,7 +23,7 @@ import org.sjhstudio.diary.core.testing.FakePlanRepository
 import org.sjhstudio.diary.core.testing.FakeSettingsRepository
 import org.sjhstudio.diary.core.testing.TestTelemetry
 
-// 기분 테마 화면(스펙 013 US3·US4)
+// 기분 테마 화면
 @OptIn(ExperimentalCoroutinesApi::class)
 class MoodThemeViewModelTest {
     private val dispatcher = StandardTestDispatcher()

@@ -16,7 +16,7 @@ import okio.SYSTEM
 
 /**
  * 사진 칸이 Coil에 넘기는 모델
- * 원본 경로를 주면 썸네일을 읽음(스펙 001 FR-036)
+ * 원본 경로를 주면 썸네일을 읽음
  */
 data class Thumbnail(val mediaPath: String)
 
@@ -29,7 +29,7 @@ fun interface ThumbnailSource {
 }
 
 /**
- * 썸네일을 읽는 Coil Fetcher(research R9)
+ * 썸네일을 읽는 Coil Fetcher
  * 읽고 줄이는 일은 Coil이 화면 밖 스레드에서 함
  * 썸네일이 없는 사진(예전 일기 보기의 옛 경로)은 원본을 Coil이 칸 크기로 줄여 읽음
  */

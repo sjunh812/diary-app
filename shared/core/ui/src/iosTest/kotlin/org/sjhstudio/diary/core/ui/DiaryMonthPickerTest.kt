@@ -1,16 +1,31 @@
 package org.sjhstudio.diary.core.ui
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.datetime.YearMonth
+import kotlinx.datetime.number
 import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
+
+private val DAYS_HEIGHT = 240.dp
 
 @OptIn(ExperimentalTestApi::class)
 class DiaryMonthPickerTest {
@@ -29,5 +44,27 @@ class DiaryMonthPickerTest {
 
         onAllNodes(hasClickAction())[0].performClick()
         onNodeWithText("days").assertExists()
+    }
+
+    @Test
+    fun swiping_the_days_moves_one_month_and_stops_at_the_last() = runComposeUiTest {
+        var month by mutableStateOf(YearMonth(2026, 7))
+        setContent {
+            DiaryTheme(darkTheme = false) {
+                DiaryMonthPicker(month, { month = it }, last = YearMonth(2026, 8)) {
+                    BasicText("days ${it.month.number}", Modifier.fillMaxWidth().height(DAYS_HEIGHT))
+                }
+            }
+        }
+        onRoot().performTouchInput { swipeLeft() }
+        waitForIdle()
+        assertEquals(YearMonth(2026, 8), month)
+        // 끝 달에서는 더 넘어가지 않음
+        onRoot().performTouchInput { swipeLeft() }
+        waitForIdle()
+        assertEquals(YearMonth(2026, 8), month)
+        onRoot().performTouchInput { swipeRight() }
+        waitForIdle()
+        assertEquals(YearMonth(2026, 7), month)
     }
 }

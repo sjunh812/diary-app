@@ -51,7 +51,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             }
         }
 
-        // 첫 빌드 때 커밋 형식 검사 훅을 켬(research R19)
+        // 첫 빌드 때 커밋 형식 검사 훅을 켬
         tasks.matching { it.name == "preBuild" }.configureEach {
             dependsOn(":installGitHooks")
         }

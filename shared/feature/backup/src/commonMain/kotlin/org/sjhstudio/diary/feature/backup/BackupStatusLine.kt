@@ -66,6 +66,7 @@ import org.sjhstudio.diary.feature.backup.resources.backup_line_today
 import org.sjhstudio.diary.feature.backup.resources.backup_line_waiting
 import org.sjhstudio.diary.feature.backup.resources.backup_line_yesterday
 import org.sjhstudio.diary.feature.backup.resources.backup_status_failed
+import org.sjhstudio.diary.feature.backup.resources.backup_value_off
 import org.sjhstudio.diary.feature.backup.resources.backup_when_day_time
 
 private val LONG_FAILURE = 7.days
@@ -281,6 +282,10 @@ internal fun backupWhen(at: Instant, withTime: Boolean = false): String {
     }
 }
 
-/** 설정의 [백업과 복원] 줄 값. 홈 백업 줄과 같은 말 */
+/** 설정의 [백업과 복원] 줄 값. 시각은 홈 백업 줄과 같은 말, 연결 전은 꺼짐 */
 @Composable
-fun settingsBackupValue(at: Instant): String = backupWhen(at)
+fun settingsBackupValue(connected: Boolean, at: Instant?): String? = when {
+    !connected -> stringResource(Res.string.backup_value_off)
+    at != null -> backupWhen(at)
+    else -> null
+}

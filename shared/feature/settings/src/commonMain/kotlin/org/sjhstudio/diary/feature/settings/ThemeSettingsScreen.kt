@@ -71,7 +71,7 @@ import org.sjhstudio.diary.feature.settings.resources.theme_plus_title
 import org.sjhstudio.diary.feature.settings.resources.theme_swatch_plus
 
 /**
- * 테마(Figma "프로토타입 · 테마 색", 스펙 010)
+ * 테마(Figma "프로토타입 · 테마 색")
  * 위는 화면 모드(작은 홈 그림 두 장)와 시스템 설정 스위치, 아래는 테마 색 8칸
  * 그림이 고른 테마 색으로 그려져 미리보기를 겸함. 견본과 그림은 누르면 바로 바뀜
  * [canCustom]이 null이면 요금제를 아직 모름. 산 사람에게 Plus 안내가 스치지 않게 직접 고르기 칸을 누를 수 없게 둠
@@ -137,7 +137,9 @@ fun ThemeSettingsScreen(
                 canCustom,
                 onColor = onColor,
                 onCustom = { if (canCustom == true) picking = true else askPlus = true },
-                modifier = Modifier.padding(horizontal = LocalScreenGutter.current).padding(bottom = DiarySpacing.x6)
+                modifier = Modifier.padding(
+                    horizontal = LocalScreenGutter.current
+                ).padding(top = GROUP_CONTENT_TOP, bottom = DiarySpacing.x6)
             )
         }
     }
@@ -154,13 +156,16 @@ fun ThemeSettingsScreen(
     if (askPlus) ThemePlusSheet(onPlus = onPlus, onDismiss = { askPlus = false })
 }
 
+// 묶음 머리 아래 8에 더함. 줄이 아닌 그림·색은 위 안쪽 여백이 없어 8만으로는 머리에 붙어 보임
+private val GROUP_CONTENT_TOP = DiarySpacing.x1
+
 /** 라이트·다크 그림. 시스템 설정을 따르면 둘 다 고르지 않은 모양 */
 @Composable
 private fun ModePictures(mode: ThemeMode, brand: DiaryBrand, layout: MiniHomeLayout, onMode: (ThemeMode) -> Unit) {
     val light = remember(brand) { diaryColors(dark = false, brand = brand) }
     val dark = remember(brand) { diaryColors(dark = true, brand = brand) }
     Row(
-        Modifier.fillMaxWidth().padding(top = DiarySpacing.x2),
+        Modifier.fillMaxWidth().padding(top = GROUP_CONTENT_TOP),
         horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x14, Alignment.CenterHorizontally)
     ) {
         DiaryThemeModeOption(

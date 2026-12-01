@@ -6,6 +6,7 @@ import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
 import androidx.room3.Transaction
 import androidx.room3.Update
+import kotlin.math.abs
 import kotlinx.coroutines.flow.Flow
 import org.sjhstudio.diary.core.model.MediaStatus
 
@@ -180,15 +181,15 @@ interface DraftDao {
     }
 
     /**
-     * [index]번째 사진을 뺌
-     * 그사이 사진이 줄어 없는 자리면 그대로 둠
+     * [fileName] 사진을 뺌. 자리는 바뀌어도 파일 이름은 그대로라 엉뚱한 사진을 빼지 않음
+     * 같은 사진이 두 줄이면 [near] 자리에 가까운 줄. 없으면 그대로 둠
      */
     @Transaction
-    suspend fun removeMediaAt(key: String, index: Int): DraftMediaEntity? {
+    suspend fun removeMedia(key: String, fileName: String, near: Int): DraftMediaEntity? {
         val rows = media(key)
-        val removed = rows.getOrNull(index) ?: return null
+        val index = rows.indices.filter { rows[it].fileName == fileName }.minByOrNull { abs(it - near) } ?: return null
         replaceMedia(key, rows.filterIndexed { i, _ -> i != index }.mapIndexed { i, row -> row.copy(sortOrder = i) })
-        return removed
+        return rows[index]
     }
 
     /**
@@ -211,7 +212,7 @@ interface DraftDao {
     }
 
     /**
-     * 저장: 일기와 사진을 쓰고 임시 저장본을 지움(FR-002, R6)
+     * 저장: 일기와 사진을 쓰고 임시 저장본을 지움
      * 한 트랜잭션이라 실패하면 임시 저장본이 그대로 남음
      */
     @Transaction

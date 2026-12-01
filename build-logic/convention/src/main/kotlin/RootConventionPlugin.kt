@@ -3,7 +3,7 @@ import org.gradle.api.Project
 import org.gradle.api.tasks.Exec
 import org.gradle.kotlin.dsl.register
 
-// 루트 프로젝트 전용(research R3)
+// 루트 프로젝트 전용
 // 디자인 토큰 검사, 코루틴 안전 검사, 문자열 검사, 안 쓰는 import 검사, git 훅 설치 등록
 class RootConventionPlugin : Plugin<Project> {
     override fun apply(target: Project): Unit = with(target) {
@@ -79,7 +79,7 @@ class RootConventionPlugin : Plugin<Project> {
             }
         tasks.named("check").configure { dependsOn(unusedImportCheck) }
 
-        // 커밋 형식 검사 훅 사용(FR-031, research R19)
+        // 커밋 형식 검사 훅 사용
         // 소스 묶음처럼 git 저장소가 아닌 곳은 건너뜀
         val gitDirectory = layout.projectDirectory.dir(".git").asFile
         tasks.register<Exec>("installGitHooks") {

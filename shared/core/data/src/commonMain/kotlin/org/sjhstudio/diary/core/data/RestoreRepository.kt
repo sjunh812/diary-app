@@ -31,7 +31,7 @@ interface BundleFiles {
     suspend fun bundleEstimate(): BundleEstimate
 
     /**
-     * 일기와 사진을 zip 하나로 [open]에 스트리밍으로 씀(FR-031)
+     * 일기와 사진을 zip 하나로 [open]에 스트리밍으로 씀
      * 닫기까지 끝나야 다 쓴 것으로 봄
      */
     suspend fun writeBundle(open: () -> Sink, onProgress: (done: Int, total: Int) -> Unit)
@@ -108,18 +108,18 @@ interface RestoreRepository :
     /** 드라이브의 백업 목록. 읽지 못하면 까닭과 함께 실패 */
     suspend fun backups(): BackupList
 
-    /** 스냅샷을 받아 확인하고 쓰기 없이 결과 숫자를 냄(FR-021, FR-023) */
+    /** 스냅샷을 받아 확인하고 쓰기 없이 결과 숫자를 냄 */
     suspend fun prepare(snapshotName: String): RestorePreparation
 
     /**
      * 확인한 백업을 합치고 사진을 받음
-     * 지금 기기의 일기는 지우지 않음(FR-022)
+     * 지금 기기의 일기는 지우지 않음
      */
     fun merge()
 
     /**
      * 지금 일기를 이 백업으로 바꿈
-     * 사본을 만들어 7일 동안 되돌릴 수 있음(FR-027)
+     * 사본을 만들어 7일 동안 되돌릴 수 있음
      */
     fun replace()
 
@@ -159,7 +159,7 @@ interface RestoreRepository :
 
     /**
      * 앱을 열 때와 네트워크가 돌아올 때 호출
-     * 전에 다 못 받은 사진을 이어 받음(FR-024)
+     * 전에 다 못 받은 사진을 이어 받음
      * 지금은 받을 수 없어 나중에 다시 불러야 하면 true
      */
     suspend fun resumePhotos(): Boolean

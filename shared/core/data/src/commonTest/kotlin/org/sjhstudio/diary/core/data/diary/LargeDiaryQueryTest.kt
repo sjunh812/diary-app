@@ -19,7 +19,7 @@ import org.sjhstudio.diary.core.model.Mood
 import org.sjhstudio.diary.core.model.SearchFilter
 
 /**
- * 일기 1만 편, 사진 5천 장에서 첫 화면과 찾기가 Android 시험에서 1초 안에 끝나는지 봄(SC-003)
+ * 일기 1만 편, 사진 5천 장에서 첫 화면과 찾기가 Android 시험에서 1초 안에 끝나는지 봄
  * 메모리 DB라 실제 기기보다 빠르니, 넘치면 기기에서는 더 느리다고 봄
  */
 class LargeDiaryQueryTest {

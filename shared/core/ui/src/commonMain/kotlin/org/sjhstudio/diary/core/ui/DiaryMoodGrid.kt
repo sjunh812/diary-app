@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
@@ -35,6 +34,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -57,8 +57,8 @@ import org.sjhstudio.diary.core.ui.resources.mood_group_neutral
 /**
  * 기분 고르기 칸 15개. 묶음([MoodGroup])마다 이름 한 줄과 5칸 줄
  * 쓰기는 하나, 찾기는 여러 개를 고름
- * 칸이 곧 누르는 곳이라 칸끼리 맞닿게 두고 격자는 가운데
- * 좁은 폭에서는 첫·마지막 얼굴이 내용 선을 넘지 않을 만큼 칸을 줄임
+ * 칸이 곧 누르는 곳이라 칸끼리 맞닿음. 얼굴 사이와 바깥(부모 가장자리 → 첫·마지막 얼굴)을 같은 간격으로 고르게 나눔
+ * 간격은 부모 안쪽 여백([edge], 시트 24)보다 좁아지지 않고, 묶음 이름은 첫 얼굴 선에서 시작함
  * 모자란 줄은 왼쪽부터 채워 위 줄과 세로 줄을 맞춤
  */
 @Composable
@@ -67,25 +67,24 @@ fun DiaryMoodGrid(
     onToggle: (Mood) -> Unit,
     modifier: Modifier = Modifier,
     /** 고를 때 얼굴이 한 번 커졌다 돌아옴(쓰기 시트만). 동작 줄이기면 움직이지 않음 */
-    popOnSelect: Boolean = false
+    popOnSelect: Boolean = false,
+    /** 부모의 좌우 안쪽 여백. 바깥 간격을 부모 가장자리에서 잼 */
+    edge: Dp = DiarySpacing.x6
 ) {
     val pop = popOnSelect && !rememberReduceMotion()
+    // 폭은 배치 단계에서만 재서 다시 구성하지 않음
     Column(
         modifier.layout { measurable, constraints ->
             val width = constraints.maxWidth
-            val face = DiaryWriteSize.moodFace.roundToPx()
-            // 칸 다섯 개가 내용 폭보다 넓으면 양쪽 얼굴 바깥 여백만큼만 넘침
-            val fit = (width - face) / (GRID_COLUMNS - 1)
-            val cell = minOf(DiaryWriteSize.moodCellWidth.roundToPx(), fit)
-            val grid = cell * GRID_COLUMNS
+            val grid = moodCellWidth(width.toDp(), edge).roundToPx() * GRID_COLUMNS
             val placeable = measurable.measure(constraints.copy(minWidth = grid, maxWidth = grid))
             layout(width, placeable.height) { placeable.placeRelative((width - grid) / 2, 0) }
         },
         verticalArrangement = Arrangement.spacedBy(DiarySpacing.x1)
     ) {
-        MoodGroup.entries.forEachIndexed { index, group ->
-            // 묶음 사이는 이름 위 12를 더해 16
-            MoodGroupName(group, if (index == 0) Modifier else Modifier.padding(top = DiarySpacing.x3))
+        for (group in MoodGroup.entries) {
+            // 이름 위 12. 앞 글(시트 설명, 위 묶음 이름표)에서 이름까지가 모두 24로 같음
+            MoodGroupName(group, Modifier.padding(top = DiarySpacing.x3))
             for (row in group.moods.chunked(GRID_COLUMNS)) {
                 Row(Modifier.fillMaxWidth()) {
                     for (mood in row) {
@@ -98,7 +97,19 @@ fun DiaryMoodGrid(
     }
 }
 
-/** 묶음 이름. 첫 칸 얼굴 선에 맞춤 */
+/**
+ * 칸 폭(얼굴 + 얼굴 사이). 얼굴 사이와 부모 가장자리 → 첫·마지막 얼굴이 같은 간격이 되게 나눔
+ * 그 간격이 [edge]보다 좁으면 바깥은 [edge]로 지키고 얼굴 사이만 줄임(첫·마지막 얼굴이 내용 선에 닿음)
+ * 칸 바깥 여백(얼굴 양옆)만 내용 밖으로 넘침
+ */
+internal fun moodCellWidth(content: Dp, edge: Dp): Dp {
+    val face = DiaryWriteSize.moodFace
+    val even = (content + edge * 2 - face * GRID_COLUMNS) / (GRID_COLUMNS + 1)
+    val gap = if (even >= edge) even else (content - face * GRID_COLUMNS) / (GRID_COLUMNS - 1)
+    return face + gap
+}
+
+/** 묶음 이름. 첫 얼굴 선에 맞춤 */
 @Composable
 private fun MoodGroupName(group: MoodGroup, modifier: Modifier = Modifier) {
     val face = DiaryWriteSize.moodFace

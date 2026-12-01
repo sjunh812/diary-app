@@ -67,7 +67,7 @@ fun backupToOffer(backups: List<BackupEntry>?, migrated: Boolean): BackupEntry? 
 
 /**
  * 연결한 드라이브에서 권할 백업
- * 목록을 못 읽으면 던짐. 없음으로 넘기면 다른 기기 백업을 묻기 전에 올라감(스펙 003 US2 시나리오 7)
+ * 목록을 못 읽으면 던짐. 없음으로 넘기면 다른 기기 백업을 묻기 전에 올라감
  * 권하지 않으면 확인하려고 받은 사본을 지움
  */
 suspend fun findBackupToOffer(restore: RestoreRepository, migrated: Boolean): BackupEntry? {
@@ -180,7 +180,7 @@ class BackupController(
                 val dao = db.value.backupDao()
                 combine(dao.visibleEntries(), dao.visiblePhotos()) { entries, photos ->
                     // 이전한 사용자는 첫 홈부터 권하지만, 지킬 일기와 사진이 하나도 없으면 권하지 않음
-                    // 없을 때 권하면 "일기 0편이 이 휴대폰에만 있어요"가 뜸
+                    // 없을 때 권하면 "일기 0편이 이 기기에만 있어요"가 뜸
                     val hasAny = entries > 0 || photos > 0
                     val worth = (migrated() && hasAny) || entries >= NUDGE_ENTRIES || photos > 0
                     if (worth) BackupNudge(entries, photos, legacyAccount()) else null
@@ -197,8 +197,13 @@ class BackupController(
         return prefs.accountKey == null && !prefs.userDisconnected && prefs.nudgeDismissCount < NUDGE_LIMIT && !hidden
     }
 
+    // 이미 숨긴 동안 다시 눌러도(닫히는 연출 중 연타) 넘긴 횟수를 한 번만 셈
     override suspend fun dismissNudge() {
-        store.update { it.copy(nudgeDismissCount = it.nudgeDismissCount + 1, nudgeHiddenUntil = clock.now() + NUDGE_HIDE.days) }
+        val now = clock.now()
+        store.update {
+            if (it.nudgeHiddenUntil?.let { until -> until > now } == true) return@update it
+            it.copy(nudgeDismissCount = it.nudgeDismissCount + 1, nudgeHiddenUntil = now + NUDGE_HIDE.days)
+        }
     }
 
     override suspend fun connect(hint: String?): ConnectResult {
@@ -318,7 +323,7 @@ class BackupController(
 
     /**
      * 연결한 계정의 드라이브에서 백업을 찾고, 없으면 첫 백업
-     * 다른 기기의 백업이 있으면 사용자가 고르기 전에 올리지 않음(US2 시나리오 7)
+     * 다른 기기의 백업이 있으면 사용자가 고르기 전에 올리지 않음
      * 찾는 도중 앱이 꺼져도 다음에 열 때 다시 찾고 나서 올림
      */
     private suspend fun settle() {
@@ -474,7 +479,10 @@ class BackupController(
 
     override suspend fun setPhotosOnCellular(enabled: Boolean) = store.update { it.copy(photosOnCellular = enabled) }
 
-    override suspend fun disconnect() {
+    // 화면이 닫혀도 기록 지우기와 권한 지우기가 반쯤 끊기지 않게 앱 범위에서 끝까지 돎
+    override suspend fun disconnect() = scope.async { disconnectNow() }.await()
+
+    private suspend fun disconnectNow() {
         // 도는 드라이브 찾기를 먼저 멈춤. 끊은 뒤 끝나면 끊은 계정의 권유가 뜸
         searchStart.withLock { search?.cancelAndJoin() }
         // 기록을 먼저 삭제

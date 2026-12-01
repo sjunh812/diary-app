@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,7 +43,7 @@ import org.sjhstudio.diary.core.ui.resources.ui_previous_year
 
 /**
  * 연·월 고르기(Figma "S1 · 연·월 고르기")
- * 홈은 일기가 있는 달만, 달력은 넘길 수 있는 달만 [enabled]로 열기(FR-017)
+ * 홈은 일기가 있는 달만, 달력은 넘길 수 있는 달만 [enabled]로 열기
  * 해 화살표는 [years](오름차순)에서 앞뒤로 가장 가까운 해로 건너뜀. 일기가 없는 해는 넘김
  */
 @Composable
@@ -57,7 +58,7 @@ fun DiaryMonthSheet(
 ) {
     val colors = DiaryTheme.colors
     val dates = rememberDiaryDateFormat()
-    var year by remember { mutableIntStateOf(initialYear) }
+    var year by rememberSaveable { mutableIntStateOf(initialYear) }
     DiaryBottomSheet(onDismiss = onDismiss, title = title) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             val previous = years.lastOrNull { it < year }

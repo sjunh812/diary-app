@@ -37,7 +37,7 @@ interface SettingsRepository {
     suspend fun setListStyle(style: ListStyle)
 
     /**
-     * 목록 미리보기 길이(스펙 008)
+     * 목록 미리보기 길이
      * [chosen]은 사람이 고른 값. 참이면 옛 설정을 다시 잇지 않음
      */
     suspend fun setPreviewLength(length: PreviewLength, chosen: Boolean = true)

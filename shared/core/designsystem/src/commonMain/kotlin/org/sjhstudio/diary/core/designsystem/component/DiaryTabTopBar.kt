@@ -137,9 +137,7 @@ private fun SmallTitle(title: String, onClick: (() -> Unit)?, modifier: Modifier
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        if (onClick !=
-            null
-        ) {
+        if (onClick != null) {
             DiaryIcon(DiaryIcons.ChevronDown, contentDescription = null, tint = colors.textSecondary, size = DiaryIconSize.i16)
         }
     }

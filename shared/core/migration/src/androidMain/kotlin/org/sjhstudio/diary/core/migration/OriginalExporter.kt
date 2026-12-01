@@ -11,7 +11,7 @@ import okio.sink
 import okio.use
 
 /**
- * 원본 파일 내보내기(FR-009, contracts/migration-flow.md "원본 내보내기")
+ * 원본 파일 내보내기(contracts/migration-flow.md "원본 내보내기")
  * 사용자가 저장 창에서 고른 곳에 zip을 씀
  * 담는 것: `legacy-snapshot/`의 파일 전부(설정은 비밀번호 줄을 뺀 사본),
  * `media/`의 이전 사진, `README.txt`

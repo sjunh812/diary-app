@@ -9,7 +9,7 @@ import androidx.room3.RoomDatabaseConstructor
 import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 
 /**
- * 일기 DB `diary.db`(research R4)
+ * 일기 DB `diary.db`
  * 버전 2에서 백업 표 셋 추가
  * 버전 3에서 임시 저장본에 복원 표시 열 추가
  * 시험 기기에 깔린 DB가 일기를 잃지 않고 넘어오도록 자동 이전을 둠

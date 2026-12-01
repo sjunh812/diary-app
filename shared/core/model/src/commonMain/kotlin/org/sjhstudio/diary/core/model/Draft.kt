@@ -5,8 +5,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
 /**
- * 임시 저장본 열쇠. 수정하는 일기는 일기마다 하나(FR-009)
- * 새 일기는 보통 하나지만, 쓰던 글을 두고 [새로 쓰기]를 고르면 버리기 전까지 함께 남아야 해 여럿일 수 있음(FR-010)
+ * 임시 저장본 열쇠. 수정하는 일기는 일기마다 하나
+ * 새 일기는 보통 하나지만, 쓰던 글을 두고 [새로 쓰기]를 고르면 버리기 전까지 함께 남아야 해 여럿일 수 있음
  */
 sealed interface DraftKey {
     val value: String
@@ -26,7 +26,7 @@ sealed interface DraftKey {
     }
 }
 
-/** 임시 저장본 사진. 파일은 고르는 즉시 앱 저장소에 있음(research R6) */
+/** 임시 저장본 사진. 파일은 고르는 즉시 앱 저장소에 있음 */
 data class DraftPhoto(val fileName: String, val sha256: String, val width: Int?, val height: Int?, val byteSize: Long?)
 
 /** 쓰는 중인 일기(data-model.md Draft). 일기 내용이 있어 [toString]에 담지 않음(헌법 II) */
@@ -39,7 +39,7 @@ data class Draft(
     val weather: Weather?,
     val placeName: String?,
     val isFavorite: Boolean,
-    /** 자동으로 채운 날씨인지. 날짜를 바꾸면 이것만 지움(FR-005) */
+    /** 자동으로 채운 날씨인지. 날짜를 바꾸면 이것만 지움 */
     val weatherAutoFilled: Boolean,
     val updatedAt: Instant,
     val photos: List<DraftPhoto> = emptyList()
@@ -53,7 +53,7 @@ data class Draft(
  */
 class PickedImage(val copy: suspend (write: (ByteArray, Int) -> Unit) -> Unit)
 
-/** 사진 추가 결과. 한도나 공간 때문에 못 추가해도 저장은 막지 않음(FR-006) */
+/** 사진 추가 결과. 한도나 공간 때문에 못 추가해도 저장은 막지 않음 */
 sealed interface AddPhotosResult {
     /** [added]장을 추가함. [failed]는 읽지 못한 그림 수 */
     data class Added(val added: Int, val failed: Int = 0) : AddPhotosResult

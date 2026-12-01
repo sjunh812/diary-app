@@ -115,9 +115,7 @@ private fun ClayFace(look: ShownMoodLook, mood: Mood, size: Dp, contentDescripti
     val tone = look.skin.tone
     Box(
         modifier.size(size).semantics {
-            if (contentDescription !=
-                null
-            ) {
+            if (contentDescription != null) {
                 this.contentDescription = contentDescription
             }
         },

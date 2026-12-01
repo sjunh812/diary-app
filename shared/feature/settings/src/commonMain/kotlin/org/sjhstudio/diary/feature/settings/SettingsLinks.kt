@@ -13,11 +13,14 @@ private const val APP_STORE_REVIEW = "https://apps.apple.com/app/id6835116731?ac
 private const val PLATFORM_ANDROID = "android"
 private const val PLATFORM_IOS = "ios"
 
+private const val FEATURE_SURVEY_KO = "https://docs.google.com/forms/d/e/1FAIpQLSdPvleZ5KnV9QbCScs7shJNHFb_LNVaRTUqw8z2h8iUY4IA_Q/viewform"
+private const val FEATURE_SURVEY_EN = "https://docs.google.com/forms/d/e/1FAIpQLSfm1C5KtUYLdVzdrriu1BRSPmg8jNflF_xQLXdLAYSe7meyMw/viewform"
+
 /**
- * 원하는 기능 설문(구글 폼). 한국어 폼 하나를 모든 언어가 같이 씀
- * 다른 언어 사용자는 브라우저 번역으로 읽음
+ * 원하는 기능 설문(구글 폼). 앱 화면 언어가 한국어면 한국어 폼, 그 밖은 영어 폼
+ * 앱도 맞는 언어가 없으면 영어로 보여서 같은 기준을 씀. 폼의 버튼 글자는 구글이 보는 사람 언어로 바꿈
  */
-const val FEATURE_SURVEY_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdPvleZ5KnV9QbCScs7shJNHFb_LNVaRTUqw8z2h8iUY4IA_Q/viewform"
+fun featureSurveyUrl(language: String): String = if (language == "ko") FEATURE_SURVEY_KO else FEATURE_SURVEY_EN
 
 /** 의견 메일 주소와, 메일 앱이 없을 때 보일 안내 */
 data class FeedbackLink(val url: String, val noMail: String)

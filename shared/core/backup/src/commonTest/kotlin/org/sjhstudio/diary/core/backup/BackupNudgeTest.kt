@@ -128,11 +128,30 @@ class BackupNudgeTest {
     @Test
     fun third_later_stops_it_for_good() = runTest {
         entries(3)
-        repeat(3) { controller().dismissNudge() }
+        repeat(3) {
+            controller().dismissNudge()
+            now += 15.days
+        }
 
         now += 30.days
 
         assertNull(controller().nudge.first())
+    }
+
+    /** 닫히는 동안 [나중에]를 연타해도 한 번으로 셈. 두 번 세면 세 번 권유가 줄어듦 */
+    @Test
+    fun a_double_tap_on_later_counts_once() = runTest {
+        entries(3)
+        val controller = controller()
+        controller.dismissNudge()
+        controller.dismissNudge()
+
+        now += 15.days
+        controller().dismissNudge()
+        now += 15.days
+
+        // 두 번만 넘겼으니 아직 권함
+        assertEquals(3, controller().nudge.first()?.entryCount)
     }
 
     @Test

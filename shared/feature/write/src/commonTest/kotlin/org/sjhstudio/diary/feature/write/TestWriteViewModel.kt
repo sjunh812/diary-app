@@ -2,10 +2,15 @@ package org.sjhstudio.diary.feature.write
 
 import kotlin.time.Clock
 import kotlinx.datetime.TimeZone
+import org.sjhstudio.diary.core.data.ContextTips
 import org.sjhstudio.diary.core.data.PlanRepository
 import org.sjhstudio.diary.core.data.SettingsRepository
+import org.sjhstudio.diary.core.data.autofill.AutoFill
+import org.sjhstudio.diary.core.data.autofill.AutoFillPreferences
 import org.sjhstudio.diary.core.data.diary.DraftRepository
 import org.sjhstudio.diary.core.platform.FontInstaller
+import org.sjhstudio.diary.core.platform.LocationState
+import org.sjhstudio.diary.core.platform.NoLocationState
 import org.sjhstudio.diary.core.platform.NoPlaceFinder
 import org.sjhstudio.diary.core.platform.PlaceFinder
 import org.sjhstudio.diary.core.testing.FakeFontInstaller
@@ -23,5 +28,24 @@ internal fun testWriteViewModel(
     fonts: FontInstaller = FakeFontInstaller(),
     plans: PlanRepository = FakePlanRepository(),
     places: PlaceFinder = NoPlaceFinder,
-    restoredKey: String? = null
-) = WriteViewModel(target, drafts, clock, timeZone, mediaPath, settings, fonts, plans, places, restoredKey)
+    autoFill: AutoFill? = null,
+    autoFillPreferences: AutoFillPreferences? = null,
+    location: LocationState = NoLocationState,
+    restoredKey: String? = null,
+    tips: ContextTips? = null
+) = WriteViewModel(
+    target,
+    drafts,
+    clock,
+    timeZone,
+    mediaPath,
+    settings,
+    fonts,
+    plans,
+    places,
+    autoFill = autoFill,
+    autoFillPreferences = autoFillPreferences,
+    location = location,
+    restoredKey = restoredKey,
+    tips = tips
+)

@@ -20,7 +20,7 @@ import org.sjhstudio.diary.core.model.AccountChange
 import org.sjhstudio.diary.core.testing.FakeBackupRepository
 import org.sjhstudio.diary.core.testing.FakeRestoreRepository
 
-// 백업 설정의 구글 계정 줄(스펙 011)
+// 백업 설정의 구글 계정 줄
 @OptIn(ExperimentalCoroutinesApi::class)
 class BackupAccountChangeTest {
     private val dispatcher = StandardTestDispatcher()

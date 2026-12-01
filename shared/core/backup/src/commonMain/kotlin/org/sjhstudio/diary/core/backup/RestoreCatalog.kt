@@ -1,6 +1,9 @@
 package org.sjhstudio.diary.core.backup
 
+import kotlin.coroutines.CoroutineContext
 import kotlin.time.Instant
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -8,6 +11,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.Path
 import org.sjhstudio.diary.core.drive.DriveApi
@@ -36,6 +40,8 @@ class RestoreCatalog(
     private val drive: DriveApi,
     private val fileSystem: FileSystem,
     private val workDir: Path,
+    /** 목록 파일 읽기와 풀기. 화면 스레드 밖 */
+    private val io: CoroutineContext = Dispatchers.IO,
     private val legacy: suspend () -> List<DriveFile> = { emptyList() }
 ) {
     /** 받은 목록 파일. 파일 번호가 같으면 내용도 같음 */
@@ -43,7 +49,7 @@ class RestoreCatalog(
     private val seenLock = Mutex()
     private val keptDir = workDir / "manifests"
 
-    suspend fun list(): List<RestoreCandidate> {
+    suspend fun list(): List<RestoreCandidate> = withContext(io) {
         // 세 목록과 백업마다 받는 목록 파일을 차례로 읽으면 백업 수만큼 늦어짐
         // 목록 파일은 한 번 올리면 바뀌지 않아 한 번 받은 것은 기기에 두고 다시 받지 않음
         val (manifests, snapshots, oldBackups) =
@@ -66,7 +72,7 @@ class RestoreCatalog(
                 .sortedBy { it.entry.state != BackupEntryState.Ready }
                 .distinctBy { it.entry.snapshotName }
                 .sortedByDescending { it.entry.createdAt }
-        return backups + oldBackups.map(::legacyCandidate)
+        backups + oldBackups.map(::legacyCandidate)
     }
 
     private suspend fun manifestOf(file: DriveFile): Manifest? {
@@ -112,12 +118,14 @@ class RestoreCatalog(
     }
 
     /** 기기에 둔 목록 파일만으로 만든 목록. 드라이브에 묻지 않아 바로 나옴 */
-    fun saved(): List<BackupEntry> = fileSystem.listOrNull(keptDir).orEmpty()
-        .mapNotNull { fromDisk(it) }
-        .filter { ManifestCodec.check(it) != ManifestCheck.BROKEN && ManifestCodec.check(it) != ManifestCheck.NEEDS_NEWER_APP }
-        .map { entryOf(it, it.snapshot.fileName, it.createdAt, BackupEntryState.Ready) }
-        .distinctBy { it.snapshotName }
-        .sortedByDescending { it.createdAt }
+    suspend fun saved(): List<BackupEntry> = withContext(io) {
+        fileSystem.listOrNull(keptDir).orEmpty()
+            .mapNotNull { fromDisk(it) }
+            .filter { ManifestCodec.check(it) != ManifestCheck.BROKEN && ManifestCodec.check(it) != ManifestCheck.NEEDS_NEWER_APP }
+            .map { entryOf(it, it.snapshot.fileName, it.createdAt, BackupEntryState.Ready) }
+            .distinctBy { it.snapshotName }
+            .sortedByDescending { it.createdAt }
+    }
 
     private fun legacyCandidate(file: DriveFile) = RestoreCandidate(
         BackupEntry(
@@ -146,9 +154,8 @@ class RestoreCatalog(
 
                 snapshot == null -> BackupEntryState.Damaged(DamageReason.SNAPSHOT_MISSING)
 
-                snapshot.sha256 != null && snapshot.sha256 != manifest?.snapshot?.sha256 -> BackupEntryState.Damaged(
-                    DamageReason.SNAPSHOT_MISMATCH
-                )
+                snapshot.sha256 != null && snapshot.sha256 != manifest?.snapshot?.sha256 ->
+                    BackupEntryState.Damaged(DamageReason.SNAPSHOT_MISMATCH)
 
                 else -> BackupEntryState.Ready
             }

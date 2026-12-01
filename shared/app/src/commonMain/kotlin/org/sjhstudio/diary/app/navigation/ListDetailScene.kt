@@ -81,8 +81,8 @@ internal fun paneSplit(panes: List<Map<String, Any>>): PaneSplit? {
 }
 
 /**
- * 840dp부터 목록과 상세를 나란히 놓음(스펙 001 research R25, contracts/navigation.md)
- * 스택은 폭과 상관없이 [목록, 상세]라 폭이 좁아지면 상세가 한 칸으로 쌓인 상태가 됨(FR-037)
+ * 840dp부터 목록과 상세를 나란히 놓음(contracts/navigation.md)
+ * 스택은 폭과 상관없이 [목록, 상세]라 폭이 좁아지면 상세가 한 칸으로 쌓인 상태가 됨
  */
 class ListDetailSceneStrategy(private val wide: Boolean, private val placeholder: @Composable (listId: String?) -> Unit) :
     SceneStrategy<NavKey> {
@@ -120,9 +120,7 @@ private class ListDetailScene(
             // 오른쪽 첫 화면은 왼쪽 목록이 돌아갈 곳이라 뒤로 단추를 두지 않음
             CompositionLocalProvider(LocalInListDetail provides true, LocalTopBarBackHidden provides firstDetail) {
                 Box(Modifier.weight(1f).fillMaxHeight()) {
-                    if (detail !=
-                        null
-                    ) {
+                    if (detail != null) {
                         key(detail.contentKey) { detail.Content() }
                     } else {
                         placeholder()

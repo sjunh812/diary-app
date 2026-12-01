@@ -64,9 +64,11 @@ fun DiaryNavigationBar(items: List<DiaryNavItem>, selected: Int, onSelect: (Int)
     Column(modifier.fillMaxWidth().background(colors.canvas)) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
         Row(
-            Modifier.fillMaxWidth().navigationBarsPadding().height(
-                64.dp
-            ).padding(start = DiarySpacing.x3, end = DiarySpacing.x3, top = 8.dp),
+            Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .height(64.dp)
+                .padding(start = DiarySpacing.x3, end = DiarySpacing.x3, top = 8.dp),
             verticalAlignment = Alignment.Top
         ) {
             items.forEachIndexed { index, item ->
@@ -79,7 +81,7 @@ fun DiaryNavigationBar(items: List<DiaryNavItem>, selected: Int, onSelect: (Int)
 /**
  * 레일(600dp 이상, `docs/design.md` 레일, M3 narrow rail 80)
  * 칸 80×64, 오른쪽 경계선 `line`
- * 맨 위 쓰기 버튼 자리는 스펙 002가 [header]로 채움
+ * 맨 위 쓰기 버튼 자리는 [header]로 채움
  * 버튼 아래 여백은 부르는 쪽이 정함
  * 낮은 가로 화면에서 칸이 넘치면 스크롤
  */
@@ -95,12 +97,14 @@ fun DiaryNavigationRail(
     Row(modifier.fillMaxHeight().background(colors.canvas)) {
         Column(
             Modifier.width(80.dp).fillMaxHeight().systemBarsPadding().verticalScroll(rememberScrollState()).padding(top = DiarySpacing.x5),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(DiarySpacing.x1)
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             header()
-            items.forEachIndexed { index, item ->
-                NavCell(item, index == selected, Modifier.width(80.dp).height(64.dp)) { onSelect(index) }
+            // 칸 사이 12(Figma 내비게이션 레일)
+            Column(verticalArrangement = Arrangement.spacedBy(DiarySpacing.x3)) {
+                items.forEachIndexed { index, item ->
+                    NavCell(item, index == selected, Modifier.width(80.dp).height(64.dp)) { onSelect(index) }
+                }
             }
         }
         Box(Modifier.width(1.dp).fillMaxHeight().background(colors.line))

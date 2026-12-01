@@ -1,6 +1,6 @@
 package org.sjhstudio.diary.core.model
 
-/** 일기 본문 글자 크기 5단계. 본문에만 걸리고 기기 글자 크기 위에 곱해짐(research R17) */
+/** 일기 본문 글자 크기 5단계. 본문에만 걸리고 기기 글자 크기 위에 곱해짐 */
 enum class BodyTextSize(val id: String, val fontSizeSp: Int, val lineHeightSp: Int) {
     SMALL("small", 15, 24),
 

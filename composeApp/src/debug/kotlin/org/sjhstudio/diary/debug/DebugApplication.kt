@@ -22,7 +22,7 @@ import org.sjhstudio.diary.core.platform.DevMenu
 
 /**
  * 개발 빌드의 앱
- * 기록 이전에 강제 종료 훅을 끼우고 요금제를 바꿀 수 있게 함(T049)
+ * 기록 이전에 강제 종료 훅을 끼우고 요금제를 바꿀 수 있게 함
  * 출시 빌드에는 없음
  */
 class DebugApplication : DiaryApplication() {
@@ -42,7 +42,7 @@ class DebugApplication : DiaryApplication() {
                 single { DevPlanRepository(this@DebugApplication) }
                 single<PlanRepository> { get<DevPlanRepository>() }
                 single<PurchaseRepository> { FakePurchases(get()) }
-                // 개발자 모드의 새 버전 흉내(스펙 009)
+                // 개발자 모드의 새 버전 흉내
                 // 처음 쓸 때 만들어 앱 시작을 늦추지 않음
                 single {
                     val play = PlayStoreUpdates(this@DebugApplication, get(), BuildConfig.VERSION_CODE.toString())

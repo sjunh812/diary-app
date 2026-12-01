@@ -44,7 +44,7 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
                 }
 
             // Apple Silicon 맥만 써서 iosX64는 없음
-            // 기기(iosArm64)는 실기기 배포와 위젯에 필요(research R3)
+            // 기기(iosArm64)는 실기기 배포와 위젯에 필요
             iosArm64()
             iosSimulatorArm64()
 
@@ -75,7 +75,7 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
             doFirst { output.forEach { it.deleteRecursively() } }
         }
 
-        // Compose 모듈은 모델과 날짜 타입을 안정 타입으로 봄(research R10)
+        // Compose 모듈은 모델과 날짜 타입을 안정 타입으로 봄
         // 그래야 상태가 안 바뀐 줄을 다시 그리지 않음
         pluginManager.withPlugin("org.jetbrains.kotlin.plugin.compose") {
             extensions.configure<ComposeCompilerGradlePluginExtension> {

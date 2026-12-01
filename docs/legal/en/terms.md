@@ -4,7 +4,7 @@ These are the terms for using 1 Day 1 Diary, provided by Seojunyang (owner: Junh
 
 > **At a glance**
 > ✍️ Everything you write belongs to you.
-> 🔁 The Plus subscription renews every year, and you can cancel anytime in your store.
+> 🔁 The Plus subscription renews automatically every year or month, depending on the plan you choose, and you can cancel anytime in your store.
 > ☁️ Turn on backup to keep your diary safe.
 
 ---
@@ -22,7 +22,7 @@ All rights to the entries, photos, and other content you create belong to you. T
 | Product | What you get | Payment |
 | --- | --- | --- |
 | Remove Ads | Removes all ads from the app | One-time purchase, yours to keep |
-| Plus | Removes ads, up to 30 photos per entry, checklists, advanced stats | Yearly subscription, renews automatically |
+| Plus | Removes ads, up to 30 photos per entry, checklists, advanced stats, and more (other benefits are shown on the purchase screen) | Yearly or monthly subscription, renews automatically |
 
 - The price is the amount shown on the purchase screen.
 - Payments and refunds follow the policies of the store you downloaded the app from (Google Play or the App Store), and refunds are requested through that store.
@@ -43,11 +43,11 @@ To the extent permitted by law, the developer isn't responsible for data loss wi
 
 ## 6. Changes to the service
 
-The app's features and screens may change. We'll let you know through the app or this page 7 days before any change that's unfavorable to you takes effect.
+The app's features and screens may change. We'll let you know through the app or this page about any change that's unfavorable to you.
 
 ## 7. Contact
 
 If you have any questions, email us at sjunh812@naver.com.
 
-Announced: November 13, 2026  
-Effective: November 13, 2026
+Announced: November 30, 2026  
+Effective: November 30, 2026

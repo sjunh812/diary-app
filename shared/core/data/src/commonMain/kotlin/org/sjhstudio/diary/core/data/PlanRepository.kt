@@ -19,7 +19,6 @@ import org.sjhstudio.diary.core.model.StoreProduct
 /**
  * 지금 요금제
  * 화면과 기능은 이것만 봄
- * 결제(스펙 006)가 붙으면 구현만 바뀜
  */
 interface PlanRepository {
     val plan: StateFlow<Plan>
@@ -53,6 +52,8 @@ interface PlanRepository {
 private val CONFIRM_WAIT = 3.seconds
 
 private val AlwaysKnown: StateFlow<Boolean> = MutableStateFlow(true).asStateFlow()
+
+private val NoPlusProduct: StateFlow<ProductId?> = MutableStateFlow<ProductId?>(null).asStateFlow()
 
 /** 기기에 남기는 요금제와 그 답을 서버가 매긴 시각. 시각이 없으면 예전 버전이 남긴 값 */
 data class SavedPlan(val plan: Plan, val answeredAt: Instant? = null)
@@ -99,12 +100,22 @@ class StorePlanState(saved: SavedPlan?, private val remember: (SavedPlan) -> Uni
 object StoreIds {
     const val AD_FREE_PRODUCT = "ad_free"
     const val PLUS_PRODUCT = "plus_yearly"
+    const val PLUS_MONTHLY_PRODUCT = "plus_monthly"
     const val AD_FREE_ENTITLEMENT = "ad_free"
     const val PLUS_ENTITLEMENT = "plus"
 
     fun productOf(id: ProductId): String = when (id) {
         ProductId.AD_FREE -> AD_FREE_PRODUCT
         ProductId.PLUS_YEARLY -> PLUS_PRODUCT
+        ProductId.PLUS_MONTHLY -> PLUS_MONTHLY_PRODUCT
+    }
+
+    /** 스토어 상품 ID(기본 요금제 이름이 붙어도 됨)의 상품. 모르는 ID는 null */
+    fun productIdOf(storeProductId: String): ProductId? = baseOf(storeProductId).let { base ->
+        ProductId.entries.firstOrNull {
+            productOf(it) ==
+                base
+        }
     }
 
     /**
@@ -131,11 +142,14 @@ class FreePlanRepository : PlanRepository {
 
 /**
  * 구매
- * 화면은 이것만 보고 결제 라이브러리를 직접 보지 않음(FR-001)
+ * 화면은 이것만 보고 결제 라이브러리를 직접 보지 않음
  */
 interface PurchaseRepository {
     /** 스토어 구독 관리 주소 */
     val manageUrl: String
+
+    /** 지금 Plus를 연 상품(연·월). Plus가 아니거나 아직 모르면 null */
+    val plusProduct: StateFlow<ProductId?> get() = NoPlusProduct
 
     /**
      * 스토어에 닿지 못하면 빈 목록

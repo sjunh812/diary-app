@@ -43,6 +43,7 @@ class PlusViewModelTest {
         var buys = 0
         var restores = 0
         override val manageUrl = ""
+        override val plusProduct = MutableStateFlow<ProductId?>(null)
 
         var loads = 0
         val loadGate = CompletableDeferred<Unit>()
@@ -135,7 +136,8 @@ class PlusViewModelTest {
         advanceUntilIdle()
 
         assertEquals(PlusMessage.Pending, viewModel.state.value.message)
-        assertEquals(false, viewModel.state.value.buyFailed)
+        // Plus 보류는 광고 제거 시트에 나오지 않음
+        assertEquals(null, viewModel.state.value.adFreeNotice)
         assertEquals(false, viewModel.state.value.busy)
         // 승인되기 전에는 산 것처럼 화면을 닫지 않음
         assertEquals(emptyList(), bought)
@@ -248,7 +250,8 @@ class PlusViewModelTest {
 
     @Test
     fun owned_products_never_reach_the_store() = runTest(dispatcher) {
-        val store = Store()
+        // 1년 구독자
+        val store = Store().apply { plusProduct.value = ProductId.PLUS_YEARLY }
         val viewModel = PlusViewModel(plans, store)
         plans.plan.value = Plan.PLUS
         advanceUntilIdle()
@@ -286,12 +289,25 @@ class PlusViewModelTest {
 
         viewModel.buy(ProductId.AD_FREE)
         advanceUntilIdle()
-        assertEquals(true, viewModel.state.value.buyFailed)
+        assertEquals(PlusMessage.Failed, viewModel.state.value.adFreeNotice)
 
         store.result = PurchaseResult.CANCELLED
         viewModel.buy(ProductId.AD_FREE)
         advanceUntilIdle()
-        assertEquals(false, viewModel.state.value.buyFailed, "취소는 실패가 아니다")
+        assertEquals(null, viewModel.state.value.adFreeNotice, "취소는 실패가 아니다")
+    }
+
+    /** 광고 제거 보류는 시트가 직접 알리고, 결제 화면 토스트는 겹쳐 띄우지 않음 */
+    @Test
+    fun an_ad_free_payment_waiting_for_approval_shows_in_the_sheet_only() = runTest(dispatcher) {
+        val viewModel = PlusViewModel(plans, Store(PurchaseResult.PENDING))
+        advanceUntilIdle()
+
+        viewModel.buy(ProductId.AD_FREE)
+        advanceUntilIdle()
+
+        assertEquals(PlusMessage.Pending, viewModel.state.value.adFreeNotice)
+        assertEquals(null, viewModel.state.value.message)
     }
 
     @Test
@@ -302,7 +318,7 @@ class PlusViewModelTest {
         viewModel.buy(ProductId.AD_FREE)
         advanceUntilIdle()
 
-        assertEquals(true, viewModel.state.value.buyFailed)
+        assertEquals(PlusMessage.Failed, viewModel.state.value.adFreeNotice)
     }
 
     @Test
@@ -314,10 +330,10 @@ class PlusViewModelTest {
 
         viewModel.failureShown()
 
-        assertEquals(false, viewModel.state.value.buyFailed)
+        assertEquals(null, viewModel.state.value.adFreeNotice)
     }
 
-    /** 스토어가 구매나 복원을 알리면 화면은 요금제만 보고 바뀜(FR-001) */
+    /** 스토어가 구매나 복원을 알리면 화면은 요금제만 보고 바뀜 */
     @Test
     fun a_purchase_reaches_the_screen_through_the_plan() = runTest(dispatcher) {
         val viewModel = PlusViewModel(plans, FlippingStore(plans))
@@ -448,7 +464,7 @@ class PlusViewModelTest {
         viewModel.restore()
         advanceUntilIdle()
 
-        assertEquals(false, viewModel.state.value.buyFailed)
+        assertEquals(null, viewModel.state.value.adFreeNotice)
     }
 
     /** 표: 요금제마다 스토어로 가는 구매 */
@@ -456,13 +472,14 @@ class PlusViewModelTest {
     fun what_each_plan_can_still_buy() = runTest(dispatcher) {
         val table =
             mapOf(
-                Plan.FREE to setOf(ProductId.AD_FREE, ProductId.PLUS_YEARLY),
-                Plan.AD_FREE to setOf(ProductId.PLUS_YEARLY),
+                Plan.FREE to setOf(ProductId.AD_FREE, ProductId.PLUS_YEARLY, ProductId.PLUS_MONTHLY),
+                Plan.AD_FREE to setOf(ProductId.PLUS_YEARLY, ProductId.PLUS_MONTHLY),
                 Plan.PLUS to emptySet()
             )
         for ((plan, buyable) in table) {
             for (product in ProductId.entries) {
-                val store = Store()
+                // Plus는 1년 구독자
+                val store = Store().apply { if (plan == Plan.PLUS) plusProduct.value = ProductId.PLUS_YEARLY }
                 plans.plan.value = plan
                 val viewModel = PlusViewModel(plans, store)
                 advanceUntilIdle()
@@ -489,6 +506,81 @@ class PlusViewModelTest {
             (plans.plan as MutableStateFlow<Plan>).value = restored
             return PurchaseResult.DONE
         }
+    }
+
+    private fun won(value: Long) = Price("₩$value", value * 1_000_000, "KRW")
+
+    private val bothPlans = listOf(StoreProduct(ProductId.PLUS_YEARLY, won(14_900)), StoreProduct(ProductId.PLUS_MONTHLY, won(1_900)))
+
+    @Test
+    fun yearly_is_chosen_first_and_monthly_can_be_picked() {
+        val state = PlusUiState(products = bothPlans, loading = false)
+        assertEquals(ProductId.PLUS_YEARLY, state.chosen)
+        assertEquals(listOf(ProductId.PLUS_YEARLY, ProductId.PLUS_MONTHLY), state.plusPlans)
+        assertEquals(ProductId.PLUS_MONTHLY, state.copy(selected = ProductId.PLUS_MONTHLY).chosen)
+    }
+
+    @Test
+    fun only_the_plan_the_store_returned_is_offered() {
+        val state = PlusUiState(products = bothPlans.filter { it.id == ProductId.PLUS_YEARLY }, selected = ProductId.PLUS_MONTHLY)
+        assertEquals(listOf(ProductId.PLUS_YEARLY), state.plusPlans)
+        assertEquals(ProductId.PLUS_YEARLY, state.chosen)
+    }
+
+    @Test
+    fun savings_round_down_so_the_tag_never_overstates() {
+        // 14,900 / 22,800 → 34.6% 저렴. 올리지 않고 34
+        assertEquals(34, PlusUiState(products = bothPlans).savingsPercent)
+    }
+
+    @Test
+    fun no_savings_tag_without_both_prices_in_one_currency() {
+        assertNull(PlusUiState(products = bothPlans.take(1)).savingsPercent)
+        val dollars = listOf(bothPlans[0], StoreProduct(ProductId.PLUS_MONTHLY, Price("$1.99", 1_990_000, "USD")))
+        assertNull(PlusUiState(products = dollars).savingsPercent)
+        val pricier = listOf(StoreProduct(ProductId.PLUS_YEARLY, won(30_000)), bothPlans[1])
+        assertNull(PlusUiState(products = pricier).savingsPercent)
+    }
+
+    @Test
+    fun monthly_subscriber_can_switch_to_yearly() = runTest(dispatcher) {
+        val store = Store()
+        plans.plan.value = Plan.PLUS
+        store.plusProduct.value = ProductId.PLUS_MONTHLY
+        val viewModel = PlusViewModel(plans, store)
+        viewModel.buy(ProductId.PLUS_YEARLY)
+        advanceUntilIdle()
+        assertEquals(ProductId.PLUS_YEARLY, store.bought)
+    }
+
+    @Test
+    fun yearly_subscriber_is_not_charged_again() = runTest(dispatcher) {
+        val store = Store()
+        plans.plan.value = Plan.PLUS
+        store.plusProduct.value = ProductId.PLUS_YEARLY
+        val viewModel = PlusViewModel(plans, store)
+        viewModel.buy(ProductId.PLUS_YEARLY)
+        viewModel.buy(ProductId.PLUS_MONTHLY)
+        advanceUntilIdle()
+        assertEquals(0, store.buys)
+    }
+
+    @Test
+    fun select_changes_the_plan_to_buy() = runTest(dispatcher) {
+        val viewModel = PlusViewModel(plans, Store(list = bothPlans))
+        advanceUntilIdle()
+        viewModel.select(ProductId.PLUS_MONTHLY)
+        assertEquals(ProductId.PLUS_MONTHLY, viewModel.state.value.chosen)
+    }
+
+    @Test
+    fun plus_with_an_unknown_product_still_asks_the_store_for_yearly() = runTest(dispatcher) {
+        val store = Store()
+        plans.plan.value = Plan.PLUS
+        val viewModel = PlusViewModel(plans, store)
+        viewModel.buy(ProductId.PLUS_YEARLY)
+        advanceUntilIdle()
+        assertEquals(1, store.buys)
     }
 }
 

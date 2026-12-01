@@ -58,7 +58,7 @@ import org.sjhstudio.diary.feature.write.resources.write_photo_remove
 private const val DRAG_SCALE = 1.06f
 
 /**
- * 길게 눌러 옆으로 끌면 순서가 바뀜(FR-007)
+ * 길게 눌러 옆으로 끌면 순서가 바뀜
  * 끄는 동안 옆 사진이 비켜 놓일 자리가 보이고, 놓을 때 한 번 저장
  */
 @Composable
@@ -98,8 +98,9 @@ internal fun PhotoRow(state: WriteUiState, actions: WriteActions, onPick: () -> 
     ) {
         itemsIndexed(order, key = { _, saved -> keys[saved] }) { index, saved ->
             val dragging = drag.dragging == index
+            val photo = state.photos[saved]
             PhotoCell(
-                photo = state.photos[saved],
+                photo = photo,
                 mediaPath = actions.mediaPath,
                 dragging = dragging,
                 // 끄는 칸은 손을, 놓은 칸은 제자리로 돌아오는 움직임을 따름. 나머지는 비키는 움직임
@@ -108,7 +109,7 @@ internal fun PhotoRow(state: WriteUiState, actions: WriteActions, onPick: () -> 
                     drag.settling == index -> Modifier.zIndex(1f).graphicsLayer { translationX = drag.settleOffset }
                     else -> Modifier.animateItem()
                 },
-                onRemove = { vm.removePhoto(saved) }
+                onRemove = { vm.removePhoto(photo, saved) }
             )
         }
         item(key = ADD_KEY) {
@@ -210,6 +211,7 @@ internal fun PhotoCell(
 /** 사진이 둘 이상이면 길게 눌러 끌어 순서를 바꿀 수 있다고 처음 한 번 알림 */
 @Composable
 internal fun PhotoReorderTip(state: WriteUiState, modifier: Modifier = Modifier) {
-    if (state.photos.size < 2) return
+    // 권한 꺼짐 팁은 그날 다른 팁이 떴어도 띄워서, 함께 보이지 않게 사진 팁이 비킴
+    if (state.photos.size < 2 || state.autoTip == AutoTip.PERMISSION_OFF) return
     ContextTipBar(ContextTip.PHOTO_REORDER, stringResource(Res.string.tip_photo_reorder), modifier)
 }

@@ -85,7 +85,7 @@ private val UpdatedPages = listOf(Page.BACKUP, Page.STYLE, Page.FIND, Page.TRASH
 /** 새 사용자는 무엇을 하는 앱인지, 무엇을 얻는지, 기록이 어디 있는지 */
 private val NewPages = listOf(Page.WRITE, Page.LOOK_BACK, Page.OWN, Page.TABLET)
 
-/** 온보딩(Figma W2, W3). 언제든 건너뜀. 권한과 연결은 묻지 않음(FR-007, FR-012) */
+/** 온보딩(Figma W2, W3). 언제든 건너뜀. 권한과 연결은 묻지 않음 */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun OnboardingScreen(updated: Boolean, onFinish: () -> Unit, modifier: Modifier = Modifier) {

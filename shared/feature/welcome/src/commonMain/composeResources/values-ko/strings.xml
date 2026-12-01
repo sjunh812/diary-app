@@ -33,4 +33,11 @@
     <string name="onboarding_tablet_body">목록과 일기를 나란히 보고\n키보드로 바로 쓸 수 있어요.</string>
     <string name="onboarding_look_back_title">지난날을 돌아봐요</string>
     <string name="onboarding_look_back_body">기분 흐름을 한눈에 보고\n기분, 날씨, 기간으로 일기를 검색해요.</string>
+    <!-- 새 기능 안내 시트 -->
+    <string name="intro_mood_title">기분 테마가 생겼어요</string>
+    <string name="intro_mood_body">기분 얼굴을 원하는 테마로 바꿀 수 있어요.</string>
+    <string name="intro_mood_point_moods">기분이 15가지로 늘었어요</string>
+    <string name="intro_mood_point_themes">무료 테마 5가지, Plus 테마 4가지가 있어요</string>
+    <string name="intro_close">닫기</string>
+    <string name="intro_mood_open">기분 테마 보기</string>
 </resources>

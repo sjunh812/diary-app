@@ -64,7 +64,7 @@ class InsightViewModelTest {
 
     private fun entriesOn(vararg dates: LocalDate) = FakeEntryRepository(dates.associateWith { DayMood(it, Mood.GOOD, 1) })
 
-    /** 고급 통계는 Plus만. 기존 통계는 어느 요금제든 그대로(FR-012) */
+    /** 고급 통계는 Plus만. 기존 통계는 어느 요금제든 그대로 */
     @Test
     fun trying_what_the_tip_says_closes_the_tip_for_good() = runTest(dispatcher) {
         val done = mutableListOf<ContextTip>()

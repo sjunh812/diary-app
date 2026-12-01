@@ -7,7 +7,7 @@ import androidx.room3.Index
 import androidx.room3.PrimaryKey
 
 /**
- * 임시 저장본(스펙 002 data-model.md Draft)
+ * 임시 저장본(data-model.md Draft)
  * 새 일기는 키 `new`, 고치는 일기는 일기 ID를 키로 하나씩 둠
  * 백업에 싣지 않음(`docs/backup.md`)
  */

@@ -114,13 +114,19 @@ class SettingsViewModelTest {
     fun the_last_backup_time_comes_with_the_state() = runTest(dispatcher) {
         val at = Instant.parse("2026-11-13T10:48:00Z")
         val viewModel =
-            SettingsViewModel(FakeSettingsRepository(), lock, flowOf(0), FakePlanRepository(Plan.FREE), {
-                false
-            }, fonts = FakeFontInstaller(), notifications = notifications, lastBackupAt = flowOf(at), telemetry = TestTelemetry)
+            SettingsViewModel(
+                FakeSettingsRepository(), lock, flowOf(0), FakePlanRepository(Plan.FREE), {
+                    false
+                }, fonts = FakeFontInstaller(), notifications = notifications,
+                backup = flowOf(
+                    SettingsBackup(connected = true, lastSuccessAt = at)
+                ),
+                telemetry = TestTelemetry
+            )
         backgroundScope.launch { viewModel.state.collect {} }
         advanceUntilIdle()
 
-        assertEquals(at, viewModel.state.value.lastBackupAt)
+        assertEquals(at, viewModel.state.value.backup?.lastSuccessAt)
     }
 
     @Test
@@ -234,7 +240,7 @@ class SettingsViewModelTest {
         assertEquals(Plan.FREE, viewModel.state.value.plan)
     }
 
-    /** 스펙 010: 테마 색 저장과 통계(허용한 이름만, 직접 고른 색 값은 보내지 않음) */
+    /** 테마 색 저장과 통계(허용한 이름만, 직접 고른 색 값은 보내지 않음) */
     @Test
     fun theme_colors_are_saved_and_custom_follows_the_plan() = runTest(dispatcher) {
         val settings = FakeSettingsRepository()

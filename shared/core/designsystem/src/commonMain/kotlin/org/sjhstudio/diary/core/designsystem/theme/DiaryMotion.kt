@@ -16,6 +16,13 @@ object DiaryMotion {
 
     /** 감속 곡선 */
     val decelerate: Easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
+
+    /**
+     * Plus 배지 둘레 떠 있는 아이콘이 한 번 오가는 주기와 시작 엇갈림(`docs/design.md` 결제 화면)
+     * 넷이 함께 출렁이지 않게 주기와 시작을 조금씩 다르게 둠
+     */
+    val floatPeriodsMillis: List<Int> = listOf(2600, 3000, 2800, 3200)
+    val floatDelaysMillis: List<Int> = listOf(0, 600, 1100, 300)
 }
 
 /** 내용 위에 `textPrimary`를 덮는 비율 */

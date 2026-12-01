@@ -11,7 +11,7 @@ import kotlin.time.TimeSource
  * 시험용 시계
  *
  * 벽시계([now])와 단조 시계([markNow])를 [advance]로 함께 움직임
- * 다시 잠그기는 단조 시계로 재므로(research R13), 사용자가 기기 시각을 바꾼 경우는 [setWallClock]으로 벽시계만 옮겨 봄
+ * 다시 잠그기는 단조 시계로 재므로, 사용자가 기기 시각을 바꾼 경우는 [setWallClock]으로 벽시계만 옮겨 봄
  */
 class TestClock(start: Instant = Instant.parse("2026-11-01T00:00:00Z")) :
     Clock,

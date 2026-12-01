@@ -16,11 +16,9 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.launch
 import okio.Path
-import org.sjhstudio.diary.core.database.EntryEntity
 import org.sjhstudio.diary.core.database.EntryListRow
 import org.sjhstudio.diary.core.database.MediaDao
 import org.sjhstudio.diary.core.database.MediaEntity
-import org.sjhstudio.diary.core.database.asListRow
 import org.sjhstudio.diary.core.database.localDate
 import org.sjhstudio.diary.core.database.localTime
 import org.sjhstudio.diary.core.model.Checklist
@@ -38,9 +36,6 @@ internal const val MEDIA_CHUNK = 500
 
 /** 사진 상태가 바뀐 뒤 목록을 다시 읽기까지 묶는 시간 */
 internal val PHOTO_REFRESH_EVERY: Duration = 3.seconds
-
-internal fun EntryEntity.toRow(media: List<MediaEntity>, mediaDir: Path, query: String = ""): EntryRow =
-    asListRow().toRow(media, mediaDir, query)
 
 /**
  * [text]는 전체 보기에서 더 읽은 글, [html]은 서식 보기에서 읽은 본문 앞부분
@@ -65,7 +60,7 @@ internal fun EntryListRow.toRow(
                     truncated = html.length >= previewHtmlChars(mode.length)
                 )
 
-            // 날별 목록·검색처럼 본문 전체가 와도 목록 쿼리와 같은 길이까지만 다듬음
+            // 찾기처럼 본문 전체가 와도 목록 쿼리와 같은 길이까지만 다듬음
             else -> {
                 val source = text ?: plainText
                 val read = previewInputChars(mode.length)

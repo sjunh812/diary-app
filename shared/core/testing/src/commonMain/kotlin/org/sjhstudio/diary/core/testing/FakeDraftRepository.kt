@@ -1,5 +1,6 @@
 package org.sjhstudio.diary.core.testing
 
+import kotlin.math.abs
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -97,9 +98,11 @@ class FakeDraftRepository(
         return AddPhotosResult.Added(picked.size)
     }
 
-    override suspend fun removePhoto(key: DraftKey, index: Int): DraftPhoto? {
+    override suspend fun removePhoto(key: DraftKey, fileName: String, near: Int): DraftPhoto? {
         check(!failWrites) { "쓰기 실패" }
-        val removed = drafts.value[key]?.photos?.getOrNull(index) ?: return null
+        val photos = drafts.value[key]?.photos.orEmpty()
+        val index = photos.indices.filter { photos[it].fileName == fileName }.minByOrNull { abs(it - near) } ?: return null
+        val removed = photos[index]
         drafts.update { all ->
             val draft = all[key] ?: return@update all
             all + (key to draft.copy(photos = draft.photos.filterIndexed { i, _ -> i != index }))

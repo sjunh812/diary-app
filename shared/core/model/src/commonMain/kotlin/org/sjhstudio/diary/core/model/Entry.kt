@@ -6,7 +6,7 @@ import kotlinx.datetime.LocalTime
 
 /**
  * 일기 한 편
- * 뜻과 화면 규칙은 스펙 002 data-model.md, 저장 형식은 스펙 001 data-model.md `entry` 표를 따름
+ * 뜻과 화면 규칙은 `specs/002` data-model.md, 저장 형식은 `specs/001` data-model.md `entry` 표
  */
 data class Entry(
     val id: String,
@@ -14,7 +14,7 @@ data class Entry(
     val date: LocalDate,
     /** 시와 분. 초는 쓰지 않음 */
     val time: LocalTime,
-    /** 제한된 HTML(스펙 002 contracts/rich-text-html.md). 빈 글은 "" */
+    /** 제한된 HTML(contracts/rich-text-html.md). 빈 글은 "" */
     val bodyHtml: String,
     /** 서식 없는 글. 레거시에서 옮긴 일기는 원문 그대로 */
     val plainText: String,
@@ -24,9 +24,9 @@ data class Entry(
     val placeName: String?,
     val isFavorite: Boolean,
     val createdAt: Instant,
-    /** 일기에 보이는 값이 바뀔 때마다 바꿈(스펙 003 합치기가 씀) */
+    /** 일기에 보이는 값이 바뀔 때마다 바꿈(합치기가 씀) */
     val updatedAt: Instant,
-    /** null이면 보이는 일기, 값이 있으면 휴지통(스펙 002) */
+    /** null이면 보이는 일기, 값이 있으면 휴지통 */
     val deletedAt: Instant? = null,
     /** 레거시 `_id`. 새로 쓴 일기는 null */
     val legacyId: Int? = null,

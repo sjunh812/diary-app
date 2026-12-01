@@ -20,6 +20,7 @@ import com.revenuecat.purchases.awaitPurchase
 import com.revenuecat.purchases.awaitRestore
 import com.revenuecat.purchases.interfaces.SyncPurchasesCallback
 import com.revenuecat.purchases.interfaces.UpdatedCustomerInfoListener
+import com.revenuecat.purchases.models.StoreReplacementMode
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.time.Instant
@@ -92,8 +93,14 @@ private val CustomerInfo.answer: StoreAnswer
             renewing =
                 entitlements.all.filterValues { !it.isActive && it.willRenew }
                     .mapNotNull { (name, info) -> info.expirationDate?.time?.let { name to Instant.fromEpochMilliseconds(it) } }
-                    .toMap()
+                    .toMap(),
+            // 갱신 대기로 켠 Plus도 상품을 알아야 월→1년 바꾸기가 됨
+            plusProduct =
+                (entitlements.active[StoreIds.PLUS_ENTITLEMENT] ?: entitlements.all[StoreIds.PLUS_ENTITLEMENT]?.takeIf { it.willRenew })
+                    ?.productIdentifier
         )
+
+private fun com.revenuecat.purchases.models.Price.toPrice(perMonth: Price? = null) = Price(formatted, amountMicros, currencyCode, perMonth)
 
 /**
  * RevenueCat에 닿는 자리
@@ -120,17 +127,20 @@ private class RevenueCatClient(app: Application, key: String, private val curren
 
     override suspend fun prices(storeIds: List<String>): Map<String, Price> = store {
         Purchases.sharedInstance.awaitGetProducts(storeIds).associate { product ->
-            StoreIds.baseOf(product.id) to product.price.let { Price(it.formatted, it.amountMicros, it.currencyCode) }
+            StoreIds.baseOf(product.id) to product.price.toPrice(product.pricePerMonth()?.toPrice())
         }
     }
 
-    override suspend fun purchase(storeId: String): StoreAnswer = store {
+    override suspend fun purchase(storeId: String, replacing: String?): StoreAnswer = store {
         val screen = current.value ?: throw StoreFailure(StoreFailure.Reason.OTHER)
         // 구독은 기본 요금제마다 상품이 따로 올 수 있어 ID로 정확히 고름
         val product =
             Purchases.sharedInstance.awaitGetProducts(listOf(storeId)).firstOrNull { StoreIds.baseOf(it.id) == storeId }
                 ?: throw StoreFailure(StoreFailure.Reason.OTHER)
-        Purchases.sharedInstance.awaitPurchase(PurchaseParams.Builder(screen, product).build()).customerInfo.answer
+        val params = PurchaseParams.Builder(screen, product)
+        // 남은 기간을 새 구독에 시간으로 쳐 주고 바로 바꿈. 연이 월보다 비싸 Play가 받는 방식
+        replacing?.let { params.oldProductId(it).replacementMode(StoreReplacementMode.WITH_TIME_PRORATION) }
+        Purchases.sharedInstance.awaitPurchase(params.build()).customerInfo.answer
     }
 
     override suspend fun restore(): StoreAnswer = store { Purchases.sharedInstance.awaitRestore().answer }

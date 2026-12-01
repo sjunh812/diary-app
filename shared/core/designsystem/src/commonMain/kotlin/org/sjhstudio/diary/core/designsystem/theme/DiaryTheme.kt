@@ -18,7 +18,7 @@ private val LocalDiaryBrand = staticCompositionLocalOf { DiaryBrand.Lavender }
 /**
  * 앱의 틀이 늘 같은 디자인 시스템을 따르게 함(헌법 V)
  * 화면 코드는 `DiaryTheme.colors`, `DiaryTheme.typography`와 간격·모서리 토큰만 씀
- * 테마 색([brand])은 브랜드색 자리 토큰만 바꿈(스펙 010)
+ * 테마 색([brand])은 브랜드색 자리 토큰만 바꿈
  * MaterialTheme은 시트·대화상자 같은 Material 컴포넌트가 스스로 고르는 색과 글자를 우리 토큰에 맞추는 용도로만 깖
  */
 @Composable

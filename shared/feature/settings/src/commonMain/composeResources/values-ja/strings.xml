@@ -48,6 +48,7 @@
     <string name="license_watermelon">Watermelon Yang ライセンス</string>
     <string name="license_sejong">Sejong Geulggot ライセンス</string>
     <string name="license_ownglyph">Ownglyph フォントライセンス</string>
+    <string name="license_kyobo">Kyobo フォントライセンス</string>
     <string name="settings_text_size">本文の文字サイズ</string>
     <string name="settings_theme">テーマ</string>
     <string name="settings_lock">ロック</string>
@@ -57,7 +58,7 @@
     <string name="lock_value_five_minutes">5分後</string>
     <string name="lock_value_cold_start">起動時</string>
 
-    <!-- 開発ビルドのみ(FR-029) -->
+    <!-- 開発ビルドのみ -->
 
 
     <!-- 毎日のリマインダー(R1) -->
@@ -81,6 +82,8 @@
     <string name="font_name_busan_dandi_myeongjo">Busan Dandi Myeongjo</string>
     <string name="font_name_gowun_batang">Gowun Batang</string>
     <string name="font_name_ownglyph_wiseelist">Ownglyph Wiseelist</string>
+    <string name="font_name_kyobo_2019">Kyobo Handwriting 2019</string>
+    <string name="font_new_tag">新しいフォント</string>
     <string name="font_name_nanum_jeomggol">Nanum Jeomggol</string>
     <string name="font_name_nanum_cheer">Nanum Himnaeraneun</string>
     <string name="font_name_rix_watermelon">Watermelon Yang</string>
@@ -207,4 +210,17 @@
     <string name="mood_theme_preview_body">Plusならこのテーマで気分を表示できます。</string>
     <string name="mood_theme_sticker_body">白いふちと影を付けます。</string>
     <string name="clay_look_value">%1$s · %2$s</string>
+    <string name="settings_convenience">便利な機能</string>
+    <string name="auto_weather">天気を自動で入力</string>
+    <string name="auto_weather_body">新しい日記に今の天気を入れます。</string>
+    <string name="auto_place">場所を自動で入力</string>
+    <string name="auto_place_body">新しい日記に今いる場所を入れます。</string>
+    <string name="auto_denied">位置情報が許可されていないため、オンにできませんでした</string>
+    <string name="auto_cannot_ask">オンにするには位置情報の許可が必要です</string>
+    <string name="auto_permission_off">位置情報が許可されていません</string>
+    <string name="auto_location_off">デバイスの位置情報がオフになっています</string>
+    <string name="auto_open_settings">設定を開く</string>
+    <string name="licenses_group_data">データ</string>
+    <string name="licenses_weather_source">天気情報の提供: MET Norway</string>
+    <string name="licenses_weather_license">CC BY 4.0</string>
 </resources>

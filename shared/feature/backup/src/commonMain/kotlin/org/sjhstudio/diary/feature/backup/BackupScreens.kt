@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -458,7 +459,7 @@ private fun FileRestoreNotice(state: FileBackupUi) {
 
 /**
  * Figma "드라이브 공간이 부족해요 (B10)"
- * 공간을 팔지 않고 정리할 곳만 알려 줌(FR-019)
+ * 공간을 팔지 않고 정리할 곳만 알려 줌
  */
 @Composable
 private fun NoSpace(status: BackupStatus, onRetry: () -> Unit, onFile: () -> Unit, onLink: (String) -> Unit) {
@@ -703,11 +704,12 @@ private fun lastBackupText(at: Instant): String = stringResource(Res.string.back
 @Composable
 fun BackupOptionsRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val viewModel = koinViewModel<BackupViewModel>()
-    val status by viewModel.status.collectAsStateWithLifecycle()
+    val loaded by viewModel.loadedStatus.collectAsStateWithLifecycle()
     val connectFailure by viewModel.connectFailure.collectAsStateWithLifecycle()
     val toast = remember { DiaryToastState() }
     val busy = stringResource(Res.string.backup_account_busy)
     val back by rememberUpdatedState(onBack)
+    val accountBusy by viewModel.connecting.collectAsStateWithLifecycle()
     // 바뀐 계정의 백업 찾기와 첫 백업은 백업 화면이 보여 줌
     LaunchedEffect(viewModel) {
         viewModel.accountChanges.collect { change ->
@@ -718,16 +720,15 @@ fun BackupOptionsRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
             }
         }
     }
+    LaunchedEffect(viewModel) { viewModel.disconnected.collect { back() } }
     Box(modifier.fillMaxSize()) {
         BackupOptionsScreen(
-            status = status,
+            status = loaded,
             onChangeAccount = viewModel::changeAccount,
             onPhotosOnCellular = viewModel::setPhotosOnCellular,
-            onDisconnect = {
-                viewModel.disconnect()
-                onBack()
-            },
-            onBack = onBack
+            onDisconnect = viewModel::disconnect,
+            onBack = onBack,
+            accountBusy = accountBusy
         )
         DiaryToastHost(
             toast,
@@ -741,23 +742,27 @@ fun BackupOptionsRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
 /** 상태만 받아 그림. 화면 견본에서도 씀 */
 @Composable
 fun BackupOptionsScreen(
-    status: BackupStatus,
+    status: BackupStatus?,
     onChangeAccount: () -> Unit,
     onPhotosOnCellular: (Boolean) -> Unit,
     onDisconnect: () -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    accountBusy: Boolean = false
 ) {
-    var asking by remember { mutableStateOf(false) }
+    var asking by rememberSaveable { mutableStateOf(false) }
     val colors = DiaryTheme.colors
     Column(modifier.fillMaxSize().background(colors.canvas).statusBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         DiaryTopBar(stringResource(Res.string.backup_options), onBack = onBack)
+        // 읽기 전에 기본값을 그리면 켜 둔 모바일 데이터 사진 올리기가 잠깐 꺼짐으로 보임
+        if (status == null) return@Column
         Column(Modifier.widthIn(max = DiaryWriteSize.settingsMax).fillMaxWidth().verticalScroll(rememberScrollState())) {
             DiarySettingsHeader(stringResource(Res.string.backup_group_account))
-            // 누르면 다른 계정을 고름(스펙 011)
+            // 누르면 다른 계정을 고름
             DiarySettingsRow(
                 stringResource(Res.string.backup_account),
-                onClick = onChangeAccount,
+                // 계정을 바꾸거나 끊는 동안에는 받지 않음
+                onClick = { if (!accountBusy) onChangeAccount() },
                 value =
                     when (val connection = status.connection) {
                         is BackupConnection.Connected -> connection.accountLabel
@@ -775,7 +780,7 @@ fun BackupOptionsScreen(
             DiarySettingsHeader(stringResource(Res.string.backup_group_connection), gapAbove = true)
             DiarySettingsRow(
                 stringResource(Res.string.backup_disconnect),
-                onClick = { asking = true },
+                onClick = { if (!accountBusy) asking = true },
                 description = stringResource(Res.string.backup_disconnect_body)
             )
         }

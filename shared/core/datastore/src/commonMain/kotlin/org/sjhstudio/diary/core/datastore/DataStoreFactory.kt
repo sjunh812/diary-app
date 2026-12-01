@@ -9,7 +9,7 @@ import kotlinx.coroutines.CoroutineScope
 import okio.Path.Companion.toPath
 
 /**
- * 설정, 잠금, 백업 DataStore 파일 열기(research R16, 스펙 003 data-model)
+ * 설정, 잠금, 백업 DataStore 파일 열기(data-model)
  * 폴더는 `AppFiles.dataStoreDirectory`
  * 한 파일에 DataStore는 프로세스마다 하나만 둠
  * Koin에서 한 번만 만듦

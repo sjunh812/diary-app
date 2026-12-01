@@ -307,6 +307,8 @@ class RestorePhotosTest {
         val cut = b.controller(scope, photos = CutDrive(drive, after = 0))
         val result = cut.restoreLatest()
         cut.dismiss()
+        // 닫기의 사본 정리는 뒤에서 돎. 같은 폴더를 쓰는 다음 컨트롤러와 엇갈리지 않게 끝날 때까지 기다림
+        until { !fs.exists(b.work / "incoming") }
         gateFree()
         return result
     }
@@ -731,15 +733,15 @@ private class CountingDownloads(private val real: DriveApi) : DriveApi by real {
     var downloads = 0
         private set
 
-    override suspend fun download(fileId: String, to: Path, fromByte: Long): Long {
+    override suspend fun download(fileId: String, to: Path): Long {
         downloads++
-        return real.download(fileId, to, fromByte)
+        return real.download(fileId, to)
     }
 }
 
 /** 로그인이 풀린 드라이브 */
 private class DeniedDrive(private val real: DriveApi) : DriveApi by real {
-    override suspend fun download(fileId: String, to: Path, fromByte: Long): Long = throw DriveUnauthorized()
+    override suspend fun download(fileId: String, to: Path): Long = throw DriveUnauthorized()
 }
 
 /** 첫 글자부터 쓰지 못하는 저장 위치 */

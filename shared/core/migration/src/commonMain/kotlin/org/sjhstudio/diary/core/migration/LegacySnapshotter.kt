@@ -21,7 +21,7 @@ data class SnapshotFile(val name: String, val size: Long, val sha256: String)
 data class SnapshotManifest(val createdAtMillis: Long, val files: List<SnapshotFile>)
 
 /**
- * 원본을 `legacy-snapshot/`에 바이트 그대로 복사(contracts/migration-flow.md `Snapshotting`, research R5)
+ * 원본을 `legacy-snapshot/`에 바이트 그대로 복사(contracts/migration-flow.md `Snapshotting`)
  * 원본에는 SQLite 연결을 열지 않음
  * 연결을 열었다 닫으면 WAL이 본 파일에 합쳐져 원본이 바뀌기 때문
  * 설정 사본에서는 비밀번호 줄을 뺌

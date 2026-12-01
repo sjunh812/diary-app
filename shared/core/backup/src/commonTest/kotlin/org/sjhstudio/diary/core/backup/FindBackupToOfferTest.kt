@@ -7,7 +7,7 @@ import kotlinx.coroutines.test.runTest
 import org.sjhstudio.diary.core.drive.DriveException
 import org.sjhstudio.diary.core.testing.FakeRestoreRepository
 
-/** 드라이브에서 권할 백업 찾기(스펙 003 US2 시나리오 7) */
+/** 드라이브에서 권할 백업 찾기 */
 class FindBackupToOfferTest {
     /** 목록을 못 읽은 것을 없음으로 보면 다른 기기 백업을 묻기 전에 이 기기 백업이 올라감 */
     @Test

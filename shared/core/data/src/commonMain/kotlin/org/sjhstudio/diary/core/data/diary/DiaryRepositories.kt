@@ -25,12 +25,12 @@ import org.sjhstudio.diary.core.model.SearchFilter
 import org.sjhstudio.diary.core.model.StatsPeriod
 import org.sjhstudio.diary.core.model.TrashedEntry
 
-// 기능 모듈이 부르는 저장소(스펙 002 contracts/data-access.md)
+// 기능 모듈이 부르는 저장소(contracts/data-access.md)
 // 모든 읽기는 Flow, 쓰기는 suspend
 // 휴지통 일기는 TrashRepository 말고는 어디서도 돌려주지 않음
 
 interface EntryRepository {
-    /** [modes]는 미리보기 방식. 바뀌면 보던 자리 근처에서 다시 읽음(스펙 008) */
+    /** [modes]는 미리보기 방식. 바뀌면 보던 자리 근처에서 다시 읽음 */
     fun timeline(favoritesOnly: Boolean, modes: Flow<PreviewMode> = flowOf(PreviewMode.DEFAULT)): Flow<PagingData<EntryRow>>
 
     fun entry(id: String): Flow<EntryDetail?>
@@ -123,10 +123,11 @@ interface DraftRepository {
     suspend fun addPhotos(key: DraftKey, picked: List<PickedImage>): AddPhotosResult
 
     /**
-     * [index]번째 사진을 빼고 뺀 사진을 돌려줌
-     * 사진 파일은 지우지 않아 [restorePhoto]로 되돌릴 수 있음. 없는 자리면 null
+     * [fileName] 사진을 빼고 뺀 사진을 돌려줌. 자리 번호는 앞 사진을 빼면 바뀌어 파일 이름으로 찾음
+     * 같은 사진이 두 줄이면 [near] 자리에 가까운 줄
+     * 사진 파일은 지우지 않아 [restorePhoto]로 되돌릴 수 있음. 이미 빠졌으면 null
      */
-    suspend fun removePhoto(key: DraftKey, index: Int): DraftPhoto?
+    suspend fun removePhoto(key: DraftKey, fileName: String, near: Int): DraftPhoto?
 
     /**
      * 뺀 사진을 [index] 자리에 다시 넣음(되돌리기)

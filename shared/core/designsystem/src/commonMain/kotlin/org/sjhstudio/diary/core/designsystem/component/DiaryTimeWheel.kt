@@ -130,7 +130,8 @@ fun DiaryTimeWheel(minuteOfDay: Int, onChange: (Int) -> Unit, is24Hour: Boolean,
         Row(horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x2)) {
             if (!is24Hour && ampmFirst) ampm()
             WheelColumn(
-                labels = if (is24Hour) (0..23).map { it.toString() } else (listOf(12) + (1..11)).map { it.toString() },
+                // 24시간 표기는 시스템 시각 고르기처럼 두 자리(00~23)
+                labels = if (is24Hour) (0..23).map { it.toString().padStart(2, '0') } else (listOf(12) + (1..11)).map { it.toString() },
                 selected = if (is24Hour) hour else hour % 12,
                 loop = true,
                 description = stringResource(Res.string.ds_wheel_hour),

@@ -9,7 +9,7 @@
     <string name="ds_back">Back</string>
     <string name="ds_delete">Delete</string>
     <string name="ds_pin_progress">%1$d of %2$d digits entered</string>
-    <!-- 디자인 시스템 견본 화면(개발 빌드만, FR-029). 견본 문장은 글자 단계를 견주는 용도라 뜻이 없어도 된다. -->
+    <!-- 디자인 시스템 견본 화면(개발 빌드만). 견본 문장은 글자 단계를 견주는 용도라 뜻이 없어도 된다. -->
     <string name="ds_catalog_title">Design system</string>
     <string name="ds_catalog_colors">Colors</string>
     <string name="ds_catalog_typography">Type</string>

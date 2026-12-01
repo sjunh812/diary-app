@@ -6,7 +6,7 @@ import CoreText
 // 쓰는 법(저장소 맨 위에서):
 //   swiftc -O scripts/store/promo/make_promo.swift -o /tmp/make_promo
 //   /tmp/make_promo docs/store/promo/ko.json
-// PREVIEW_ONLY=1이면 영상 없이 previewAt 시각의 JPG만 만든다
+// PREVIEW_ONLY=1이면 영상 없이 previewAt 시각의 JPG만 만든다. BITRATE로 화질을 바꿈
 struct Copy: Decodable {
   let line: String, lineHl: String
   let mood: String, moodHl: String
@@ -17,17 +17,20 @@ struct Copy: Decodable {
   let cardDate: String, cardText: [String]
   let name: String, stores: String
   let hero: [String], heroHl: String
+  let theme: String, themeHl: String, themeNote: String
 }
-struct Config: Decodable { let out: String; let assets: String; let font: String; let icon: String; let home: String; let copy: Copy; let writeEmpty: String; let writeDone: String; let previewAt: [Double]?; let capScale: Double? }
+struct Config: Decodable { let out: String; let assets: String; let font: String; let icon: String; let home: String; let copy: Copy; let writeEmpty: String; let writeDone: String; let themeList: String; let previewAt: [Double]?; let capScale: Double? }
 let cfg = try! JSONDecoder().decode(Config.self, from: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])))
 let C = cfg.copy
 let W = 1080, H = 1920, FPS = 60
 /// 첫 제목 카드 길이. 기능 장면은 그 뒤에 시작
 let INTRO = 2.3
-/// (장면 시각, 머무는 길이): 다 친 글, 기분을 다 띄운 뒤, 웃음을 고른 뒤, 통계, 사진, 약속 칩. 자막마다 1.5초 넘게 읽히게
-let holds: [(Double, Double)] = [(2.04, 0.35), (2.79, 0.8), (3.3, 0.55), (5.25, 0.4), (7.15, 0.5), (8.7, 1.1)]
-/// 끝 화면(장면 9.27)을 2초 보여 줌
-let TOTAL = INTRO + 11.3 + holds.map(\.1).reduce(0, +)
+/// 기분 테마 장면 길이. 사진 장면부터는 이만큼 뒤로 밀림
+let TH = 2.6
+/// (장면 시각, 머무는 길이): 다 친 글, 기분을 다 띄운 뒤, 웃음을 고른 뒤, 통계, 기분 테마, 사진, 약속 칩. 자막마다 1.5초 넘게 읽히게
+let holds: [(Double, Double)] = [(2.04, 0.35), (2.79, 0.8), (3.3, 0.55), (5.25, 0.4), (7.5, 0.6), (7.15 + TH, 0.5), (8.7 + TH, 1.1)]
+/// 끝 화면(장면 9.27 + TH)을 2초 보여 줌
+let TOTAL = INTRO + 11.3 + TH + holds.map(\.1).reduce(0, +)
 
 // 글꼴과 색
 CTFontManagerRegisterFontsForURL(URL(fileURLWithPath: cfg.font) as CFURL, .process, nil)
@@ -38,8 +41,11 @@ let fontName: String = {
 func font(_ s: CGFloat) -> CTFont { CTFontCreateWithName(fontName as CFString, s, nil) }
 func rgb(_ h: UInt32, _ a: CGFloat = 1) -> CGColor { CGColor(srgbRed: CGFloat((h >> 16) & 255) / 255, green: CGFloat((h >> 8) & 255) / 255, blue: CGFloat(h & 255) / 255, alpha: a) }
 let ink: UInt32 = 0x1B1D22, sub: UInt32 = 0x6B7080, brand: UInt32 = 0x6550B9
-// 기분 색과 얼굴 경로는 앱과 같게(DiaryColors.mood, DiaryMoodFace, 44 칸 기준)
-let moodColor: [String: UInt32] = ["good": 0xFFD4A8, "laugh": 0xFDFA87, "cool": 0xAEE4FF, "okay": 0xDFD4E4, "tired": 0xFCC6F7, "sad": 0xC4F4FE, "sick": 0xBEE9B4, "angry": 0xFFAFB0, "bad": 0x808080]
+// 기분 색과 얼굴 경로는 앱과 같게(DiaryColors 라이트 mood, DiaryMoodFace, 44 칸 기준)
+let moodColor: [String: UInt32] = [
+  "angry": 0xDC776D, "cool": 0x90DCDB, "sad": 0x7EA7DD, "sick": 0xC8E5A5, "laugh": 0xFCE694, "meh": 0xD6CEBF, "bad": 0x717A8D, "good": 0xFBD4B6,
+  "tired": 0xC4E6F4, "excited": 0xF9B6CF, "proud": 0x8ED5AF, "calm": 0xCDC0F0, "bored": 0xBBC0C5, "anxious": 0xCEA0D4, "annoyed": 0xF7AA83,
+]
 let dotEyes = "M 17.97 18.7 L 17.97 19.8 M 26.04 18.7 L 26.04 19.8"
 let moodPaths: [String: (lines: [String], solids: [String])] = [
   "angry": (["M 14.8 15.8 L 20 18.6 M 29.2 15.8 L 24 18.6", "M 18.2 21.3 L 18.2 21.9 M 25.8 21.3 L 25.8 21.9", "M 16.5 30.5 C 19.5 26.8 24.5 26.8 27.5 30.5"], []),
@@ -49,14 +55,23 @@ let moodPaths: [String: (lines: [String], solids: [String])] = [
           ["M 27.6 21 C 26.3 23.1 25.4 24.4 25.4 25.6 C 25.4 26.9 26.4 27.8 27.6 27.8 C 28.8 27.8 29.8 26.9 29.8 25.6 C 29.8 24.4 28.9 23.1 27.6 21 Z"]),
   "sick": (["M 15.4 17.4 L 19.6 19.2 L 15.4 21 M 28.6 17.4 L 24.4 19.2 L 28.6 21", "M 15 28.6 C 16.6 26.4 18.4 26.4 20 28.4 C 21 29.7 23 29.7 24 28.4 C 25.6 26.4 27.4 26.4 29 28.6"], []),
   "laugh": (["M 16.13 19.43 C 17.35 17.96 18.57 17.96 19.8 19.43 M 24.2 19.43 C 25.42 17.96 26.64 17.96 27.86 19.43"], ["M 14.8 24.4 C 15.4 32 28.6 32 29.2 24.4 Z"]),
-  "okay": ([dotEyes, "M 17.42 27.5 L 26.59 27.5"], []),
+  "meh": ([dotEyes, "M 17.42 27.5 L 26.59 27.5"], []),
   "bad": (["M 15.6 20 L 19.8 18 M 28.4 20 L 24.2 18", "M 16 30 C 19.4 26 24.6 26 28 30"], []),
   "good": ([dotEyes, "M 15.6 25.4 C 19.6 30 24.4 30 28.4 25.4"], []),
   "tired": (["M 15.2 19.2 C 16.6 20.9 18.6 20.9 20 19.2 M 24 19.2 C 25.4 20.9 27.4 20.9 28.8 19.2",
              "M 22 26.4 C 23.4 26.4 24.3 27.7 24.3 29.2 C 24.3 30.7 23.4 31.8 22 31.8 C 20.6 31.8 19.7 30.7 19.7 29.2 C 19.7 27.7 20.6 26.4 22 26.4 Z",
              "M 29.2 8.8 L 33.2 8.8 L 29.2 13 L 33.2 13"], []),
+  "excited": ([], ["M 18 16.7 Q 18.91 18.39 20.6 19.3 Q 18.91 20.21 18 21.9 Q 17.09 20.21 15.4 19.3 Q 17.09 18.39 18 16.7 Z",
+                   "M 26.1 16.7 Q 27.01 18.39 28.7 19.3 Q 27.01 20.21 26.1 21.9 Q 25.19 20.21 23.5 19.3 Q 25.19 18.39 26.1 16.7 Z",
+                   "M 18.6 25.6 C 19.4 29.6 24.6 29.6 25.4 25.6 Z"]),
+  "proud": (["M 16.4 19.6 C 17.6 18.1 18.8 18.1 20 19.6 M 24 19.6 C 25.2 18.1 26.4 18.1 27.6 19.6", "M 18 26.6 C 21 28.6 24.6 28.2 27 25.4"], []),
+  "calm": (["M 15.6 19 C 17 20.7 19 20.7 20.4 19 M 23.6 19 C 25 20.7 27 20.7 28.4 19", "M 18.6 26.4 C 20.6 28.2 23.4 28.2 25.4 26.4"], []),
+  "bored": (["M 16.2 19.4 L 20.2 19.4 M 23.8 19.4 L 27.8 19.4", "M 19.6 27.6 L 25.6 26.8"], []),
+  "anxious": (["M 15.8 19.2 A 2.2 2.2 0 1 0 20.2 19.2 A 2.2 2.2 0 1 0 15.8 19.2 Z", "M 23.9 19.2 A 2.2 2.2 0 1 0 28.3 19.2 A 2.2 2.2 0 1 0 23.9 19.2 Z",
+               "M 16.6 27.6 C 17.8 26 19 26 20.2 27.6 C 21.4 29.2 22.6 29.2 23.8 27.6 C 25 26 26.2 26 27.4 27.6"], []),
+  "annoyed": (["M 15.8 18.4 L 20.4 18.4 M 23.6 18.4 L 28.2 18.4", "M 18 19.8 L 18 20.6 M 26 19.8 L 26 20.6", "M 17.8 28.4 C 20.4 26.6 23.6 26.4 26.4 27.2"], []),
 ]
-/// 앱 벡터 경로(M, L, C, Z만 씀)를 CGPath로
+/// 앱 벡터 경로(M, L, C, Q, A, Z)를 CGPath로. A는 앱이 쓰는 반원 둘(원)만 다룸
 func svgPath(_ d: String) -> CGPath {
   let path = CGMutablePath()
   let tokens = d.split(separator: " ").map(String.init)
@@ -70,6 +85,15 @@ func svgPath(_ d: String) -> CGPath {
     case "C":
       let x1 = num(), y1 = num(), x2 = num(), y2 = num(), x = num(), y = num()
       path.addCurve(to: CGPoint(x: x, y: y), control1: CGPoint(x: x1, y: y1), control2: CGPoint(x: x2, y: y2))
+    case "Q":
+      let x1 = num(), y1 = num(), x = num(), y = num()
+      path.addQuadCurve(to: CGPoint(x: x, y: y), control: CGPoint(x: x1, y: y1))
+    case "A":
+      let r = num(); _ = num(); i += 3
+      let x = num(), y = num(), from = path.currentPoint
+      let c = CGPoint(x: (from.x + x) / 2, y: (from.y + y) / 2)
+      let a0 = atan2(from.y - c.y, from.x - c.x)
+      path.addArc(center: c, radius: r, startAngle: a0, endAngle: a0 + .pi, clockwise: false)
     case "Z": path.closeSubpath()
     default: break
     }
@@ -82,6 +106,9 @@ let icon = load(cfg.icon), home = load(cfg.home)
 let writeCrop = CGRect(x: 0, y: 170, width: 1320, height: 470)
 let writeEmpty = load(cfg.writeEmpty).cropping(to: writeCrop)!, writeDone = load(cfg.writeDone).cropping(to: writeCrop)!
 let photos = ["sea", "dunes", "clouds"].map { load("\(cfg.assets)/photo-\($0).jpg") }
+/// 기분 테마 화면의 테마 줄 9개(1320×2868 캡처, 줄 높이 168.6)
+let themeTop = 378.0, themeRow = 168.6
+let themeList = load(cfg.themeList).cropping(to: CGRect(x: 40, y: themeTop, width: 1240, height: themeRow * 9))!
 
 // 곡선
 func clamp(_ x: Double) -> Double { min(1, max(0, x)) }
@@ -150,10 +177,11 @@ func caption(_ s: String, hl: String, t: Double, inAt: Double, outAt: Double, ba
     let lineBase = baseline + (CGFloat(li) - CGFloat(lines.count - 1) / 2) * lh
     var x = 540 - width(attr(line, sz, color)) / 2
     for w in line.components(separatedBy: " ") {
-      let isHl = !hl.isEmpty && hl.components(separatedBy: " ").contains(w)
+      // 띄어 쓰지 않는 일본어도 낱말 안의 강조 조각만 칠함
+      let token = hl.isEmpty ? nil : hl.components(separatedBy: " ").first { w.contains($0) }
       let p = easeOut((t - inAt - Double(order) * 0.07) / 0.35)
       let y = lineBase + CGFloat(1 - p) * 36 - CGFloat(out) * 30
-      text(attr(w, sz, isHl ? hlColor : color), x: x, baseline: y, alpha: CGFloat(p * (1 - out)))
+      text(attr(w, sz, color, hl: token ?? "", hlColor: hlColor), x: x, baseline: y, alpha: CGFloat(p * (1 - out)))
       x += width(attr(w + " ", sz, color))
       order += 1
     }
@@ -172,8 +200,8 @@ func paper(_ t: Double) {
 }
 
 // 한 달 기분(통계 장면 숫자)
-let month: [String?] = ["okay", "laugh", "laugh", "cool", "sad", nil, "laugh", "laugh", "okay", "good", "tired", "cool", "good",
-                        "good", nil, "laugh", "cool", "good", "sick", "laugh", nil, "okay", "laugh", "good", "laugh"]
+let month: [String?] = ["calm", "laugh", "laugh", "excited", "sad", nil, "laugh", "laugh", "meh", "good", "tired", "calm", "good",
+                        "good", nil, "laugh", "proud", "good", "sick", "laugh", nil, "calm", "laugh", "excited", "laugh"]
 let counts = Dictionary(grouping: month.compactMap { $0 }, by: { $0 }).mapValues { $0.count }.sorted { $0.value > $1.value || ($0.value == $1.value && $0.key < $1.key) }
 let total = Double(month.compactMap { $0 }.count)
 /// 통계 머리: 가장 많은 기분 얼굴과 비율을 한 줄 가운데로
@@ -183,10 +211,14 @@ let topLeft = 540 - (topFace + topGap + Double(width(topPct))) / 2
 let topFaceX = topLeft + topFace / 2, topFaceY = 745.0
 
 // 기분 고르기 원 위치
-let ring = ["good", "laugh", "cool", "okay", "tired", "sad", "sick", "angry", "bad"]
-/// 앱 기분 시트처럼 5개, 4개 두 줄
+/// 앱 기분 시트 묶음 차례(MoodGroup): 좋았다 5, 마음 5, 몸 2, 무던 3
+let ring = ["excited", "good", "laugh", "proud", "calm", "angry", "annoyed", "anxious", "sad", "bad", "sick", "tired", "cool", "meh", "bored"]
+let ringRows = [5, 5, 2, 3]
+let ringSize = 116.0
 func ringPos(_ i: Int) -> (Double, Double) {
-  i < 5 ? (540 + Double(i - 2) * 172, 1110) : (540 + (Double(i - 5) - 1.5) * 172, 1290)
+  var row = 0, first = 0
+  while i >= first + ringRows[row] { first += ringRows[row]; row += 1 }
+  return (540 + (Double(i - first) - Double(ringRows[row] - 1) / 2) * 160, 1085 + Double(row) * 148)
 }
 
 func scenes(_ real: Double) {
@@ -244,12 +276,12 @@ func scenes(_ real: Double) {
   if t > 2.15 && t < 4.1 {
     for (i, m) in ring.enumerated() {
       let (x, y) = ringPos(i)
-      let pop = back(span(t, 2.2 + Double(i) * 0.03, 0.35))
+      let pop = back(span(t, 2.2 + Double(i) * 0.025, 0.35))
       if m == "laugh" {
         // 고른 얼굴: 커졌다가 통계 머리 자리로 날아감
         let pick = easeOut(span(t, 3.0, 0.28))
         let fly = easeInOut(span(t, 3.45, 0.65))
-        let s0 = 136 * pop * (1 + 0.5 * pick) * (1 + 0.06 * drift + 0.07 * pulse)
+        let s0 = ringSize * pop * (1 + 0.6 * pick) * (1 + 0.06 * drift + 0.07 * pulse)
         let size = lerp(s0, topFace, fly)
         let cx = lerp(lerp(x, 540, pick), topFaceX, fly), cy = lerp(lerp(y, 1180, pick), topFaceY, fly) - sin(fly * .pi) * 70
         if pick > 0 && fly < 1 {
@@ -258,8 +290,8 @@ func scenes(_ real: Double) {
         }
         face(m, cx: cx, cy: cy, size: size)
       } else {
-        let gone = easeIn(span(t, 2.82 + Double(i) * 0.015, 0.18))
-        face(m, cx: x, cy: y + sin(real * 2.6 + Double(i)) * 9 * drift, size: 136 * pop * (1 - gone), alpha: 1 - gone)
+        let gone = easeIn(span(t, 2.82 + Double(i) * 0.01, 0.18))
+        face(m, cx: x, cy: y + sin(real * 2.6 + Double(i)) * 9 * drift, size: ringSize * pop * (1 - gone), alpha: 1 - gone)
       }
     }
   }
@@ -286,11 +318,34 @@ func scenes(_ real: Double) {
     ctx.restoreGState(); groupAlpha = 1
   }
 
-  // 4. 사진(6.0~8.15)
-  caption(C.photo, hl: C.photoHl, t: t, inAt: 6.02, outAt: 7.6)
-  if t > 6.0 && t < 8.15 {
-    let out = easeInOut(span(t, 7.65, 0.4))
-    let cin = easeOut(span(t, 6.05, 0.45))
+  // 4. 기분 테마(6.0~8.6). 테마 화면의 줄이 하나씩 올라옴
+  caption(C.theme, hl: C.themeHl, t: t, inAt: 6.05, outAt: 8.3)
+  if t > 6.0 && t < 8.6 {
+    let cin = easeOut(span(t, 6.05, 0.45)), out = easeInOut(span(t, 8.25, 0.35))
+    let note = easeOut(span(t, 6.5, 0.4))
+    text(attr(C.themeNote, 46 * capScale, sub, bold: false), x: 540 - width(attr(C.themeNote, 46 * capScale, sub, bold: false)) / 2,
+         baseline: 640 + CGFloat(1 - note) * 20 - CGFloat(out) * 30, alpha: CGFloat(note * (1 - out)))
+    let k = 820.0 / 1240.0
+    let cw = 1240 * k, ch = themeRow * 9 * k
+    let card = CGRect(x: 540 - cw / 2, y: 1215 - ch / 2 + (1 - cin) * 80 - out * 40, width: cw, height: ch)
+    ctx.saveGState(); groupAlpha = CGFloat(cin * (1 - out)); ctx.setAlpha(groupAlpha)
+    rrect(card.insetBy(dx: -28, dy: -28), 48, fill: rgb(0xFFFFFF), shadow: true, stroke: rgb(0xE9E4F8))
+    ctx.restoreGState(); groupAlpha = 1
+    for i in 0..<9 {
+      let p = easeOut(span(t, 6.3 + Double(i) * 0.09, 0.4))
+      let row = CGRect(x: card.minX, y: card.minY + Double(i) * themeRow * k, width: cw, height: themeRow * k)
+      ctx.saveGState(); ctx.clip(to: row)
+      groupAlpha = CGFloat(p * (1 - out))
+      image(themeList, card.offsetBy(dx: 0, dy: (1 - p) * 26))
+      ctx.restoreGState(); groupAlpha = 1
+    }
+  }
+
+  // 5. 사진(6.0~8.15, TH만큼 뒤)
+  caption(C.photo, hl: C.photoHl, t: t, inAt: 6.02 + TH, outAt: 7.6 + TH)
+  if t > 6.0 + TH && t < 8.15 + TH {
+    let out = easeInOut(span(t, 7.65 + TH, 0.4))
+    let cin = easeOut(span(t, 6.05 + TH, 0.45))
     ctx.saveGState(); groupAlpha = CGFloat(cin * (1 - out)); ctx.setAlpha(groupAlpha)
     let card = CGRect(x: 110, y: 1180 + (1 - cin) * 80, width: 860, height: 380)
     rrect(card, 44, fill: rgb(0xFFFFFF), shadow: true, stroke: rgb(0xEEEAF8))
@@ -299,7 +354,7 @@ func scenes(_ real: Double) {
     ctx.restoreGState(); groupAlpha = 1
     let spots: [(Double, Double, Double)] = [(300, 880, -9), (540, 820, 2), (790, 890, 9)]
     for (i, img) in photos.enumerated() {
-      let p = back(span(t, 6.3 + Double(i) * 0.13, 0.5))
+      let p = back(span(t, 6.3 + TH + Double(i) * 0.13, 0.5))
       let (x, y, rot) = spots[i]
       let sx = lerp([-300, 540, 1380][i], x, p), sy = lerp(1500, y, p)
       ctx.saveGState(); groupAlpha = CGFloat(clamp(p * 3) * (1 - out)); ctx.setAlpha(groupAlpha)
@@ -311,9 +366,9 @@ func scenes(_ real: Double) {
     }
   }
 
-  // 5. 실제 앱과 약속(7.75~9.55)
-  if t > 7.75 && t < 9.55 {
-    let rise = easeOut(span(t, 7.8, 0.5)), out = easeInOut(span(t, 9.1, 0.35))
+  // 6. 실제 앱과 약속(7.75~9.55, TH만큼 뒤)
+  if t > 7.75 + TH && t < 9.55 + TH {
+    let rise = easeOut(span(t, 7.8 + TH, 0.5)), out = easeInOut(span(t, 9.1 + TH, 0.35))
     let pw = 720.0, ph = pw * 2868 / 1320
     let r = CGRect(x: 540 - pw / 2, y: 820 + (1 - rise) * 900 + out * 1300, width: pw, height: ph)
     ctx.saveGState(); ctx.setShadow(offset: CGSize(width: 0, height: 30), blur: 80, color: rgb(0x3A2A8A, 0.28))
@@ -321,7 +376,7 @@ func scenes(_ real: Double) {
     image(home, r, radius: 100)
     ctx.saveGState(); ctx.addPath(CGPath(roundedRect: r, cornerWidth: 100, cornerHeight: 100, transform: nil)); ctx.setStrokeColor(rgb(0x3A3C44)); ctx.setLineWidth(4); ctx.strokePath(); ctx.restoreGState()
     for (i, chip) in C.chips.enumerated() {
-      let p = back(span(t, 7.9 + Double(i) * 0.16, 0.42))
+      let p = back(span(t, 7.9 + TH + Double(i) * 0.16, 0.42))
       let a = attr(chip, 50, ink)
       // 왼쪽 44 + 확인 표시 46 + 사이 22 + 글 + 오른쪽 52(둥근 끝이라 조금 더)
       let w = width(a) + 164, y = 396 + Double(i) * 132 - out * 40
@@ -337,9 +392,9 @@ func scenes(_ real: Double) {
     }
   }
 
-  // 6. 끝 화면(9.27~)
-  if t > 9.27 {
-    let e = t - 9.27
+  // 7. 끝 화면(9.27~, TH만큼 뒤)
+  if t > 9.27 + TH {
+    let e = t - 9.27 - TH
     let p = back(e / 0.5), a = easeOut(e / 0.3)
     let size = 250 * (0.7 + 0.3 * p)
     let r = CGRect(x: 540 - size / 2, y: 820 - size / 2, width: size, height: size)
@@ -431,18 +486,20 @@ func felt(_ bus: Bus, _ at: Double, freq: Double, gain: Double, decay: Double = 
 /// 나무 실로폰(마림바) 같은 짧고 동그란 음. 4배음을 살짝 얹어 나무 느낌
 func wood(_ at: Double, freq: Double, gain: Double, decay: Double = 9, pan: Double = 0, duck: Bool = false) {
   if duck { hits.append(at) }
+  let note = hz(fit(midi(freq), at: at))
   addSound(sfx, at: at, pan: pan, { t in
-    let w = 2 * .pi * freq * t
+    let w = 2 * .pi * note * t
     return (sin(w) + 0.3 * sin(4 * w) * exp(-t * 28)) * exp(-t * decay) * min(1, t / 0.002) * gain
   }, length: 0.7)
 }
 /// 뽀글 하고 올라가는 방울 소리. f0에서 f1로 짧게 미끄러짐
 func bubble(_ at: Double, from f0: Double, to f1: Double, gain: Double, glide: Double = 0.06, decay: Double = 22, pan: Double = 0, duck: Bool = false) {
   if duck { hits.append(at) }
-  let k = log(f1 / f0)
+  let g1 = hz(fit(midi(f1), at: at)), g0 = f0 * g1 / f1
+  let k = log(g1 / g0)
   addSound(sfx, at: at, pan: pan, { t in
     let g = min(t, glide)
-    let phase = 2 * .pi * (f0 * glide / k * (exp(k * g / glide) - 1) + f1 * max(0, t - glide))
+    let phase = 2 * .pi * (g0 * glide / k * (exp(k * g / glide) - 1) + g1 * max(0, t - glide))
     return (sin(phase) + 0.2 * sin(2 * phase)) * exp(-t * decay) * min(1, t / 0.002) * gain
   }, length: 0.35)
 }
@@ -458,20 +515,30 @@ func pad(_ at: Double, freq: Double, gain: Double, length: Double, attack: Doubl
   }, length: length)
 }
 func hz(_ midi: Double) -> Double { 440 * pow(2, (midi - 69) / 12) }
+func midi(_ hz: Double) -> Double { (69 + 12 * log2(hz / 440)).rounded() }
 /// C장조 5음 음계(도레미솔라)에서 n번째 음. 0 = 가운데 도
 func scale(_ n: Int) -> Double {
   let steps = [0, 2, 4, 7, 9]
   return hz(60 + Double(12 * (n / 5) + steps[n % 5]))
 }
 /// 로고가 뜨는 시각. 배경음은 여기서 멈추고 미-솔-도로 마무리
-var endAt: Double { realTime(9.27) + 0.05 }
+var endAt: Double { realTime(9.27 + TH) + 0.05 }
 /// 첫 소리부터 들리되 1초 동안 조금씩 커짐
 func fade(_ time: Double) -> Double { min(1, 0.35 + time / 1.5) }
 
+/// Cadd9 - G6 - Fmaj9 - G7(끝 화면의 도 화음으로 풀림), 한 마디 2초
+let chords: [(Double, [Double])] = [(48, [60, 62, 64, 67]), (43, [59, 62, 64, 67]), (41, [57, 60, 64, 67]), (43, [59, 62, 65, 67])]
+/// 효과음 음을 그 순간 배경음 화음의 가장 가까운 음으로. 장면 시각이 바뀌어도 어울림
+func fit(_ midi: Double, at time: Double) -> Double {
+  guard time < endAt else { return midi }
+  let (root, tones) = chords[Int(time / 2) % 4]
+  let classes = Set((tones + [root]).map { Int($0) % 12 })
+  for d in [0, -1, 1, -2, 2] where classes.contains(((Int(midi) + d) % 12 + 12) % 12) { return midi + Double(d) }
+  return midi
+}
+
 /// 배경음: 장조로 앞으로 나아가는 반 박 아르페지오. 가운데 음역, 둥근 피아노, 박마다 낮은 뿌리음
 func movingPiano() {
-  // Cadd9 - G6 - Fmaj9 - G7(끝 화면의 도 화음으로 풀림)
-  let chords: [(Double, [Double])] = [(48, [60, 62, 64, 67]), (43, [59, 62, 64, 67]), (41, [57, 60, 64, 67]), (43, [59, 62, 65, 67])]
   let bar = 2.0, beat = bar / 4, eighth = beat / 2
   let arp = [0, 1, 2, 3, 2, 1, 2, 3]
   var b = 0
@@ -524,10 +591,12 @@ func buildSound() {
     wood(at, freq: scale(3 + Int((5 * k / pct).rounded())), gain: 0.022 + 0.012 * k / pct, decay: 18)
   }
   wood(done, freq: hz(79), gain: 0.045, decay: 7)
+  // 테마 줄이 올라올 때 아주 작게 톡톡
+  for i in stride(from: 0, to: 9, by: 2) { wood(realTime(6.3 + Double(i) * 0.09) + 0.1, freq: scale(4 + i / 2), gain: 0.018, decay: 16, pan: Double(i - 4) / 6) }
   // 사진은 작게 톡톡. 솔·시·레
-  for (i, m) in [67.0, 71, 74].enumerated() { bubble(realTime(6.3 + Double(i) * 0.13) + 0.2, from: hz(m) / 1.28, to: hz(m), gain: 0.03, decay: 28, pan: Double(i - 1) * 0.5) }
+  for (i, m) in [67.0, 71, 74].enumerated() { bubble(realTime(6.3 + TH + Double(i) * 0.13) + 0.2, from: hz(m) / 1.28, to: hz(m), gain: 0.03, decay: 28, pan: Double(i - 1) * 0.5) }
   // 약속 칩은 아주 가볍게
-  for (i, m) in [67.0, 72, 76].enumerated() { wood(realTime(7.9 + Double(i) * 0.16) + 0.12, freq: hz(m), gain: 0.025, decay: 12) }
+  for (i, m) in [67.0, 72, 76].enumerated() { wood(realTime(7.9 + TH + Double(i) * 0.16) + 0.12, freq: hz(m), gain: 0.025, decay: 12) }
   // 효과음 앞뒤로 배경음을 절반쯤 낮췄다가 0.4초에 걸쳐 되돌림
   var duck = [Float](repeating: 1, count: music.l.count)
   for h in hits {
@@ -604,10 +673,12 @@ let outURL = URL(fileURLWithPath: cfg.out)
 // 그림만 먼저 쓰고, 끝에 효과음을 합쳐 cfg.out으로
 let videoURL = URL(fileURLWithPath: cfg.out + ".video.mp4")
 try? FileManager.default.removeItem(at: videoURL)
+/// 저장소 판(15MB 아래)은 5.8Mbps, 올릴 고화질판은 BITRATE=20000000
+let bitRate = Int(ProcessInfo.processInfo.environment["BITRATE"] ?? "") ?? 5_800_000
 let writer = try! AVAssetWriter(outputURL: videoURL, fileType: .mp4)
 let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
   AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: W, AVVideoHeightKey: H,
-  AVVideoCompressionPropertiesKey: [AVVideoAverageBitRateKey: 7_500_000, AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel, AVVideoExpectedSourceFrameRateKey: FPS, AVVideoMaxKeyFrameIntervalKey: FPS],
+  AVVideoCompressionPropertiesKey: [AVVideoAverageBitRateKey: bitRate, AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel, AVVideoExpectedSourceFrameRateKey: FPS, AVVideoMaxKeyFrameIntervalKey: FPS],
   AVVideoColorPropertiesKey: [AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_709_2, AVVideoTransferFunctionKey: AVVideoTransferFunction_ITU_R_709_2, AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2],
 ])
 let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA, kCVPixelBufferWidthKey as String: W, kCVPixelBufferHeightKey as String: H])

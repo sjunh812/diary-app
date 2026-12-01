@@ -5,7 +5,7 @@ import org.sjhstudio.diary.core.model.BackupFailure
 
 /**
  * 드라이브 호출 실패
- * 메시지에 드라이브 응답 본문, 파일 이름, 경로를 넣지 않음(FR-032)
+ * 메시지에 드라이브 응답 본문, 파일 이름, 경로를 넣지 않음
  * [retryable]이면 잠시 뒤 다시 해 볼 만함
  */
 open class DriveException(val kind: BackupFailure, val retryable: Boolean = false, val status: Int = 0) :
@@ -23,7 +23,7 @@ class DriveUnauthorized : DriveException(BackupFailure.AUTH, status = 401)
 /**
  * 이 기기의 파일을 읽거나 쓰지 못함
  * 네트워크 탓이 아니라 다시 해도 소용없고 오프라인이라고 하지 않음
- * 메시지에 경로를 넣지 않음(FR-032)
+ * 메시지에 경로를 넣지 않음
  */
 class DriveLocalFileFailure : IOException("local file failure")
 

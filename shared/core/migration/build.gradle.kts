@@ -12,7 +12,7 @@ kotlin {
             implementation(projects.shared.core.database)
             implementation(projects.shared.core.datastore)
             implementation(projects.shared.core.platform)
-            // 레거시 DB는 Room 대신 번들 드라이버의 날 SQL로 읽음(research R5)
+            // 레거시 DB는 Room 대신 번들 드라이버의 날 SQL로 읽음
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)

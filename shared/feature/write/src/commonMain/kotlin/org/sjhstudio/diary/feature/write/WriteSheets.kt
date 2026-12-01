@@ -1,17 +1,13 @@
 package org.sjhstudio.diary.feature.write
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
@@ -23,14 +19,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -44,6 +38,7 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.number
 import kotlinx.datetime.plus
 import org.jetbrains.compose.resources.stringResource
+import org.sjhstudio.diary.core.data.autofill.AutoFillFailure
 import org.sjhstudio.diary.core.designsystem.component.DiaryBottomSheet
 import org.sjhstudio.diary.core.designsystem.component.DiaryButton
 import org.sjhstudio.diary.core.designsystem.component.DiaryButtonKind
@@ -51,9 +46,8 @@ import org.sjhstudio.diary.core.designsystem.component.DiaryButtonPair
 import org.sjhstudio.diary.core.designsystem.component.DiaryButtonSize
 import org.sjhstudio.diary.core.designsystem.component.DiaryChip
 import org.sjhstudio.diary.core.designsystem.component.DiaryLoadingDots
+import org.sjhstudio.diary.core.designsystem.component.DiaryNoteLine
 import org.sjhstudio.diary.core.designsystem.component.DiaryTimeWheel
-import org.sjhstudio.diary.core.designsystem.component.PhraseText
-import org.sjhstudio.diary.core.designsystem.component.diaryPress
 import org.sjhstudio.diary.core.designsystem.component.rememberCalendarWheelRows
 import org.sjhstudio.diary.core.designsystem.icon.DiaryIcons
 import org.sjhstudio.diary.core.designsystem.theme.DiaryMotion
@@ -64,13 +58,17 @@ import org.sjhstudio.diary.core.model.Checklist
 import org.sjhstudio.diary.core.model.Mood
 import org.sjhstudio.diary.core.model.Weather
 import org.sjhstudio.diary.core.platform.PlaceLookup
+import org.sjhstudio.diary.core.ui.DaySaver
 import org.sjhstudio.diary.core.ui.DiaryMonthDays
 import org.sjhstudio.diary.core.ui.DiaryMonthPicker
 import org.sjhstudio.diary.core.ui.DiaryMoodGrid
 import org.sjhstudio.diary.core.ui.DiaryWeatherGrid
+import org.sjhstudio.diary.core.ui.MonthSaver
 import org.sjhstudio.diary.core.ui.rememberDiaryDateFormat
 import org.sjhstudio.diary.core.ui.rememberReduceMotion
 import org.sjhstudio.diary.feature.write.resources.Res
+import org.sjhstudio.diary.feature.write.resources.write_auto_offline
+import org.sjhstudio.diary.feature.write.resources.write_auto_permission_off
 import org.sjhstudio.diary.feature.write.resources.write_close
 import org.sjhstudio.diary.feature.write.resources.write_discard
 import org.sjhstudio.diary.feature.write.resources.write_done
@@ -83,6 +81,7 @@ import org.sjhstudio.diary.feature.write.resources.write_place_body
 import org.sjhstudio.diary.feature.write.resources.write_place_current
 import org.sjhstudio.diary.feature.write.resources.write_place_current_short
 import org.sjhstudio.diary.feature.write.resources.write_place_denied
+import org.sjhstudio.diary.feature.write.resources.write_place_fetching
 import org.sjhstudio.diary.feature.write.resources.write_place_finding
 import org.sjhstudio.diary.feature.write.resources.write_place_hint
 import org.sjhstudio.diary.feature.write.resources.write_place_not_found
@@ -122,6 +121,8 @@ internal fun MoodSheet(mood: Mood?, onMood: (Mood) -> Unit, onClear: () -> Unit,
     val scope = rememberCoroutineScope()
     // 한 번 고르면 시트가 닫히는 중. 그사이 또 눌러 같은 기분이 풀리지 않게 받지 않음
     var closing by remember { mutableStateOf(false) }
+    // 고르는 순간 지우기 버튼이 생기면 닫히기 전에 시트가 한 번 커짐. 연 때의 값으로 둠
+    val clearable = remember { mood != null }
     DiaryBottomSheet(
         onDismiss = onDismiss,
         title = stringResource(Res.string.write_mood_title),
@@ -134,24 +135,46 @@ internal fun MoodSheet(mood: Mood?, onMood: (Mood) -> Unit, onClear: () -> Unit,
                 // 칸이 커지는 순간을 본 뒤 닫음
                 scope.launch {
                     delay(DiaryMotion.EXIT_MILLIS.toLong())
-                    onDismiss()
+                    this@DiaryBottomSheet.close()
                 }
             }
         })
-        if (mood != null) ClearButton(onClear)
+        if (clearable) {
+            ClearButton {
+                onClear()
+                close()
+            }
+        }
     }
 }
 
-/** 날씨 칩에서 여는 시트 */
+/** 날씨 칩에서 여는 시트. [autoLine]은 칩 아래 자동 입력 한 줄(가져오는 중·자동으로 넣은 값·못 가져온 까닭) */
 @Composable
-internal fun WeatherSheet(weather: Weather?, onWeather: (Weather) -> Unit, onClear: () -> Unit, onDismiss: () -> Unit) {
+internal fun WeatherSheet(
+    weather: Weather?,
+    autoLine: @Composable () -> Unit,
+    onWeather: (Weather) -> Unit,
+    onClear: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    // 고르는 순간 지우기 버튼이 생기면 닫히며 시트가 한 번 커짐. 연 때의 값으로 둠
+    val clearable = remember { weather != null }
     DiaryBottomSheet(
         onDismiss = onDismiss,
         title = stringResource(Res.string.write_weather_title),
         description = stringResource(Res.string.write_weather_body)
     ) {
-        WeatherGrid(weather, onWeather)
-        if (weather != null) ClearButton(onClear)
+        WeatherGrid(weather, { picked ->
+            onWeather(picked)
+            close()
+        })
+        autoLine()
+        if (clearable) {
+            ClearButton {
+                onClear()
+                close()
+            }
+        }
     }
 }
 
@@ -160,27 +183,60 @@ internal fun PlaceSheet(
     initial: String,
     recent: List<String>,
     locating: PlaceLocating,
+    /** 자동 입력 장소 칸. 받는 중이면 입력 칸이 "현재 위치를 찾고 있어요"로 바뀜 */
+    auto: AutoSlot,
+    /** 일기의 지금 장소. 시트를 연 채로 자동 입력이 채우면 손대지 않은 입력 칸에 넣음 */
+    autoName: String,
+    onType: () -> Unit,
     onLocate: () -> Unit,
     onOpenSettings: (locationOff: Boolean) -> Unit,
     onDone: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
     var text by rememberSaveable { mutableStateOf(initial) }
-    val colors = DiaryTheme.colors
+    var typed by rememberSaveable { mutableStateOf(false) }
     // 찾은 이름은 입력 칸에 넣어 고칠 수 있게 둠
     // 완료를 눌러야 일기에 들어감
     val found = ((locating as? PlaceLocating.Done)?.result as? PlaceLookup.Found)?.name
     LaunchedEffect(found) {
         if (found != null) text = found.take(MAX_PLACE)
     }
+    // 시트를 연 채로 자동 입력이 장소를 넣으면 손대지 않은 입력 칸에도 보임
+    LaunchedEffect(autoName) {
+        if (!typed && text.isEmpty() && autoName.isNotEmpty()) text = autoName
+    }
+    val autoFinding = auto == AutoSlot.Finding && locating == PlaceLocating.Idle
     DiaryBottomSheet(
         onDismiss = onDismiss,
         title = stringResource(Res.string.write_place),
         description = stringResource(Res.string.write_place_body)
     ) {
+        val finish: (String) -> Unit = {
+            onDone(it)
+            close()
+        }
         Column {
-            PlaceField(text, locating == PlaceLocating.Finding, onChange = { text = it.take(MAX_PLACE) }, onLocate = onLocate)
-            PlaceResult((locating as? PlaceLocating.Done)?.result, onOpenSettings)
+            PlaceField(
+                text,
+                finding = locating == PlaceLocating.Finding || autoFinding,
+                findingText = stringResource(if (autoFinding) Res.string.write_place_fetching else Res.string.write_place_finding),
+                onChange = {
+                    if (!typed) {
+                        typed = true
+                        onType()
+                    }
+                    text = it.take(MAX_PLACE)
+                },
+                onLocate = onLocate
+            )
+            // 내 위치를 누르면 그 결과가, 아니면 자동 입력의 까닭이 칸 아래에 붙음
+            if (locating ==
+                PlaceLocating.Idle
+            ) {
+                AutoPlaceResult(auto, onOpenSettings)
+            } else {
+                PlaceResult((locating as? PlaceLocating.Done)?.result, onOpenSettings)
+            }
         }
         // 전에 쓴 곳은 한 번에 고름
         // 적는 글자에 맞는 곳만 남김
@@ -190,15 +246,15 @@ internal fun PlaceSheet(
             recent.filter {
                 it.contains(typed, ignoreCase = true) && it != text
             },
-            onDone
+            finish
         )
         DiaryButton(
             stringResource(Res.string.write_done),
-            { onDone(text) },
+            { finish(text) },
             Modifier.fillMaxWidth().padding(top = DiarySpacing.x3),
             size = DiaryButtonSize.XLarge
         )
-        if (initial.isNotEmpty()) ClearButton { onDone("") }
+        if (initial.isNotEmpty()) ClearButton { finish("") }
     }
 }
 
@@ -208,7 +264,7 @@ internal fun PlaceSheet(
  * 위치는 누를 때만 읽음
  */
 @Composable
-private fun PlaceField(text: String, finding: Boolean, onChange: (String) -> Unit, onLocate: () -> Unit) {
+private fun PlaceField(text: String, finding: Boolean, findingText: String, onChange: (String) -> Unit, onLocate: () -> Unit) {
     val colors = DiaryTheme.colors
     Row(
         Modifier
@@ -223,7 +279,7 @@ private fun PlaceField(text: String, finding: Boolean, onChange: (String) -> Uni
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (text.isEmpty()) {
                 BasicText(
-                    stringResource(if (finding) Res.string.write_place_finding else Res.string.write_place_hint),
+                    if (finding) findingText else stringResource(Res.string.write_place_hint),
                     style = DiaryTheme.typography.body.copy(color = colors.placeholder)
                 )
             }
@@ -237,9 +293,8 @@ private fun PlaceField(text: String, finding: Boolean, onChange: (String) -> Uni
             )
         }
         if (finding) {
-            val finding = stringResource(Res.string.write_place_finding)
             Box(
-                Modifier.padding(horizontal = DiarySpacing.x3).semantics { contentDescription = finding },
+                Modifier.padding(horizontal = DiarySpacing.x3).semantics { contentDescription = findingText },
                 contentAlignment = Alignment.Center
             ) {
                 DiaryLoadingDots(colors.textSecondary, animated = !rememberReduceMotion())
@@ -265,40 +320,38 @@ private fun PlaceResult(result: PlaceLookup?, onOpenSettings: (locationOff: Bool
         PlaceLookup.Denied -> PlaceNote(stringResource(Res.string.write_place_denied)) { onOpenSettings(false) }
         PlaceLookup.LocationOff -> PlaceNote(stringResource(Res.string.write_place_off)) { onOpenSettings(true) }
         PlaceLookup.NotFound -> PlaceNote(stringResource(Res.string.write_place_not_found), onOpenSettings = null)
-        is PlaceLookup.Found, null -> Unit
+        is PlaceLookup.Found -> if (result.name == null) PlaceNote(stringResource(Res.string.write_place_not_found), onOpenSettings = null)
+        null -> Unit
     }
 }
 
+/** 자동 입력이 장소를 못 가져온 까닭(prototype "못 가져올 때 문구"). 다시 찾기는 [내 위치]가 맡음 */
+@Composable
+private fun AutoPlaceResult(auto: AutoSlot, onOpenSettings: (locationOff: Boolean) -> Unit) {
+    val failed = auto as? AutoSlot.Failed ?: return
+    when (failed.reason) {
+        AutoFillFailure.OFFLINE -> PlaceNote(stringResource(Res.string.write_auto_offline), onOpenSettings = null)
+
+        AutoFillFailure.LOCATION_OFF -> PlaceNote(stringResource(Res.string.write_place_off)) { onOpenSettings(true) }
+
+        AutoFillFailure.PERMISSION -> PlaceNote(stringResource(Res.string.write_auto_permission_off)) { onOpenSettings(false) }
+
+        AutoFillFailure.NOT_FOUND, AutoFillFailure.FAILED -> PlaceNote(
+            stringResource(Res.string.write_place_not_found),
+            onOpenSettings = null
+        )
+    }
+}
+
+/** 입력 칸 바로 아래 8, 시작은 제목과 같은 시트 가장자리. 글 뒤에 [설정 열기] */
 @Composable
 private fun PlaceNote(text: String, onOpenSettings: (() -> Unit)?) {
-    val colors = DiaryTheme.colors
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = DiarySpacing.minTouchTarget),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x2)
-    ) {
-        PhraseText(text, modifier = Modifier.weight(1f), style = DiaryTheme.typography.caption.copy(color = colors.textSecondary))
-        if (onOpenSettings != null) {
-            // 글자 끝을 입력 칸 끝에 맞추고 누르는 영역만 줄 높이로 넓힘
-            // 누름 면이 글자에 붙지 않게 옆으로 8 내어 시트 안쪽 여백을 씀
-            val interaction = remember { MutableInteractionSource() }
-            Box(
-                Modifier
-                    .height(DiarySpacing.minTouchTarget)
-                    .offset(x = DiarySpacing.x2)
-                    .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onOpenSettings)
-                    .padding(vertical = DiarySpacing.x1_5)
-                    .diaryPress(interaction, colors.textPrimary, DiaryShapes.r12)
-                    .padding(horizontal = DiarySpacing.x2),
-                contentAlignment = Alignment.Center
-            ) {
-                BasicText(
-                    stringResource(Res.string.write_place_settings),
-                    style = DiaryTheme.typography.captionStrong.copy(color = colors.accentText)
-                )
-            }
-        }
-    }
+    DiaryNoteLine(
+        text,
+        Modifier.fillMaxWidth().padding(top = DiarySpacing.x2),
+        action = onOpenSettings?.let { stringResource(Res.string.write_place_settings) },
+        onAction = { onOpenSettings?.invoke() }
+    )
 }
 
 @Composable
@@ -320,7 +373,7 @@ private fun SheetButtons(secondary: String, onSecondary: () -> Unit, primary: St
 
 /**
  * "쓰던 일기가 있어요"(Figma "S2 · 쓰던 일기")
- * 버리기는 한 번 더 물음(FR-011)
+ * 버리기는 한 번 더 물음
  */
 @Composable
 internal fun ResumeSheet(offer: ResumeOffer, onContinue: () -> Unit, onFresh: () -> Unit, onDiscard: () -> Unit, onDismiss: () -> Unit) {
@@ -352,7 +405,7 @@ internal fun ResumeSheet(offer: ResumeOffer, onContinue: () -> Unit, onFresh: ()
     }
 }
 
-/** 날짜와 시각 고르기. 과거·미래 어느 날이든 고를 수 있음(FR-004) */
+/** 날짜와 시각 고르기. 과거·미래 어느 날이든 고를 수 있음 */
 @Composable
 internal fun DateTimeSheet(date: LocalDate, time: LocalTime, onDone: (LocalDate, LocalTime) -> Unit, onDismiss: () -> Unit) {
     val dates = rememberDiaryDateFormat()
@@ -363,8 +416,8 @@ internal fun DateTimeSheet(date: LocalDate, time: LocalTime, onDone: (LocalDate,
     var minute by rememberSaveable { mutableIntStateOf(time.hour * 60 + time.minute) }
     // 고르는 날짜는 뒤 상단 바와 달력의 동그라미가 이미 보여 시트 제목을 따로 두지 않음
     DiaryBottomSheet(onDismiss = onDismiss) {
-        DiaryMonthPicker(month, onChange = { month = it }) {
-            DiaryMonthDays(month, isPicked = { it == picked }, onPick = { picked = it })
+        DiaryMonthPicker(month, onChange = { month = it }) { shown ->
+            DiaryMonthDays(shown, isPicked = { it == picked }, onPick = { picked = it })
         }
         BasicText(stringResource(Res.string.write_time), style = DiaryTheme.typography.label.copy(color = colors.textSecondary))
         // 창이 낮은 폰에서는 6주인 달과 바퀴 다섯 칸이 한 시트에 들어가지 않아 세 칸으로 줄임
@@ -372,20 +425,12 @@ internal fun DateTimeSheet(date: LocalDate, time: LocalTime, onDone: (LocalDate,
         DiaryTimeWheel(minuteOfDay = minute, onChange = { minute = it }, is24Hour = dates.is24Hour, rows = rememberCalendarWheelRows())
         SheetButtons(
             stringResource(Res.string.write_close),
-            onDismiss,
+            ::close,
             stringResource(Res.string.write_done),
-            { onDone(picked, LocalTime(minute / 60, minute % 60)) }
+            {
+                onDone(picked, LocalTime(minute / 60, minute % 60))
+                close()
+            }
         )
     }
 }
-
-private val DaySaver = Saver<LocalDate, Long>(save = { it.toEpochDays() }, restore = { LocalDate.fromEpochDays(it) })
-
-private val MonthSaver = Saver<YearMonth, Int>(save = { it.year * MONTHS + it.month.number - 1 }, restore = {
-    YearMonth(
-        it / MONTHS,
-        it % MONTHS + 1
-    )
-})
-
-private const val MONTHS = 12

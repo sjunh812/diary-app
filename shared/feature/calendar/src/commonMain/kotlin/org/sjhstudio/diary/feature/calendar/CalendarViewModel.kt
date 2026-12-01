@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -44,7 +45,7 @@ data class CalendarDay(val date: LocalDate?, val rows: List<EntryRow>?, val fail
 }
 
 /**
- * 달력(FR-022~FR-024)
+ * 달력
  * 고른 날은 하나. 달을 넘기면 이번 달은 오늘, 다른 달은 1일을 고름
  */
 class CalendarViewModel(
@@ -118,11 +119,16 @@ class CalendarViewModel(
     private fun knownRows(date: LocalDate): List<EntryRow>? =
         dayRows[date] ?: if (date.yearMonth in readMonths && date !in monthMoods[date.yearMonth]?.value.orEmpty()) emptyList() else null
 
+    /** 달마다 미리 읽는 일. 달 일기가 바뀌면 앞의 것을 멈춤 */
+    private val prefetches = HashMap<YearMonth, Job>()
+
     /** 일기가 있는 날을 미리 읽어 둠. 한 달 일기는 많지 않음 */
-    private fun prefetch(days: Collection<LocalDate>) {
-        viewModelScope.launchSafely {
-            for (date in days) if (date !in dayRows) dayRows[date] = entries.day(date).first()
-        }
+    private fun prefetch(month: YearMonth, days: Collection<LocalDate>) {
+        prefetches.remove(month)?.cancel()
+        prefetches[month] =
+            viewModelScope.launchSafely {
+                for (date in days) if (date !in dayRows) dayRows[date] = entries.day(date).first()
+            }
     }
 
     /** 넘길 수 있는 마지막 달. 이번 달과 일기가 있는 마지막 달 중 늦은 쪽(옛 앱은 미래 날짜도 허용) */
@@ -145,7 +151,7 @@ class CalendarViewModel(
                 readMonths += month
                 // 이 달 일기가 바뀌어 미리 읽은 것을 버리고 다시 읽음
                 dayRows.keys.removeAll { it.yearMonth == month }
-                prefetch(map.keys)
+                prefetch(month, map.keys)
             }
             .stateInSafely(viewModelScope, WhileUiSubscribed, emptyMap())
     }

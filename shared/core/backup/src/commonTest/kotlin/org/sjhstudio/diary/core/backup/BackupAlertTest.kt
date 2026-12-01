@@ -21,7 +21,7 @@ import org.sjhstudio.diary.core.testing.FakeBackupScheduler
 import org.sjhstudio.diary.core.testing.FakeDrive
 
 /**
- * "7일 동안 백업하지 못했어요" 알림(FR-016)
+ * "7일 동안 백업하지 못했어요" 알림
  * 잘 되고 있거나 사용자가 끈 사람에게는 오면 안 됨
  */
 class BackupAlertTest {

@@ -10,7 +10,7 @@ import org.sjhstudio.diary.core.ui.launchSafely
 import org.sjhstudio.diary.feature.home.UpdateCard
 
 /**
- * 새 버전 카드와 설정 앱 버전 줄에서 누르는 일(스펙 009)
+ * 새 버전 카드와 설정 앱 버전 줄에서 누르는 일
  * 언제 보일지는 [AppUpdateRepository]와 [HomeTopState]가 정함
  */
 class UpdateCardViewModel(private val updates: AppUpdateRepository) : ViewModel() {

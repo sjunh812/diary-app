@@ -9,7 +9,7 @@ import org.sjhstudio.diary.core.platform.ReminderScheduler
 import org.sjhstudio.diary.core.testing.FakeSettingsRepository
 import org.sjhstudio.diary.core.testing.TestClock
 
-// 매일 알림 다음 시각(스펙 001 T066)
+// 매일 알림 다음 시각
 class ReminderRepositoryTest {
     private val seoul = TimeZone.of("Asia/Seoul")
 

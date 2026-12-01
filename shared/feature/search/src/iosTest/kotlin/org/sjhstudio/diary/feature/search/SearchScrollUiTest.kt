@@ -46,7 +46,7 @@ private object NoFonts : FontInstaller {
     override fun install(id: String) = emptyFlow<FontInstallState>()
 }
 
-/** 조건이 바뀌면 맨 위로, 상세에 다녀왔을 때는 보던 자리로(FR-027) */
+/** 조건이 바뀌면 맨 위로, 상세에 다녀왔을 때는 보던 자리로 */
 @OptIn(ExperimentalTestApi::class)
 class SearchScrollUiTest {
     private val filter = SearchFilter(moods = setOf(Mood.GOOD))

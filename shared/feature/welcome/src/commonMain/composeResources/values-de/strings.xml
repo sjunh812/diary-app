@@ -33,4 +33,11 @@
     <string name="onboarding_tablet_body">Liste und Eintrag nebeneinander sehen\nund direkt mit der Tastatur schreiben.</string>
     <string name="onboarding_look_back_title">Auf vergangene Tage zurückblicken</string>
     <string name="onboarding_look_back_body">Sieh auf einen Blick, wie deine Stimmungen verlaufen,\nund finde Einträge nach Stimmung, Wetter oder Zeitraum.</string>
+    <!-- 새 기능 안내 시트 -->
+    <string name="intro_mood_title">Stimmungsthemen sind da</string>
+    <string name="intro_mood_body">Ändere die Stimmungsgesichter in ein Thema deiner Wahl.</string>
+    <string name="intro_mood_point_moods">Jetzt gibt es 15 Stimmungen</string>
+    <string name="intro_mood_point_themes">Es gibt 5 kostenlose Themen und 4 Plus-Themen</string>
+    <string name="intro_close">Schließen</string>
+    <string name="intro_mood_open">Stimmungsthemen ansehen</string>
 </resources>

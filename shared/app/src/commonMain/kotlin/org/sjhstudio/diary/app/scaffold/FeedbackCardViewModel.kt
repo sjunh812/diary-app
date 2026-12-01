@@ -25,23 +25,24 @@ import org.sjhstudio.diary.core.backup.BackupAppInfo
 import org.sjhstudio.diary.core.data.AppUpdateRepository
 import org.sjhstudio.diary.core.data.BackupRepository
 import org.sjhstudio.diary.core.data.PromptRepository
+import org.sjhstudio.diary.core.designsystem.theme.diaryLanguage
 import org.sjhstudio.diary.core.model.BackupNudge
 import org.sjhstudio.diary.core.model.UpdateNotice
 import org.sjhstudio.diary.core.platform.deviceInfo
 import org.sjhstudio.diary.core.ui.launchSafely
 import org.sjhstudio.diary.core.ui.rememberOpenLink
 import org.sjhstudio.diary.feature.home.FeedbackCard
-import org.sjhstudio.diary.feature.settings.FEATURE_SURVEY_URL
+import org.sjhstudio.diary.feature.settings.featureSurveyUrl
 import org.sjhstudio.diary.feature.settings.rememberFeedbackLink
 
-/** 홈 맨 위 칸. 한 번에 한 장(스펙 007 FR-014) */
+/** 홈 맨 위 칸. 한 번에 한 장 */
 sealed interface HomeTop {
     /** 아직 읽는 중. 아무것도 그리지 않음 */
     data object Reading : HomeTop
 
     data class Backup(val nudge: BackupNudge) : HomeTop
 
-    /** 새 버전(스펙 009). 받는 중에는 같은 카드가 바뀜 */
+    /** 새 버전. 받는 중에는 같은 카드가 바뀜 */
     data class Update(val notice: UpdateNotice) : HomeTop
 
     data object Feedback : HomeTop
@@ -100,7 +101,7 @@ class HomeTopState(
     private fun pending(): HomeTop = if (read.value == HomeTop.Reading) HomeTop.Reading else HomeTop.Waiting
 }
 
-/** 홈 의견 카드에서 누르는 일(스펙 007). 언제 보일지는 [HomeTopState]가 정함 */
+/** 홈 의견 카드에서 누르는 일. 언제 보일지는 [HomeTopState]가 정함 */
 class FeedbackCardViewModel(private val prompts: PromptRepository) : ViewModel() {
     /** 화면에 나옴. 같은 날 리뷰 창을 막음 */
     fun shown() {
@@ -127,11 +128,12 @@ internal fun HomeFeedbackCard(onNoMail: (String) -> Unit) {
     val app = koinInject<BackupAppInfo>()
     val device = remember { deviceInfo() }
     val feedback = rememberFeedbackLink(app.versionName, device.os, device.model)
+    val language = diaryLanguage()
     LaunchedEffect(Unit) { viewModel.shown() }
     FeedbackCard(
         onSend = {
             viewModel.surveyOpened()
-            if (!openLink(FEATURE_SURVEY_URL) && !openLink(feedback.url)) onNoMail(feedback.noMail)
+            if (!openLink(featureSurveyUrl(language)) && !openLink(feedback.url)) onNoMail(feedback.noMail)
         },
         onClose = viewModel::close
     )

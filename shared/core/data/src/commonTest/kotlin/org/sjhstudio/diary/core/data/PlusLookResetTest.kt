@@ -16,7 +16,7 @@ import org.sjhstudio.diary.core.model.ThemeMode
 import org.sjhstudio.diary.core.testing.FakePlanRepository
 import org.sjhstudio.diary.core.testing.FakeSettingsRepository
 
-// Plus가 끝나면 직접 고른 색을 지우고(스펙 010 US6) Plus 기분 테마를 기본으로(스펙 013 US4)
+// Plus가 끝나면 직접 고른 색을 지우고 Plus 기분 테마를 기본으로
 class PlusLookResetTest {
     private val custom = ThemeChoice(colorId = "custom", customHex = "#C2185B")
 

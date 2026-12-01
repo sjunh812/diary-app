@@ -103,7 +103,7 @@ interface MigrationEvents {
 }
 
 /**
- * 1.7.x 기록을 새 DB로 옮김(contracts/migration-flow.md, research R5~R8)
+ * 1.7.x 기록을 새 DB로 옮김(contracts/migration-flow.md)
  *
  * 원본은 고치거나 지우지 않음
  * 사본을 만들고, 사본을 읽어 임시 DB에 쓰고, 줄마다 지문으로 검증한 뒤에야
@@ -131,11 +131,11 @@ class MigrationRunner(
     private val events: MigrationEvents = object : MigrationEvents {},
     /**
      * 지금 앱의 versionCode.
-     * 처음 옮긴 버전을 적어 두고, 일부만 옮겨진 기기는 이보다 높은 버전에서만 다시 읽음(FR-011)
+     * 처음 옮긴 버전을 적어 두고, 일부만 옮겨진 기기는 이보다 높은 버전에서만 다시 읽음
      */
     private val versionCode: Int = 0,
     /**
-     * 옮긴 사진의 썸네일 생성(research R9, FR-037)
+     * 옮긴 사진의 썸네일 생성
      * 실패해도 이전은 계속하고 수만 계산
      * 앱은 `ThumbnailRepository.ensure`를 넘김
      */
@@ -402,12 +402,8 @@ class MigrationRunner(
         }
     }
 
-    /**
-     * 옮길 일기의 번호를 쥔 일기가 있으면 번호만 비우고 넣음(`docs/migration.md` "미룬 이전과 합친 일기")
-     * 번호는 겹칠 수 없음. 그사이 합치기가 같은 번호를 넣어도 막히지 않게 같은 트랜잭션에서 비움
-     */
+    /** 임시 DB에 넣음. 일기 DB에는 [addVerified]가 검증한 줄만 옮김 */
     private suspend fun insert(db: DiaryDatabase, rows: List<CopiedRow>) {
-        rows.mapNotNull { it.mapped.entry.legacyId }.chunked(SQL_ARGS).forEach { db.entryDao().clearLegacyIds(it) }
         db.entryDao().insertAll(rows.map { it.mapped.entry.asEntity() })
         db.mediaDao().insertAll(rows.flatMap { row -> row.photos.map { it.media.asEntity() } })
     }
@@ -428,7 +424,7 @@ class MigrationRunner(
     }
 
     /**
-     * 사본을 다시 읽어 줄마다 원본 지문과 새 DB 지문을 견줌(research R6)
+     * 사본을 다시 읽어 줄마다 원본 지문과 새 DB 지문을 견줌
      * 지문이 다른 일기는 새 DB에서 뺌
      * 사본은 그대로라 앱이 업데이트되면 다시 읽음
      * 사진 파일이 없거나 해시가 이름과 다르면 일기는 두고 그 사진만 찾을 수 없는 사진으로 바꿈
@@ -541,7 +537,7 @@ class MigrationRunner(
     }
 
     /**
-     * `Partial`인 기기에서 앱 업데이트 뒤 처음 한 번만 못 읽은 일기를 다시 읽음(FR-011)
+     * `Partial`인 기기에서 앱 업데이트 뒤 처음 한 번만 못 읽은 일기를 다시 읽음
      * 새 DB를 버리지 않고, 아직 `entry`에 없는 레거시 줄만 더함
      * 그 사이 쓴 일기는 그대로
      * 더한 줄 수를 돌려줌
@@ -558,9 +554,7 @@ class MigrationRunner(
         val counts = Counts()
         var leftOut = 0
         if (missing.isNotEmpty()) {
-            copy(db, missing, missing.sumOf { PhotoPaths.fragments(it.picture).size }, counts)
-            // 사용자가 쓰고 고친 일기는 건드리지 않게 방금 더한 줄만 봄
-            leftOut = verify(db, notes.size, only = counts.added(missing), counts = counts)
+            leftOut = addVerified(db, notes.size, missing, missing.sumOf { PhotoPaths.fragments(it.picture).size }, counts)
             rememberMoved(db)
         }
         val added = missing.size - leftOut
@@ -584,6 +578,43 @@ class MigrationRunner(
         val step = if (report.outcome == MigrationOutcome.DONE) MigrationStep.DONE else MigrationStep.PARTIAL
         store.writeState(store.readState().copy(step = step, retriedVersionCode = versionCode, updatedAt = clock.now()))
         added
+    }
+
+    /**
+     * 지금 일기 DB에 [missing]을 더함
+     * 임시 DB에 옮겨 검증하고, 맞는 줄만 한 트랜잭션으로 넣음
+     * 도중에 끊겨도 검증하지 않은 줄이 일기 DB에 남지 않음
+     * 사용자가 쓰고 고친 일기는 건드리지 않게 방금 옮긴 줄만 검증
+     * 빠진 일기 수를 돌려줌
+     */
+    private suspend fun addVerified(
+        db: DiaryDatabase,
+        expectedRows: Int,
+        missing: List<LegacyNote>,
+        photosTotal: Int,
+        counts: Counts
+    ): Int {
+        deleteDatabase(paths.newDatabase)
+        fileSystem.createDirectories(paths.migrationDir)
+        val staging = openDatabase(paths.newDatabase.toString())
+        try {
+            copy(staging, missing, photosTotal, counts)
+            val added = counts.added(missing)
+            val leftOut = verify(staging, expectedRows, only = added, counts = counts)
+            val entries = added.values.mapNotNull { id -> id?.let { staging.entryDao().get(it) } }
+            val media = entries.flatMap { staging.mediaDao().forEntry(it.id) }
+            db.withWriteTransaction {
+                // 옮길 일기의 번호를 쥔 일기는 번호만 비움(`docs/migration.md` "미룬 이전과 합친 일기")
+                // 그사이 합치기가 같은 번호를 넣어도 막히지 않게 같은 트랜잭션에서 비움
+                entries.mapNotNull { it.legacyId }.chunked(SQL_ARGS).forEach { db.entryDao().clearLegacyIds(it) }
+                db.entryDao().insertAll(entries)
+                db.mediaDao().insertAll(media)
+            }
+            return leftOut
+        } finally {
+            staging.close()
+            deleteDatabase(paths.newDatabase)
+        }
     }
 
     /**
@@ -646,8 +677,7 @@ class MigrationRunner(
             val counts = Counts()
             var leftOut = 0
             if (missing.isNotEmpty()) {
-                copy(db, missing, fragments.size, counts)
-                leftOut = verify(db, notes.size, only = counts.added(missing), counts = counts)
+                leftOut = addVerified(db, notes.size, missing, fragments.size, counts)
                 if (leftOut ==
                     missing.size
                 ) {
@@ -722,7 +752,7 @@ class MigrationRunner(
         store.writeState(MigrationState(step = step, attempt = attempt, startedAt = startedAt, updatedAt = clock.now()))
         _progress.value = _progress.value.copy(step = step)
         // 상태를 적은 뒤에 알림
-        // 개발 빌드의 강제 종료 훅이 여기서 끊어 다시 시작을 시험함(quickstart §3)
+        // 개발 빌드의 강제 종료 훅이 여기서 끊어 다시 시작을 시험함
         events.stepStarted(step)
     }
 
@@ -806,14 +836,14 @@ class MigrationRunner(
 
         /**
          * 썸네일을 나란히 만드는 수
-         * 큰 사진을 한꺼번에 풀어 메모리가 부족하지 않게 3으로 둠(R9)
+         * 큰 사진을 한꺼번에 풀어 메모리가 부족하지 않게 3으로 둠
          */
         const val THUMBNAIL_PARALLEL = 3
 
-        /** 사진 한 장의 썸네일 자리(research R8) */
+        /** 사진 한 장의 썸네일 자리 */
         const val THUMBNAIL_BYTES = 40L * 1024
 
-        /** 여유 50MB(research R8) */
+        /** 여유 50MB */
         const val MARGIN_BYTES = 50L * 1024 * 1024
     }
 }

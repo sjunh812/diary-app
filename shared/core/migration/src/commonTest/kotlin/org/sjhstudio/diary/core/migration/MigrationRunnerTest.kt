@@ -24,7 +24,7 @@ import org.sjhstudio.diary.core.model.MigrationFailureKind
 import org.sjhstudio.diary.core.model.MigrationOutcome
 import org.sjhstudio.diary.core.model.MigrationStep
 
-// docs/migration.md "시험"과 contracts/migration-flow.md 단계(스펙 001 T037)
+// docs/migration.md "시험"과 contracts/migration-flow.md 단계
 class MigrationRunnerTest {
     private val jpeg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 1, 2, 3)
     private val png = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 9, 9)
@@ -95,7 +95,7 @@ class MigrationRunnerTest {
                 // 옛 설정 파일에는 글꼴만 있었음
                 assertEquals(listOf(MigratedSetting.FONT), settingsMigrated)
             }
-            // 원본은 바이트 하나 바뀌지 않음(SC-002)
+            // 원본은 바이트 하나 바뀌지 않음
             assertEquals(before, originals.map(env::sha))
             assertEquals(MigrationStep.DONE, env.runner().state().step)
             assertFalse(dir.fs.exists(env.paths.newDatabase))
@@ -430,7 +430,7 @@ class MigrationRunnerTest {
 
     /**
      * 단계마다 상태를 적은 뒤 알림
-     * 개발 빌드의 강제 종료 훅이 이 알림에서 끊음(T049)
+     * 개발 빌드의 강제 종료 훅이 이 알림에서 끊음
      */
     @Test
     fun steps_are_announced_in_order() = runTest {
@@ -463,7 +463,7 @@ class MigrationRunnerTest {
 
     /**
      * 썸네일을 못 만들어도 이전은 끝나고 수만 계산
-     * 한 번에 3개를 넘게 만들지 않음(FR-037, R9)
+     * 한 번에 3개를 넘게 만들지 않음
      */
     @Test
     fun thumbnail_failures_are_counted_not_fatal() = runTest {
@@ -505,34 +505,6 @@ class MigrationRunnerTest {
             assertEquals(2, report.thumbnailsFailed)
             assertTrue(most in 1..3)
             assertTrue(made.all { it.endsWith(".jpg") && it.length > 10 })
-        }
-    }
-
-    @Test
-    fun follow_up_does_not_open_the_diary_database_before_migration() = runTest {
-        TempDir().use { dir ->
-            val env = MigrationEnv(dir)
-            LegacyFixtures.create(env.legacy.noteDb, listOf(LegacyFixtures.Row("2024-01-01 10:00:00"))).close()
-            val result = MigrationFollowUp(env.runner()) { error("이전 전에는 일기 DB를 열지 않는다") }.run()
-            assertEquals(FollowUpResult(), result)
-            assertFalse(dir.fs.exists(env.paths.databasePath))
-        }
-    }
-
-    @Test
-    fun follow_up_finds_a_photo_that_came_back() = runTest {
-        TempDir().use { dir ->
-            val env = MigrationEnv(dir)
-            val later = dir.root / "cache" / "later.jpg"
-            LegacyFixtures.create(env.legacy.noteDb, listOf(LegacyFixtures.Row("2024-01-01 10:00:00", picture = "$later,"))).close()
-            assertIs<MigrationResult.Finished>(env.runner().run())
-            val db = env.open(env.paths.databasePath.toString())
-            try {
-                env.photo("later.jpg", jpeg)
-                assertEquals(FollowUpResult(entriesRecovered = 0, photosFound = 1), MigrationFollowUp(env.runner()) { db }.run())
-            } finally {
-                db.close()
-            }
         }
     }
 

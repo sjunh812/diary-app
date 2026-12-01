@@ -33,6 +33,8 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SnapshotMutationPolicy
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,11 +80,14 @@ import io.github.vinceglb.filekit.dialogs.compose.rememberCameraPickerLauncher
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.source
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.io.buffered
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import org.sjhstudio.diary.core.data.autofill.AutoField
 import org.sjhstudio.diary.core.designsystem.component.DiaryButton
 import org.sjhstudio.diary.core.designsystem.component.DiaryButtonKind
 import org.sjhstudio.diary.core.designsystem.component.DiaryChip
@@ -112,6 +117,7 @@ import org.sjhstudio.diary.core.ui.checklistMarks
 import org.sjhstudio.diary.core.ui.icon
 import org.sjhstudio.diary.core.ui.moodName
 import org.sjhstudio.diary.core.ui.rememberDiaryDateFormat
+import org.sjhstudio.diary.core.ui.rememberLocationAccess
 import org.sjhstudio.diary.core.ui.rememberReduceMotion
 import org.sjhstudio.diary.core.ui.rememberToday
 import org.sjhstudio.diary.core.ui.weatherName
@@ -121,20 +127,26 @@ import org.sjhstudio.diary.feature.write.resources.write_adding_photos
 import org.sjhstudio.diary.feature.write.resources.write_camera_off_message
 import org.sjhstudio.diary.feature.write.resources.write_camera_off_title
 import org.sjhstudio.diary.feature.write.resources.write_close
+import org.sjhstudio.diary.feature.write.resources.write_close_failed
 import org.sjhstudio.diary.feature.write.resources.write_discard
 import org.sjhstudio.diary.feature.write.resources.write_discard_confirm
 import org.sjhstudio.diary.feature.write.resources.write_discard_edit
 import org.sjhstudio.diary.feature.write.resources.write_discard_edit_title
+import org.sjhstudio.diary.feature.write.resources.write_discard_failed
 import org.sjhstudio.diary.feature.write.resources.write_discard_message
 import org.sjhstudio.diary.feature.write.resources.write_discard_title
 import org.sjhstudio.diary.feature.write.resources.write_entry_changed
 import org.sjhstudio.diary.feature.write.resources.write_hint
 import org.sjhstudio.diary.feature.write.resources.write_mood
 import org.sjhstudio.diary.feature.write.resources.write_open_failed
+import org.sjhstudio.diary.feature.write.resources.write_photo_add_failed
 import org.sjhstudio.diary.feature.write.resources.write_photo_limit
+import org.sjhstudio.diary.feature.write.resources.write_photo_move_failed
 import org.sjhstudio.diary.feature.write.resources.write_photo_no_space
+import org.sjhstudio.diary.feature.write.resources.write_photo_remove_failed
 import org.sjhstudio.diary.feature.write.resources.write_photo_removed
 import org.sjhstudio.diary.feature.write.resources.write_photo_undo
+import org.sjhstudio.diary.feature.write.resources.write_photo_undo_failed
 import org.sjhstudio.diary.feature.write.resources.write_photo_unreadable
 import org.sjhstudio.diary.feature.write.resources.write_place
 import org.sjhstudio.diary.feature.write.resources.write_place_settings
@@ -148,7 +160,9 @@ internal class WriteActions(
     val rich: RichTextState,
     val colors: () -> EditorColors,
     val mediaPath: (String) -> String,
-    val onPlus: () -> Unit = {}
+    val onPlus: () -> Unit = {},
+    /** 처음 알리기 팁의 [켜기]. 설정 > 편의 기능으로 감 */
+    val onConvenience: () -> Unit = {}
 )
 
 private enum class Sheet { Mood, Weather, Place, DateTime }
@@ -157,7 +171,7 @@ private enum class Sheet { Mood, Weather, Place, DateTime }
  * 쓰기 화면(Figma "쓰기 (S2)")
  * 위 줄, 첨부 칩, 사진 줄, 본문, 서식 도구 줄 순
  * 폭 840부터는 본문을 가운데 두고 기분·날씨·사진·장소를 옆 칸으로 옮김
- * 사진 고르기는 iOS 때문에 시트가 아닌 이 화면에서 기억함(research R4)
+ * 사진 고르기는 iOS 때문에 시트가 아닌 이 화면에서 기억함
  * 저장본을 읽기 전에는 내용 칸을 그리지 않음. 빈 안내 문구와 칩이 먼저 보였다가 내용이 튀어나오지 않게
  */
 @Composable
@@ -168,7 +182,7 @@ internal fun WriteScreen(state: WriteUiState, actions: WriteActions, bodyStyle: 
     var sheet by rememberSaveable { mutableStateOf<Sheet?>(null) }
     val locationAccess = rememberLocationAccess()
     val cameraAccess = rememberCameraAccess()
-    var cameraOff by remember { mutableStateOf(false) }
+    var cameraOff by rememberSaveable { mutableStateOf(false) }
     val openSheet = { target: Sheet -> sheet = target }
     // 재생성된 화면은 쓰던 중이었을 때만 커서와 키보드 돌려줌
     // 키보드를 내렸으면 다른 일로 넘어간 것이라 안 돌려줌
@@ -177,7 +191,7 @@ internal fun WriteScreen(state: WriteUiState, actions: WriteActions, bodyStyle: 
     var editorHasFocus by remember { mutableStateOf(false) }
     RememberWriting(memory) { editorHasFocus }
     val softKeyboard = LocalSoftwareKeyboardController.current
-    var askDiscard by remember { mutableStateOf(false) }
+    var askDiscard by rememberSaveable { mutableStateOf(false) }
     var askDiscardHere by rememberSaveable { mutableStateOf(false) }
     val editorFocus = remember { FocusRequester() }
     // 새 글은 바로 쓸 수 있게 처음 한 번만 커서를 줌
@@ -303,7 +317,7 @@ internal fun WriteScreen(state: WriteUiState, actions: WriteActions, bodyStyle: 
         memory.settle()
         autoFocused = true
     }
-    // 하드웨어 키보드의 Ctrl/⌘+S로 저장(FR-039)
+    // 하드웨어 키보드의 Ctrl/⌘+S로 저장
     val keyboard =
         Modifier.onPreviewKeyEvent { event ->
             val save = event.type == KeyEventType.KeyDown && (event.isCtrlPressed || event.isMetaPressed) && event.key == Key.S
@@ -316,6 +330,10 @@ internal fun WriteScreen(state: WriteUiState, actions: WriteActions, bodyStyle: 
     val undoLabel = stringResource(Res.string.write_photo_undo)
     LaunchedEffect(vm) {
         vm.photoRemovals.collect { if (toast.show(removedMessage, undoLabel) == DiaryToastResult.ActionPerformed) vm.undoRemovePhoto() }
+    }
+    val failureMessages = WriteFailure.entries.associateWith { stringResource(it.message) }
+    LaunchedEffect(vm) {
+        vm.failures.collect { toast.show(failureMessages.getValue(it)) }
     }
     // 키보드 여백은 안쪽에 둠
     // 바깥에 두면 키보드가 움직이는 프레임마다 제약이 바뀌어 화면 전체를 다시 구성
@@ -346,7 +364,7 @@ internal fun WriteScreen(state: WriteUiState, actions: WriteActions, bodyStyle: 
                                 Column(writeArea, horizontalAlignment = Alignment.CenterHorizontally) {
                                     // 태블릿 세로 폭에서도 줄이 너무 길어지지 않게
                                     Column(Modifier.widthIn(max = DiaryWriteSize.bodyMax).fillMaxWidth()) {
-                                        if (!wide) NarrowAttachments(state, actions, openPicker, openSheet)
+                                        if (!wide) NarrowAttachments(state, actions, locationAccess::openSettings, openPicker, openSheet)
                                         Editor(
                                             actions.rich,
                                             tools::plainText,
@@ -371,7 +389,13 @@ internal fun WriteScreen(state: WriteUiState, actions: WriteActions, bodyStyle: 
                         }
                         if (wide) {
                             Box(Modifier.width(DiarySpacing.hairline).fillMaxHeight().background(colors.line))
-                            SidePanel(state, actions, onPick = openPicker, onPlace = { openSheet(Sheet.Place) })
+                            SidePanel(
+                                state,
+                                actions,
+                                locationAccess::openSettings,
+                                onPick = openPicker,
+                                onPlace = { openSheet(Sheet.Place) }
+                            )
                         }
                     }
                 }
@@ -389,24 +413,23 @@ internal fun WriteScreen(state: WriteUiState, actions: WriteActions, bodyStyle: 
             MoodSheet(
                 mood = state.mood,
                 onMood = vm::selectMood,
-                onClear = {
-                    state.mood?.let(vm::selectMood)
-                    sheet = null
-                },
+                onClear = { vm.selectMood(null) },
                 onDismiss = { sheet = null }
             )
 
         Sheet.Weather ->
             WeatherSheet(
                 weather = state.weather,
-                onWeather = {
-                    vm.selectWeather(it)
-                    sheet = null
+                autoLine = {
+                    WeatherAutoLine(
+                        state.autoWeather,
+                        state.weatherAuto,
+                        onRetry = vm::retryWeather,
+                        onOpenSettings = locationAccess::openSettings
+                    )
                 },
-                onClear = {
-                    state.weather?.let(vm::selectWeather)
-                    sheet = null
-                },
+                onWeather = { vm.selectWeather(it, fromSheet = true) },
+                onClear = { vm.selectWeather(null) },
                 onDismiss = { sheet = null }
             )
 
@@ -415,12 +438,14 @@ internal fun WriteScreen(state: WriteUiState, actions: WriteActions, bodyStyle: 
                 initial = state.placeName,
                 recent = state.recentPlaces,
                 locating = state.locating,
-                onLocate = { locationAccess.request(vm::findPlace) },
+                auto = state.autoPlace,
+                autoName = state.placeName,
+                onType = vm::placeTyped,
+                onLocate = { locationAccess.request { vm.findPlace() } },
                 onOpenSettings = locationAccess::openSettings,
                 onDone = {
                     vm.setPlace(it)
                     vm.stopFindingPlace()
-                    sheet = null
                 },
                 onDismiss = {
                     vm.stopFindingPlace()
@@ -432,7 +457,6 @@ internal fun WriteScreen(state: WriteUiState, actions: WriteActions, bodyStyle: 
             DateTimeSheet(state.date, state.time, onDone = { date: LocalDate, time: LocalTime ->
                 vm.setDate(date)
                 vm.setTime(time)
-                sheet = null
             }, onDismiss = { sheet = null })
 
         null -> Unit
@@ -572,7 +596,7 @@ private fun TopRow(state: WriteUiState, onClose: () -> Unit, onDate: () -> Unit,
 }
 
 @Composable
-private fun Chips(state: WriteUiState, onMood: () -> Unit, onWeather: () -> Unit, onPlace: () -> Unit) {
+private fun Chips(state: WriteUiState, autoFilled: Flow<AutoField>, onMood: () -> Unit, onWeather: () -> Unit, onPlace: () -> Unit) {
     FlowRow(
         Modifier.padding(horizontal = LocalScreenGutter.current),
         horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x2)
@@ -585,20 +609,37 @@ private fun Chips(state: WriteUiState, onMood: () -> Unit, onWeather: () -> Unit
             leadingIcon = if (mood == null) DiaryIcons.Smile else null,
             leading = mood?.let { { MoodFace(it, DiaryIconSize.i20) } }
         )
-        val weather = state.weather
-        DiaryChip(
-            text = weather?.let { weatherName(it) } ?: stringResource(Res.string.write_weather),
-            selected = weather != null,
-            onClick = onWeather,
-            leadingIcon = weather?.icon() ?: DiaryIcons.WeatherSunny
-        )
-        DiaryChip(
-            text = state.placeName.ifEmpty { stringResource(Res.string.write_place) },
-            selected = state.placeName.isNotEmpty(),
-            onClick = onPlace,
-            leadingIcon = DiaryIcons.Pin
-        )
+        WeatherChip(state, autoFilled, onWeather)
+        PlaceChip(state, autoFilled, onPlace)
     }
+}
+
+/** 받는 중이면 글 뒤에 점 세 개, 채우는 순간 톡 */
+@Composable
+private fun WeatherChip(state: WriteUiState, autoFilled: Flow<AutoField>, onClick: () -> Unit) {
+    val weather = state.weather
+    val pop = rememberAutoPop(AutoField.WEATHER, autoFilled)
+    DiaryChip(
+        text = weather?.let { weatherName(it) } ?: stringResource(Res.string.write_weather),
+        selected = weather != null,
+        onClick = onClick,
+        modifier = Modifier.popScale(pop),
+        leadingIcon = weather?.icon() ?: DiaryIcons.WeatherSunny,
+        trailing = if (state.autoWeather == AutoSlot.Finding) ({ AutoFindingDots() }) else null
+    )
+}
+
+@Composable
+private fun PlaceChip(state: WriteUiState, autoFilled: Flow<AutoField>, onClick: () -> Unit) {
+    val pop = rememberAutoPop(AutoField.PLACE, autoFilled)
+    DiaryChip(
+        text = state.placeName.ifEmpty { stringResource(Res.string.write_place) },
+        selected = state.placeName.isNotEmpty(),
+        onClick = onClick,
+        modifier = Modifier.popScale(pop),
+        leadingIcon = DiaryIcons.Pin,
+        trailing = if (state.autoPlace == AutoSlot.Finding) ({ AutoFindingDots() }) else null
+    )
 }
 
 @Composable
@@ -611,6 +652,8 @@ private fun Notices(state: WriteUiState, modifier: Modifier = Modifier) {
             PhotoNotice.NoSpace -> stringResource(Res.string.write_photo_no_space)
 
             PhotoNotice.Unreadable -> stringResource(Res.string.write_photo_unreadable)
+
+            PhotoNotice.Failed -> stringResource(Res.string.write_photo_add_failed)
 
             null ->
                 when {
@@ -655,17 +698,39 @@ private fun RememberWriting(memory: WritingMemory, focused: () -> Boolean) {
 
 /** 좁은 화면에서 본문 위에 두는 첨부 칩·사진 줄·안내 */
 @Composable
-private fun NarrowAttachments(state: WriteUiState, actions: WriteActions, onPick: () -> Unit, openSheet: (Sheet) -> Unit) {
-    val gutter = Modifier.padding(horizontal = LocalScreenGutter.current, vertical = DiarySpacing.x2)
-    Chips(
-        state,
-        onMood = { openSheet(Sheet.Mood) },
-        onWeather = { openSheet(Sheet.Weather) },
-        onPlace = { openSheet(Sheet.Place) }
-    )
-    if (state.photos.isNotEmpty()) PhotoRow(state, actions, onPick = onPick)
-    PhotoReorderTip(state, gutter)
-    Notices(state, gutter)
+private fun NarrowAttachments(
+    state: WriteUiState,
+    actions: WriteActions,
+    openLocationSettings: (locationOff: Boolean) -> Unit,
+    onPick: () -> Unit,
+    openSheet: (Sheet) -> Unit
+) {
+    Column {
+        val gutter = Modifier.padding(horizontal = LocalScreenGutter.current, vertical = DiarySpacing.x2)
+        Chips(
+            state,
+            actions.viewModel.autoFilled,
+            onMood = { openSheet(Sheet.Mood) },
+            onWeather = { openSheet(Sheet.Weather) },
+            onPlace = { openSheet(Sheet.Place) }
+        )
+        // 칩과 팁 사이 12, 팁과 본문 글자 윗면 사이 12(`docs/design.md` 쓰기 칩 줄 아래 맥락 팁)
+        // 칩의 누르는 칸이 보이는 칩보다 위아래 8 크고, 본문 줄 높이 위 여백이 6이라 그만큼 뺌
+        AutoTip(
+            state,
+            actions,
+            openLocationSettings,
+            Modifier.padding(
+                start = LocalScreenGutter.current,
+                end = LocalScreenGutter.current,
+                top = DiarySpacing.x1,
+                bottom = DiarySpacing.x1_5
+            )
+        )
+        if (state.photos.isNotEmpty()) PhotoRow(state, actions, onPick = onPick)
+        PhotoReorderTip(state, gutter)
+        Notices(state, gutter)
+    }
 }
 
 @Composable
@@ -691,8 +756,11 @@ private fun Editor(
             currentOnAutoFocus()
         }
     }
+    // 글자마다 편집기 전체를 다시 그리지 않게 비었는지와 체크리스트 항목이 바뀔 때만 읽음
+    val empty by remember(state) { derivedStateOf { state.annotatedString.isEmpty() } }
+    val checklistText by remember(state, plain) { derivedStateOf(SameChecklist) { plain() } }
     Box(modifier.padding(horizontal = LocalScreenGutter.current, vertical = DiarySpacing.x3)) {
-        if (state.annotatedString.isEmpty()) {
+        if (empty) {
             BasicText(stringResource(Res.string.write_hint), style = style.copy(color = colors.placeholder))
         }
         var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
@@ -738,7 +806,7 @@ private fun Editor(
             }
         }
         val actions =
-            checklistActions(plain()) { item, _ ->
+            checklistActions(checklistText) { item, _ ->
                 state.applyEdit(Checklist.toggle(state.toText(), item.start))
             }
         DiaryRichEditor(
@@ -779,15 +847,53 @@ private fun Editor(
     }
 }
 
+/** 체크리스트 항목이 같으면 같은 글로 침 */
+private object SameChecklist : SnapshotMutationPolicy<String> {
+    override fun equivalent(a: String, b: String): Boolean = Checklist.items(a) == Checklist.items(b)
+}
+
+private val WriteFailure.message: StringResource
+    get() =
+        when (this) {
+            WriteFailure.PHOTO_REMOVE -> Res.string.write_photo_remove_failed
+            WriteFailure.PHOTO_UNDO -> Res.string.write_photo_undo_failed
+            WriteFailure.PHOTO_MOVE -> Res.string.write_photo_move_failed
+            WriteFailure.DISCARD -> Res.string.write_discard_failed
+            WriteFailure.CLOSE -> Res.string.write_close_failed
+        }
+
 internal fun RichTextState.applyEdit(edit: ChecklistEdit) = when {
     edit.start == edit.end -> addTextAtIndex(edit.start, edit.text)
     edit.text.isEmpty() -> removeTextRange(TextRange(edit.start, edit.end))
     else -> replaceTextRange(TextRange(edit.start, edit.end), edit.text)
 }
 
+/** 칩 줄 아래 자동 입력 팁. 처음 알리기와 권한 꺼짐은 함께 뜨지 않음 */
+@Composable
+private fun AutoTip(
+    state: WriteUiState,
+    actions: WriteActions,
+    openLocationSettings: (locationOff: Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    AutoTipRow(
+        state.autoTip,
+        onTurnOn = actions.onConvenience,
+        onOpenSettings = { openLocationSettings(false) },
+        onClose = actions.viewModel::closeAutoTip,
+        modifier = modifier
+    )
+}
+
 /** 넓은 화면 옆 칸: 기분, 날씨, 장소, 사진. 폰 칩 줄과 같은 순서(Figma "S2 · 태블릿") */
 @Composable
-private fun SidePanel(state: WriteUiState, actions: WriteActions, onPick: () -> Unit, onPlace: () -> Unit) {
+private fun SidePanel(
+    state: WriteUiState,
+    actions: WriteActions,
+    openLocationSettings: (locationOff: Boolean) -> Unit,
+    onPick: () -> Unit,
+    onPlace: () -> Unit
+) {
     val vm = actions.viewModel
     Column(
         Modifier
@@ -797,16 +903,18 @@ private fun SidePanel(state: WriteUiState, actions: WriteActions, onPick: () -> 
             .padding(DiarySpacing.x6),
         verticalArrangement = Arrangement.spacedBy(DiarySpacing.x6)
     ) {
+        AutoTip(state, actions, openLocationSettings)
         Section(stringResource(Res.string.write_mood)) { MoodGrid(state.mood, vm::selectMood) }
-        Section(stringResource(Res.string.write_weather)) { WeatherGrid(state.weather, vm::selectWeather) }
-        Section(stringResource(Res.string.write_place)) {
-            DiaryChip(
-                text = state.placeName.ifEmpty { stringResource(Res.string.write_place) },
-                selected = state.placeName.isNotEmpty(),
-                onClick = onPlace,
-                leadingIcon = DiaryIcons.Pin
+        Section(stringResource(Res.string.write_weather)) {
+            WeatherGrid(state.weather, vm::selectWeather)
+            WeatherAutoLine(
+                state.autoWeather,
+                state.weatherAuto,
+                onRetry = vm::retryWeather,
+                onOpenSettings = openLocationSettings
             )
         }
+        Section(stringResource(Res.string.write_place)) { PlaceChip(state, vm.autoFilled, onPlace) }
         Section(stringResource(Res.string.write_add_photo)) {
             PhotoRow(state, actions, onPick, inset = null)
             PhotoReorderTip(state)

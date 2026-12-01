@@ -20,7 +20,7 @@ enum class BackupFailure {
     }
 }
 
-/** 백업 계정 변경의 결과(스펙 011). 실패 까닭은 연결 실패 안내가 따로 알림 */
+/** 백업 계정 변경의 결과. 실패 까닭은 연결 실패 안내가 따로 알림 */
 enum class AccountChange {
     /** 다른 계정으로 바뀜 */
     CHANGED,
@@ -125,7 +125,7 @@ data class BackupEntry(
     val state: BackupEntryState
 )
 
-/** 합치기 전에 보이는 숫자(FR-023) */
+/** 합치기 전에 보이는 숫자 */
 data class RestorePreview(
     val entriesAdded: Int,
     val entriesUpdated: Int,
@@ -212,6 +212,9 @@ enum class RestoreFailure {
 
     /** 복원이 도는 중이라 다른 백업을 받지 않음 */
     BUSY,
+
+    /** 고른 파일을 끝까지 읽지 못함. 파일이 깨졌다는 뜻은 아님 */
+    UNREADABLE,
     OTHER
 }
 
@@ -271,7 +274,7 @@ data class PhotoRun(val fetched: Int, val left: Int, val unavailable: Int) {
         get() = left == 0 && unavailable == 0
 }
 
-/** 권하기 카드(FR-036) */
+/** 권하기 카드 */
 data class BackupNudge(val entryCount: Int, val photoCount: Int, val suggestedAccount: String? = null)
 
 /** 사진 받기 진행. 복원 화면이 닫혀 있어도 알림으로 보임 */

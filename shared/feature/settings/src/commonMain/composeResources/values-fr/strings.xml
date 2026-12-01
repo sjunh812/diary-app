@@ -49,6 +49,7 @@
     <string name="license_watermelon">Licence Watermelon Yang</string>
     <string name="license_sejong">Licence Sejong Geulggot</string>
     <string name="license_ownglyph">Licence des polices Ownglyph</string>
+    <string name="license_kyobo">Licence des polices Kyobo</string>
     <string name="settings_text_size">Taille du texte</string>
     <string name="settings_theme">Thème</string>
     <string name="settings_lock">Verrouillage</string>
@@ -77,6 +78,8 @@
     <string name="font_name_busan_dandi_myeongjo">Busan Dandi Myeongjo</string>
     <string name="font_name_gowun_batang">Gowun Batang</string>
     <string name="font_name_ownglyph_wiseelist">Ownglyph Wiseelist</string>
+    <string name="font_name_kyobo_2019">Kyobo Handwriting 2019</string>
+    <string name="font_new_tag">Nouvelle police</string>
     <string name="font_name_nanum_jeomggol">Nanum Jeomggol</string>
     <string name="font_name_nanum_cheer">Nanum Himnaeraneun</string>
     <string name="font_name_rix_watermelon">Watermelon Yang</string>
@@ -202,4 +205,17 @@
     <string name="mood_theme_preview_body">Avec Plus, vos humeurs s’affichent dans ce thème.</string>
     <string name="mood_theme_sticker_body">Ajoute un contour blanc et une ombre.</string>
     <string name="clay_look_value">%1$s · %2$s</string>
+    <string name="settings_convenience">Fonctions pratiques</string>
+    <string name="auto_weather">Ajouter la météo automatiquement</string>
+    <string name="auto_weather_body">Ajoute la météo actuelle aux nouvelles entrées.</string>
+    <string name="auto_place">Ajouter le lieu automatiquement</string>
+    <string name="auto_place_body">Ajoute votre position actuelle aux nouvelles entrées.</string>
+    <string name="auto_denied">L’accès à la position est désactivé, la fonction n’a donc pas pu être activée</string>
+    <string name="auto_cannot_ask">Autorisez l’accès à la position pour l’activer</string>
+    <string name="auto_permission_off">L’accès à la position est désactivé</string>
+    <string name="auto_location_off">La localisation est désactivée sur cet appareil</string>
+    <string name="auto_open_settings">Ouvrir les réglages</string>
+    <string name="licenses_group_data">Données</string>
+    <string name="licenses_weather_source">Données météo : MET Norway</string>
+    <string name="licenses_weather_license">CC BY 4.0</string>
 </resources>

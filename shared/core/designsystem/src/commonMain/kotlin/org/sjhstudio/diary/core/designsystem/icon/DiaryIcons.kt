@@ -33,10 +33,15 @@ object DiaryIcons {
 
     /** 고름 표시 체크. 고른 탭처럼 선을 2.25로 굵게(Figma icon/check) */
     val CheckSelected: ImageVector by lazy { lucide("check-selected", "M20 6 9 17l-5-5", strokeWidth = SELECTED_STROKE) }
+
+    /** 원 22 안의 작은 체크 14(혜택 체크, 요금제 고름). 작게 그려도 Figma 선 굵기 2.25가 되게 굵힘 */
+    val CheckSmall: ImageVector by lazy { lucide("check-small", "M20 6 9 17l-5-5", strokeWidth = SMALL_CHECK_STROKE) }
     val Close: ImageVector by lazy { lucide("x", "M18 6 6 18", "m6 6 12 12") }
     val CircleCheck: ImageVector by lazy { lucide("circle-check", CIRCLE, "m16 9-5.5 5.5L8 12") }
-    val CircleAlert: ImageVector by lazy { lucide("circle-alert", CIRCLE, "M12 8L12 12", "M12 16L12.01 16") }
-    val Info: ImageVector by lazy { lucide("info", CIRCLE, "M12 16v-4", "M12 8h.01") }
+
+    /** 점은 키우고 줄기를 늘려 점에 붙임. 작은 크기에서 점과 줄기가 따로 놀았음 */
+    val Info: ImageVector by lazy { circleMark("info", stemTop = 11f, dotY = 7.6f) }
+    val CircleAlert: ImageVector by lazy { circleMark("circle-alert", stemTop = 7.5f, dotY = 16.4f) }
     val Bell: ImageVector by lazy {
         lucide(
             "bell",
@@ -74,7 +79,7 @@ object DiaryIcons {
     }
     val Download: ImageVector by lazy { lucide("download", "M12 15V3", "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", "m7 10 5 5 5-5") }
 
-    /** 다시 시작. 받은 새 버전으로 바꿀 때(스펙 009) */
+    /** 다시 시작. 받은 새 버전으로 바꿀 때 */
     val RotateCw: ImageVector by lazy { lucide("rotate-cw", "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8", "M21 3v5h-5") }
     val ShieldCheck: ImageVector by lazy {
         lucide(
@@ -111,7 +116,7 @@ object DiaryIcons {
         )
     }
 
-    /** 의견 보내기(스펙 007). 동그란 말풍선만으로는 16에서 꼬리 쪽으로 쏠려 점 셋을 둠 */
+    /** 의견 보내기. 동그란 말풍선만으로는 16에서 꼬리 쪽으로 쏠려 점 셋을 둠 */
     val MessageCircleMore: ImageVector by lazy {
         lucide("message-circle-more", "M7.9 20A9 9 0 1 0 4 16.1L2 22Z", "M8 12h.01", "M12 12h.01", "M16 12h.01")
     }
@@ -518,6 +523,26 @@ object DiaryIcons {
         return builder.build()
     }
 
+    /** 원 안에 줄기 하나와 점 하나(안내 i, 경고 !). 점은 선 끝보다 크게 채움 */
+    private fun circleMark(name: String, stemTop: Float, dotY: Float): ImageVector {
+        val builder = ImageVector.Builder(
+            name = name,
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        )
+        builder.addPath(addPathNodes(CIRCLE), stroke = SolidColor(Color.Black), strokeLineWidth = 1.75f)
+        builder.addPath(
+            addPathNodes("M12 ${stemTop}v5.5"),
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 1.9f,
+            strokeLineCap = StrokeCap.Round
+        )
+        builder.addPath(addPathNodes("M10.75 ${dotY}a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0Z"), fill = SolidColor(Color.Black))
+        return builder.build()
+    }
+
     private fun lucide(name: String, vararg paths: String, filled: Boolean = false, strokeWidth: Float = 1.75f): ImageVector {
         val builder = ImageVector.Builder(
             name = name,
@@ -542,3 +567,6 @@ object DiaryIcons {
 
 /** 고른 것을 나타내는 아이콘 선 굵기(고른 탭과 같음) */
 private const val SELECTED_STROKE = 2.25f
+
+// 14로 줄여 그릴 때 2.25가 되는 굵기(24 기준)
+private const val SMALL_CHECK_STROKE = 3.85f

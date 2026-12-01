@@ -159,9 +159,7 @@ internal class WriteTools(
         val underline = style.textDecoration?.contains(TextDecoration.Underline) == true
         ToolButton(
             DiaryIcons.Underline,
-            stringResource(
-                Res.string.write_format_underline
-            ),
+            stringResource(Res.string.write_format_underline),
             tint(underline),
             modifier = slot,
             active = underline,
@@ -174,9 +172,7 @@ internal class WriteTools(
         ToolButton(
             DiaryIcons.TextColor,
             stringResource(Res.string.write_format_color),
-            style.color.takeOrElse {
-                theme.textPrimary
-            },
+            style.color.takeOrElse { theme.textPrimary },
             modifier = slot,
             onClick = {
                 openPalette(PaletteKind.Ink)
@@ -185,9 +181,7 @@ internal class WriteTools(
         val marked = style.background.isSpecified
         ToolButton(
             DiaryIcons.Highlight,
-            stringResource(
-                Res.string.write_format_mark
-            ),
+            stringResource(Res.string.write_format_mark),
             tint(marked),
             modifier = slot,
             active = marked,
@@ -208,9 +202,7 @@ internal class WriteTools(
         )
         ToolButton(
             DiaryIcons.Checklist,
-            stringResource(
-                Res.string.write_format_check
-            ),
+            stringResource(Res.string.write_format_check),
             // 요금제를 기다리는 동안은 흐리게
             if (checklistWaiting) theme.textSecondary else tint(checked),
             modifier = slot,

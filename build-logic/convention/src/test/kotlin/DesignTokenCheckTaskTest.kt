@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 import org.gradle.api.GradleException
 import org.gradle.testfixtures.ProjectBuilder
 
-// 디자인 토큰 검사(스펙 001 T079): 금지한 꼴이 든 화면 코드는 실패, 디자인 시스템·미리보기·주석은 통과
+// 디자인 토큰 검사: 금지한 꼴이 든 화면 코드는 실패, 디자인 시스템·미리보기·주석은 통과
 class DesignTokenCheckTaskTest {
     private val root: File = createTempDirectory("design-token-check").toFile()
 

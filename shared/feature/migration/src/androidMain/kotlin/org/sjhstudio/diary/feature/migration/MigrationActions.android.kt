@@ -131,7 +131,7 @@ actual fun rememberMigrationActions(onMessage: MigrationMessage): MigrationActio
                     val today = currentDate()
                     val fileName = getString(Res.string.support_file_name, exportDateStamp(today))
                     // 사용자가 "첨부해서 문의"를 고를 때만 만듦
-                    // 하루가 지나면 이전 후속 작업이 지움(FR-010a)
+                    // 하루가 지나면 이전 후속 작업이 지움
                     val file = withContext(Dispatchers.IO) { runCatching { bundle.create(fileName) }.getOrNull() }
                     if (file == null) {
                         onMessage.show(getString(Res.string.support_failed))

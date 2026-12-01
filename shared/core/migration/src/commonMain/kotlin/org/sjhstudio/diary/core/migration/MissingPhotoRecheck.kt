@@ -10,7 +10,7 @@ import org.sjhstudio.diary.core.database.asEntity
 import org.sjhstudio.diary.core.model.MigrationStep
 
 /**
- * 찾을 수 없는 사진 중 원래 경로를 아는 것을 하루 한 번 다시 찾음(FR-011)
+ * 찾을 수 없는 사진 중 원래 경로를 아는 것을 하루 한 번 다시 찾음
  * 있으면 이전과 같은 방법으로 옮기고 `normal`로 바꿈
  */
 internal class MissingPhotoRecheck(

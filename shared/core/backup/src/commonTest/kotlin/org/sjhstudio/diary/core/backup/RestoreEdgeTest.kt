@@ -355,6 +355,20 @@ class RestoreEdgeTest {
         assertEquals(setOf("normal"), rows.map { it.status }.toSet())
     }
 
+    /** "백업이 있어요"를 권하려고 받은 스냅샷은 복원 화면이 다시 받지 않음 */
+    @Test
+    fun the_snapshot_fetched_for_the_offer_is_not_downloaded_again() = runTest {
+        a.write("one")
+        a.backUp()
+        val snapshots = CountingSnapshots(drive)
+        val restore = b.controller(backgroundScope, api = snapshots)
+
+        val offered = assertNotNull(findBackupToOffer(restore, migrated = false))
+        restore.ready(offered.snapshotName)
+
+        assertEquals(1, snapshots.downloads)
+    }
+
     @Test
     fun deleting_one_of_two_entries_then_restoring_needs_no_download() = runTest {
         a.write("first")
@@ -471,9 +485,9 @@ class RestoreEdgeTest {
         a.backUp()
         b.write("mine")
         val full = object : DriveApi by drive {
-            override suspend fun download(fileId: String, to: Path, fromByte: Long): Long {
+            override suspend fun download(fileId: String, to: Path): Long {
                 if (to.name.isSnapshotFile()) throw IOException("저장 공간이 없다")
-                return drive.download(fileId, to, fromByte)
+                return drive.download(fileId, to)
             }
         }
         val controller = b.controller(backgroundScope, api = full)
@@ -579,7 +593,7 @@ class RestoreEdgeTest {
         // 사진은 동시에 받으니 한 번만 쓰도록 잠금
         val lock = Mutex()
         val writing = object : DriveApi by drive {
-            override suspend fun download(fileId: String, to: Path, fromByte: Long): Long {
+            override suspend fun download(fileId: String, to: Path): Long {
                 lock.withLock {
                     if (!written) {
                         written = true
@@ -587,7 +601,7 @@ class RestoreEdgeTest {
                         b.db.entryDao().update(TestPhone.entry("one", updated = 99, body = "받는 중에 고침"))
                     }
                 }
-                return drive.download(fileId, to, fromByte)
+                return drive.download(fileId, to)
             }
         }
         val controller = b.controller(backgroundScope, photos = writing)
@@ -924,9 +938,20 @@ private class CountingDrive(private val real: DriveApi) : DriveApi by real {
     var downloads = 0
         private set
 
-    override suspend fun download(fileId: String, to: Path, fromByte: Long): Long {
+    override suspend fun download(fileId: String, to: Path): Long {
         lock.withLock { downloads++ }
-        return real.download(fileId, to, fromByte)
+        return real.download(fileId, to)
+    }
+}
+
+/** 받은 스냅샷 수 계산 */
+private class CountingSnapshots(private val real: DriveApi) : DriveApi by real {
+    var downloads = 0
+        private set
+
+    override suspend fun download(fileId: String, to: Path): Long {
+        if (to.name.isSnapshotFile()) downloads++
+        return real.download(fileId, to)
     }
 }
 
@@ -935,17 +960,17 @@ private fun String.isSnapshotFile() = endsWith(".db") || endsWith(".db.gz")
 
 /** 스냅샷을 받을 때만 끊김 */
 private class CutOnlySnapshot(private val real: DriveApi) : DriveApi by real {
-    override suspend fun download(fileId: String, to: Path, fromByte: Long): Long {
+    override suspend fun download(fileId: String, to: Path): Long {
         if (to.name.isSnapshotFile()) throw DriveNotFound()
-        return real.download(fileId, to, fromByte)
+        return real.download(fileId, to)
     }
 }
 
 /** 이름이 맞는 파일 대신 다른 내용을 주는 드라이브 */
 private class DamagedDrive(private val real: DriveApi, private val fs: FileSystem, private val damage: Map<String, ByteArray>) :
     DriveApi by real {
-    override suspend fun download(fileId: String, to: Path, fromByte: Long): Long {
-        val bytes = damage[fileId] ?: return real.download(fileId, to, fromByte)
+    override suspend fun download(fileId: String, to: Path): Long {
+        val bytes = damage[fileId] ?: return real.download(fileId, to)
         fs.write(to) { write(bytes) }
         return bytes.size.toLong()
     }

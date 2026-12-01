@@ -25,5 +25,5 @@
     <string name="ad_notice_title">Los anuncios de pantalla completa aparecen una vez al día</string>
     <string name="ad_notice_body">Solo se muestran un momento después de guardar una entrada.</string>
     <string name="ad_notice_ok">OK</string>
-    <string name="write_failed">No se pudo guardar. Revisa el almacenamiento de tu dispositivo.</string>
+    <string name="write_failed">No se pudo guardar. Vuelve a intentarlo en un momento.</string>
 </resources>

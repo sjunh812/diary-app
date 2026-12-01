@@ -1,6 +1,6 @@
 package org.sjhstudio.diary.core.model
 
-/** 목록 보기(FR-018). 저장 값은 [id] */
+/** 목록 보기. 저장 값은 [id] */
 enum class ListStyle(val id: String) {
     FEED("feed"),
     CARD("card"),
@@ -15,7 +15,7 @@ enum class ListStyle(val id: String) {
     }
 }
 
-/** 목록 미리보기 길이(스펙 008). 저장 값은 [id] */
+/** 목록 미리보기 길이. 저장 값은 [id] */
 enum class PreviewLength(val id: String) {
     THREE_LINES("three"),
     FIVE_LINES("five"),

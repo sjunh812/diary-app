@@ -55,7 +55,7 @@ data class InsightState(val period: StatsPeriod, val data: InsightData?, val fai
     override fun toString(): String = "InsightState"
 }
 
-/** 돌아보기(FR-028~FR-031). 기간을 칸으로 나눈 기분 흐름과, 년은 하루 한 칸 지도도 함께 읽음 */
+/** 돌아보기. 기간을 칸으로 나눈 기분 흐름과, 년은 하루 한 칸 지도도 함께 읽음 */
 class InsightViewModel(
     private val stats: StatsRepository,
     private val today: () -> LocalDate = { currentDate() },

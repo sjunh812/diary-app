@@ -9,7 +9,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-// 원본 내보내기(FR-009). 사본이 없어도 빈 묶음을 내보냈다고 하면 안 됨
+// 원본 내보내기. 사본이 없어도 빈 묶음을 내보냈다고 하면 안 됨
 class OriginalExporterTest {
     private fun paths(dir: TempDir) = MigrationPaths(
         legacy =

@@ -38,7 +38,12 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.toSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.annotation.ExperimentalCoilApi
 import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.compose.useExistingImageAsPlaceholder
+import coil3.request.ImageRequest
+import coil3.size.Precision
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -61,7 +66,7 @@ import org.sjhstudio.diary.feature.home.resources.detail_photo_page
 
 /**
  * 사진 크게 보기(Figma "S3-a · 사진 크게"). 바탕은 사진을 위해 테마와 상관없이 검정
- * 좌우로 넘기고, 두 손가락이나 두 번 눌러 키움(FR-020)
+ * 좌우로 넘기고, 두 손가락이나 두 번 눌러 키움
  */
 @Composable
 fun PhotoViewerRoute(entryId: String, index: Int, onClose: () -> Unit, modifier: Modifier = Modifier) {
@@ -140,6 +145,7 @@ private fun PhotoNotice(pending: Boolean, modifier: Modifier = Modifier) {
  * 키우지 않았을 때 손가락 하나는 넘기기에 넘김. 두 손가락이거나 이미 키웠을 때만 여기서 받음
  * 키운 사진은 넘어가지 않고, 두 번 눌러 되돌리면 다시 넘길 수 있음
  */
+@OptIn(ExperimentalCoilApi::class)
 @Composable
 internal fun ZoomablePhoto(photo: EntryPhoto, zoom: PhotoZoom = rememberPhotoZoom(photo)) {
     val scope = rememberCoroutineScope()
@@ -174,11 +180,24 @@ internal fun ZoomablePhoto(photo: EntryPhoto, zoom: PhotoZoom = rememberPhotoZoo
             },
         contentAlignment = Alignment.Center
     ) {
-        if (photo.path == null) {
+        val path = photo.path
+        val decodeSize = zoom.decodeSize
+        if (path == null) {
             PhotoNotice(photo.pending)
-        } else {
+        } else if (decodeSize != null) {
+            val context = LocalPlatformContext.current
+            // 다시 푸는 동안 앞 그림을 그대로 둬 깜빡이지 않음
+            val request =
+                remember(context, path, decodeSize) {
+                    ImageRequest.Builder(context)
+                        .data(path)
+                        .size(decodeSize.width, decodeSize.height)
+                        .precision(Precision.INEXACT)
+                        .useExistingImageAsPlaceholder(true)
+                        .build()
+                }
             AsyncImage(
-                model = photo.path,
+                model = request,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
                 modifier =

@@ -15,7 +15,7 @@ import org.sjhstudio.diary.core.data.SettingsRepository
 import org.sjhstudio.diary.core.platform.ReminderScheduler
 
 /**
- * 설정의 매일 알림을 예약(스펙 001 FR-022)
+ * 설정의 매일 알림을 예약
  * 부팅, 앱 업데이트, 시간대 바뀜, 알림이 온 뒤, 설정을 바꾼 뒤에 [reschedule] 호출
  */
 class ReminderRepository(

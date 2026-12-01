@@ -6,7 +6,7 @@ import org.sjhstudio.diary.core.designsystem.theme.DiaryBrand
 import org.sjhstudio.diary.core.model.ThemeChoice
 import org.sjhstudio.diary.core.model.ThemeColor
 
-// 어떤 테마 색이 보이는지(스펙 010 FR-018, US6, Edge Cases)
+// 어떤 테마 색이 보이는지(Edge Cases)
 class ThemeBrandTest {
     private val custom = ThemeChoice(colorId = "custom", customHex = "#C2185B")
 

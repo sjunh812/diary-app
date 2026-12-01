@@ -381,7 +381,7 @@ internal fun pendingBody(result: RestoreResult): StringResource = when {
 /**
  * Figma "B6 · 백업을 확인하지 못했어요"
  * 어떤 실패든 기기의 기록은 그대로
- * 새 버전이 필요하면 다시 시도 대신 스토어의 이 앱 화면을 엶. 받기 진행은 두지 않음(스펙 009 US3)
+ * 새 버전이 필요하면 다시 시도 대신 스토어의 이 앱 화면을 엶. 받기 진행은 두지 않음
  */
 @Composable
 internal fun ColumnScope.Failure(reason: RestoreFailure, onRetry: () -> Unit, onPickOther: () -> Unit, onUpdate: () -> Unit) {
@@ -391,7 +391,7 @@ internal fun ColumnScope.Failure(reason: RestoreFailure, onRetry: () -> Unit, on
             RestoreFailure.NO_SPACE -> Res.string.restore_failed_space_title to Res.string.restore_failed_space_body
             RestoreFailure.NEEDS_UPDATE -> Res.string.restore_needs_update to Res.string.restore_needs_update_body
             RestoreFailure.BUSY -> Res.string.restore_failed_busy_title to Res.string.restore_failed_busy_body
-            RestoreFailure.OTHER -> Res.string.restore_failed_other_title to Res.string.restore_failed_other_body
+            RestoreFailure.UNREADABLE, RestoreFailure.OTHER -> Res.string.restore_failed_other_title to Res.string.restore_failed_other_body
         }
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
         Spacer(Modifier.height(DiarySpacing.x10))

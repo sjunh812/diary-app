@@ -25,5 +25,5 @@
     <string name="ad_notice_title">Vollbildwerbung einmal am Tag</string>
     <string name="ad_notice_body">Sie erscheint kurz und nur, nachdem du einen Eintrag gespeichert hast.</string>
     <string name="ad_notice_ok">OK</string>
-    <string name="write_failed">Speichern fehlgeschlagen. Prüfe den Speicher deines Geräts.</string>
+    <string name="write_failed">Speichern fehlgeschlagen. Versuch es gleich noch einmal.</string>
 </resources>

@@ -54,6 +54,21 @@ private const val MAX_HEIGHT_RATIO = 0.9f
  */
 internal val LocalSheetButtonGap = staticCompositionLocalOf { 0.dp }
 
+/** [DiaryBottomSheet] 내용이 받는 범위 */
+interface DiarySheetScope : ColumnScope {
+    /**
+     * 시트 안 버튼으로 닫기. 내려가는 움직임 없이 바로 사라짐(밖 누르기·끌어내리기만 내려감)
+     * 시트의 onDismiss를 부름
+     */
+    fun close()
+}
+
+private class SheetScope(column: ColumnScope, private val onClose: () -> Unit) :
+    DiarySheetScope,
+    ColumnScope by column {
+    override fun close() = onClose()
+}
+
 /**
  * 떠 있는 바텀 시트(`docs/design.md` 바텀 시트, TDS BottomSheet, SEED 최대 폭 480)
  * 좌우·아래 10 띄움 · 모서리 28 · 손잡이 48×4 · 안쪽 24, 아래 32 · 제목 title2 · 폭 최대 480 · 높이 최대 90%.
@@ -61,6 +76,7 @@ internal val LocalSheetButtonGap = staticCompositionLocalOf { 0.dp }
  * 내용이 90%를 넘으면 손잡이는 두고 내용만 스크롤. 낮은 폰과 가로 화면에서 아래 버튼이 잘리지 않음
  * 내용 사이 12, 글과 두 버튼 사이 24.
  * 내용에 지연 목록이나 세로 `weight`를 넣지 않음
+ * [art]는 제목 위 그림. 그림과 제목 사이는 24(결제 화면과 같음)
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,7 +85,8 @@ fun DiaryBottomSheet(
     modifier: Modifier = Modifier,
     title: String? = null,
     description: String? = null,
-    content: @Composable ColumnScope.() -> Unit
+    art: (@Composable () -> Unit)? = null,
+    content: @Composable DiarySheetScope.() -> Unit
 ) {
     val colors = DiaryTheme.colors
     val maxHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } * MAX_HEIGHT_RATIO
@@ -122,6 +139,9 @@ fun DiaryBottomSheet(
                                 .padding(start = DiarySpacing.x6, end = DiarySpacing.x6, top = DiarySpacing.x5, bottom = DiarySpacing.x8),
                         verticalArrangement = Arrangement.spacedBy(DiarySpacing.x3)
                     ) {
+                        if (art != null) {
+                            Box(Modifier.padding(bottom = DiarySpacing.x3)) { art() }
+                        }
                         // 제목과 설명은 한 묶음이라 다른 내용보다 가깝게
                         if (title != null) {
                             Column(verticalArrangement = Arrangement.spacedBy(DiarySpacing.x2)) {
@@ -131,7 +151,7 @@ fun DiaryBottomSheet(
                                 }
                             }
                         }
-                        content()
+                        SheetScope(this, onDismiss).content()
                     }
                 }
             }

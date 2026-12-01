@@ -4,8 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.CompletableDeferred
@@ -15,6 +13,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,11 +30,18 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import org.sjhstudio.diary.core.data.ContextTips
 import org.sjhstudio.diary.core.data.PlanRepository
 import org.sjhstudio.diary.core.data.SettingsRepository
+import org.sjhstudio.diary.core.data.autofill.AutoField
+import org.sjhstudio.diary.core.data.autofill.AutoFill
+import org.sjhstudio.diary.core.data.autofill.AutoFillFailure
+import org.sjhstudio.diary.core.data.autofill.AutoFillPreferences
+import org.sjhstudio.diary.core.data.autofill.AutoFillUpdate
 import org.sjhstudio.diary.core.data.diary.DraftRepository
 import org.sjhstudio.diary.core.data.diary.canSave
 import org.sjhstudio.diary.core.model.AddPhotosResult
+import org.sjhstudio.diary.core.model.ContextTip
 import org.sjhstudio.diary.core.model.Draft
 import org.sjhstudio.diary.core.model.DraftKey
 import org.sjhstudio.diary.core.model.DraftPhoto
@@ -48,6 +54,8 @@ import org.sjhstudio.diary.core.model.currentDate
 import org.sjhstudio.diary.core.model.orElseOnFailure
 import org.sjhstudio.diary.core.model.richtext.toPlainText
 import org.sjhstudio.diary.core.platform.FontInstaller
+import org.sjhstudio.diary.core.platform.LocationState
+import org.sjhstudio.diary.core.platform.NoLocationState
 import org.sjhstudio.diary.core.platform.NoPlaceFinder
 import org.sjhstudio.diary.core.platform.PlaceFinder
 import org.sjhstudio.diary.core.platform.PlaceLookup
@@ -76,7 +84,13 @@ sealed interface PhotoNotice {
     data object NoSpace : PhotoNotice
 
     data object Unreadable : PhotoNotice
+
+    /** 까닭을 모르는 실패 */
+    data object Failed : PhotoNotice
 }
+
+/** 저장이 아닌 쓰기가 실패해 한 번 알릴 일 */
+enum class WriteFailure { PHOTO_REMOVE, PHOTO_UNDO, PHOTO_MOVE, DISCARD, CLOSE }
 
 /** 사진을 어디서 고르는지 */
 enum class PhotoSource { LIBRARY, CAMERA }
@@ -108,8 +122,14 @@ sealed interface ChecklistPick {
     data class Locked(val target: ChecklistTarget) : ChecklistPick
 }
 
-/** 장소 이름 길이(FR-002) */
+/** 장소 이름 길이 */
 internal const val MAX_PLACE = 30
+
+/** 장소 이름을 한도로 자름. 이모지가 반쪽만 남지 않게 */
+internal fun clipPlace(name: String): String {
+    val cut = name.take(MAX_PLACE)
+    return if (cut.lastOrNull()?.isHighSurrogate() == true) cut.dropLast(1) else cut
+}
 
 data class WriteUiState(
     val loading: Boolean = true,
@@ -144,7 +164,15 @@ data class WriteUiState(
      */
     val draftKey: String? = null,
     /** 저장을 누름. 끝나고 화면이 닫힐 때까지 다시 누를 수 없음 */
-    val saving: Boolean = false
+    val saving: Boolean = false,
+    /** 자동 입력의 날씨 칸 */
+    val autoWeather: AutoSlot = AutoSlot.Idle,
+    /** 자동 입력의 장소 칸 */
+    val autoPlace: AutoSlot = AutoSlot.Idle,
+    /** 지금 날씨가 자동으로 넣은 값. 날씨 시트에 한 줄로 알림 */
+    val weatherAuto: Boolean = false,
+    /** 칩 줄 아래 자동 입력 팁 */
+    val autoTip: AutoTip? = null
 ) {
     override fun toString(): String = "WriteUiState"
 }
@@ -158,6 +186,21 @@ sealed interface PlaceLocating {
     data class Done(val result: PlaceLookup) : PlaceLocating
 }
 
+/**
+ * 자동 입력 칸 하나의 상태
+ * [Finding]은 늦게 보이기가 지난 뒤에만. [Failed]는 시트를 열었을 때만 까닭을 보임
+ */
+sealed interface AutoSlot {
+    data object Idle : AutoSlot
+
+    data object Finding : AutoSlot
+
+    data class Failed(val reason: AutoFillFailure) : AutoSlot
+}
+
+/** 칩 줄 아래 팁. 처음 알리기는 켠 적 없을 때만, 권한 꺼짐은 켜 둔 뒤 권한을 껐을 때만이라 함께 뜨지 않음 */
+enum class AutoTip { INTRO, PERMISSION_OFF }
+
 /** 화면을 닫을 때 한 번 */
 sealed interface WriteEvent {
     data class Saved(val entryId: String) : WriteEvent
@@ -169,11 +212,11 @@ sealed interface WriteEvent {
 }
 
 /**
- * 쓰기와 수정(FR-002~FR-012)
+ * 쓰기와 수정
  * 내용이 바뀌면 입력이 멈추고 1초 뒤 임시 저장본에 쓰고, 화면을 떠날 때는 바로 씀
  * 본문은 글자마다 HTML로 바꾸지 않고 바뀜 표시만 해 두었다가 쓰기 직전에 편집기에서 꺼냄
  * 빈 글은 임시 저장본을 만들지 않음
- * 사진은 고른 즉시 저장소로 들어감(research R6)
+ * 사진은 고른 즉시 저장소로 들어감
  */
 class WriteViewModel(
     private val target: WriteTarget,
@@ -186,8 +229,14 @@ class WriteViewModel(
     fonts: FontInstaller,
     private val plans: PlanRepository,
     private val places: PlaceFinder = NoPlaceFinder,
+    /** 날씨·장소 자동 입력. 없으면 받지 않음 */
+    private val autoFill: AutoFill? = null,
+    private val autoFillPreferences: AutoFillPreferences? = null,
+    private val location: LocationState = NoLocationState,
     /** 앱이 종료되거나 잠겼다 돌아와 이어 쓰는 새 일기의 키 */
-    private val restoredKey: String? = null
+    private val restoredKey: String? = null,
+    /** 사진 순서를 바꾸면 그 팁을 끝냄 */
+    private val tips: ContextTips? = null
 ) : ViewModel() {
     /** 한 편에 넣을 수 있는 사진 수. 요금제를 바꾸면 바로 따름 */
     val photoLimit: StateFlow<Int> =
@@ -207,7 +256,7 @@ class WriteViewModel(
      */
     private suspend fun checklistAllowed(): Boolean = checklistOpen.value || plans.awaitConfirmed().checklist
 
-    /** 본문은 고른 글꼴과 글자 크기로 보임(FR-014) */
+    /** 본문은 고른 글꼴과 글자 크기로 보임 */
     val look: StateFlow<BodyLook> = settings.bodyLookIn(viewModelScope, fonts)
 
     fun mediaPath(fileName: String): String = mediaPath.invoke(fileName)
@@ -222,6 +271,10 @@ class WriteViewModel(
     // 상태로 두면 화면을 다시 그릴 때(회전, 잠금 풀기, 결제 화면에서 돌아오기) 토스트가 또 뜸
     private val _photoRemovals = Channel<Unit>(Channel.CONFLATED)
     val photoRemovals: Flow<Unit> = _photoRemovals.receiveAsFlow()
+
+    // 저장 실패 안내는 [저장]을 다시 누르라고 하니 사진 빼기·닫기 같은 일은 따로 알림
+    private val _failures = Channel<WriteFailure>(Channel.BUFFERED)
+    val failures: Flow<WriteFailure> = _failures.receiveAsFlow()
 
     private var key: DraftKey = DraftKey.New()
     private var body: String = ""
@@ -242,11 +295,25 @@ class WriteViewModel(
     /** [editorChanged]인 동안 저장 버튼을 켤지 정하는 값 */
     private var editorHasText = false
 
-    private var weatherAutoFilled = false
     private var isFavorite = false
     private var pending: Job? = null
     private var photosJob: Job? = null
     private var locatingJob: Job? = null
+
+    /** 날씨·장소 자동 입력. 받은 값은 [fillAuto]로 넣음 */
+    private val auto =
+        AutoFillSession(
+            viewModelScope,
+            autoFill,
+            autoFillPreferences,
+            location,
+            today = { currentDate(clock, timeZone).toString() },
+            state = _state,
+            fill = ::fillAuto
+        )
+
+    /** 자동으로 칸을 채울 때마다 한 번. 칩이 톡 하고 들어오는 움직임 */
+    val autoFilled: SharedFlow<AutoField> = auto.filled
 
     /**
      * 어떤 글을 쓸지 정해짐
@@ -260,18 +327,18 @@ class WriteViewModel(
 
     /**
      * 화면을 떠나는 중. 저장, 닫기, 버리기는 모두 떠나는 길이라 먼저 시작한 하나만 감
-     * 실패해 남게 되면 다시 해제
+     * 실패해 남게 되면 다시 해제하고 자동 입력도 다시 받음
      * 떠나기 시작하면 기다리던 사진·체크리스트 누름도 끝냄. 떠나는 화면에서 고르기를 열거나 표시를 넣지 않게
      */
     private var leaving = false
         set(value) {
             field = value
             if (value) dropWaitingPicks()
+            auto.leaving = value
         }
     private var photoWait: Job? = null
 
     private var checklistWait: Job? = null
-    private var lastRemoved: Instant? = null
 
     /** 마지막으로 뺀 사진과 자리. 되돌리기용 */
     private var undoRemove: Pair<DraftPhoto, Int>? = null
@@ -341,6 +408,7 @@ class WriteViewModel(
         dirty = false
         _state.update { blank(date).copy(loading = false, draftKey = draftKey.value, bodyVersion = it.bodyVersion + 1) }
         ready.complete(Unit)
+        auto.begin(eligible = target is WriteTarget.New && _state.value.date == currentDate(clock, timeZone))
     }
 
     private fun startBlankIfNotReady(date: LocalDate?) {
@@ -368,7 +436,7 @@ class WriteViewModel(
         }
     }
 
-    /** [새로 쓰기]. 쓰던 글은 버리기 전까지 그대로 두고 다른 칸에 씀(FR-010) */
+    /** [새로 쓰기]. 쓰던 글은 버리기 전까지 그대로 두고 다른 칸에 씀 */
     fun startFresh() = startBlank((target as? WriteTarget.New)?.date, freshKey())
 
     @OptIn(ExperimentalUuidApi::class)
@@ -386,11 +454,12 @@ class WriteViewModel(
     }
 
     private fun load(draft: Draft, isEdit: Boolean) {
+        // 수정과 이어 쓰기에서는 위치를 읽지 않음
+        auto.end()
         key = draft.key
         body = draft.bodyHtml
         editorChanged = false
         stored = true
-        weatherAutoFilled = draft.weatherAutoFilled
         isFavorite = draft.isFavorite
         _state.update {
             it.copy(
@@ -400,6 +469,7 @@ class WriteViewModel(
                 time = draft.time,
                 mood = draft.mood,
                 weather = draft.weather,
+                weatherAuto = draft.weatherAutoFilled,
                 placeName = draft.placeName.orEmpty(),
                 bodyVersion = it.bodyVersion + 1,
                 photos = draft.photos,
@@ -451,18 +521,6 @@ class WriteViewModel(
         changed(contentChanged = false)
     }
 
-    fun onBodyChange(html: String) {
-        if (applyBody(html)) changed()
-    }
-
-    private fun applyBody(html: String): Boolean {
-        val value = if (html == loadedBody) loadedSource else html
-        if (value == body) return false
-        body = value
-        dirty = true
-        return true
-    }
-
     /**
      * 쓰기 직전이나 화면을 떠날 때 불림
      * 앱이 꺼져도 마지막 입력이 남게 여기서 동기로 꺼냄(헌법 I)
@@ -471,32 +529,46 @@ class WriteViewModel(
         val read = editor ?: return
         if (!editorChanged) return
         editorChanged = false
-        applyBody(read())
+        val html = read()
+        val value = if (html == loadedBody) loadedSource else html
+        if (value != body) {
+            body = value
+            dirty = true
+        }
         refreshCanSave()
     }
 
-    /** 같은 기분을 다시 누르면 해제(FR-003) */
+    /** 같은 기분을 다시 누르면 해제 */
     fun selectMood(mood: Mood?) {
         _state.update { it.copy(mood = if (it.mood == mood) null else mood) }
         changed()
     }
 
-    fun selectWeather(weather: Weather?) {
-        weatherAutoFilled = false
-        _state.update { it.copy(weather = if (it.weather == weather) null else weather) }
+    /**
+     * 같은 날씨를 다시 누르면 해제. [선택 안 함]은 null
+     * 시트([fromSheet])는 자동으로 넣은 날씨를 다시 누르면 그대로 둠
+     * 태블릿 옆 칸은 [선택 안 함]이 없어 다시 누르기가 유일한 해제라 시트 규칙을 쓰지 않음
+     */
+    fun selectWeather(weather: Weather?, fromSheet: Boolean = false) {
+        val now = _state.value
+        if (fromSheet && now.weatherAuto && weather == now.weather) return
+        auto.touched(AutoField.WEATHER)
+        _state.update { it.copy(weather = if (it.weather == weather) null else weather, weatherAuto = false) }
         changed()
     }
 
     fun setPlace(name: String) {
-        // 한도에서 자를 때 이모지가 반쪽만 남지 않게
-        val cut = name.take(MAX_PLACE)
-        _state.update { it.copy(placeName = if (cut.lastOrNull()?.isHighSurrogate() == true) cut.dropLast(1) else cut) }
+        auto.touched(AutoField.PLACE)
+        _state.update { it.copy(placeName = clipPlace(name)) }
         changed()
     }
 
-    /** 찾은 이름은 시트 입력 칸에 넣음. 완료를 눌러야 일기에 들어감(FR-005) */
+    /** 찾은 이름은 시트 입력 칸에 넣음. 완료를 눌러야 일기에 들어감 */
     fun findPlace() {
         if (_state.value.locating == PlaceLocating.Finding) return
+        auto.touched(AutoField.PLACE)
+        // 방금 권한 창에서 허용했을 수 있음. 권한 창은 화면을 가리지 않아 복귀 신호가 없어 여기서 팁과 날씨를 다시 맞춤
+        auto.refresh()
         _state.update { it.copy(locating = PlaceLocating.Finding) }
         locatingJob =
             viewModelScope.launchSafely {
@@ -512,12 +584,21 @@ class WriteViewModel(
         _state.update { it.copy(locating = PlaceLocating.Idle) }
     }
 
-    /** 오늘이 아닌 날로 바꾸면 자동으로 채운 날씨만 지움(FR-005) */
+    /** 장소 시트 입력 칸에 글자를 침. 받는 중이던 장소는 더 넣지 않음 */
+    fun placeTyped() = auto.touched(AutoField.PLACE)
+
+    /** 오늘이 아닌 날로 바꾸면 자동으로 채운 날씨만 지우고 받기를 멈춤 */
     fun setDate(date: LocalDate) {
         val today = currentDate(clock, timeZone)
-        val clearWeather = weatherAutoFilled && date != today
-        if (clearWeather) weatherAutoFilled = false
-        _state.update { it.copy(date = date, weather = if (clearWeather) null else it.weather) }
+        if (date != today) auto.end()
+        _state.update {
+            val clearWeather = it.weatherAuto && date != today
+            it.copy(
+                date = date,
+                weather = if (clearWeather) null else it.weather,
+                weatherAuto = it.weatherAuto && !clearWeather
+            )
+        }
         changed()
     }
 
@@ -538,21 +619,9 @@ class WriteViewModel(
         val work = viewModelScope.launchSafely {
             ready.await()
             pending?.cancel()
-            val notice =
-                try {
-                    flush(force = true)
-                    watchPhotos()
-                    when (val result = drafts.addPhotos(key, picked)) {
-                        is AddPhotosResult.Added -> if (result.failed > 0) PhotoNotice.Unreadable else null
-                        is AddPhotosResult.LimitReached -> PhotoNotice.Limit(result.limit, result.canUpgrade)
-                        is AddPhotosResult.NoSpace -> PhotoNotice.NoSpace
-                    }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    // 사진 파일은 썼는데 DB에 적지 못한 때. 공간이 찼을 때 일어남
-                    PhotoNotice.NoSpace
-                }
+            // 사진을 붙일 임시 저장본부터 씀. 쓰지 못하면 저장 실패로 알림
+            val saved = saveOrReport { flush(force = true) }
+            val notice = if (saved) orElseOnFailure(PhotoNotice.Failed) { addToDraft(picked) } else PhotoNotice.Failed
             _state.update { it.copy(photoNotice = notice) }
         }
         photoWork += work
@@ -562,14 +631,24 @@ class WriteViewModel(
         }
     }
 
-    /** 빼면 뒤 사진이 그 자리로 당겨짐. 연타한 두 번째가 다음 사진까지 빼지 않게 잠깐 받지 않음 */
-    fun removePhoto(index: Int) {
-        val now = clock.now()
-        if (lastRemoved?.let { now - it < REMOVE_GAP } == true) return
-        lastRemoved = now
-        write {
-            val photo = drafts.removePhoto(key, index) ?: return@write
-            undoRemove = photo to index
+    // 공간 부족은 저장소가 결과로 알려 줌. 그 밖의 실패는 까닭을 몰라 [PhotoNotice.Failed]
+    private suspend fun addToDraft(picked: List<PickedImage>): PhotoNotice? {
+        watchPhotos()
+        return when (val result = drafts.addPhotos(key, picked)) {
+            is AddPhotosResult.Added -> if (result.failed > 0) PhotoNotice.Unreadable else null
+            is AddPhotosResult.LimitReached -> PhotoNotice.Limit(result.limit, result.canUpgrade)
+            is AddPhotosResult.NoSpace -> PhotoNotice.NoSpace
+        }
+    }
+
+    /**
+     * 화면에 보인 [photo]를 뺌. [index]는 같은 사진이 두 장일 때 고를 자리
+     * 자리 번호가 아닌 파일로 찾아, 화면이 앞 빼기를 알기 전에 눌러도 다음 사진을 빼지 않음
+     */
+    fun removePhoto(photo: DraftPhoto, index: Int) {
+        write(WriteFailure.PHOTO_REMOVE) {
+            val removed = drafts.removePhoto(key, photo.fileName, index) ?: return@write
+            undoRemove = removed to index
             _photoRemovals.send(Unit)
         }
     }
@@ -581,7 +660,7 @@ class WriteViewModel(
     fun undoRemovePhoto() {
         val (photo, index) = undoRemove ?: return
         undoRemove = null
-        write { drafts.restorePhoto(key, photo, index) }
+        write(WriteFailure.PHOTO_UNDO) { drafts.restorePhoto(key, photo, index) }
     }
 
     /** [from]번째 사진을 [by]칸 옮김. 범위는 지금 목록으로 자름(화면이 쥔 목록은 옛것일 수 있음) */
@@ -591,7 +670,9 @@ class WriteViewModel(
         val to = (from + by).coerceIn(0, size - 1)
         if (from == to) return
         val order = (0 until size).toMutableList().apply { add(to, removeAt(from)) }
-        write { drafts.reorderPhotos(key, order) }
+        // 팁이 알리려던 것을 이미 해 봤으니 다시 띄우지 않음
+        tips?.done(ContextTip.PHOTO_REORDER)
+        write(WriteFailure.PHOTO_MOVE) { drafts.reorderPhotos(key, order) }
     }
 
     fun photoNoticeShown() = _state.update { it.copy(photoNotice = null) }
@@ -646,13 +727,28 @@ class WriteViewModel(
     /** iCloud에서 받지 못했거나 카메라를 열지 못함. 말없이 넘어가면 왜 사진이 없는지 모름 */
     fun photoPickFailed() = _state.update { it.copy(photoNotice = PhotoNotice.Unreadable) }
 
-    /** 앱이 백그라운드로 갈 때 바로 씀(FR-009) */
+    /**
+     * 쓰기 화면이 보이기 시작함. 설정에서 권한을 켰거나 멈춘 칸을 다시 받음
+     * 잠금이 화면을 치우면 [onHidden]이 와서, 잠금 중에는 위치를 읽지 않음
+     */
+    fun onShown() {
+        auto.visible = true
+        auto.refresh()
+    }
+
+    /** 쓰기 화면이 가려짐(앱 내림, 잠금, 회전). 늦게 온 결과는 넣지 않음 */
+    fun onHidden() {
+        auto.visible = false
+        auto.stop()
+    }
+
+    /** 앱이 백그라운드로 갈 때 바로 씀 */
     fun onStop() {
         // 닫히는 중이면 버린 글을 임시 저장본으로 되살리지 않음
         if (leaving) return
         pending?.cancel()
         takeEditorBody()
-        write { flush() }
+        saveLater { flush() }
     }
 
     /** 연타해도 한 번만 저장. 메인에서만 불리니 표시를 먼저 세우면 두 번째나 닫기가 들어오지 못함 */
@@ -685,7 +781,7 @@ class WriteViewModel(
         _events.send(WriteEvent.Closed(keptDraft))
     }
 
-    /** 뒤로 가기. 쓴 것이 있으면 묻지 않고 임시 저장(FR-011) */
+    /** 뒤로 가기. 쓴 것이 있으면 묻지 않고 임시 저장 */
     fun close() {
         // 저장 중이거나 저장이 끝났으면 화면이 이미 닫히는 중. 임시 저장본을 다시 만들지 않음
         if (leaving) return
@@ -698,7 +794,7 @@ class WriteViewModel(
         pending?.cancel()
         takeEditorBody()
         // 임시 저장본을 쓰지 못하면 닫지 않음. 닫으면 쓴 글이 어디에도 남지 않음(헌법 I)
-        write(onFailure = { leaving = false }) {
+        write(WriteFailure.CLOSE, onFailure = { leaving = false }) {
             photoWork.toList().joinAll()
             val edit = key as? DraftKey.Edit
             when {
@@ -736,7 +832,7 @@ class WriteViewModel(
     fun discard() {
         if (leaving) return
         leaving = true
-        write(onFailure = { leaving = false }) {
+        write(WriteFailure.DISCARD, onFailure = { leaving = false }) {
             pending?.cancel()
             photoWork.toList().joinAll()
             drafts.discard(key)
@@ -746,37 +842,71 @@ class WriteViewModel(
 
     /** 시트의 [버리기]: 쓰던 글을 지우고 빈 화면으로 시작 */
     fun discardOffered() {
-        write {
+        write(WriteFailure.DISCARD) {
             drafts.latestNew()?.let { drafts.discard(it.key) }
             // 남아 있는 다른 임시 저장본을 덮지 않게 새 키로 시작
             startBlank((target as? WriteTarget.New)?.date, freshKey())
         }
     }
 
+    /** 자동 입력이 받은 값을 넣음. 빈 칸인지는 [AutoFillSession]이 이미 봄 */
+    private fun fillAuto(update: AutoFillUpdate) {
+        when (update) {
+            is AutoFillUpdate.PlaceFound -> _state.update { it.copy(placeName = clipPlace(update.name)) }
+
+            is AutoFillUpdate.WeatherFound -> {
+                _state.update { it.copy(weather = update.weather, weatherAuto = true) }
+            }
+
+            is AutoFillUpdate.Failed -> return
+        }
+        changed()
+    }
+
+    /** 날씨 칸의 [다시 시도]. 실패한 장소는 다시 받지 않음 */
+    fun retryWeather() {
+        auto.refresh(retry = AutoField.WEATHER)
+    }
+
+    /** 칩 줄 아래 권한 꺼짐 팁을 닫음. 이 화면에서는 다시 띄우지 않음 */
+    fun closeAutoTip() = auto.closeTip()
+
     private fun changed(contentChanged: Boolean = true) {
         if (contentChanged) dirty = true
         refreshCanSave()
         pending?.cancel()
         pending =
-            write {
+            saveLater {
                 delay(SAVE_DELAY_MILLIS)
                 flush()
             }
     }
 
     /**
-     * 임시 저장본을 고치는 일
+     * 임시 저장본에 글을 씀
      * 저장 공간이 차서 실패해도 앱을 끄지 않음. 앱이 꺼지면 아직 쓰지 못한 글을 잃음
      * 글은 화면에 남아 있으니 알리고, 다음에 쓸 때 다시 해 봄
      */
-    private fun write(onFailure: () -> Unit = {}, block: suspend () -> Unit): Job = viewModelScope.launchSafely {
-        try {
+    private fun saveLater(block: suspend () -> Unit): Job = viewModelScope.launchSafely { saveOrReport(block) }
+
+    /** 실패하면 저장 실패로 알리고 false */
+    private suspend fun saveOrReport(block: suspend () -> Unit): Boolean = orElseOnFailure(false) {
+        block()
+        true
+    }.also { saved -> if (!saved) _state.update { it.copy(saveFailed = true) } }
+
+    /**
+     * 사진 빼기, 닫기, 버리기처럼 저장이 아닌 쓰기
+     * 실패하면 [failure]를 한 번 알림. 저장 실패 안내를 띄우지 않음
+     */
+    private fun write(failure: WriteFailure, onFailure: () -> Unit = {}, block: suspend () -> Unit): Job = viewModelScope.launchSafely {
+        val done = orElseOnFailure(false) {
             block()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
+            true
+        }
+        if (!done) {
             onFailure()
-            _state.update { it.copy(saveFailed = true) }
+            _failures.send(failure)
         }
     }
 
@@ -817,7 +947,7 @@ class WriteViewModel(
             weather = s.weather,
             placeName = s.placeName.trim().ifEmpty { null },
             isFavorite = isFavorite,
-            weatherAutoFilled = weatherAutoFilled,
+            weatherAutoFilled = s.weatherAuto,
             updatedAt = clock.now(),
             photos = s.photos
         )
@@ -838,6 +968,5 @@ class WriteViewModel(
 
     private companion object {
         const val SAVE_DELAY_MILLIS = 1_000L
-        val REMOVE_GAP = 400.milliseconds
     }
 }

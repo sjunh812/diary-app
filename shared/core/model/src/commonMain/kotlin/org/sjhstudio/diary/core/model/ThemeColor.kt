@@ -1,7 +1,7 @@
 package org.sjhstudio.diary.core.model
 
 /**
- * 앱 테마 색(스펙 010)
+ * 앱 테마 색
  * 정한 7색은 무료, [CUSTOM]은 Plus가 직접 고른 색
  */
 enum class ThemeColor(val id: String) {

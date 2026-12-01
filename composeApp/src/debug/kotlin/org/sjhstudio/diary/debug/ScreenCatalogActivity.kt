@@ -36,6 +36,7 @@ import org.sjhstudio.diary.core.model.BackupProgress
 import org.sjhstudio.diary.core.model.BackupStatus
 import org.sjhstudio.diary.core.model.BackupStep
 import org.sjhstudio.diary.core.model.DamageReason
+import org.sjhstudio.diary.core.model.FeatureIntro
 import org.sjhstudio.diary.core.model.MigrationOutcome
 import org.sjhstudio.diary.core.model.MigrationReport
 import org.sjhstudio.diary.core.model.PLATFORM_LEGACY
@@ -63,6 +64,7 @@ import org.sjhstudio.diary.feature.lock.LockUiState
 import org.sjhstudio.diary.feature.migration.SupportAttachSheet
 import org.sjhstudio.diary.feature.settings.MigrationReportScreen
 import org.sjhstudio.diary.feature.settings.MigrationReportUiState
+import org.sjhstudio.diary.feature.welcome.FeatureIntroSheet
 import org.sjhstudio.diary.feature.welcome.FullLetterScreen
 import org.sjhstudio.diary.feature.welcome.LetterScreen
 import org.sjhstudio.diary.feature.welcome.OnboardingScreen
@@ -138,6 +140,18 @@ class ScreenCatalogActivity : ComponentActivity() {
                         )
 
                     LETTER -> LetterScreen(1_204, onStart = ::finish)
+
+                    FEATURE_INTRO -> {
+                        val id = intent.getStringExtra(EXTRA_INTRO)
+                        Column(Modifier.fillMaxSize().background(DiaryTheme.colors.canvas)) {}
+                        FeatureIntroSheet(
+                            FeatureIntro.entries.firstOrNull {
+                                it.id == id
+                            } ?: FeatureIntro.entries.last(),
+                            ::finish,
+                            ::finish
+                        )
+                    }
 
                     FULL_LETTER -> FullLetterScreen(1204, onBack = ::finish)
 
@@ -232,6 +246,8 @@ class ScreenCatalogActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_SCREEN = "screen"
+        const val EXTRA_INTRO = "intro"
+        const val FEATURE_INTRO = "feature_intro"
         const val RESTORE_LIST = "restore_list"
         const val RESTORE_LOADING = "restore_loading"
         const val RESTORE_CHECK = "restore_check"
@@ -304,7 +320,7 @@ class ScreenCatalogActivity : ComponentActivity() {
 
 /**
  * 옮긴 사진(`files/media`)으로 일기 줄 사진 칸을 그림
- * 사진 칸은 썸네일만 읽고, 없으면 처음 보일 때 만듦(FR-036·FR-037)
+ * 사진 칸은 썸네일만 읽고, 없으면 처음 보일 때 만듦
  * 앱 틀처럼 이미지 로더를 썸네일 저장소에 이음
  */
 @Composable

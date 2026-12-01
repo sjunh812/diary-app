@@ -55,6 +55,7 @@
     <string name="backup_line_days">Last backup %1$d days ago</string>
     <string name="backup_line_today">today at %1$s</string>
     <string name="backup_line_yesterday">yesterday at %1$s</string>
+    <string name="backup_value_off">Off</string>
     <plurals name="backup_photos_unusable">
         <item quantity="one">%1$s photo couldn't be found, so it wasn't backed up.</item>
         <item quantity="other">%1$s photos couldn't be found, so they weren't backed up.</item>
@@ -226,6 +227,7 @@
     <string name="file_stop_action">Stop</string>
     <string name="file_stopped_notice">The backup file wasn't finished, so it can't be used.</string>
     <string name="file_read_failed">This isn't a backup file, or part of it is damaged. Nothing on this device changed.</string>
+    <string name="file_read_unreadable">Couldn’t read the whole file. Please choose it again. Nothing on this device changed.</string>
     <string name="file_read_no_space">Not enough space to open this file. Free up %1$s and try again.</string>
     <string name="file_read_no_space_plain">Not enough space to open this file. Free up some space and try again.</string>
     <string name="file_read_needs_update">Update the app to restore this backup.</string>

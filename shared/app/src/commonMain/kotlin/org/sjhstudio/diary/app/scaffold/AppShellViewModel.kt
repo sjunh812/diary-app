@@ -24,7 +24,7 @@ import org.sjhstudio.diary.app.lock.LockState
 import org.sjhstudio.diary.app.navigation.EntryDetailKey
 import org.sjhstudio.diary.app.navigation.WriteKey
 import org.sjhstudio.diary.core.data.AdRepository
-import org.sjhstudio.diary.core.data.ListStyleTipRule
+import org.sjhstudio.diary.core.data.ListTipRule
 import org.sjhstudio.diary.core.data.PlanRepository
 import org.sjhstudio.diary.core.data.PlusLookReset
 import org.sjhstudio.diary.core.data.PromptRepository
@@ -117,7 +117,7 @@ class AppShellViewModel(
         screen(top.toString())
         // 쓰는 동안 받아 둠. 저장한 순간 바로 띄워야 하고, 받아 둔 광고는 1시간이 지나면 버려짐
         if (top is WriteKey) viewModelScope.launchSafely { ads.prepare() }
-        // 저장한 일기 상세를 떠나면 리뷰를 묻지 않음(스펙 007 SC-003, FR-009)
+        // 저장한 일기 상세를 떠나면 리뷰를 묻지 않음
         if (top != savedEntry) {
             savedEntry = null
             review?.cancel()
@@ -126,7 +126,7 @@ class AppShellViewModel(
 
     /**
      * 일기를 저장해 작성 화면이 닫히고 [entryId] 상세가 열림. 새 일기와 수정 모두
-     * 오늘 차례면 전면 광고, 아니면 리뷰 창(스펙 007 FR-007)
+     * 오늘 차례면 전면 광고, 아니면 리뷰 창
      */
     fun saved(entryId: String) {
         savedEntry = EntryDetailKey(entryId)
@@ -186,7 +186,7 @@ class AppShellViewModel(
 val appShellModule =
     module {
         viewModel {
-            AppRootViewModel(get(), get(), get(), get(), get(), get(), PlusLookReset(get(), get()), ListStyleTipRule(get(), get()))
+            AppRootViewModel(get(), get(), get(), get(), get(), get(), PlusLookReset(get(), get()), ListTipRule(get(), get()))
         }
         viewModel {
             val ads = get<AdRepository>()
@@ -212,6 +212,10 @@ val appShellModule =
         viewModel { AdRemovalViewModel(get()) }
         viewModel { FeedbackCardViewModel(get()) }
         viewModel { UpdateCardViewModel(get()) }
+        viewModel {
+            val telemetry = get<Telemetry>()
+            FeatureIntroViewModel(get()) { event, params -> telemetry.log(event, params) }
+        }
     }
 
 /** 잠금 화면이 앱을 덮은 동안 참 */

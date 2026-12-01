@@ -5,8 +5,10 @@
 ## 시작 순서
 
 1. **프로세스 시작** (Android `DiaryApplication.onCreate`, iOS `iOSApp.init`): Koin 시작, `Startup` 시작. `Startup`은 설정·잠금 DataStore와
-   `migration/state.json`을 읽고(Android) 원본이 있으면 잠금·설정 잇기를 한다. 끝나면 `ready = true`. 목표 300ms 안, Room은 열지 않는다.
-2. **첫 액티비티** (Android `MainActivity`): `installSplashScreen()` → `setKeepOnScreenCondition { !startup.ready || !startup.screenShown }` → `setContent { DiaryApp() }`.
+   `migration/state.json`을 읽고(Android) 원본이 있으면 잠금·설정 잇기를 한다. 목표 300ms 안, Room은 열지 않는다.
+   부팅·알림·자동 백업처럼 화면 없이 깬 때도 지나므로 여기서는 매일 알림 다시 예약까지만 한다.
+2. **첫 액티비티** (Android `MainActivity`, iOS `MainViewController`): `startup.open()`이 화면 일(결제 준비, 글꼴 확인·받기, 팁, 광고 준비, 리뷰 기준일)을 시작한다.
+   결제 준비와 글꼴 확인이 끝나야 `ready = true`. `installSplashScreen()` → `setKeepOnScreenCondition { !startup.ready || !startup.screenShown }` → `setContent { DiaryApp() }`.
    첫 화면(앱 틀, 잠금, 이전, 편지·온보딩)이 `FirstScreenShown`으로 알릴 때까지 둔다. 그 사이 관문은 바탕뿐이라 빈 화면이 스치기 때문이다.
    일기 목록은 기다리지 않는다(붙잡으면 목록 읽기도 같이 멈춰 늦어짐, 첫 목록은 뼈대가 맡음). 알리는 화면이 없는 길에 대비해 준비 뒤 0.5초가 상한이다(2026-11-20).
    iOS는 `UILaunchScreen`이 첫 프레임까지 보인다.
@@ -35,6 +37,8 @@
 | `FontSettingsKey`, `TextSizeSettingsKey`, `ThemeSettingsKey`, `MoodThemeSettingsKey`, `ClayLookSettingsKey` | settings | 있음 |
 | `LockSettingsKey`, `PinSetupKey(mode)` | lock | 있음 |
 | `ReminderSettingsKey` | settings | 켜기·시각. 알림 허용이 없으면 "알림이 꺼져 있어요"와 [허용하기](허용 묻기는 004) |
+| `ConvenienceSettingsKey` | settings | 편의 기능(스펙 012). 날씨·장소 자동 입력 스위치와 권한 안내 |
+| `WriteConvenienceKey` | 쓰기 위 전체 화면 | 쓰기 팁 [켜기]로 여는 같은 편의 기능. 뒤로 가면 쓰던 글 |
 | `MigrationReportKey` | migration | 일부만 옮겨진 기기에서만 설정에 보인다. 결과, 원본 파일 내보내기, 문의하기 |
 | `LicensesKey` | settings | 오픈소스 라이선스. 글꼴 10종과 앱에 들어간 라이브러리 |
 | `FontLicenseKey(fontId)` | settings | 글꼴 하나의 라이선스 전문 |
@@ -49,9 +53,10 @@
 | 이벤트 | 값 |
 | --- | --- |
 | `screen_view` | `screen`(화면 키 이름) |
-| `settings_changed` | `name`(`font`·`text_size`·`theme`·`theme_color`·`mood_theme`·`reminder`·`lock`·`biometric`·`relock_after`), `value`(열거형 ID 또는 참·거짓) |
+| `settings_changed` | `name`(`font`·`text_size`·`theme`·`theme_color`·`mood_theme`·`reminder`·`auto_weather`·`auto_place`·`lock`·`biometric`·`relock_after`), `value`(열거형 ID 또는 참·거짓) |
 | `lock_result` | `result`(`ok`·`wrong`·`waiting`·`biometric_ok`·`biometric_cancel`) |
 | `migration_*` | `contracts/migration-flow.md` |
+| `feature_intro` | `intro`(안내 id, `mood_themes`), `action`(`shown`·`open`·`dismiss`). 스펙 014 FR-008 |
 
 Crashlytics에는 사용자 정의 키로 `migration_step`만 둔다. 로그(`Log`, `println`, `NSLog`)에 일기 글, 장소, 경로, 기분을 찍지 않는다.
 

@@ -44,7 +44,7 @@ enum class FontNotice { Offline, NoSpace, NotFromStore, Failed }
 
 /**
  * 글꼴 고르기
- * 앱에 있거나 받아 둔 글꼴은 바로 바꾸고, 아니면 받은 뒤 바꿈(`docs/design.md` 일기 본문 글꼴 10종)
+ * 앱에 있거나 받아 둔 글꼴은 바로 바꾸고, 아니면 받은 뒤 바꿈(`docs/design.md` 일기 본문 글꼴 11종)
  * 받지 못하면 쓰던 글꼴을 그대로 둠
  * 받는 동안 다른 글꼴은 그대로 고를 수 있음
  */

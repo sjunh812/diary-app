@@ -51,6 +51,7 @@
     <string name="license_watermelon">Watermelon Yang Lizenz</string>
     <string name="license_sejong">Sejong Geulggot Lizenz</string>
     <string name="license_ownglyph">Ownglyph Schriftlizenz</string>
+    <string name="license_kyobo">Kyobo Schriftlizenz</string>
     <string name="settings_text_size">Textgröße im Tagebuch</string>
     <string name="settings_theme">Design</string>
     <string name="settings_lock">Sperre</string>
@@ -81,6 +82,8 @@
     <string name="font_name_busan_dandi_myeongjo">Busan Dandi Myeongjo</string>
     <string name="font_name_gowun_batang">Gowun Batang</string>
     <string name="font_name_ownglyph_wiseelist">Ownglyph Wiseelist</string>
+    <string name="font_name_kyobo_2019">Kyobo Handwriting 2019</string>
+    <string name="font_new_tag">Neue Schrift</string>
     <string name="font_name_nanum_jeomggol">Nanum Jeomggol</string>
     <string name="font_name_nanum_cheer">Nanum Himnaeraneun</string>
     <string name="font_name_rix_watermelon">Watermelon Yang</string>
@@ -208,4 +211,17 @@
     <string name="mood_theme_preview_body">Mit Plus siehst du deine Stimmungen in diesem Thema.</string>
     <string name="mood_theme_sticker_body">Fügt einen weißen Rand und Schatten hinzu.</string>
     <string name="clay_look_value">%1$s · %2$s</string>
+    <string name="settings_convenience">Praktische Funktionen</string>
+    <string name="auto_weather">Wetter automatisch eintragen</string>
+    <string name="auto_weather_body">Trägt das aktuelle Wetter in neue Einträge ein.</string>
+    <string name="auto_place">Ort automatisch eintragen</string>
+    <string name="auto_place_body">Trägt deinen aktuellen Ort in neue Einträge ein.</string>
+    <string name="auto_denied">Der Standortzugriff ist aus, daher konnte es nicht eingeschaltet werden</string>
+    <string name="auto_cannot_ask">Erlaube den Standortzugriff, um das einzuschalten</string>
+    <string name="auto_permission_off">Der Standortzugriff ist aus</string>
+    <string name="auto_location_off">Die Standortermittlung ist auf diesem Gerät aus</string>
+    <string name="auto_open_settings">Einstellungen öffnen</string>
+    <string name="licenses_group_data">Daten</string>
+    <string name="licenses_weather_source">Wetterdaten: MET Norway</string>
+    <string name="licenses_weather_license">CC BY 4.0</string>
 </resources>

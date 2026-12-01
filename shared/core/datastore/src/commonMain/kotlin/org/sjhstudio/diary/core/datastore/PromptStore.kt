@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /**
- * `prompt.preferences_pb`. 의견 카드와 리뷰 창(스펙 007), 새 버전 안내(스펙 009) 기록
+ * `prompt.preferences_pb`. 의견 카드와 리뷰 창, 새 버전 안내 기록
  * 기기 것이라 백업에 넣지 않음
  */
 data class PromptPrefs(

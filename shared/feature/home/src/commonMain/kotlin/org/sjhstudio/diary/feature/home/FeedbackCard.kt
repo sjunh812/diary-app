@@ -15,7 +15,7 @@ import org.sjhstudio.diary.feature.home.resources.feedback_card_close
 import org.sjhstudio.diary.feature.home.resources.feedback_card_title
 
 /**
- * 홈 목록 맨 위 의견 카드(스펙 007, Figma 홈 상태 "S1 · 의견 카드")
+ * 홈 목록 맨 위 의견 카드(Figma 홈 상태 "S1 · 의견 카드")
  * 백업 권하기 카드와 같은 상자. 누르거나 닫으면 다시 보이지 않음
  */
 @Composable

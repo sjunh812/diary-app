@@ -48,6 +48,7 @@
     <string name="license_watermelon">수박양체 안내</string>
     <string name="license_sejong">세종글꽃체 안내</string>
     <string name="license_ownglyph">온글잎 폰트 안내</string>
+    <string name="license_kyobo">교보문고 폰트 안내</string>
     <string name="settings_text_size">본문 글자 크기</string>
     <string name="settings_theme">테마</string>
     <string name="settings_lock">잠금</string>
@@ -57,7 +58,7 @@
     <string name="lock_value_five_minutes">5분 뒤 잠금</string>
     <string name="lock_value_cold_start">새로 열 때 잠금</string>
 
-    <!-- 개발 빌드에만 있는 줄(FR-029) -->
+    <!-- 개발 빌드에만 있는 줄 -->
 
 
     <!-- 쓰기 알림(R1) -->
@@ -81,6 +82,8 @@
     <string name="font_name_busan_dandi_myeongjo">부산단디명조</string>
     <string name="font_name_gowun_batang">고운바탕</string>
     <string name="font_name_ownglyph_wiseelist">온글잎 위씨리스트</string>
+    <string name="font_name_kyobo_2019">교보손글씨 2019</string>
+    <string name="font_new_tag">새 글꼴</string>
     <string name="font_name_nanum_jeomggol">나눔손글씨 점꼴체</string>
     <string name="font_name_nanum_cheer">힘내라는 말보단</string>
     <string name="font_name_rix_watermelon">수박양체</string>
@@ -207,4 +210,17 @@
     <string name="mood_theme_preview_body">Plus에서는 기분을 이 테마로 볼 수 있어요.</string>
     <string name="mood_theme_sticker_body">얼굴에 흰 테두리와 그림자를 넣어요.</string>
     <string name="clay_look_value">%1$s · %2$s</string>
+    <string name="settings_convenience">편의 기능</string>
+    <string name="auto_weather">날씨 자동 입력</string>
+    <string name="auto_weather_body">새 일기에 현재 날씨를 넣어요.</string>
+    <string name="auto_place">장소 자동 입력</string>
+    <string name="auto_place_body">새 일기에 현재 위치를 넣어요.</string>
+    <string name="auto_denied">위치 권한이 꺼져 있어 켜지 못했어요</string>
+    <string name="auto_cannot_ask">위치 권한을 허용해야 켤 수 있어요</string>
+    <string name="auto_permission_off">위치 권한이 꺼져 있어요</string>
+    <string name="auto_location_off">기기의 위치가 꺼져 있어요</string>
+    <string name="auto_open_settings">설정 열기</string>
+    <string name="licenses_group_data">데이터</string>
+    <string name="licenses_weather_source">날씨 정보 제공: MET Norway</string>
+    <string name="licenses_weather_license">CC BY 4.0</string>
 </resources>

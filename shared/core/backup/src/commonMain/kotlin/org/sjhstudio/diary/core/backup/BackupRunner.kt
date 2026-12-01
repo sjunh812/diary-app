@@ -95,7 +95,7 @@ class BackupAlerts(
 
 /**
  * 백업 상태 기계(data-model.md)
- * 사진 → 스냅샷 → 목록 파일 순서로 올리고, 파일마다 드라이브의 확인값을 견준 뒤에만 완료(FR-007, FR-008)
+ * 사진 → 스냅샷 → 목록 파일 순서로 올리고, 파일마다 드라이브의 확인값을 견준 뒤에만 완료
  * 사진 이름이 내용 확인값이라 몇 번을 다시 올려도 결과가 같음
  */
 class BackupRunner(
@@ -139,7 +139,7 @@ class BackupRunner(
             if (!dataReady() || !gate.tryEnter()) return@runCatchingFailure BackupOutcome.Busy
             try {
                 // 잠금을 쥔 뒤 다시 봄. 앞서 본 뒤 계정이 바뀌어도 새 드라이브를 찾기 전에 올리지 않게
-                // 재시도·지금 백업도 이 자리를 지나 찾은 백업에 답하기 전에는 올리지 않음(스펙 003 US2 시나리오 7)
+                // 재시도·지금 백업도 이 자리를 지나 찾은 백업에 답하기 전에는 올리지 않음
                 if (store.current().foundBackupWaiting || !stillAllowed()) return@runCatchingFailure BackupOutcome.Unchanged
                 if (db.backupDao().entryRows() == 0) return@runCatchingFailure BackupOutcome.Empty
                 store.update { it.copy(lastAttemptAt = clock.now()) }
@@ -374,7 +374,7 @@ class BackupRunner(
         val hashes = local.mapTo(HashSet()) { it.sha256 }
         unusable += store.current().unusablePhotos.filter { it !in tried && it in hashes }
         val inBackup = driveHashes.keys + uploaded
-        // 글은 올렸지만 공간 때문에 사진이 남았으면 숫자와 할 일을 보여 줌(FR-018, FR-019)
+        // 글은 올렸지만 공간 때문에 사진이 남았으면 숫자와 할 일을 보여 줌
         val short = if (allowed) missing.filter { it.sha256 !in uploaded && it.sha256 !in unusable }.sumOf { it.byteSize ?: 0 } else 0
         return PhotoRound(
             local,

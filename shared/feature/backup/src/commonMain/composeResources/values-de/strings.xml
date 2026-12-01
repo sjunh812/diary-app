@@ -55,6 +55,7 @@
     <string name="backup_line_days">Letztes Backup vor %1$d Tagen</string>
     <string name="backup_line_today">heute um %1$s</string>
     <string name="backup_line_yesterday">gestern um %1$s</string>
+    <string name="backup_value_off">Aus</string>
     <plurals name="backup_photos_unusable">
         <item quantity="one">%1$s Foto wurde nicht gefunden und daher nicht gesichert.</item>
         <item quantity="other">%1$s Fotos wurden nicht gefunden und daher nicht gesichert.</item>
@@ -226,6 +227,7 @@
     <string name="file_stop_action">Abbrechen</string>
     <string name="file_stopped_notice">Die Backup-Datei wurde nicht fertig und kann nicht verwendet werden.</string>
     <string name="file_read_failed">Das ist keine Backup-Datei oder ein Teil ist beschädigt. Auf diesem Gerät hat sich nichts geändert.</string>
+    <string name="file_read_unreadable">Die Datei konnte nicht vollständig gelesen werden. Wähle sie erneut aus. Auf diesem Gerät hat sich nichts geändert.</string>
     <string name="file_read_no_space">Nicht genug Speicher zum Öffnen dieser Datei. Gib %1$s frei und versuch es erneut.</string>
     <string name="file_read_no_space_plain">Nicht genug Speicher zum Öffnen dieser Datei. Gib etwas Speicher frei und versuch es erneut.</string>
     <string name="file_read_needs_update">Aktualisiere die App, um dieses Backup wiederherzustellen.</string>

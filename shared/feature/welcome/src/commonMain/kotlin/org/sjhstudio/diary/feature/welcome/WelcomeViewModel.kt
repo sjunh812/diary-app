@@ -44,8 +44,8 @@ class WelcomeViewModel(private val welcome: WelcomeRepository) : ViewModel() {
 
     /**
      * 본 것을 적고 다음 화면으로 감
-     * 저장 공간이 차 적지 못해도 넘어감
-     * 다음에 앱을 열면 같은 화면을 다시 볼 뿐이고, 여기서 막히면 앱을 쓸 수 없음
+     * 저장 공간이 차 적지 못해도 넘어감. 여기서 막히면 앱을 쓸 수 없음
+     * 못 적은 기록은 같은 실행의 다음 기록과 함께 다시 적고, 끝내 못 적으면 다음 실행에 같은 화면을 다시 봄
      */
     private fun pass(next: WelcomeStep, write: suspend () -> Unit) {
         viewModelScope.launchSafely {

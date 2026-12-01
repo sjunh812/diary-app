@@ -6,11 +6,14 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.onStart
 import okio.Path
 import org.sjhstudio.diary.core.database.DiaryDatabase
@@ -23,7 +26,9 @@ class DefaultTrashRepository(
     private val db: DiaryDatabase,
     private val mediaDir: Path,
     private val clock: Clock = Clock.System,
-    private val photoRefreshEvery: Duration = PHOTO_REFRESH_EVERY
+    private val photoRefreshEvery: Duration = PHOTO_REFRESH_EVERY,
+    /** 미리보기 만들기. 화면 스레드 밖 */
+    private val compute: CoroutineDispatcher = Dispatchers.Default
 ) : TrashRepository {
     private val entries get() = db.entryDao()
     private val drafts get() = db.draftDao()
@@ -41,7 +46,7 @@ class DefaultTrashRepository(
             val deletedAt = Instant.fromEpochMilliseconds(trashed.deletedAt)
             TrashedEntry(trashed.row.toRow(photos[trashed.row.id].orEmpty(), mediaDir), deletedAt, daysLeft(deletedAt, now))
         }
-    }.rejoiningAfterFirst()
+    }.flowOn(compute).rejoiningAfterFirst()
 
     override suspend fun restore(id: String) = entries.setDeletedAt(id, null, clock.now().toEpochMilliseconds())
 

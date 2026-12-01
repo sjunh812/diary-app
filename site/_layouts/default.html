@@ -1,13 +1,15 @@
 {% assign lang = page.lang | default: 'ko' %}{% assign t = site.data.i18n[lang] %}<!doctype html>
-<html lang="{{ t.html }}">
+<html lang="{{ t.html }}" data-font="{{ t.font }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {% if page.home and lang == 'ko' %}<script>
-// 처음 온 사람은 기기 언어로. 고른 언어가 있으면 그대로, 검색 로봇은 넘기지 않음
-(function(){var s;try{s=localStorage.getItem('lang')}catch(e){}if(s==='ko'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;
-if(s!=='en'&&s!=='ja'){s='en';var l=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];
-for(var i=0;i<l.length;i++){var c=String(l[i]).toLowerCase().slice(0,2);if(c==='ko')return;if(c==='ja'||c==='en'){s=c;break}}}
+// 처음 온 사람은 기기 언어로(사는 곳이 아니라 언어 기준). 고른 언어가 있으면 그대로, 검색 로봇은 넘기지 않음
+(function(){var ok=['ko','en','ja','zh-hant','es','pt','de','fr'],s;try{s=localStorage.getItem('lang')}catch(e){}if(s==='ko'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;
+if(ok.indexOf(s)<0){s='en';var l=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];
+for(var i=0;i<l.length;i++){var c=String(l[i]).toLowerCase();if(c.slice(0,2)==='ko')return;
+if(c.slice(0,2)==='zh'){if(/hant|tw|hk|mo/.test(c)){s='zh-hant';break}continue}
+var b=c.slice(0,2);if(ok.indexOf(b)>0){s=b;break}}}
 location.replace('/'+s+'/1day1diary/'+location.hash)})();
 </script>{% endif %}
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion')</script>
@@ -19,7 +21,7 @@ location.replace('/'+s+'/1day1diary/'+location.hash)})();
 <meta property="og:description" content="{{ t.og }}">
 <meta property="og:locale" content="{{ t.locale }}">
 {% if page.home %}<link rel="canonical" href="{{ site.url }}{{ t.home }}">
-{% for l in site.data.i18n %}<link rel="alternate" hreflang="{{ l[0] }}" href="{{ site.url }}{{ l[1].home }}">
+{% for l in site.data.i18n %}<link rel="alternate" hreflang="{{ l[1].html }}" href="{{ site.url }}{{ l[1].home }}">
 {% endfor %}<link rel="alternate" hreflang="x-default" href="{{ site.url }}/1day1diary/">{% endif %}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{ t.name }}">
@@ -31,11 +33,22 @@ location.replace('/'+s+'/1day1diary/'+location.hash)})();
 <meta property="og:image:alt" content="{{ t.name }}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.png">
-{% if lang != 'ja' %}<link rel="preload" href="/assets/fonts/changwon-round.woff2" as="font" type="font/woff2" crossorigin>
+{% if page.home %}<!-- 구조화 데이터: 검색엔진·AI 답변이 앱 사실(무료, iOS·Android, 언어)과 자주 묻는 질문을 바로 읽게 -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"MobileApplication","name":{{ t.name | jsonify }},"alternateName":["1일 1일기","1Day1Diary","1 Day 1 Diary","1日1日記"],"description":{{ t.description | jsonify }},"url":"{{ site.url }}{{ t.home }}","image":"{{ site.url }}/assets/icon.png","operatingSystem":"iOS, iPadOS, Android","applicationCategory":"LifestyleApplication","inLanguage":["ko","en","ja","zh-Hant","es","pt-BR","de","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"서주냥"},"sameAs":["https://apps.apple.com/app/id6835116731","https://play.google.com/store/apps/details?id=org.sjhstudio.diary"]},
+{"@type":"FAQPage","inLanguage":"{{ t.html }}","mainEntity":[{% for f in t.faq %}{"@type":"Question","name":{{ f.q | jsonify }},"acceptedAnswer":{"@type":"Answer","text":{{ f.a | jsonify }}}}{% unless forloop.last %},{% endunless %}{% endfor %}]}
+]}
+</script>{% endif %}
+{% if t.font == 'round' %}<link rel="preload" href="/assets/fonts/changwon-round.woff2" as="font" type="font/woff2" crossorigin>
+{% elsif t.font == 'sans' %}<link rel="preload" href="/assets/fonts/pretendard-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
 {% endif %}<style>
 /* 글꼴: 스토어 그림·앱 캡처와 같은 창원단감둥근체(한글 2350자로 줄임). 굵기가 하나라 굵은 글은 테두리로 두껍게(스토어 그림과 같은 방식)
    일본어는 이 글꼴에 한자가 없어 시스템 글꼴(docs/design.md 여러 언어) */
 @font-face{font-family:"Changwon Round";src:url(/assets/fonts/changwon-round.woff2) format("woff2");font-display:swap}
+/* 유럽 네 언어: 창원체에 악센트 글자가 없어 앱 스토어 그림과 같은 Pretendard(라틴만 줄임, OFL) */
+@font-face{font-family:"Pretendard Latin";src:url(/assets/fonts/pretendard-latin-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Pretendard Latin";src:url(/assets/fonts/pretendard-latin-semibold.woff2) format("woff2");font-weight:600;font-display:swap}
 :root{--ease:cubic-bezier(.05,.7,.1,1);--toast:#2A3038;--onToast:#fff;--canvas:#fff;--card:#F8F8FF;--sunken:#F3F4F5;--line:#EEEFF1;--text:#1A1C20;--text2:#555D6D;--text3:#868B94;--accent:#6E56CF;--accentText:#6550B9;--selected:#EBE4FF;--onAccent:#fff;--frame:#E9EAEE;--header:rgba(255,255,255,.82);--divider:#E6E8EB}
 @media (prefers-color-scheme:dark){:root{--canvas:#16171B;--card:#1D2025;--sunken:#2B2E35;--line:#2B2E35;--text:#F3F4F5;--text2:#DCDEE3;--text3:#9BA0AA;--accentText:#BAA7FF;--selected:#291F43;--frame:#2B2E35;--header:rgba(22,23,27,.82);--divider:#3A3E46;--toast:#393D46;--onToast:#F3F4F5}}
 *{box-sizing:border-box}
@@ -45,9 +58,11 @@ body{margin:0;overflow-x:hidden;background:var(--canvas);color:var(--text);font:
 a{color:var(--accentText)}
 /* 일본어는 띄어쓰기가 없어 keep-all이면 줄이 넘침. 구절 단위로 줄바꿈 */
 html[lang=ja] body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-synthesis:weight;word-break:normal;line-break:strict}
+html[lang=zh-Hant] body{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-synthesis:weight;word-break:normal;line-break:strict}
+html[data-font=sans] body{font-family:"Pretendard Latin",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;word-break:normal;hyphens:manual}
 /* 굵은 글: 큰 제목은 글자 크기의 3.4%, 작은 글은 1.6% 테두리(make_screens.swift와 같음) */
-html:not([lang=ja]) :is(h1,h2,.section-title){-webkit-text-stroke:.034em currentColor}
-html:not([lang=ja]) :is(h3,.label,.button,.brand,.faq summary,th,strong,b,footer .langs a[aria-current]){-webkit-text-stroke:.016em currentColor}
+html[data-font=round] :is(h1,h2,.section-title){-webkit-text-stroke:.034em currentColor}
+html[data-font=round] :is(h3,.label,.button,.brand,.faq summary,th,strong,b,footer .langs a[aria-current],.tag){-webkit-text-stroke:.016em currentColor}
 @supports (word-break:auto-phrase){html[lang=ja] body{word-break:auto-phrase}}
 /* 제목은 줄 길이를 고르게, 설명은 마지막 줄에 한 단어만 남지 않게 */
 h1,h2,h3{text-wrap:balance}
@@ -98,6 +113,9 @@ th{background:var(--sunken);font-weight:600}
 .hero h1{font-size:72px;line-height:1.16;font-weight:800;letter-spacing:-.035em;margin:0 0 20px}
 /* 일본어는 한 줄 글자 수가 많아 줄여 두 줄에 맞춤 */
 html[lang=ja] .hero h1{font-size:60px}
+/* 라틴 언어는 제목이 길어 줄여 두세 줄에 맞춤. 굵기는 Pretendard SemiBold */
+html[data-font=sans] .hero h1{font-size:60px;letter-spacing:-.03em}
+html[data-font=sans] :is(h1,h2,.section-title){font-weight:600}
 /* 첫 제목에서 한 곳만 브랜드색. 앱의 약속(하루 한 줄)을 짚음 */
 .hl{font-style:normal;color:var(--accentText)}
 .lead{font-size:20px;line-height:1.6;color:var(--text2);margin:0}
@@ -113,15 +131,18 @@ html[lang=ja] .hero h1{font-size:60px}
 /* 기분 얼굴(Headspace·Duolingo처럼 앱만의 얼굴로 첫인상): 첫 화면 폰 둘레에 여섯(떠 있음), 마지막 권유에 아홉(가만히) */
 .ring{position:absolute;inset:0;z-index:2;pointer-events:none}
 .ring .face{position:absolute;width:64px;height:64px;filter:drop-shadow(0 8px 16px rgba(26,28,32,.12))}
-.ring .f0{left:2%;top:12%}.ring .f1{right:4%;top:4%;width:56px;height:56px}.ring .f2{left:-2%;top:46%;width:52px;height:52px}
-.ring .f3{right:0;top:38%}.ring .f4{left:12%;top:76%;width:48px;height:48px}.ring .f5{right:12%;top:70%;width:44px;height:44px}
+/* 아홉 테마 얼굴을 폰 양옆에 엇갈려 둠. 크기를 섞어 앞뒤 깊이감 */
+.ring .f0{left:4%;top:4%}.ring .f1{right:6%;top:0;width:56px;height:56px}.ring .f2{left:-3%;top:27%;width:52px;height:52px}
+.ring .f3{right:-1%;top:22%;width:58px;height:58px}.ring .f4{left:7%;top:50%;width:48px;height:48px}.ring .f5{right:5%;top:46%;width:52px;height:52px}
+.ring .f6{left:-1%;top:72%;width:56px;height:56px}.ring .f7{right:-2%;top:68%;width:50px;height:50px}.ring .f8{left:16%;top:90%;width:60px;height:60px}
 /* 처음 열 때 하나씩 살짝 튀어나오고(600ms), 그 뒤로 각자 다른 속도로 8px 위아래로 떠 있음
    속도와 시작점을 엇갈려 같이 움직이지 않게. 움직임 줄이기면 .motion이 없어 가만히 있음 */
 @keyframes face-in{from{opacity:0;scale:.6}}
 @keyframes face-float{50%{translate:0 -8px}}
 .motion .ring .face{will-change:translate;animation:face-in 600ms cubic-bezier(.34,1.56,.64,1) var(--in) both,face-float var(--float) ease-in-out var(--phase) infinite}
-.ring .f0{--in:.15s;--float:4.6s;--phase:-1.2s}.ring .f1{--in:.25s;--float:5.4s;--phase:-3.1s}.ring .f2{--in:.35s;--float:5s;--phase:-.4s}
-.ring .f3{--in:.45s;--float:4.2s;--phase:-2.6s}.ring .f4{--in:.55s;--float:5.8s;--phase:-4s}.ring .f5{--in:.65s;--float:4.8s;--phase:-1.8s}
+.ring .f0{--in:.1s;--float:4.6s;--phase:-1.2s}.ring .f1{--in:.18s;--float:5.4s;--phase:-3.1s}.ring .f2{--in:.26s;--float:5s;--phase:-.4s}
+.ring .f3{--in:.34s;--float:4.2s;--phase:-2.6s}.ring .f4{--in:.42s;--float:5.8s;--phase:-4s}.ring .f5{--in:.5s;--float:4.8s;--phase:-1.8s}
+.ring .f6{--in:.58s;--float:5.2s;--phase:-2.2s}.ring .f7{--in:.66s;--float:4.4s;--phase:-.9s}.ring .f8{--in:.74s;--float:5.6s;--phase:-3.6s}
 .face-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .face-row .face{width:48px;height:48px}
 /* 휴대폰 틀 */
@@ -141,7 +162,7 @@ html[lang=ja] .hero h1{font-size:60px}
 .features:focus-visible{outline-offset:4px}
 
 /* 태블릿: 넓은 화면이라 기기 하나를 크게 */
-.wide-card{text-align:center;padding:0}
+.wide-card{text-align:center;padding:0;margin-top:20px}
 .wide-card p{max-width:560px;margin:0 auto}
 /* iPad 캡처 귀퉁이에 남은 기기 모서리가 보이지 않게 둥글림. 틀은 사진 반지름 + 틀 두께 */
 .tablet{width:min(960px,100%);margin:56px auto 0;padding:10px;border-radius:50px;background:var(--frame);box-shadow:0 24px 56px rgba(26,28,32,.14)}
@@ -182,6 +203,38 @@ html[lang=ja] .hero h1{font-size:60px}
 .cta p{margin:14px 0 0;font-size:18px;line-height:1.55;color:var(--text2)}
 .cta .badges{justify-content:center}
 
+
+/* 기분 테마: 칩으로 같은 달력의 테마를 바꿈. 칩은 앱 칩과 같은 꼴(높이 40, 알약). 고른 칩만 브랜드 면 */
+.theme-pick{padding-top:0}
+.theme-pick .feature-text{order:2}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--divider);border-radius:999px;background:var(--canvas);color:var(--text2);font:inherit;font-size:15px;line-height:1;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+.chip[aria-pressed=true]{border-color:transparent;background:var(--selected);color:var(--accentText)}
+html[data-font=round] .chip[aria-pressed=true]{-webkit-text-stroke:.016em currentColor}
+html[data-font=sans] .chip[aria-pressed=true]{font-weight:600}
+@media (hover:hover){.chip:hover{border-color:var(--text3)}}
+.theme-shot{transition:opacity .2s}
+.theme-shot.is-swapping{opacity:0}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;background:var(--accent);color:var(--onAccent);font-size:11px;font-weight:600;line-height:1}
+.chip[aria-pressed=true] .tag{background:var(--accentText)}
+/* 무료와 Plus: 두 칸을 같은 높이로. Plus 칸만 옅은 브랜드 면 */
+.plans{padding:140px 0 0}
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:880px;margin:0 auto}
+/* 안쪽 여백(32)이 줄 간격(10)과 제목·목록 사이(20)보다 넓게. 글은 제목 22 > 목록 16 > 설명 15 */
+.plan{padding:32px;border-radius:24px;background:var(--card)}
+.plan.plus{background:var(--selected)}
+.plan h3{margin:0;font-size:22px;line-height:1.35;letter-spacing:-.02em}
+.plan.plus h3{display:flex;align-items:center;gap:6px;color:var(--accentText)}
+/* Plus 표시: 제목과 같은 브랜드 글자색 반짝이만. 원 바탕 없이 */
+.plus-mark{display:inline-flex;line-height:0}
+.plus-mark svg{width:18px;height:18px;fill:currentColor;stroke:currentColor;stroke-width:.6;stroke-linejoin:round}
+.plan-sub{margin:6px 0 20px;font-size:15px;line-height:1.55;color:var(--text2)}
+.plan ul{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.plan li{display:grid;grid-template-columns:18px 1fr;gap:10px;align-items:start;font-size:16px;line-height:1.5}
+/* 체크는 글 첫 줄(24px) 가운데에 */
+.check{width:18px;height:18px;margin-top:3px;color:var(--text3)}
+.plan.plus .check{color:var(--accentText)}
+.plan-note{max-width:880px;margin:20px auto 0;text-align:center;font-size:15px;line-height:1.6;color:var(--text3)}
 /* 스크롤로 나타나기: 투명에서 48px 아래 → 제자리 1000ms(투명도 700ms). 레퍼런스를 시간별로 재서 맞춤
    (카카오뱅크 20px·600ms, Apple 60px·700ms, 100ms 때 30~40% 진행). 처음이 덜 급한 감속 곡선. 한 번만
    숨길 곳은 HTML에 적고 움직임 여부는 head에서 그리기 전에 정함(첫 진입 때 보였다 사라지지 않게). 스크립트가 없으면 처음부터 보임
@@ -207,6 +260,7 @@ footer .langs a[aria-current]{color:var(--text);font-weight:600}
 @media (max-width:1024px){
   .hero h1{font-size:56px}
   html[lang=ja] .hero h1{font-size:46px}
+  html[data-font=sans] .hero h1{font-size:46px}
   .feature{gap:40px;padding-bottom:96px}
   .feature-visual{padding:44px 0}
   .more-list{grid-template-columns:repeat(2,1fr)}
@@ -214,7 +268,7 @@ footer .langs a[aria-current]{color:var(--text);font-weight:600}
   .feature .phone{width:240px}
   .phone.hero-shot{width:280px}
   /* 폰 옆 여백이 좁아 얼굴이 화면을 덮지 않게 줄이고 바깥으로 */
-  .ring .face{width:48px;height:48px}.ring .f0{left:-4%;top:10%}.ring .f1{right:0}.ring .f2{left:-8%}.ring .f3{right:-3%}.ring .f4{left:0}.ring .f5{right:2%}
+  .ring .face{width:44px;height:44px}.ring .f0{left:-4%}.ring .f2{left:-9%}.ring .f3{right:-6%}.ring .f6{left:-7%}.ring .f7{right:-7%}.ring .f8{left:6%}
 }
 /* 휴대폰 폭: 첫 화면은 가운데로 쌓고, 기능은 옆으로 넘기는 카드(스크롤이 길어지지 않게) */
 @media (max-width:760px){
@@ -223,6 +277,7 @@ footer .langs a[aria-current]{color:var(--text);font-weight:600}
   .badges{justify-content:center}
   .hero h1{font-size:40px;margin:0 0 16px}
   html[lang=ja] .hero h1{font-size:34px}
+  html[data-font=sans] .hero h1{font-size:32px}
   .lead{font-size:17px}
   .badges{margin-top:28px}
   .hero-visual::before{width:400px;height:400px;top:0}
@@ -266,14 +321,30 @@ footer .langs a[aria-current]{color:var(--text);font-weight:600}
   .faq summary{min-height:64px;padding:18px 8px;font-size:17px}
   .faq .answer{padding:0 8px 20px;font-size:16px}
   .cta{margin-top:96px;padding:56px 16px;border-radius:28px}
-  .ring .face{width:44px;height:44px}.ring .f0{left:6%}.ring .f2{left:2%}.ring .f3{right:2%}
+  .ring .face{width:38px;height:38px}.ring .f0{left:4%}.ring .f2{left:0}.ring .f3{right:1%}.ring .f6{left:2%}.ring .f7{right:2%}.ring .f8{left:14%;top:84%}
   /* 아홉 개가 한 줄에 들어가게(375 폭 카드 안쪽 311) */
-  .face-row{gap:4px}.face-row .face{width:30px;height:30px}
   .cta p{font-size:16px}
   .cta .badges{gap:8px}
   .cta .badge-apple{height:40px}
   .cta .badge-google{height:52px;margin:-6px -6px -6px 0}
   footer .copy{margin-left:0;width:100%}
+  /* 넘기는 기능 카드와 달리 높이를 내용에 맞춤. 폰은 위 달력까지만 보이게 자름 */
+  .theme-pick{display:flex;flex-direction:column;gap:0;height:auto;margin-top:96px;padding:36px 20px 0;text-align:center}
+  .theme-pick .feature-text{order:0}
+  .chips{justify-content:center;margin-top:20px}
+  /* 폰 그림자가 잘려 사각형으로 보이지 않게 자르는 칸을 카드 끝까지 넓히고 위에 여백 */
+  .theme-pick .feature-visual{align-self:stretch;height:328px;overflow:hidden;align-items:flex-start;margin:0 -20px;padding:28px 0 0}
+  .theme-pick .phone{width:220px}
+  .plans{padding-top:96px}
+  .plan-grid{grid-template-columns:1fr;gap:12px}
+  .plan{padding:24px;border-radius:20px}
+  .plan h3{font-size:20px}
+  .plan-sub{margin-bottom:16px}
+  .plan ul{gap:8px}
+  .plan li{grid-template-columns:16px 1fr;font-size:15px}
+  .check{width:16px;height:16px;margin-top:3px}
+  .plan-note{font-size:14px}
+  .face-row{gap:6px;max-width:312px;margin:0 auto}.face-row .face{width:32px;height:32px}
 }
 @media (max-width:640px){.wrap{padding:0 16px}}
 </style>
@@ -288,7 +359,7 @@ footer .langs a[aria-current]{color:var(--text);font-weight:600}
 </div>{% endif %}</main>
 <footer><div class="wrap{% if page.home %} wide{% endif %}">
 <nav><a href="{{ t.privacy_url | default: '/1day1diary/privacy/' }}">{{ t.privacy }}</a><a href="{{ t.terms_url | default: '/1day1diary/terms/' }}">{{ t.terms }}</a><a href="mailto:sjunh812@naver.com" data-copy="sjunh812@naver.com" data-done="{{ t.copied }}" data-fail="{{ t.mail }}">{{ t.contact }}</a></nav>
-{% if page.home %}<nav class="langs" aria-label="{{ t.language }}">{% for l in site.data.i18n %}<a href="{{ l[1].home }}" hreflang="{{ l[0] }}" lang="{{ l[0] }}" data-lang="{{ l[0] }}"{% if l[0] == lang %} aria-current="page"{% endif %}>{% case l[0] %}{% when 'ko' %}한국어{% when 'en' %}English{% when 'ja' %}日本語{% endcase %}</a>{% endfor %}</nav>{% endif %}
+{% if page.home %}<nav class="langs" aria-label="{{ t.language }}">{% for l in site.data.i18n %}<a href="{{ l[1].home }}" hreflang="{{ l[1].html }}" lang="{{ l[1].html }}" data-lang="{{ l[0] }}"{% if l[0] == lang %} aria-current="page"{% endif %}>{{ l[1].label }}</a>{% endfor %}</nav>{% endif %}
 <span class="copy">© 서주냥</span>
 </div></footer>
 <script>
@@ -358,6 +429,21 @@ footer .langs a[aria-current]{color:var(--text);font-weight:600}
     });
   });
 })();
+// 기분 테마 칩: 누르면 달력 화면을 그 테마로 바꿈(사라졌다 나타남 200ms)
+document.querySelectorAll('.theme-pick').forEach(function (sec) {
+  var img = sec.querySelector('.theme-shot');
+  sec.querySelectorAll('.chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      if (chip.getAttribute('aria-pressed') === 'true') return;
+      sec.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
+      var base = chip.dataset.shot, next = new Image();
+      next.srcset = base + '-432.jpg 432w, ' + base + '.jpg 864w'; next.sizes = img.sizes; next.src = base + '.jpg';
+      img.classList.add('is-swapping');
+      var swap = function () { img.srcset = next.srcset; img.src = next.src; img.alt = chip.dataset.alt; img.classList.remove('is-swapping'); };
+      (next.decode ? next.decode() : Promise.resolve()).then(swap, swap);
+    });
+  });
+});
 // 언어를 고르면 기억해 다음 방문에도 그 언어로
 document.querySelectorAll('[data-lang]').forEach(function (a) {
   a.addEventListener('click', function () { try { localStorage.setItem('lang', a.dataset.lang); } catch (e) {} });

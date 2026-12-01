@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextRange
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mohamedrejeb.richeditor.model.RichTextState
 import kotlinx.coroutines.flow.drop
@@ -42,6 +43,7 @@ fun WriteRoute(
     onClosed: (keptDraft: Boolean) -> Unit,
     modifier: Modifier = Modifier,
     onPlus: () -> Unit = {},
+    onConvenience: () -> Unit = {},
     injected: WriteViewModel? = null
 ) {
     // 잠금이나 앱 종료로 화면 모델이 사라져도 쓰던 글을 그대로 이음
@@ -118,13 +120,20 @@ fun WriteRoute(
     LaunchedEffect(rich) {
         snapshotFlow { rich.annotatedString }.drop(1).collect { viewModel.onEditorChanged(hasWords(it.text)) }
     }
+    // 자동 입력은 쓰기 화면이 실제로 보이는 동안만. 잠금 화면이 이 화면을 치우면 ON_STOP 없이 빠져서 구성에 묶음
+    LifecycleStartEffect(viewModel) {
+        viewModel.onShown()
+        onStopOrDispose { viewModel.onHidden() }
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onStop() }
     BackHandler { viewModel.close() }
 
     val family = rememberFileFontFamily(look.fontPath)
     WriteScreen(
         state = state,
-        actions = remember(viewModel, rich) { WriteActions(viewModel, rich, { currentColors }, viewModel::mediaPath, onPlus) },
+        actions = remember(viewModel, rich) {
+            WriteActions(viewModel, rich, { currentColors }, viewModel::mediaPath, onPlus, onConvenience)
+        },
         bodyStyle = diaryBodyTextStyle(look.font, look.size) { family },
         modifier = modifier
     )

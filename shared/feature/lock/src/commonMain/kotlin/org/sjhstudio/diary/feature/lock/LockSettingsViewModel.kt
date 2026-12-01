@@ -9,7 +9,7 @@ import org.sjhstudio.diary.core.model.RelockAfter
 import org.sjhstudio.diary.core.platform.AnalyticsEvents
 import org.sjhstudio.diary.core.platform.Telemetry
 import org.sjhstudio.diary.core.ui.WhileUiSubscribed
-import org.sjhstudio.diary.core.ui.launchSafely
+import org.sjhstudio.diary.core.ui.launchWrite
 import org.sjhstudio.diary.core.ui.stateInSafely
 
 /**
@@ -24,21 +24,25 @@ class LockSettingsViewModel(private val repository: LockRepository, private val 
     )
 
     fun setBiometric(enabled: Boolean) {
-        save { repository.setBiometric(enabled) }
-        changed("biometric", enabled.toString())
+        save {
+            repository.setBiometric(enabled)
+            changed("biometric", enabled.toString())
+        }
     }
 
     fun setRelockAfter(value: RelockAfter) {
-        save { repository.setRelockAfter(value) }
-        changed("relock_after", value.id)
+        save {
+            repository.setRelockAfter(value)
+            changed("relock_after", value.id)
+        }
     }
 
     /**
-     * 공간이 꽉 차 저장하지 못해도 꺼지지 않음
-     * 화면은 저장된 값을 따라가 스위치가 그대로 남음
+     * 저장하지 못하면 공통 안내를 띄우고, 화면은 저장된 값을 따라가 스위치가 그대로 남음
+     * 사용 통계는 저장된 뒤에만 남김
      */
     private fun save(block: suspend () -> Unit) {
-        viewModelScope.launchSafely { block() }
+        viewModelScope.launchWrite { block() }
     }
 
     /**

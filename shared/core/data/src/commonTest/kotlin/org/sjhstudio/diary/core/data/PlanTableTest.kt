@@ -24,6 +24,7 @@ import org.sjhstudio.diary.core.data.diary.memoryDatabase
 import org.sjhstudio.diary.core.data.diary.newDraft
 import org.sjhstudio.diary.core.data.diary.photo
 import org.sjhstudio.diary.core.data.diary.photoStore
+import org.sjhstudio.diary.core.data.diary.removeAt
 import org.sjhstudio.diary.core.data.diary.seed
 import org.sjhstudio.diary.core.data.diary.seedPhotos
 import org.sjhstudio.diary.core.datastore.AdStore
@@ -37,7 +38,7 @@ import org.sjhstudio.diary.core.testing.InMemoryDataStore
 import org.sjhstudio.diary.core.testing.TestClock
 
 /**
- * 요금제마다 무엇이 달라지는지 표로 봄(`docs/business.md`, 스펙 006)
+ * 요금제마다 무엇이 달라지는지 표로 봄(`docs/business.md`)
  * 표에 없는 것은 어느 요금제든 같음. 쓰던 기능은 그대로고 기록은 하나도 사라지지 않음(헌법 I, III)
  */
 class PlanTableTest {
@@ -181,7 +182,7 @@ class PlanTableTest {
         }
     }
 
-    /** 사진을 빼서 한도 아래로 내려가면 그때부터 다시 더할 수 있음(FR-006) */
+    /** 사진을 빼서 한도 아래로 내려가면 그때부터 다시 더할 수 있음 */
     @Test
     fun an_entry_over_the_limit_opens_up_only_below_the_limit() = runTest {
         db.seed(entry("e1"))
@@ -190,16 +191,16 @@ class PlanTableTest {
         repository.openEdit("e1")
         val key = DraftKey.Edit("e1")
 
-        repository.removePhoto(key, 0)
+        repository.removeAt(key, 0)
         assertIs<AddPhotosResult.LimitReached>(repository.addPhotos(key, listOf(image("a"))), "10장이면 아직 못 더한다")
 
-        repository.removePhoto(key, 0)
+        repository.removeAt(key, 0)
         assertEquals(AddPhotosResult.Added(1, 0), repository.addPhotos(key, listOf(image("b"))))
         repository.commit(key)
         assertEquals(10, db.mediaDao().forEntry("e1").size)
     }
 
-    /** 구독이 끝나도 30장 일기는 그대로고 저장할 수 있음. 새로 붙일 때만 10장 한도가 걸림(US4) */
+    /** 구독이 끝나도 30장 일기는 그대로고 저장할 수 있음. 새로 붙일 때만 10장 한도가 걸림 */
     @Test
     fun when_plus_ends_thirty_photos_stay_and_only_adding_stops() = runTest {
         val plans = FakePlanRepository(Plan.PLUS)

@@ -64,7 +64,7 @@ sealed interface MigrationUiState {
 }
 
 /**
- * 관문을 지난 뒤 한 번 알리는 일(FR-011)
+ * 관문을 지난 뒤 한 번 알리는 일
  * 앱 틀이 토스트로 띄움
  */
 sealed interface MigrationNotice {

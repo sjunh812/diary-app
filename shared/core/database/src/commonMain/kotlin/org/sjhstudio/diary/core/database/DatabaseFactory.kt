@@ -13,7 +13,7 @@ expect class DatabaseFactory {
 
     /**
      * 기록 이전이 쓰는 임시 DB(`migration/diary-new.db`) 열기
-     * 저널은 TRUNCATE라 닫은 뒤 파일 하나만 남아 이름 바꾸기 한 번으로 옮길 수 있음(research R7)
+     * 저널은 TRUNCATE라 닫은 뒤 파일 하나만 남아 이름 바꾸기 한 번으로 옮길 수 있음
      */
     fun createAt(path: String): DiaryDatabase
 }

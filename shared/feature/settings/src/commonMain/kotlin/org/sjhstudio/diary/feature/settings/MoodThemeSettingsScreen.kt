@@ -68,7 +68,7 @@ import org.sjhstudio.diary.feature.settings.resources.settings_mood_theme
 import org.sjhstudio.diary.feature.settings.resources.settings_plus_action
 
 /**
- * 설정 > 일기 > 기분 테마(Figma "기분 테마 (G5)", 스펙 013 US3·US4)
+ * 설정 > 일기 > 기분 테마(Figma "기분 테마 (G5)")
  * 줄마다 고름 표시, 테마 이름, 그 테마로 그린 얼굴 다섯. 무료 사용자에게만 Plus 테마에 Plus 칩
  * 고른 테마에 설정이 있으면 그 줄 바로 아래에 둠. 무료에서 Plus 테마를 누르면 미리보기 시트
  */
@@ -94,7 +94,7 @@ fun MoodThemeSettingsScreen(
                 .widthIn(max = DiaryWriteSize.settingsMax)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(vertical = DiarySpacing.x2)
+                .padding(top = DiarySpacing.x5, bottom = DiarySpacing.x2)
                 .selectableGroup()
         ) {
             for (theme in MoodTheme.entries) {

@@ -9,13 +9,19 @@ import org.sjhstudio.diary.core.data.AdPrivacy
 import org.sjhstudio.diary.core.data.BackupRepository
 import org.sjhstudio.diary.core.data.diary.TrashRepository
 import org.sjhstudio.diary.core.migration.MigrationFollowUp
+import org.sjhstudio.diary.core.model.BackupConnection
 
 val settingsFeatureModule =
     module {
         viewModel {
             // MigrationFollowUp은 앱 모듈이 일기 DB와 함께 만듦
             val followUp = get<MigrationFollowUp>()
-            MigrationReportViewModel(get(), TimeZone.currentSystemDefault(), retryDeferred = followUp::retryDeferredNow)
+            MigrationReportViewModel(
+                get(),
+                TimeZone.currentSystemDefault(),
+                retryDeferred = followUp::retryDeferredNow,
+                retryingDeferred = { followUp.retryingDeferred }
+            )
         }
         viewModel {
             SettingsViewModel(
@@ -26,13 +32,16 @@ val settingsFeatureModule =
                 showsMigrationReport = { showsMigrationReport(get()) },
                 fonts = get(),
                 notifications = get(),
-                lastBackupAt = get<BackupRepository>().status.map { it.lastSuccessAt }.distinctUntilChanged(),
+                backup = get<BackupRepository>().status
+                    .map { SettingsBackup(it.connection != BackupConnection.NotConnected, it.lastSuccessAt) }
+                    .distinctUntilChanged(),
                 adPrivacyRequired = get<AdPrivacy>().choicesRequired,
                 telemetry = get()
             )
         }
         viewModel { MoodThemeViewModel(get(), get(), telemetry = get()) }
         viewModel { ReminderSettingsViewModel(get(), get(), get(), get()) }
+        viewModel { ConvenienceViewModel(get(), get(), get()) }
         viewModel { FontSettingsViewModel(get(), get(), get()) }
         viewModel { LicensesViewModel() }
         viewModel { FontReplacedNoticeViewModel(get()) }

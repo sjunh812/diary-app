@@ -8,8 +8,8 @@
  "copy": {
   "line": "바쁜 날엔\n한 줄이면 충분해요",
   "lineHl": "한 줄이면",
-  "mood": "그날의 기분을\n골라봐요",
-  "moodHl": "기분을",
+  "mood": "15가지 기분 중에\n골라봐요",
+  "moodHl": "15가지",
   "top": "이번 달엔 웃음이\n가장 많았어요",
   "topHl": "웃음이",
   "photo": "사진도\n함께 남겨요",
@@ -33,8 +33,12 @@
    "꾸준히 쓰는",
    "일기장"
   ],
-  "heroHl": "꾸준히"
+  "heroHl": "꾸준히",
+  "theme": "기분 테마를\n취향대로 바꿔요",
+  "themeHl": "기분 테마를",
+  "themeNote": "테마 9가지 · 4가지는 Plus"
  },
  "writeEmpty": "docs/store/promo/assets/kw-empty.jpg",
- "writeDone": "docs/store/promo/assets/kw-done.jpg"
+ "writeDone": "docs/store/promo/assets/kw-done.jpg",
+ "themeList": "docs/store/source/ios/ko/2.3.0/phone/theme-list.png"
 }

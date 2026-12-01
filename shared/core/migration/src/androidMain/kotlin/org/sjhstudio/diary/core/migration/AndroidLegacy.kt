@@ -32,7 +32,7 @@ fun freeBytes(path: Path): Long {
 
 /**
  * 사진 가로세로를 머리만 읽어 확인
- * EXIF가 90°·270° 돌림이면 가로세로를 바꿈(research R8)
+ * EXIF가 90°·270° 돌림이면 가로세로를 바꿈
  * 사진 전체는 디코딩하지 않음
  */
 object AndroidImageSizeReader : ImageSizeReader {

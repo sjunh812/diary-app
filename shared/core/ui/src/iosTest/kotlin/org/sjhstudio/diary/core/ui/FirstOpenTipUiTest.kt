@@ -15,7 +15,7 @@ import org.koin.dsl.module
 import org.sjhstudio.diary.core.data.ContextTips
 import org.sjhstudio.diary.core.model.ContextTip
 
-// 켜 둔 채 날이 바뀌면 같은 자리 팁을 다시 고름(스펙 008 FR-011)
+// 켜 둔 채 날이 바뀌면 같은 자리 팁을 다시 고름
 @OptIn(ExperimentalTestApi::class)
 class FirstOpenTipUiTest {
     /** 어제 다른 팁이 보여 오늘만 열리는 팁 */

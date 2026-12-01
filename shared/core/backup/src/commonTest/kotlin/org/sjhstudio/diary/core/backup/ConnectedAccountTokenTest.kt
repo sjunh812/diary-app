@@ -148,11 +148,9 @@ private class AccountDrives(
 
     override suspend fun uploadChunk(session: UploadSession, from: Long, body: Path): ChunkResult = drive().uploadChunk(session, from, body)
 
-    override suspend fun queryResumable(session: UploadSession): ChunkResult = drive().queryResumable(session)
-
     override suspend fun get(fileId: String): DriveFile = drive().get(fileId)
 
-    override suspend fun download(fileId: String, to: Path, fromByte: Long): Long = drive().download(fileId, to, fromByte)
+    override suspend fun download(fileId: String, to: Path): Long = drive().download(fileId, to)
 
     override suspend fun trash(fileId: String) = drive().trash(fileId)
 }

@@ -53,6 +53,7 @@
     <string name="license_watermelon">Watermelon Yang License</string>
     <string name="license_sejong">Sejong Geulggot License</string>
     <string name="license_ownglyph">Ownglyph Font License</string>
+    <string name="license_kyobo">Kyobo Font License</string>
     <string name="settings_text_size">Diary text size</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_lock">Lock</string>
@@ -62,7 +63,7 @@
     <string name="lock_value_five_minutes">After 5 min</string>
     <string name="lock_value_cold_start">On restart</string>
 
-    <!-- Developer rows. Debug builds only (FR-029). -->
+    <!-- Developer rows. Debug builds only. -->
 
 
     <!-- Daily reminder (R1) -->
@@ -86,6 +87,8 @@
     <string name="font_name_busan_dandi_myeongjo">Busan Dandi Myeongjo</string>
     <string name="font_name_gowun_batang">Gowun Batang</string>
     <string name="font_name_ownglyph_wiseelist">Ownglyph Wiseelist</string>
+    <string name="font_name_kyobo_2019">Kyobo Handwriting 2019</string>
+    <string name="font_new_tag">New font</string>
     <string name="font_name_nanum_jeomggol">Nanum Jeomggol</string>
     <string name="font_name_nanum_cheer">Nanum Himnaeraneun</string>
     <string name="font_name_rix_watermelon">Watermelon Yang</string>
@@ -213,4 +216,17 @@
     <string name="mood_theme_preview_body">With Plus, your moods show in this theme.</string>
     <string name="mood_theme_sticker_body">Adds a white border and shadow.</string>
     <string name="clay_look_value">%1$s · %2$s</string>
+    <string name="settings_convenience">Handy features</string>
+    <string name="auto_weather">Add weather automatically</string>
+    <string name="auto_weather_body">Adds the current weather to new entries.</string>
+    <string name="auto_place">Add place automatically</string>
+    <string name="auto_place_body">Adds your current location to new entries.</string>
+    <string name="auto_denied">Location access is off, so it couldn't be turned on</string>
+    <string name="auto_cannot_ask">Allow location access to turn this on</string>
+    <string name="auto_permission_off">Location access is off</string>
+    <string name="auto_location_off">Location is turned off on this device</string>
+    <string name="auto_open_settings">Open Settings</string>
+    <string name="licenses_group_data">Data</string>
+    <string name="licenses_weather_source">Weather data: MET Norway</string>
+    <string name="licenses_weather_license">CC BY 4.0</string>
 </resources>

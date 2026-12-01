@@ -59,7 +59,7 @@
     <string name="migration_no_space_body">Für die Übertragung brauchst du noch %1$s freien Speicher. Lösche Fotos oder Apps, die du nicht nutzt, und prüfe dann erneut. Dein ursprüngliches Tagebuch bleibt unverändert.</string>
     <string name="migration_check_again">Erneut prüfen</string>
 
-    <!-- 관문을 지난 뒤 한 번 알림(FR-011) -->
+    <!-- 관문을 지난 뒤 한 번 알림 -->
     <plurals name="migration_entries_recovered">
         <item quantity="one">%1$s Eintrag übertragen, der vorher nicht lesbar war</item>
         <item quantity="other">%1$s Einträge übertragen, die vorher nicht lesbar waren</item>
@@ -71,7 +71,7 @@
 
     <!-- 예전 일기 보기(M4) -->
     <string name="legacy_reader_title">Alte Einträge</string>
-    <string name="legacy_reader_notice">Diese Einträge kannst du nur lesen. Versuch es erneut, um sie in die neue Version zu übertragen.</string>
+    <string name="legacy_reader_notice">Diese Einträge kannst du nur lesen. Nach der Übertragung in die neue Version kannst du sie bearbeiten.</string>
     <string name="legacy_reader_empty">Keine alten Einträge zum Lesen</string>
 
     <!-- 원본 내보내기, 문의하기. %1$s는 yyyyMMdd. -->
@@ -83,7 +83,7 @@
     <string name="migration_mail_subject">[1 Day 1 Diary] Hilfe bei der Übertragung von Einträgen</string>
     <string name="migration_mail_body">Die folgenden Angaben dienen nur dazu, das Problem zu finden und zu beheben. Deine Einträge sind nicht enthalten.\n\nApp-Version: %1$s\nGerät: %2$s\nAbgebrochen bei: %3$s\nFehlerart: %4$s\nVersuche: %5$s\nEinträge: %6$s\nFotos: %7$s\nNicht lesbare Einträge: %8$s\n\nBeschreibe bitte, was passiert ist oder was du fragen möchtest.\n</string>
     <string name="migration_readme">Dies sind die Originaldateien von 1 Day 1 Diary.\n\nSie enthalten das Tagebuch der vorherigen Version (1.7.x) genau so, wie es vor der Übertragung in die neue Version war.\n\n- legacy-snapshot: die Tagebuchdatei (note.db) und die Einstellungen, ohne deinen Code\n- media: aus der vorherigen Version übertragene Fotos\n\nWenn du deine Einträge wiederherstellen lassen möchtest, bewahre diese Datei auf und schreib an sjunh812@naver.com.\n</string>
-    <!-- 복구 문의(M5 시트, FR-010a) -->
+    <!-- 복구 문의(M5 시트) -->
     <string name="support_sheet_title">Wir reparieren beschädigte Einträge</string>
     <string name="support_sheet_body">Hänge deine Tagebuchdatei an eine E-Mail an. Wir reparieren sie, damit sie wieder lesbar ist, und schicken sie dir zurück.</string>
     <string name="support_sheet_contains">Deine Einträge sind unverändert in der Datei. Fotos und dein Code sind nicht enthalten.</string>

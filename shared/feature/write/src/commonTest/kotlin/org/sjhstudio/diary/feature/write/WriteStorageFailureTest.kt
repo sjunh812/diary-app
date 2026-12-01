@@ -22,10 +22,14 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import org.sjhstudio.diary.core.data.diary.DraftRepository
+import org.sjhstudio.diary.core.model.AddPhotosResult
+import org.sjhstudio.diary.core.model.ContextTip
 import org.sjhstudio.diary.core.model.Draft
 import org.sjhstudio.diary.core.model.DraftKey
 import org.sjhstudio.diary.core.model.DraftPhoto
 import org.sjhstudio.diary.core.model.PickedImage
+import org.sjhstudio.diary.core.testing.FakeContextTips
 import org.sjhstudio.diary.core.testing.FakeDraftRepository
 import org.sjhstudio.diary.core.testing.TestClock
 
@@ -48,6 +52,12 @@ class WriteStorageFailureTest {
     private fun TestScope.events(vm: WriteViewModel): MutableList<WriteEvent> {
         val out = mutableListOf<WriteEvent>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.events.toList(out) }
+        return out
+    }
+
+    private fun TestScope.failures(vm: WriteViewModel): MutableList<WriteFailure> {
+        val out = mutableListOf<WriteFailure>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.failures.toList(out) }
         return out
     }
 
@@ -74,7 +84,8 @@ class WriteStorageFailureTest {
         advanceUntilIdle()
 
         assertTrue(vm.state.value.openFailed)
-        vm.onBodyChange("<p>빈 화면에 친 글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>빈 화면에 친 글</p>")
         advanceUntilIdle()
         vm.save()
         advanceUntilIdle()
@@ -93,7 +104,8 @@ class WriteStorageFailureTest {
         assertEquals(false, vm.state.value.loading)
         assertEquals(false, vm.state.value.openFailed)
         drafts.failReads = false
-        vm.onBodyChange("<p>바로 쓴다</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>바로 쓴다</p>")
         advanceUntilIdle()
         assertEquals(true, vm.state.value.canSave)
     }
@@ -104,7 +116,8 @@ class WriteStorageFailureTest {
         advanceUntilIdle()
         repository.failWrites = true
 
-        vm.onBodyChange("<p>날아가면 안 되는 글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>날아가면 안 되는 글</p>")
         advanceUntilIdle()
 
         assertTrue(vm.state.value.saveFailed)
@@ -116,11 +129,12 @@ class WriteStorageFailureTest {
         val vm = vm()
         advanceUntilIdle()
         repository.failWrites = true
-        vm.onBodyChange("<p>글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>글</p>")
         advanceUntilIdle()
 
         repository.failWrites = false
-        vm.onBodyChange("<p>글 더</p>")
+        editor.type("<p>글 더</p>")
         advanceUntilIdle()
 
         assertFalse(vm.state.value.saveFailed)
@@ -131,7 +145,8 @@ class WriteStorageFailureTest {
     fun going_to_the_background_with_a_full_disk_stays_quiet() = runTest(dispatcher) {
         val vm = vm()
         advanceUntilIdle()
-        vm.onBodyChange("<p>글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>글</p>")
         repository.failWrites = true
 
         vm.onStop()
@@ -144,15 +159,18 @@ class WriteStorageFailureTest {
     fun closing_stays_on_the_screen_when_the_draft_cannot_be_kept() = runTest(dispatcher) {
         val vm = vm()
         val events = events(vm)
+        val failures = failures(vm)
         advanceUntilIdle()
-        vm.onBodyChange("<p>글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>글</p>")
         repository.failWrites = true
 
         vm.close()
         advanceUntilIdle()
 
         assertTrue(events.isEmpty(), "저장본이 없는데 닫으면 글을 잃는다")
-        assertTrue(vm.state.value.saveFailed)
+        assertEquals(listOf(WriteFailure.CLOSE), failures)
+        assertFalse(vm.state.value.saveFailed, "[저장]을 누르지 않았는데 저장 실패라고 하지 않는다")
 
         repository.failWrites = false
         vm.close()
@@ -164,7 +182,7 @@ class WriteStorageFailureTest {
     fun adding_photos_with_a_full_disk_says_there_is_no_room() = runTest(dispatcher) {
         val vm = vm()
         advanceUntilIdle()
-        repository.failWrites = true
+        repository.nextAddResult = AddPhotosResult.NoSpace(0)
 
         vm.addPhotos(listOf(PickedImage { byteArrayOf(1) }))
         advanceUntilIdle()
@@ -172,19 +190,52 @@ class WriteStorageFailureTest {
         assertEquals(PhotoNotice.NoSpace, vm.state.value.photoNotice)
     }
 
+    /** 까닭을 모르는 실패에 공간 부족이라고 하지 않음 */
+    @Test
+    fun adding_photos_that_fail_for_an_unknown_reason_does_not_blame_storage() = runTest(dispatcher) {
+        val drafts = object : DraftRepository by repository {
+            override suspend fun addPhotos(key: DraftKey, picked: List<PickedImage>): AddPhotosResult = error("모르는 실패")
+        }
+        val vm = testWriteViewModel(WriteTarget.New(), drafts, clock, TimeZone.UTC)
+        advanceUntilIdle()
+
+        vm.addPhotos(listOf(PickedImage { byteArrayOf(1) }))
+        advanceUntilIdle()
+
+        assertEquals(PhotoNotice.Failed, vm.state.value.photoNotice)
+        assertFalse(vm.state.value.saveFailed)
+    }
+
+    /** 사진을 붙일 임시 저장본을 쓰지 못하면 저장 실패로 알리고 사진도 못 넣었다고 함 */
+    @Test
+    fun adding_photos_when_the_draft_cannot_be_written_says_both() = runTest(dispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        repository.failWrites = true
+
+        vm.addPhotos(listOf(PickedImage { byteArrayOf(1) }))
+        advanceUntilIdle()
+
+        assertEquals(PhotoNotice.Failed, vm.state.value.photoNotice)
+        assertTrue(vm.state.value.saveFailed)
+    }
+
     @Test
     fun removing_or_moving_a_photo_that_cannot_be_written_keeps_the_photos() = runTest(dispatcher) {
         val drafts = FakeDraftRepository(editable = mapOf("e1" to draft(DraftKey.Edit("e1"), photo("a"), photo("b"))))
         val vm = vm(WriteTarget.Edit("e1"), drafts)
         advanceUntilIdle()
+        val failures = failures(vm)
         drafts.failWrites = true
 
-        vm.removePhoto(0)
+        vm.removePhoto(vm.state.value.photos[0], 0)
         advanceUntilIdle()
-        assertTrue(vm.state.value.saveFailed)
 
         vm.movePhoto(0, 1)
         advanceUntilIdle()
+
+        assertEquals(listOf(WriteFailure.PHOTO_REMOVE, WriteFailure.PHOTO_MOVE), failures)
+        assertFalse(vm.state.value.saveFailed, "저장하던 것이 없어 저장 실패라고 하지 않는다")
 
         assertEquals(listOf("a", "b"), vm.state.value.photos.map { it.sha256 })
     }
@@ -193,8 +244,10 @@ class WriteStorageFailureTest {
     fun a_failed_discard_stays_on_the_screen() = runTest(dispatcher) {
         val vm = vm()
         val events = events(vm)
+        val failures = failures(vm)
         advanceUntilIdle()
-        vm.onBodyChange("<p>글</p>")
+        val editor = FakeEditor(vm)
+        editor.type("<p>글</p>")
         advanceTimeBy(2_000)
         repository.failWrites = true
 
@@ -202,7 +255,8 @@ class WriteStorageFailureTest {
         advanceUntilIdle()
 
         assertTrue(events.isEmpty())
-        assertTrue(vm.state.value.saveFailed)
+        assertEquals(listOf(WriteFailure.DISCARD), failures)
+        assertFalse(vm.state.value.saveFailed)
     }
 
     @Test
@@ -211,13 +265,14 @@ class WriteStorageFailureTest {
         val vm = vm(drafts = drafts)
         advanceUntilIdle()
         assertTrue(vm.state.value.resume != null)
+        val failures = failures(vm)
         drafts.failWrites = true
 
         vm.discardOffered()
         advanceUntilIdle()
 
         assertTrue(vm.state.value.resume != null, "지우지 못했으면 시트가 그대로 남는다")
-        assertTrue(vm.state.value.saveFailed)
+        assertEquals(listOf(WriteFailure.DISCARD), failures)
     }
 
     /** 화면은 옮긴 칸 수만 넘김. 끝을 넘겨 끌면 지금 목록의 맨 끝에 놓임 */
@@ -231,5 +286,19 @@ class WriteStorageFailureTest {
         advanceUntilIdle()
 
         assertEquals(listOf("b", "c", "a"), vm.state.value.photos.map { it.sha256 })
+    }
+
+    /** 사진 순서 팁이 알리려던 끌어 옮기기를 이미 했으면 팁을 끝냄 */
+    @Test
+    fun moving_a_photo_ends_the_reorder_tip() = runTest(dispatcher) {
+        val drafts = FakeDraftRepository(editable = mapOf("e1" to draft(DraftKey.Edit("e1"), photo("a"), photo("b"))))
+        val tips = FakeContextTips()
+        val vm = testWriteViewModel(WriteTarget.Edit("e1"), drafts, clock, TimeZone.UTC, tips = tips)
+        advanceUntilIdle()
+
+        vm.movePhoto(0, 1)
+        advanceUntilIdle()
+
+        assertEquals(listOf(ContextTip.PHOTO_REORDER), tips.done)
     }
 }

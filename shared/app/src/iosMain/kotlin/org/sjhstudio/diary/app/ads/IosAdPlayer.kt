@@ -1,6 +1,7 @@
 package org.sjhstudio.diary.app.ads
 
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateSetOf
 import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +20,7 @@ import platform.UIKit.UIView
  * 광고 요청에 일기 내용을 넣지 않음(헌법 II)
  */
 interface IosAdBridge : IosConsentBridge {
-    /** 광고 단위가 있어야 true. 출시 빌드에 값이 없으면 광고를 부르지 않음 */
+    /** 광고 단위가 하나라도 있으면 true. 출시 빌드에 값이 없는 광고는 부르지 않음 */
     val available: Boolean
 
     fun warmUp()
@@ -40,7 +41,10 @@ interface IosAdBridge : IosConsentBridge {
     /** 네이티브 광고를 받음. 받으면 [onLoaded], 들고 있는 수를 넘거나 오래돼 치우면 [onDropped] */
     fun loadNative(key: String, onLoaded: () -> Unit, onDropped: () -> Unit)
 
-    /** 받은 네이티브 광고를 그린 뷰. 받기 전이거나 치웠으면 null */
+    /** 글꼴 파일을 뒤에서 읽고 등록한 뒤 화면 스레드에서 [done]. 읽지 못한 파일은 시스템 글꼴로 그림 */
+    fun prepareFonts(files: List<String>, done: () -> Unit)
+
+    /** 받은 네이티브 광고를 그린 뷰. 받기 전이거나 치웠으면 null. 글꼴은 [prepareFonts]를 마친 것만 씀 */
     fun nativeView(key: String, card: Boolean, style: IosAdStyle): UIView?
 
     /** 폭에 맞춘 뷰 높이(pt) */
@@ -126,6 +130,10 @@ class IosAdPlayer(private val bridge: IosAdBridge) : AdPlayer {
     /** 받은 네이티브 자리. Swift가 받거나 치울 때 알려 바뀜 */
     internal val loaded = mutableStateMapOf<String, Boolean>()
 
+    /** Swift가 읽고 등록을 마친 글꼴 파일. 화면 스레드에서만 다룸 */
+    internal val preparedFonts = mutableStateSetOf<String>()
+    private val preparingFonts = mutableSetOf<String>()
+
     override fun warmUp() {
         if (!available) return
         bridge.warmUp()
@@ -168,6 +176,15 @@ class IosAdPlayer(private val bridge: IosAdBridge) : AdPlayer {
     internal fun loadNative(key: String) {
         if (!available || loaded[key] == true) return
         bridge.loadNative(key, onLoaded = { loaded[key] = true }, onDropped = { loaded.remove(key) })
+    }
+
+    internal fun prepareFonts(files: Collection<String>) {
+        val missing = files.filter { it !in preparedFonts && preparingFonts.add(it) }
+        if (missing.isEmpty()) return
+        bridge.prepareFonts(missing) {
+            preparingFonts.removeAll(missing.toSet())
+            preparedFonts.addAll(missing)
+        }
     }
 
     internal fun nativeView(key: String, card: Boolean, style: IosAdStyle): UIView? = bridge.nativeView(key, card, style)

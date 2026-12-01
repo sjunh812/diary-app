@@ -83,7 +83,7 @@ private fun Photo(path: String?, modifier: Modifier) {
         } else if (path == null) {
             DiaryIcon(DiaryIcons.ImageOff, contentDescription = null, tint = DiaryTheme.colors.textTertiary, size = DiaryIconSize.i16)
         } else {
-            // 목록 칸은 원본이 아니라 썸네일을 읽음(FR-036, ThumbnailFetcher)
+            // 목록 칸은 원본이 아니라 썸네일을 읽음(ThumbnailFetcher)
             AsyncImage(
                 model = Thumbnail(path),
                 contentDescription = null,

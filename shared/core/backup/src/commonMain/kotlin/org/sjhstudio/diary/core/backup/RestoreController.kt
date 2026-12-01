@@ -33,6 +33,7 @@ import okio.Path
 import okio.Path.Companion.toPath
 import okio.Sink
 import okio.Source
+import okio.buffer
 import okio.openZip
 import org.sjhstudio.diary.core.data.BackupList
 import org.sjhstudio.diary.core.data.RestoreRepository
@@ -235,7 +236,7 @@ class RestoreController(
 
     override suspend fun prepareFile(source: Source, byteSize: Long?): RestorePreparation = when {
         restoring -> busy()
-        else -> lacking(byteSize) ?: readingFile(source)
+        else -> readingFile(source, byteSize)
     }
 
     /** 옮기기 전에 공간 확인 */
@@ -258,14 +259,16 @@ class RestoreController(
      */
     private fun busy() = RestorePreparation.Failed(RestoreFailure.BUSY)
 
-    private suspend fun readingFile(source: Source): RestorePreparation = preparingCopy {
+    private suspend fun readingFile(source: Source, byteSize: Long?): RestorePreparation = preparingCopy {
         val result =
             try {
-                readFile(source)
+                readFile(source, byteSize)
             } catch (_: RestoreMismatch) {
                 RestorePreparation.Failed(RestoreFailure.MISMATCH)
             } catch (_: RestoreNeedsUpdate) {
                 RestorePreparation.Failed(RestoreFailure.NEEDS_UPDATE)
+            } catch (_: RestoreUnreadable) {
+                outOfRoom() ?: RestorePreparation.Failed(RestoreFailure.UNREADABLE)
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
@@ -279,14 +282,15 @@ class RestoreController(
     /**
      * 준비는 한 번에 하나만, 메인 스레드 밖에서 실행
      * 지난번 사본을 지우고 시작하고, 멈추면 쓰던 사본을 남기지 않음
+     * [reuse]에 든 받은 파일은 남겨 두고, 받는 쪽이 확인값으로 다시 쓸지 정함
      * 받는 파일은 일기 사본이라 쓰지 않게 되면 바로 지움
      * 앱을 나가도 이어 받게 시간을 받아 둠
      */
-    private suspend fun <T> preparingCopy(block: suspend () -> T): T = gate.longWork.holding {
+    private suspend fun <T> preparingCopy(reuse: Set<String> = emptySet(), block: suspend () -> T): T = gate.longWork.holding {
         preparing.withLock {
             withContext(Dispatchers.IO) {
                 try {
-                    clearCopies()
+                    clearCopies(except = reuse)
                     block()
                 } catch (error: CancellationException) {
                     clearCopies()
@@ -296,28 +300,46 @@ class RestoreController(
         }
     }
 
-    /** 합치는 중이거나 사진을 꺼내는 중이면 그 일이 쓰는 파일은 두고 잊기만 함 */
-    private fun clearCopies() {
+    /**
+     * 합치는 중이거나 사진을 꺼내는 중이면 그 일이 쓰는 파일은 두고 잊기만 함
+     * [except]에 든 받은 파일은 남김
+     */
+    private fun clearCopies(except: Set<String> = emptySet()) {
         prepared = null
         preparedLegacy = null
         preparedFile = null
-        if (!restoring) fileSystem.deleteRecursively(workDir / INCOMING, mustExist = false)
+        if (restoring) return
+        val incoming = workDir / INCOMING
+        if (except.isEmpty()) {
+            fileSystem.deleteRecursively(incoming, mustExist = false)
+        } else {
+            fileSystem.listOrNull(incoming)?.filterNot { it.name in except }?.forEach { fileSystem.deleteRecursively(it) }
+        }
     }
 
     private val restoring: Boolean
         get() = _state.value.let { it == RestoreState.WaitingForBackup || it == RestoreState.Merging || it is RestoreState.FetchingPhotos }
 
-    private suspend fun readFile(source: Source): RestorePreparation {
+    /**
+     * 머리로 형식부터 보고 백업일 때만 공간을 확인하고 앱 안으로 옮김
+     * 백업이 아닌 큰 파일에 공간 부족이라 하지 않고, 옮기다 끊긴 것은 깨진 파일과 따로 알림
+     */
+    private suspend fun readFile(source: Source, byteSize: Long?): RestorePreparation {
+        val picked = source.buffer()
+        val head = unreadableOnFailure { picked.peek().let { if (it.request(HEAD)) it.readByteString(HEAD) else ByteString.EMPTY } }
+        if (head != ZIP_HEAD && head != SQLITE_HEAD) throw RestoreMismatch()
+        lacking(byteSize)?.let { return it }
         val incoming = workDir / INCOMING
         fileSystem.createDirectories(incoming)
         val path = incoming / PICKED
-        fileSystem.write(path) { writeAll(source) }
-        val head = fileSystem.read(path) { if (request(HEAD)) readByteString(HEAD) else ByteString.EMPTY }
-        return when {
-            head == ZIP_HEAD -> readZip(path)
-            head == SQLITE_HEAD -> readLegacy(path, zipped = false)
-            else -> throw RestoreMismatch()
-        }
+        unreadableOnFailure { fileSystem.write(path) { writeAll(picked) } }
+        return if (head == ZIP_HEAD) readZip(path) else readLegacy(path, zipped = false)
+    }
+
+    private inline fun <T> unreadableOnFailure(block: () -> T): T = try {
+        block()
+    } catch (_: IOException) {
+        throw RestoreUnreadable()
     }
 
     private suspend fun readZip(path: Path): RestorePreparation {
@@ -363,7 +385,8 @@ class RestoreController(
 
         restoring -> busy()
 
-        else -> preparingCopy {
+        // 백업을 권하려고 막 받아 둔 스냅샷은 지우지 않음
+        else -> preparingCopy(reuse = RestorePlanner.RECEIVED) {
             val result = prepareFromDrive(snapshotName)
             if (result is RestorePreparation.Failed) clearCopies()
             result

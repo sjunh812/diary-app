@@ -78,5 +78,5 @@ class LockController(/* LockRepository, 앱 범위, 단조 시계 */) {
 - 비밀번호 정하기 화면은 "휴대폰 잠금을 아는 사람도 이 방법으로 일기를 열 수 있어요"를 보인다(FR-019).
 - 잠금을 끄거나 비밀번호를 바꾸려면 지금 비밀번호를 넣는다(잊었으면 위 흐름).
 - 최근 앱 가림(FR-018): 잠금이 켜져 있을 때만. Android 13 이상 `setRecentsScreenshotEnabled(false)`, 7~12 `onPause` `FLAG_SECURE` 켬·`onResume` 끔,
-  iOS 비활성 때 가림 창. 잠금이 꺼져 있으면 아무것도 하지 않는다.
+  iOS 비활성 때 가림 창(앱이 띄운 권한 창에 답하는 동안의 비활성은 덮지 않고, 배경으로 가면 늘 덮음). 잠금이 꺼져 있으면 아무것도 하지 않는다.
 - 사용 통계에는 `lock_enabled`(참·거짓), `relock_after` 값, 잠금 화면 결과(`ok`·`wrong`·`waiting`)만 보낸다. PIN과 횟수 외 값은 없다.

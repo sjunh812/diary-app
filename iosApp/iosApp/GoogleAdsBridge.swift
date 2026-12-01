@@ -50,7 +50,8 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
     private var afterConsentUpdate: [() -> Void] = []
     /// 받아 둔 동의 창. 띄울 때는 Kotlin `ConsentFormGate`가 정함
     private var consentForm: ConsentForm?
-    private var preparingConsentForm = false
+    /// 동의 창을 받는 동안 온 요청. nil이면 받는 중이 아님
+    private var consentFormWaiters: [(Bool) -> Void]?
     private var consentListener: ((KotlinBoolean, KotlinBoolean) -> Void)?
 
     override init() {
@@ -67,7 +68,8 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
         #endif
     }
 
-    var available: Bool { !nativeUnit.isEmpty }
+    /// 광고 단위가 하나라도 있으면 참. 광고마다 받을 때는 자기 단위를 봄
+    var available: Bool { !nativeUnit.isEmpty || !interstitialUnit.isEmpty || !rewardedUnit.isEmpty }
 
     /// 동의 정보를 받고, 광고를 받을 수 있으면 SDK를 한 번 켬. 등급은 첫 요청보다 먼저
     func warmUp() {
@@ -123,27 +125,37 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
 
     func prepareConsentForm(onReady: @escaping () -> Void, onFailed: @escaping () -> Void) {
         onMain { [self] in
-            guard available, consentForm == nil, !preparingConsentForm else { return }
+            // 어느 길로 끝나도 알려 Kotlin 문지기가 받는 중에 머물지 않게
+            let done = { (ready: Bool) in ready ? onReady() : onFailed() }
+            guard available else { return done(false) }
+            if consentForm != nil { return done(true) }
+            // 받는 중이면 같은 결과를 함께 받음
+            if consentFormWaiters != nil {
+                consentFormWaiters?.append(done)
+                return
+            }
+            consentFormWaiters = [done]
             whenConsentKnown { [self] in
-                // 답할 차례가 아니어도 끝을 알려 Kotlin 문지기가 받는 중에 머물지 않게
-                guard consentNeeded else { return onFailed() }
-                guard ConsentInformation.shared.formStatus == .available else { return onFailed() }
-                preparingConsentForm = true
+                guard consentNeeded, ConsentInformation.shared.formStatus == .available else {
+                    return finishConsentForm(nil)
+                }
                 ConsentForm.load { form, _ in
-                    DispatchQueue.main.async { [weak self] in
-                        guard let self else { return }
-                        preparingConsentForm = false
-                        consentForm = form
-                        form != nil ? onReady() : onFailed()
-                    }
+                    DispatchQueue.main.async { [weak self] in self?.finishConsentForm(form) }
                 }
             }
         }
     }
 
+    private func finishConsentForm(_ form: ConsentForm?) {
+        consentForm = form
+        let waiters = consentFormWaiters ?? []
+        consentFormWaiters = nil
+        waiters.forEach { $0(form != nil) }
+    }
+
     func presentConsentForm(onClosed: @escaping (KotlinBoolean) -> Void) {
         onMain { [self] in
-            guard UIApplication.shared.applicationState == .active, let form = consentForm, let screen = topScreen() else {
+            guard UIApplication.shared.applicationState == .active, let form = consentForm, let screen = UIApplication.shared.topViewController else {
                 return onClosed(false)
             }
             form.present(from: screen) { _ in
@@ -168,7 +180,7 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
 
     func showPrivacyChoices() {
         onMain { [self] in
-            guard let screen = topScreen() else { return }
+            guard let screen = UIApplication.shared.topViewController else { return }
             ConsentForm.presentPrivacyOptionsForm(from: screen) { _ in
                 DispatchQueue.main.async { [weak self] in self?.notifyConsent() }
             }
@@ -197,7 +209,7 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
 
     func prepareInterstitial() {
         onMain { [self] in
-            guard available, !loadingInterstitial, !interstitialIsFresh else { return }
+            guard !interstitialUnit.isEmpty, !loadingInterstitial, !interstitialIsFresh else { return }
             interstitial = nil
             loadingInterstitial = true
             whenConsented { [self] allowed in
@@ -223,12 +235,12 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
     /// 광고를 받아 두지 못했어도 첫 전면 광고 차례에 물음. 창이 늘 같은 때 뜸
     func showInterstitial(onImpression: @escaping () -> Void, onDone: @escaping (KotlinBoolean) -> Void) {
         onMain { [self] in
-            guard available else {
+            guard !interstitialUnit.isEmpty else {
                 onDone(false)
                 return
             }
             askTrackingOnce { [self] in
-                guard interstitialIsFresh, let ad = interstitial, let screen = topScreen() else {
+                guard interstitialIsFresh, let ad = interstitial, let screen = UIApplication.shared.topViewController else {
                     onDone(false)
                     return
                 }
@@ -248,7 +260,7 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
 
     func loadRewarded(onLoaded: @escaping (KotlinBoolean) -> Void) {
         onMain { [self] in
-            guard available else {
+            guard !rewardedUnit.isEmpty else {
                 onLoaded(false)
                 return
             }
@@ -284,7 +296,7 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
 
     func showRewarded(onEarned: @escaping () -> Void, onDone: @escaping () -> Void) {
         onMain { [self] in
-            guard let ad = rewarded, let screen = topScreen() else {
+            guard let ad = rewarded, let screen = UIApplication.shared.topViewController else {
                 onDone()
                 return
             }
@@ -299,8 +311,8 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
 
     func loadNative(key: String, onLoaded: @escaping () -> Void, onDropped: @escaping () -> Void) {
         onMain { [self] in
-            guard available, natives[key] == nil, loaders[key] == nil else { return }
-            let loader = NativeLoader(unit: nativeUnit, screen: topScreen()) { [weak self] ad in
+            guard !nativeUnit.isEmpty, natives[key] == nil, loaders[key] == nil else { return }
+            let loader = NativeLoader(unit: nativeUnit, screen: UIApplication.shared.topViewController) { [weak self] ad in
                 guard let self else { return }
                 loaders[key] = nil
                 guard let ad else { return }
@@ -342,8 +354,12 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
             return
         }
         trackingWaiters = [then]
+        IosStartupKt.systemPromptStarted()
         ATTrackingManager.requestTrackingAuthorization { [weak self] _ in
-            DispatchQueue.main.async { self?.whenActive { self?.releaseTrackingWaiters() } }
+            DispatchQueue.main.async {
+                IosStartupKt.systemPromptEnded()
+                self?.whenActive { self?.releaseTrackingWaiters() }
+            }
         }
     }
 
@@ -415,6 +431,10 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
         return view
     }
 
+    func prepareFonts(files: [String], done: @escaping () -> Void) {
+        onMain { AdFont.prepare(files, done: done) }
+    }
+
     func fittingHeight(view: UIView, width: Double) -> Double {
         let size = view.systemLayoutSizeFitting(
             CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
@@ -426,14 +446,6 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
 
     private func onMain(_ work: @escaping () -> Void) {
         if Thread.isMainThread { work() } else { DispatchQueue.main.async(execute: work) }
-    }
-
-    /// 지금 맨 위 화면. 광고는 여기서 띄움
-    private func topScreen() -> UIViewController? {
-        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first { $0.activationState == .foregroundActive }
-        var top = scene?.windows.first { $0.isKeyWindow }?.rootViewController
-        while let next = top?.presentedViewController { top = next }
-        return top
     }
 }
 
@@ -693,8 +705,12 @@ private final class NativeAdCardView: NativeAdView {
 
 /// 앱과 같은 글꼴. 앱에 넣은 글꼴은 번들의 Compose 리소스에서, 받은 글꼴은 그 경로에서 읽음
 /// 굵기가 하나뿐인 글꼴은 그 글꼴 그대로. 파일을 읽지 못하면 시스템 글꼴
+/// 파일 읽기와 등록은 뒤에서 미리 하고, 카드는 준비된 이름만 씀
 private enum AdFont {
+    /// 파일별 글꼴 이름. 화면 스레드에서만 다룸
     private static var names: [String: String] = [:]
+    private static let queue = DispatchQueue(label: "org.sjhstudio.diary.ad-font", qos: .userInitiated)
+    /// 번들 글꼴 목록. 뒤 큐에서만 읽음
     private static let bundled: [String: URL] = {
         guard let root = Bundle.main.resourceURL?.appendingPathComponent("compose-resources"),
               let files = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)
@@ -706,15 +722,30 @@ private enum AdFont {
         return found
     }()
 
+    /// 모르는 파일만 뒤에서 읽고 등록한 뒤 화면 스레드에서 [done]
+    static func prepare(_ files: [String], done: @escaping () -> Void) {
+        let missing = files.filter { names[$0] == nil }
+        guard !missing.isEmpty else { return done() }
+        queue.async {
+            var found: [String: String] = [:]
+            for file in missing {
+                found[file] = register(file)
+            }
+            DispatchQueue.main.async {
+                names.merge(found) { known, _ in known }
+                done()
+            }
+        }
+    }
+
     static func make(_ file: String?, _ size: CGFloat, _ weight: UIFont.Weight) -> UIFont {
-        guard let file, let name = name(of: file), let font = UIFont(name: name, size: size) else {
+        guard let file, let name = names[file], let font = UIFont(name: name, size: size) else {
             return .systemFont(ofSize: size, weight: weight)
         }
         return font
     }
 
-    private static func name(of file: String) -> String? {
-        if let known = names[file] { return known }
+    private static func register(_ file: String) -> String? {
         let url = file.hasPrefix("/") ? URL(fileURLWithPath: file) : bundled[file]
         guard let url,
               let descriptors = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor],
@@ -723,7 +754,6 @@ private enum AdFont {
         else { return nil }
         // 이미 등록된 파일이면 실패를 돌려주지만 이름으로 쓸 수 있음
         CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
-        names[file] = name
         return name
     }
 }

@@ -72,6 +72,7 @@ import org.sjhstudio.diary.feature.backup.resources.file_read_failed
 import org.sjhstudio.diary.feature.backup.resources.file_read_needs_update
 import org.sjhstudio.diary.feature.backup.resources.file_read_no_space
 import org.sjhstudio.diary.feature.backup.resources.file_read_no_space_plain
+import org.sjhstudio.diary.feature.backup.resources.file_read_unreadable
 import org.sjhstudio.diary.feature.backup.resources.file_saved_body
 import org.sjhstudio.diary.feature.backup.resources.file_saved_title
 import org.sjhstudio.diary.feature.backup.resources.file_stop_action
@@ -90,7 +91,7 @@ import org.sjhstudio.diary.feature.backup.resources.restore_failed_busy_body
 
 /**
  * 파일로 백업하기(Figma "파일로 백업하기 (B8)")
- * 저장 위치는 사용자가 시스템 창에서 고름(FR-031)
+ * 저장 위치는 사용자가 시스템 창에서 고름
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -247,6 +248,8 @@ internal fun readFailedText(failed: FileBackupUi.ReadFailed): String = when (fai
     RestoreFailure.NEEDS_UPDATE -> stringResource(Res.string.file_read_needs_update)
 
     RestoreFailure.BUSY -> stringResource(Res.string.restore_failed_busy_body)
+
+    RestoreFailure.UNREADABLE -> stringResource(Res.string.file_read_unreadable)
 
     RestoreFailure.NO_SPACE ->
         if (failed.bytesShort > 0) {

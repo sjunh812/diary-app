@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -25,7 +26,7 @@ import kotlin.test.assertTrue
 import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
 import org.sjhstudio.diary.core.model.EntryPhoto
 
-// 두 번 눌러 키우고 되돌림, 원래 크기일 때만 넘김(스펙 002 FR-020)
+// 두 번 눌러 키우고 되돌림, 원래 크기일 때만 넘김
 @OptIn(ExperimentalTestApi::class)
 class PhotoViewerUiTest {
     private val photos = List(PAGES) { EntryPhoto("p$it", null, 2000, 1000) }
@@ -67,6 +68,21 @@ class PhotoViewerUiTest {
 
         doubleTap()
         assertFalse(zooms.getValue(0).zoomed)
+    }
+
+    /** 두 번 눌러 키운 뒤에는 키운 크기로 다시 풂. 되돌리면 칸 크기 */
+    @Test
+    fun double_tap_decodes_the_photo_at_the_zoomed_size() = runComposeUiTest {
+        viewer()
+        val zoom = zooms.getValue(0)
+        val box = zoom.decodeSize!!
+
+        doubleTap()
+        // 두 번 눌러 키운 배율은 다음 단계(4배)로 올려 풂. 긴 변 상한 안이면 칸의 4배
+        assertEquals(IntSize(box.width * MAX_ZOOM.toInt(), box.height * MAX_ZOOM.toInt()), zoom.decodeSize)
+
+        doubleTap()
+        assertEquals(box, zoom.decodeSize)
     }
 
     @Test

@@ -19,7 +19,7 @@ import org.sjhstudio.diary.core.model.Pin
 import org.sjhstudio.diary.core.testing.FakePinKeyStore
 import org.sjhstudio.diary.core.testing.InMemoryDataStore
 
-// 잠금 비밀번호 확인(스펙 001 T052, contracts/lock.md)
+// 잠금 비밀번호 확인(contracts/lock.md)
 class LockRepositoryTest {
     private val salt = ByteArray(16) { it.toByte() }
     private val dataStore = InMemoryDataStore<Preferences>(emptyPreferences())

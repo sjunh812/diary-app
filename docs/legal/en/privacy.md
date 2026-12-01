@@ -16,6 +16,7 @@ Your entries, photos, moods, weather, places, and lock passcode are never sent t
 
 - **Your device:** Entries and photos are stored in space that only this app can access.
 - **Google Drive:** If you turn on backup, they are stored in your own Google Drive. The app can only access the backup files it created, and the developer can't see your Drive.
+- **Automatic weather and place:** Only if you turn it on in Settings > Handy features, the app checks your location once when you open a new entry for today. The place name comes from your operating system's address lookup, and the weather comes from the Norwegian Meteorological Institute (MET Norway), which receives your location rounded to about 1 km. Coordinates are not saved; only the weather and place name stay in your entry.
 - **[Use my location]:** Only when you tap this button, your location is sent to the operating system to turn it into an address. Coordinates are not saved; only the place name stays in your entry.
 
 ## 2. Information the developer receives
@@ -67,10 +68,11 @@ We use the companies below to run the service. While you use the app, informatio
 | Google LLC (Firebase Analytics, Crashlytics) | US | Usage statistics, crash reports | Usage statistics and crash reports in section 2 |
 | Google LLC (AdMob) | US | Showing ads | Ad information in section 2 |
 | RevenueCat, Inc. | US | Verifying and restoring purchases | Purchase information in section 2 |
+| Norwegian Meteorological Institute (MET Norway) | Norway | Providing weather (if automatic weather is on) | Location rounded to about 1 km, IP address |
 
 You can contact Google through its [privacy contact form](https://support.google.com/policies/contact/general_privacy_form), and RevenueCat at privacy@revenuecat.com.
 
-If you don't want this, you can opt out as described in section 3 or delete the app. Except when required by law, we don't share personal information with anyone other than the companies above.
+If you don't want this, you can opt out as described in section 3 or delete the app. If you turn off automatic weather in Settings > Handy features, nothing is sent to MET Norway. Except when required by law, we don't share personal information with anyone other than the companies above.
 
 ## 5. Deleting personal information
 
@@ -110,7 +112,7 @@ In Korea, you can also get advice on privacy violations from these organizations
 
 ## 10. Changes to this policy
 
-If this policy changes, we'll let you know through the app or this page 7 days before the change takes effect.
+If this policy changes, we'll let you know through the app or this page.
 
-Announced: November 27, 2026  
-Effective: December 4, 2026
+Announced: November 30, 2026  
+Effective: November 30, 2026

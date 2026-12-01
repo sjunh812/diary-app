@@ -26,7 +26,7 @@ import org.sjhstudio.diary.core.model.InstallStep
 import org.sjhstudio.diary.core.model.StoreCheck
 
 /**
- * Play 앱 안 업데이트(유연 흐름, 스펙 009)
+ * Play 앱 안 업데이트(유연 흐름)
  * 동의 창은 Play가 그리고, 받기 진행과 다시 시작 안내는 앱이 그림
  * Play에서 받지 않은 앱이면 Play가 새 버전을 알리지 않아 아무것도 보이지 않음
  */

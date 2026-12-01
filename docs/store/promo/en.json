@@ -9,8 +9,8 @@
  "copy": {
   "line": "Busy day?\nOne line is enough",
   "lineHl": "One line",
-  "mood": "Pick the mood\nof your day",
-  "moodHl": "mood",
+  "mood": "Pick from\n15 moods",
+  "moodHl": "15 moods",
   "top": "Top mood this month:\nLaughing",
   "topHl": "Laughing",
   "photo": "Add photos\nto your day",
@@ -34,8 +34,12 @@
    "a diary you'll",
    "actually keep."
   ],
-  "heroHl": "actually keep"
+  "heroHl": "actually keep",
+  "theme": "Make your mood theme\nyour own",
+  "themeHl": "mood theme",
+  "themeNote": "9 themes · 4 with Plus"
  },
  "writeEmpty": "docs/store/promo/assets/ew-empty.jpg",
- "writeDone": "docs/store/promo/assets/ew-done.jpg"
+ "writeDone": "docs/store/promo/assets/ew-done.jpg",
+ "themeList": "docs/store/source/ios/en/2.3.0/phone/theme-list.png"
 }

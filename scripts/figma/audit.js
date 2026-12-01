@@ -10,10 +10,15 @@ const page = figma.root.children.find((p) => p.name === '화면');
 const spacing = new Set([0, 1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 34, 36, 40, 56, 70]);
 const radii = new Set([0, 8, 10, 12, 14, 16, 20, 28, 999]);
 const types = new Set(['28/38/Bold', '22/30/Bold', '20/28/Bold', '22/28/Medium', '28/34/Regular', '17/24/SemiBold', '17/28/Regular',
-  '15/22/Regular', '15/22/SemiBold', '14/20/Medium', '13/18/Regular', '13/18/Medium', '12/16/Medium']);
+  '15/22/Regular', '15/22/SemiBold', '14/20/Medium', '13/18/Regular', '13/18/Medium', '12/16/Medium',
+  // 합계 칸 숫자(`docs/design.md` 합계 칸)
+  '22/28/SemiBold']);
+// 값을 일부러 다르게 둔 자리: 기분 묶음 이름은 첫 얼굴 선에 맞춘 계산값, 글꼴·글자 크기 견본은 그 크기를 그대로 보임,
+// 체크 상자 모서리는 변의 25%(ChecklistMarks), 알림 그림의 앱 아이콘은 시스템 모양
+const intended = /^(묶음 이름|font-preview|reading|check-box|app-icon)$/;
 const skip = (n) => {
   for (let p = n; p && p.type !== 'PAGE'; p = p.parent) {
-    if (/설명|로띠|보관|^mark\/|^status|^시스템/.test(p.name)) return true;
+    if (/설명|로띠|보관|진행 현황|화면 흐름 지도|^mark\/|^status|^시스템/.test(p.name)) return true;
   }
   return false;
 };
@@ -32,7 +37,13 @@ const report = (kind, n, value) => {
   found[kind].count += 1;
   if (found[kind].examples.length < 5) found[kind].examples.push(`${n.id} ${path(n)} ${value}`);
 };
-for (const n of page.findAll((x) => x.visible !== false && !skip(x))) {
+// 그림(SVG를 들여온 그룹 안 벡터, 기분 얼굴, 테마 화면의 작은 홈 그림)과 사진 견본 안은 색 변수를 쓰지 않음
+const art = (n) => {
+  if ((n.type === 'VECTOR' || n.type === 'BOOLEAN_OPERATION') && n.parent && n.parent.type === 'GROUP') return true;
+  for (let p = n.parent; p && p.type !== 'PAGE'; p = p.parent) if (/^(photo|photo-grid|gallery|얼굴|모드 그림)$/.test(p.name)) return true;
+  return false;
+};
+for (const n of page.findAll((x) => x.visible !== false && !skip(x) && !intended.test(x.name) && !art(x))) {
   if (n.type === 'INSTANCE') {
     const main = await n.getMainComponentAsync();
     const set = main && main.parent && main.parent.type === 'COMPONENT_SET' ? main.parent.name : '';

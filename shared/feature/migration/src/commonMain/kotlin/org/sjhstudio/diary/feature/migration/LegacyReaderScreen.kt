@@ -89,7 +89,7 @@ fun LegacyReaderScreen(
                 val newMonth = previous == null || previous.date.year != entry.date.year || previous.date.month != entry.date.month
                 val newDay = previous == null || previous.date != entry.date
                 Column {
-                    if (newMonth && index > 0) {
+                    if (newMonth) {
                         DiaryMonthHeader(dates.monthHeader(entry.date, currentYear, previous?.date))
                     }
                     DiaryEntryRow(

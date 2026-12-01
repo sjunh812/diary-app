@@ -110,7 +110,7 @@ private fun RadioMark(selected: Boolean) {
 
 /**
  * 우리 홈을 줄인 막대·상자 그림
- * 사진 칸은 회색 하나로 두고 고른 칩·별·쓰기 버튼만 테마 색(스펙 010 FR-014)
+ * 사진 칸은 회색 하나로 두고 고른 칩·별·쓰기 버튼만 테마 색
  */
 @Composable
 private fun MiniHome(c: DiaryColors, layout: MiniHomeLayout, modifier: Modifier = Modifier) {

@@ -24,7 +24,7 @@ import org.sjhstudio.diary.core.model.DiaryFont
 import org.sjhstudio.diary.core.platform.FontInstaller
 
 /**
- * 앱에 넣은 본문 글꼴(3.5MB 이하, `docs/design.md` 일기 본문 글꼴 10종)
+ * 앱에 넣은 본문 글꼴(3.5MB 이하, `docs/design.md` 일기 본문 글꼴 11종)
  * 나머지는 고를 때 받음
  */
 val BUNDLED_DIARY_FONTS: Set<DiaryFont> =
@@ -77,7 +77,7 @@ val BUNDLED_FONT_FILES: Map<DiaryFont, String> =
     )
 
 /**
- * 일기 본문 글자 스타일: 고른 글꼴과 본문 글자 크기 단계(research R17)
+ * 일기 본문 글자 스타일: 고른 글꼴과 본문 글자 크기 단계
  * 크기는 sp라 기기 글자 크기 위에 곱해짐
  * 글자 크기 단계는 일기 본문에만 걸려서 메뉴와 버튼은 이 스타일을 쓰지 않음
  */

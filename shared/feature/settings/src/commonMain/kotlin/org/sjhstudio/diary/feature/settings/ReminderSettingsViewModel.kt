@@ -16,7 +16,7 @@ import org.sjhstudio.diary.core.ui.launchWrite
 import org.sjhstudio.diary.core.ui.stateInSafely
 
 /**
- * 매일 알림(R1) 상태
+ * 매일 알림 상태
  * [notificationsAllowed]는 아직 모르면 null.
  * 알림을 꺼 두면 허용 안내를 보이지 않음
  */
@@ -31,7 +31,7 @@ data class ReminderUiState(
 
 /**
  * 매일 알림 켜기·끄기와 시각
- * 바꿀 때마다 다시 예약(스펙 001 FR-022)
+ * 바꿀 때마다 다시 예약
  */
 class ReminderSettingsViewModel(
     private val settings: SettingsRepository,

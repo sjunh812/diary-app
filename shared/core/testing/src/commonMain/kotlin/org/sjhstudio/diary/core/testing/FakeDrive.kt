@@ -5,7 +5,6 @@ import kotlinx.coroutines.sync.withLock
 import okio.ByteString.Companion.toByteString
 import okio.FileSystem
 import okio.Path
-import okio.use
 import org.sjhstudio.diary.core.drive.ChunkResult
 import org.sjhstudio.diary.core.drive.DriveApi
 import org.sjhstudio.diary.core.drive.DriveErrorMapper
@@ -32,7 +31,7 @@ enum class DriveFault { OFFLINE, UNAUTHORIZED, RATE_LIMIT, SERVER_ERROR, NO_SPAC
 class FakeDrive(private val fileSystem: FileSystem, var limit: Long? = null, private val pageSize: Int = 1000) : DriveApi {
     private class Stored(var meta: DriveFile, val bytes: ByteArray, var trashed: Boolean = false)
 
-    private class Session(val meta: NewFile, val size: Long, var bytes: ByteArray = ByteArray(0), var expired: Boolean = false)
+    private class Session(val meta: NewFile, val size: Long, var bytes: ByteArray = ByteArray(0))
 
     private val lock = Mutex()
     private val files = LinkedHashMap<String, Stored>()
@@ -114,7 +113,6 @@ class FakeDrive(private val fileSystem: FileSystem, var limit: Long? = null, pri
     override suspend fun uploadChunk(session: UploadSession, from: Long, body: Path): ChunkResult = lock.withLock {
         gate()
         val state = sessions.getValue(session.uri)
-        if (state.expired) return@withLock ChunkResult.Expired
         dropAfterChunks?.let {
             if (it <= 0) {
                 dropAfterChunks = null
@@ -130,32 +128,19 @@ class FakeDrive(private val fileSystem: FileSystem, var limit: Long? = null, pri
         ChunkResult.Done(store(state.meta, state.bytes))
     }
 
-    override suspend fun queryResumable(session: UploadSession): ChunkResult = lock.withLock {
-        gate()
-        val state = sessions[session.uri] ?: return@withLock ChunkResult.Expired
-        if (state.expired) ChunkResult.Expired else ChunkResult.Progress(state.bytes.size.toLong())
-    }
-
     override suspend fun get(fileId: String): DriveFile = lock.withLock {
         gate()
         val file = files[fileId]?.takeUnless { it.trashed } ?: throw DriveNotFound()
         file.meta
     }
 
-    override suspend fun download(fileId: String, to: Path, fromByte: Long): Long {
+    override suspend fun download(fileId: String, to: Path): Long {
         val file =
             lock.withLock {
                 gate()
                 files[fileId]?.takeUnless { it.trashed } ?: throw DriveNotFound()
             }
-        val rest = file.bytes.copyOfRange(fromByte.toInt(), file.bytes.size)
-        if (fromByte >
-            0
-        ) {
-            fileSystem.appendingSink(to).use { it.write(okio.Buffer().write(rest), rest.size.toLong()) }
-        } else {
-            fileSystem.write(to) { write(rest) }
-        }
+        fileSystem.write(to) { write(file.bytes) }
         return file.bytes.size.toLong()
     }
 

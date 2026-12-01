@@ -6,6 +6,7 @@ import kotlin.time.Duration.Companion.seconds
 import org.sjhstudio.diary.core.model.BackupFailure
 import org.sjhstudio.diary.core.model.BodyTextSize
 import org.sjhstudio.diary.core.model.DiaryFont
+import org.sjhstudio.diary.core.model.FeatureIntro
 import org.sjhstudio.diary.core.model.MigrationFailureKind
 import org.sjhstudio.diary.core.model.MigrationStep
 import org.sjhstudio.diary.core.model.MoodTheme
@@ -31,6 +32,7 @@ object AnalyticsEvents {
     const val BACKUP_ROLLBACK = "backup_rollback"
     const val BACKUP_NUDGE = "backup_nudge"
     const val BACKUP_EXPORT = "backup_export"
+    const val FEATURE_INTRO = "feature_intro"
 
     /** contracts/app-shell.md 화면 키 이름 */
     val SCREENS =
@@ -47,6 +49,8 @@ object AnalyticsEvents {
             "ClayLookSettingsKey",
             "LockSettingsKey",
             "ReminderSettingsKey",
+            "ConvenienceSettingsKey",
+            "WriteConvenienceKey",
             "MigrationReportKey",
             "LicensesKey",
             "FontLicenseKey",
@@ -96,11 +100,14 @@ object AnalyticsEvents {
             "font" to DiaryFont.entries.map { it.id }.toSet(),
             "text_size" to BodyTextSize.entries.map { it.id }.toSet(),
             "theme" to ThemeMode.entries.map { it.id }.toSet(),
-            // 직접 고른 색 값은 보내지 않고 "custom"만(스펙 010)
+            // 직접 고른 색 값은 보내지 않고 "custom"만
             "theme_color" to ThemeColor.entries.map { it.id }.toSet(),
-            // 테마 id만. 기분 기록은 보내지 않음(스펙 013, 헌법 II)
+            // 테마 id만. 기분 기록은 보내지 않음(헌법 II)
             "mood_theme" to MoodTheme.entries.map { it.id }.toSet(),
             "reminder" to BOOLEAN,
+            // 켜고 끈 것만. 날씨·장소·좌표는 보내지 않음(헌법 II)
+            "auto_weather" to BOOLEAN,
+            "auto_place" to BOOLEAN,
             "lock" to BOOLEAN,
             "biometric" to BOOLEAN,
             "relock_after" to RelockAfter.entries.map { it.id }.toSet()
@@ -150,7 +157,8 @@ object AnalyticsEvents {
             BACKUP_ROLLBACK to mapOf("result" to setOf("ok", "failed", "expired")),
             BACKUP_NUDGE to mapOf("action" to setOf("shown", "accept", "dismiss")),
             BACKUP_EXPORT to
-                mapOf("kind" to setOf("export", "import"), "result" to setOf("ok", "cancel", "failed"), "photos" to COUNT_BUCKETS.toSet())
+                mapOf("kind" to setOf("export", "import"), "result" to setOf("ok", "cancel", "failed"), "photos" to COUNT_BUCKETS.toSet()),
+            FEATURE_INTRO to mapOf("intro" to FeatureIntro.entries.map { it.id }.toSet(), "action" to setOf("shown", "open", "dismiss"))
         )
 
     /** 표에 맞으면 null, 아니면 어긋난 곳. 설명에는 이벤트와 키 이름만 넣고 값은 넣지 않음 */

@@ -31,7 +31,7 @@ import org.sjhstudio.diary.feature.migration.resources.support_with
 import org.sjhstudio.diary.feature.migration.resources.support_without
 
 /**
- * 복구 문의 시트(Figma "M5 · 복구 문의", FR-010a)
+ * 복구 문의 시트(Figma "M5 · 복구 문의")
  * 일부만 옮겨진 기기의 문의하기에서 먼저 뜸
  * 첨부하기 전에 무엇이 들어 있는지와 지우는 때를 보임
  * 첨부는 사용자가 고를 때만 함(헌법 II 예외)

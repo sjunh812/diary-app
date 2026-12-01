@@ -40,6 +40,6 @@ interface DriveAuthorizer {
     /** 드라이브가 토큰을 거절함. 다음 [accessToken]은 새로 받음 */
     fun invalidateToken() {}
 
-    /** 이 기기의 연결을 끊음. 드라이브의 백업 파일은 지우지 않음(FR-004) */
+    /** 이 기기의 연결을 끊음. 드라이브의 백업 파일은 지우지 않음 */
     suspend fun disconnect()
 }

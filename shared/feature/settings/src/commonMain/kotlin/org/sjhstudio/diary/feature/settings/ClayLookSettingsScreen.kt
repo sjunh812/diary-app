@@ -203,11 +203,13 @@ private fun SkinRow(selected: ClaySkin, onSkin: (ClaySkin) -> Unit) {
         for (skin in skins) {
             val name = stringResource(skin.label())
             val ring = if (selected == skin) Modifier.border(DiarySpacing.x0_5, colors.accent, DiaryShapes.full) else Modifier
+            val press = remember { MutableInteractionSource() }
             Box(
                 Modifier
                     .size(DiaryWriteSize.claySkinTouch)
+                    .diaryPress(press, colors.textPrimary, DiaryShapes.full)
                     .clip(DiaryShapes.full)
-                    .selectable(selected == skin, role = Role.RadioButton) { onSkin(skin) }
+                    .selectable(selected == skin, interactionSource = press, indication = null, role = Role.RadioButton) { onSkin(skin) }
                     .semantics { contentDescription = name }
                     .then(ring),
                 contentAlignment = Alignment.Center

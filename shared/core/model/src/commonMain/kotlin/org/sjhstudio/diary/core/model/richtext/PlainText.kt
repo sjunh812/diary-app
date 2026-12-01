@@ -3,7 +3,7 @@ package org.sjhstudio.diary.core.model.richtext
 import org.sjhstudio.diary.core.model.decodeHtmlEntity
 
 /**
- * 본문 HTML을 서식 없는 글로 바꿈(스펙 002 contracts/rich-text-html.md "서식 없는 글 만들기")
+ * 본문 HTML을 서식 없는 글로 바꿈(contracts/rich-text-html.md "서식 없는 글 만들기")
  *
  * - 문단(`p`) 사이는 빈 줄 하나(`"\n\n"`), 목록(`ul`) 앞뒤는 줄바꿈 하나
  *   편집기에서 목록은 이웃 줄에 붙어 있고, 띄운 줄은 `br`로 남음
@@ -11,7 +11,7 @@ import org.sjhstudio.diary.core.model.decodeHtmlEntity
  * - 엔티티는 글자로 풀고, 공백·탭·`\r`은 줄이거나 바꾸지 않음
  * - 허용 목록 밖의 태그는 태그만 버리고 안의 글은 남김. `script`, `style`, `iframe`은 안의 글까지 버림
  *
- * 레거시 글은 `toPlainText(legacyToHtml(c)) == c`여야 함(스펙 001 contracts/legacy-mapping.md)
+ * 레거시 글은 `toPlainText(legacyToHtml(c)) == c`여야 함(contracts/legacy-mapping.md)
  */
 fun toPlainText(html: String): String {
     if (html.isEmpty()) return ""

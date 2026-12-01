@@ -76,16 +76,20 @@ internal actual fun NativeAdCard(key: String, shape: AdShape, frame: @Composable
     player.consent.gate.AskWhileShown(key)
     // Swift가 치운 자리는 받음 표시가 지워져 다시 받음. 동의 창에 답해도 다시 받음
     LaunchedEffect(key, loaded, allowed) { if (!loaded) player.loadNative(key) }
-    val style = rememberAdStyle()
-    val view = if (loaded) remember(key, shape, style) { player.nativeView(key, shape == AdShape.Card, style) } else null
+    val style = rememberAdStyle(player)
+    val view = if (loaded && style != null) remember(key, shape, style) { player.nativeView(key, shape == AdShape.Card, style) } else null
     if (view != null) frame { AdView(player, view) }
 }
 
+/** 글꼴 파일을 Swift가 뒤에서 등록하기 전이면 null. 화면 스레드에서 글꼴 파일을 읽지 않게 */
 @Composable
-private fun rememberAdStyle(): IosAdStyle {
+private fun rememberAdStyle(player: IosAdPlayer): IosAdStyle? {
     val colors = DiaryTheme.colors
     val label = stringResource(Res.string.ad_label)
     val fonts = rememberAdFonts()
+    LaunchedEffect(fonts) { fonts?.let { player.prepareFonts(it.files) } }
+    val ready = fonts == null || player.preparedFonts.containsAll(fonts.files)
+    if (!ready) return null
     return remember(label, colors, fonts) {
         IosAdStyle(
             label,
@@ -105,7 +109,9 @@ private fun rememberAdStyle(): IosAdStyle {
 }
 
 /** 굵기별 글꼴 파일. 굵기가 하나뿐인 글꼴은 세 자리가 같은 파일 */
-private data class AdFonts(val regular: String, val medium: String, val semiBold: String)
+private data class AdFonts(val regular: String, val medium: String, val semiBold: String) {
+    val files: Set<String> get() = setOf(regular, medium, semiBold)
+}
 
 private val PRETENDARD_FILES = AdFonts("pretendard_regular.otf", "pretendard_medium.otf", "pretendard_semibold.otf")
 

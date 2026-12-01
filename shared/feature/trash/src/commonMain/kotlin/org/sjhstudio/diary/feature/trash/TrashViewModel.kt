@@ -19,7 +19,7 @@ import org.sjhstudio.diary.core.ui.launchWrite
 import org.sjhstudio.diary.core.ui.stateInSafely
 
 /**
- * 휴지통(FR-034)
+ * 휴지통
  * 처음 읽기 전에는 null이라 빈 상태가 잠깐 비치지 않음
  * 읽지 못하면 [failed]가 참이 되어 다시 시도를 보임
  */

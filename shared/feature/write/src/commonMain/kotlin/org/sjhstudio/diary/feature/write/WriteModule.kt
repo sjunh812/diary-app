@@ -15,7 +15,11 @@ val writeFeatureModule =
                 fonts = get<FontInstaller>(),
                 plans = get(),
                 places = get(),
-                restoredKey = restoredKey.value
+                autoFill = get(),
+                autoFillPreferences = get(),
+                location = get(),
+                restoredKey = restoredKey.value,
+                tips = get()
             )
         }
     }

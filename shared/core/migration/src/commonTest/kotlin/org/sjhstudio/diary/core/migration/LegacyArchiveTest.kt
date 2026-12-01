@@ -7,9 +7,12 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import okio.FileSystem
+import okio.ForwardingFileSystem
+import okio.Path
 import org.sjhstudio.diary.core.testing.TestClock
 
-// 예전 일기 보기: 사본을 읽기 전용으로 일기 날짜 최근 순 60편씩(FR-009)
+// 예전 일기 보기: 사본을 읽기 전용으로 일기 날짜 최근 순 60편씩
 class LegacyArchiveTest {
     private fun paths(dir: TempDir): MigrationPaths {
         val legacy = LegacyFiles(
@@ -65,6 +68,39 @@ class LegacyArchiveTest {
             val rest = archive.page(after = first.last(), limit = 2)
 
             assertEquals(listOf(3L, 1L, 2L, 4L), (first + rest).map { it.id })
+        }
+    }
+
+    /** 사진 목록과 받은 사진 폴더는 보관함마다 한 번만 읽음. 쪽마다 다시 읽으면 사진이 많을수록 느려짐 */
+    @Test
+    fun reads_photo_index_once_per_archive() = runTest {
+        TempDir().use { dir ->
+            val paths = paths(dir)
+            dir.write("migration/photos.json", "[]")
+            dir.write("media/a.jpg", byteArrayOf(1))
+            val rows = LegacyFixtures.manyRows(130).map { it.copy(picture = "${dir.root}/cache/gone.jpg,") }
+            LegacyFixtures.create(paths.snapshotDir / "note.db", rows).close()
+            val watching = WatchingFileSystem(dir.fs, setOf(paths.photosJson, paths.mediaDir))
+            val archive = SnapshotLegacyArchive(watching, paths, TestClock(), TimeZone.of("Asia/Seoul"))
+
+            val first = archive.page(after = null)
+            val afterFirst = watching.touches
+            val second = archive.page(after = first.last())
+            archive.page(after = second.last())
+
+            assertTrue(afterFirst > 0)
+            assertEquals(afterFirst, watching.touches)
+        }
+    }
+
+    /** [watched] 경로를 건드린 횟수 */
+    private class WatchingFileSystem(delegate: FileSystem, private val watched: Set<Path>) : ForwardingFileSystem(delegate) {
+        var touches = 0
+            private set
+
+        override fun onPathParameter(path: Path, functionName: String, parameterName: String): Path {
+            if (path in watched) touches++
+            return path
         }
     }
 }

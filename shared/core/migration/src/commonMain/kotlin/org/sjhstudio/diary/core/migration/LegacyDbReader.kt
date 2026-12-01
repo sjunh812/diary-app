@@ -13,7 +13,7 @@ import androidx.sqlite.execSQL
 data class LegacyReadSummary(val read: Int, val unreadable: Int)
 
 /**
- * `legacy-snapshot/note.db`(사본)를 번들 드라이버의 날 SQL로 읽음(research R5)
+ * `legacy-snapshot/note.db`(사본)를 번들 드라이버의 날 SQL로 읽음
  * 레거시 스키마의 `TIMESTAMP` 열 때문에 Room으로는 열 수 없음
  * 원본이 아닌 사본만 열기
  * 사본의 WAL은 사본에 합쳐져도 괜찮음

@@ -8,7 +8,7 @@ disable-model-invocation: false
 
 # 릴리스 준비
 
-규칙의 원본은 `docs/release.md`와 `docs/migration.md` 출시 순서다. 커밋, 푸시, 태그는 사용자가 요청한 때만 한다.
+규칙의 원본은 `docs/release.md`와 `docs/migration.md` "출시와 업데이트"다. 커밋, 푸시, 태그는 사용자가 요청한 때만 한다.
 
 ## 1. 버전
 
@@ -68,8 +68,8 @@ am instrument -w -e class org.sjhstudio.diary.benchmarks.BaselineProfileGenerato
 
 ## 6. 스토어
 
-`docs/release.md` "출시 전 확인"을 위에서부터 본다. 체크되지 않은 줄을 사용자에게 보여 주고 이번 판에 필요한 것을 묻는다.
-Play "새로운 기능" 문구는 한국어, 영어, 일본어로 쓰고 `korean-humanizer`와 `korean-spell-check`로 다듬는다.
+`docs/release.md` "출시 전 확인"을 위에서부터 본다. 체크되지 않은 줄을 사용자에게 보여주고 이번 판에 필요한 것을 묻는다.
+Play "새로운 기능" 문구는 여덟 언어로 쓰고 넣기 전에 확인받으며(`docs/release.md`), `korean-humanizer`와 `korean-spell-check`로 다듬는다.
 새 버전이 스토어에 열리면 Remote Config 새 버전 안내 값(`update_note_*`, 필요할 때만 `update_min_version`)을 `docs/release.md` "새 버전 안내 원격 값"대로 적을지 사용자에게 묻는다.
 
 ## 7. 커밋과 태그
@@ -84,5 +84,5 @@ git tag v2.0.0
 릴리스 커밋은 `main`에 만들고, 끝나면 `develop`에도 머지한다. 태그를 푸시하면 `.github/workflows/release.yml`이 돈다. 비밀값은 `docs/release.md` "CD 비밀값"에 있다.
 
 - 변경 기록은 `sh scripts/release/changelog.sh v2.0.0`으로 미리 볼 수 있다. 사람이 읽을 문구는 초안에서 다듬는다.
-- Play 업로드는 내부 트랙으로만 간다. 단계적 출시와 이전 실패 시 멈춤은 `docs/migration.md` 출시 순서를 따른다.
+- Play 업로드는 내부 트랙으로만 간다. 단계적 출시와 이전 실패 시 멈춤은 `docs/migration.md` "출시와 업데이트"를 따른다.
 - 태그를 지우고 다시 쓰지 않는다. 고칠 것이 있으면 다음 빌드 번호로 낸다.

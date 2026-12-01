@@ -54,7 +54,11 @@ class StoreBillingTest {
         /** 참이면 결제는 끝나도 권한이 켜지지 않음(상품과 권한 연결이 빠진 경우) */
         var grantsNothing = false
 
-        fun answer() = StoreAnswer(owned, expiresAt, answeredAt)
+        /** Plus 권한을 연 상품과 결제 때 넘긴 바꿀 구독 */
+        var plusFrom: String? = null
+        val replacing = mutableListOf<String?>()
+
+        fun answer() = StoreAnswer(owned, expiresAt, answeredAt, plusProduct = plusFrom.takeIf { StoreIds.PLUS_ENTITLEMENT in owned })
 
         private fun check() {
             if (offline) throw StoreFailure(StoreFailure.Reason.OTHER)
@@ -81,21 +85,28 @@ class StoreBillingTest {
 
         override suspend fun prices(storeIds: List<String>): Map<String, Price> {
             check()
-            return mapOf(StoreIds.AD_FREE_PRODUCT to won("3,300", 3_300), StoreIds.PLUS_PRODUCT to won("12,000", 12_000)).filterKeys {
+            return mapOf(
+                StoreIds.AD_FREE_PRODUCT to won("3,300", 3_300),
+                StoreIds.PLUS_PRODUCT to won("12,000", 12_000),
+                StoreIds.PLUS_MONTHLY_PRODUCT to won("1,500", 1_500)
+            ).filterKeys {
                 it in
                     storeIds
             }
         }
 
-        override suspend fun purchase(storeId: String): StoreAnswer {
+        override suspend fun purchase(storeId: String, replacing: String?): StoreAnswer {
             check()
             failNext?.let {
                 failNext = null
                 throw StoreFailure(it)
             }
             bought += storeId
+            this.replacing += replacing
             if (grantsNothing) return answer()
-            owned = owned + if (storeId == StoreIds.PLUS_PRODUCT) StoreIds.PLUS_ENTITLEMENT else StoreIds.AD_FREE_ENTITLEMENT
+            val plus = storeId != StoreIds.AD_FREE_PRODUCT
+            if (plus) plusFrom = storeId
+            owned = owned + if (plus) StoreIds.PLUS_ENTITLEMENT else StoreIds.AD_FREE_ENTITLEMENT
             return answer()
         }
 
@@ -425,7 +436,11 @@ class StoreBillingTest {
     fun products_keep_store_prices_and_offline_shows_none() = runTest {
         val billing = billing()
         assertEquals(
-            listOf(StoreProduct(ProductId.AD_FREE, won("3,300", 3_300)), StoreProduct(ProductId.PLUS_YEARLY, won("12,000", 12_000))),
+            listOf(
+                StoreProduct(ProductId.AD_FREE, won("3,300", 3_300)),
+                StoreProduct(ProductId.PLUS_YEARLY, won("12,000", 12_000)),
+                StoreProduct(ProductId.PLUS_MONTHLY, won("1,500", 1_500))
+            ),
             billing.products()
         )
         store.offline = true
@@ -436,6 +451,110 @@ class StoreBillingTest {
     fun subscription_ids_lose_their_base_plan_suffix() {
         assertEquals("plus_yearly", StoreIds.baseOf("plus_yearly:yearly"))
         assertEquals("ad_free", StoreIds.baseOf("ad_free"))
+    }
+
+    @Test
+    fun monthly_opens_plus_and_remembers_it_was_monthly() = runTest {
+        val billing = billing()
+        assertEquals(PurchaseResult.DONE, billing.buy(ProductId.PLUS_MONTHLY))
+        assertEquals(Plan.PLUS, billing.plan.value)
+        assertEquals(ProductId.PLUS_MONTHLY, billing.plusProduct.value)
+        assertEquals(listOf<String?>(null), store.replacing)
+    }
+
+    @Test
+    fun yearly_from_monthly_replaces_the_subscription_instead_of_buying_twice() = runTest {
+        val billing = billing()
+        billing.buy(ProductId.PLUS_MONTHLY)
+        assertEquals(PurchaseResult.DONE, billing.buy(ProductId.PLUS_YEARLY))
+        assertEquals(listOf(null, StoreIds.PLUS_MONTHLY_PRODUCT), store.replacing)
+        assertEquals(ProductId.PLUS_YEARLY, billing.plusProduct.value)
+    }
+
+    @Test
+    fun yearly_without_a_monthly_subscription_replaces_nothing() = runTest {
+        val billing = billing()
+        billing.buy(ProductId.PLUS_YEARLY)
+        assertEquals(listOf<String?>(null), store.replacing)
+        assertEquals(ProductId.PLUS_YEARLY, billing.plusProduct.value)
+    }
+
+    @Test
+    fun ad_free_has_no_plus_product() = runTest {
+        val billing = billing()
+        billing.buy(ProductId.AD_FREE)
+        assertEquals(null, billing.plusProduct.value)
+    }
+
+    @Test
+    fun monthly_base_plan_suffix_maps_to_the_monthly_product() {
+        assertEquals(ProductId.PLUS_MONTHLY, StoreIds.productIdOf("plus_monthly:monthly"))
+        assertEquals(null, StoreIds.productIdOf("unknown"))
+    }
+
+    @Test
+    fun saved_plus_learns_its_product_before_switching_to_yearly() = runTest {
+        // 앱을 켠 직후. 요금제는 기기에 남은 Plus지만 월인지 1년인지는 아직 모름
+        store.owned = setOf(StoreIds.PLUS_ENTITLEMENT)
+        store.plusFrom = StoreIds.PLUS_MONTHLY_PRODUCT
+        val billing = billing(saved = Plan.PLUS)
+        assertEquals(null, billing.plusProduct.value)
+        assertEquals(PurchaseResult.DONE, billing.buy(ProductId.PLUS_YEARLY))
+        assertEquals(listOf<String?>(StoreIds.PLUS_MONTHLY_PRODUCT), store.replacing)
+    }
+
+    @Test
+    fun yearly_is_not_bought_while_the_current_plus_product_stays_unknown() = runTest {
+        val billing = billing(saved = Plan.PLUS)
+        store.offline = true
+        assertEquals(PurchaseResult.FAILED, billing.buy(ProductId.PLUS_YEARLY))
+        assertTrue(store.replacing.isEmpty())
+    }
+
+    @Test
+    fun fresh_install_finds_the_monthly_subscription_before_buying_yearly() = runTest {
+        // 재설치 직후. 기기에 남은 요금제가 없고 계정에는 월 구독이 있음
+        store.accountOwned = setOf(StoreIds.PLUS_ENTITLEMENT)
+        store.plusFrom = StoreIds.PLUS_MONTHLY_PRODUCT
+        val billing = billing(saved = null)
+        assertEquals(PurchaseResult.DONE, billing.buy(ProductId.PLUS_YEARLY))
+        assertEquals(listOf<String?>(StoreIds.PLUS_MONTHLY_PRODUCT), store.replacing)
+    }
+
+    @Test
+    fun fresh_install_does_not_buy_plus_while_the_account_stays_unknown() = runTest {
+        val billing = billing(saved = null)
+        store.syncFailure = StoreFailure.Reason.OTHER
+        assertEquals(PurchaseResult.FAILED, billing.buy(ProductId.PLUS_YEARLY))
+        assertTrue(store.bought.isEmpty())
+    }
+
+    @Test
+    fun fresh_install_yearly_subscriber_is_not_charged_again_for_monthly() = runTest {
+        // 재설치 직후 요금제를 모르는 채 결제 화면에서 1개월을 고름. 계정에는 1년 구독이 있음
+        store.accountOwned = setOf(StoreIds.PLUS_ENTITLEMENT)
+        store.plusFrom = StoreIds.PLUS_PRODUCT
+        val billing = billing(saved = null)
+        assertEquals(PurchaseResult.DONE, billing.buy(ProductId.PLUS_MONTHLY))
+        assertTrue(store.bought.isEmpty())
+    }
+
+    @Test
+    fun plus_subscriber_is_not_charged_for_ad_free() = runTest {
+        store.accountOwned = setOf(StoreIds.PLUS_ENTITLEMENT)
+        store.plusFrom = StoreIds.PLUS_PRODUCT
+        val billing = billing(saved = null)
+        assertEquals(PurchaseResult.DONE, billing.buy(ProductId.AD_FREE))
+        assertTrue(store.bought.isEmpty())
+    }
+
+    @Test
+    fun switching_counts_as_done_only_when_the_store_shows_yearly() = runTest {
+        val billing = billing()
+        billing.buy(ProductId.PLUS_MONTHLY)
+        store.grantsNothing = true
+        assertEquals(PurchaseResult.FAILED, billing.buy(ProductId.PLUS_YEARLY))
+        assertEquals(ProductId.PLUS_MONTHLY, billing.plusProduct.value)
     }
 }
 
