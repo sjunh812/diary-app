@@ -101,7 +101,10 @@ private val CustomerInfo.answer: StoreAnswer
                 entitlements.all.filterValues { !it.isActive && it.willRenew }
                     .mapNotNull { (name, info) -> info.expirationDateMillis?.let { name to Instant.fromEpochMilliseconds(it) } }
                     .toMap(),
-            plusProduct = entitlements.active[StoreIds.PLUS_ENTITLEMENT]?.productIdentifier
+            // 갱신 대기로 켠 Plus도 상품을 알아야 월→1년 바꾸기가 됨
+            plusProduct =
+                (entitlements.active[StoreIds.PLUS_ENTITLEMENT] ?: entitlements.all[StoreIds.PLUS_ENTITLEMENT]?.takeIf { it.willRenew })
+                    ?.productIdentifier
         )
 
 /**
