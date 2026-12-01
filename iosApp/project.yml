@@ -22,10 +22,6 @@ packages:
     url: https://github.com/googleads/swift-package-manager-google-mobile-ads
     exactVersion: 13.11.0
   # 광고 동의 창(EEA·영국·스위스, docs/business.md 광고 동의). 무료
-  # AdMob 입찰에 AppLovin을 더하는 어댑터(docs/DECISIONS.md 2026-12-01). 태그가 13.7.000 꼴이라 커밋으로 고정
-  GoogleMobileAdsMediationAppLovin:
-    url: https://github.com/googleads/googleads-mobile-ios-mediation-applovin
-    revision: 5a50776a706e62006135c6ee2dcc70b90c669aee
   GoogleUserMessagingPlatform:
     url: https://github.com/googleads/swift-package-manager-google-user-messaging-platform
     exactVersion: 3.1.0
@@ -51,8 +47,6 @@ targets:
         product: FirebaseRemoteConfig
       - package: GoogleMobileAds
         product: GoogleMobileAds
-      - package: GoogleMobileAdsMediationAppLovin
-        product: AppLovinAdapterTarget
       - package: GoogleUserMessagingPlatform
         product: GoogleUserMessagingPlatform
     sources:

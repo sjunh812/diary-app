@@ -85,8 +85,6 @@ kotlin {
             implementation(libs.androidx.work.runtime)
             // 광고(AdMobPlayer, NativeAdCard)
             implementation(libs.play.services.ads)
-            // 전면 광고 입찰에 AppLovin을 더함. 설정은 AdMob 미디에이션 그룹에서(docs/DECISIONS.md 2026-12-01)
-            implementation(libs.admob.applovin)
             implementation(libs.user.messaging.platform)
             // 스토어 리뷰 창(PlayStoreReview)
             implementation(libs.play.review.ktx)
