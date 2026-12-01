@@ -332,7 +332,8 @@ footer .langs a[aria-current]{color:var(--text);font-weight:600}
   .theme-pick{display:flex;flex-direction:column;gap:0;height:auto;margin-top:96px;padding:36px 20px 0;text-align:center}
   .theme-pick .feature-text{order:0}
   .chips{justify-content:center;margin-top:20px}
-  .theme-pick .feature-visual{height:300px;overflow:hidden;align-items:flex-start;margin-top:28px;padding:0}
+  /* 폰 그림자가 잘려 사각형으로 보이지 않게 자르는 칸을 카드 끝까지 넓히고 위에 여백 */
+  .theme-pick .feature-visual{align-self:stretch;height:328px;overflow:hidden;align-items:flex-start;margin:0 -20px;padding:28px 0 0}
   .theme-pick .phone{width:220px}
   .plans{padding-top:96px}
   .plan-grid{grid-template-columns:1fr;gap:12px}
