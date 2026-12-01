@@ -708,6 +708,7 @@ fun BackupOptionsRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val toast = remember { DiaryToastState() }
     val busy = stringResource(Res.string.backup_account_busy)
     val back by rememberUpdatedState(onBack)
+    val disconnecting by viewModel.disconnecting.collectAsStateWithLifecycle()
     // 바뀐 계정의 백업 찾기와 첫 백업은 백업 화면이 보여 줌
     LaunchedEffect(viewModel) {
         viewModel.accountChanges.collect { change ->
@@ -725,7 +726,8 @@ fun BackupOptionsRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
             onChangeAccount = viewModel::changeAccount,
             onPhotosOnCellular = viewModel::setPhotosOnCellular,
             onDisconnect = viewModel::disconnect,
-            onBack = onBack
+            onBack = onBack,
+            disconnecting = disconnecting
         )
         DiaryToastHost(
             toast,
@@ -744,7 +746,8 @@ fun BackupOptionsScreen(
     onPhotosOnCellular: (Boolean) -> Unit,
     onDisconnect: () -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    disconnecting: Boolean = false
 ) {
     var asking by remember { mutableStateOf(false) }
     val colors = DiaryTheme.colors
@@ -755,7 +758,8 @@ fun BackupOptionsScreen(
             // 누르면 다른 계정을 고름
             DiarySettingsRow(
                 stringResource(Res.string.backup_account),
-                onClick = onChangeAccount,
+                // 연결을 끊는 동안에는 계정을 바꾸지 않음
+                onClick = { if (!disconnecting) onChangeAccount() },
                 value =
                     when (val connection = status.connection) {
                         is BackupConnection.Connected -> connection.accountLabel
@@ -773,7 +777,7 @@ fun BackupOptionsScreen(
             DiarySettingsHeader(stringResource(Res.string.backup_group_connection), gapAbove = true)
             DiarySettingsRow(
                 stringResource(Res.string.backup_disconnect),
-                onClick = { asking = true },
+                onClick = { if (!disconnecting) asking = true },
                 description = stringResource(Res.string.backup_disconnect_body)
             )
         }

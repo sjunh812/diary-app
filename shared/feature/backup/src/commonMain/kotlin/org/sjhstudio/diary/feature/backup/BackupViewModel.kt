@@ -152,17 +152,20 @@ class BackupViewModel(private val controller: BackupRepository, private val rest
     /** 연결 해제가 저장된 뒤 한 번 옴. 화면은 그때 닫아 저장이 끊기지 않음 */
     val disconnected: Flow<Unit> = _disconnected.receiveAsFlow()
 
-    private val disconnecting = MutableStateFlow(false)
+    private val _disconnecting = MutableStateFlow(false)
+
+    /** 연결을 끊는 중. 화면은 그동안 계정·연결 해제 줄을 받지 않음 */
+    val disconnecting: StateFlow<Boolean> = _disconnecting.asStateFlow()
 
     /** 도는 동안 다시 확인해도 한 번만 끊음. 두 번 닫히면 백업 화면까지 닫힘 */
     fun disconnect() {
-        if (!disconnecting.compareAndSet(expect = false, update = true)) return
+        if (!_disconnecting.compareAndSet(expect = false, update = true)) return
         viewModelScope.launchWrite {
             try {
                 controller.disconnect()
                 _disconnected.send(Unit)
             } finally {
-                disconnecting.value = false
+                _disconnecting.value = false
             }
         }
     }

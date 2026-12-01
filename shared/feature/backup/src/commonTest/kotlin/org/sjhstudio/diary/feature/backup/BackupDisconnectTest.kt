@@ -47,6 +47,7 @@ class BackupDisconnectTest {
 
         viewModel.disconnect()
         advanceUntilIdle()
+        assertEquals(true, viewModel.disconnecting.value)
         // 도는 동안 다시 확인해도 한 번만 끊고 한 번만 닫음
         viewModel.disconnect()
         advanceUntilIdle()
@@ -59,11 +60,15 @@ class BackupDisconnectTest {
     }
 
     @Test
-    fun a_failed_disconnect_keeps_the_screen() = runTest(dispatcher) {
+    fun a_failed_disconnect_keeps_the_screen_and_can_be_tried_again() = runTest(dispatcher) {
         val fake = FakeBackupRepository()
+        var calls = 0
         val backup =
             object : BackupRepository by fake {
-                override suspend fun disconnect(): Unit = throw IllegalStateException("저장 실패")
+                override suspend fun disconnect() {
+                    calls++
+                    throw IllegalStateException("저장 실패")
+                }
             }
         val viewModel = BackupViewModel(backup, FakeRestoreRepository())
         var closed = 0
@@ -71,7 +76,11 @@ class BackupDisconnectTest {
 
         viewModel.disconnect()
         advanceUntilIdle()
+        assertEquals(false, viewModel.disconnecting.value)
+        viewModel.disconnect()
+        advanceUntilIdle()
 
         assertEquals(0, closed)
+        assertEquals(2, calls)
     }
 }
