@@ -721,11 +721,9 @@ fun BackupOptionsRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
         }
     }
     LaunchedEffect(viewModel) { viewModel.disconnected.collect { back() } }
-    Box(modifier.fillMaxSize().background(DiaryTheme.colors.canvas)) {
-        // 읽기 전에 기본값을 그리면 켜 둔 모바일 데이터 사진 올리기가 잠깐 꺼짐으로 보임
-        val status = loaded ?: return@Box
+    Box(modifier.fillMaxSize()) {
         BackupOptionsScreen(
-            status = status,
+            status = loaded,
             onChangeAccount = viewModel::changeAccount,
             onPhotosOnCellular = viewModel::setPhotosOnCellular,
             onDisconnect = viewModel::disconnect,
@@ -744,7 +742,7 @@ fun BackupOptionsRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
 /** 상태만 받아 그림. 화면 견본에서도 씀 */
 @Composable
 fun BackupOptionsScreen(
-    status: BackupStatus,
+    status: BackupStatus?,
     onChangeAccount: () -> Unit,
     onPhotosOnCellular: (Boolean) -> Unit,
     onDisconnect: () -> Unit,
@@ -756,6 +754,8 @@ fun BackupOptionsScreen(
     val colors = DiaryTheme.colors
     Column(modifier.fillMaxSize().background(colors.canvas).statusBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         DiaryTopBar(stringResource(Res.string.backup_options), onBack = onBack)
+        // 읽기 전에 기본값을 그리면 켜 둔 모바일 데이터 사진 올리기가 잠깐 꺼짐으로 보임
+        if (status == null) return@Column
         Column(Modifier.widthIn(max = DiaryWriteSize.settingsMax).fillMaxWidth().verticalScroll(rememberScrollState())) {
             DiarySettingsHeader(stringResource(Res.string.backup_group_account))
             // 누르면 다른 계정을 고름
