@@ -350,7 +350,7 @@ fun AppScaffold(startTab: TabScreen = HomeKey) {
                                     }
                                 Box(covered.onSizeChanged { railWidth = with(density) { it.width.toDp() } }) {
                                     DiaryNavigationRail(items, selected, onSelect, header = {
-                                        DiaryWriteButton(writeLabel, onWrite, Modifier.padding(bottom = DiarySpacing.x8))
+                                        DiaryWriteButton(writeLabel, onWrite, Modifier.padding(bottom = DiarySpacing.x8 + DiarySpacing.x1))
                                     })
                                 }
                             }

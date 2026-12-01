@@ -86,7 +86,7 @@ data class DiaryColors(
     val photoBackdrop: Color = Color(0xFF000000),
     /** [onPhoto]·[photoBackdrop] 위 글자와 아이콘. 테마 색과 상관없이 흰색 */
     val onPhotoContent: Color = Color.White,
-    /** 기분 9색. 면과 점으로만 쓰고 글자색으로 쓰지 않음 */
+    /** 기분 15색. 면과 점으로만 쓰고 글자색으로 쓰지 않음 */
     val mood: DiaryMoodColors,
     /** 일기 본문 글자색(contracts/rich-text-html.md) */
     val ink: DiaryInkColors,

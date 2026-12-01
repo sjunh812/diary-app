@@ -140,7 +140,8 @@ fun DiaryToastHost(state: DiaryToastState, modifier: Modifier = Modifier, reduce
                     // 버튼은 토스트 높이를 다 써 누르는 곳이 48.
                     // 그래서 위아래 여백은 글에만 주고, 오른쪽은 버튼 안쪽 8만큼 줄임
                     .padding(start = DiarySpacing.x5, end = if (action != null) DiarySpacing.x3 else DiarySpacing.x5),
-            horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x3),
+            // 글과 버튼 글 사이 16(Figma 토스트): 사이 8 + 버튼 누름 면 안쪽 8
+            horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x2),
             verticalAlignment = Alignment.CenterVertically
         ) {
             PhraseText(

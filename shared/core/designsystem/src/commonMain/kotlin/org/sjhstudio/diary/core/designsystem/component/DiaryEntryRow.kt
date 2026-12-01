@@ -124,7 +124,8 @@ fun DiaryEntryRow(
                     }
                 }
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DiarySpacing.x1)) {
+            // 메타 줄과 미리보기 사이 6(Figma 일기 줄)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DiarySpacing.x1_5)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x1_5), verticalAlignment = Alignment.CenterVertically) {
                     meta()
                     if (favorite) {

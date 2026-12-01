@@ -97,12 +97,14 @@ fun DiaryNavigationRail(
     Row(modifier.fillMaxHeight().background(colors.canvas)) {
         Column(
             Modifier.width(80.dp).fillMaxHeight().systemBarsPadding().verticalScroll(rememberScrollState()).padding(top = DiarySpacing.x5),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(DiarySpacing.x1)
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             header()
-            items.forEachIndexed { index, item ->
-                NavCell(item, index == selected, Modifier.width(80.dp).height(64.dp)) { onSelect(index) }
+            // 칸 사이 12(Figma 내비게이션 레일)
+            Column(verticalArrangement = Arrangement.spacedBy(DiarySpacing.x3)) {
+                items.forEachIndexed { index, item ->
+                    NavCell(item, index == selected, Modifier.width(80.dp).height(64.dp)) { onSelect(index) }
+                }
             }
         }
         Box(Modifier.width(1.dp).fillMaxHeight().background(colors.line))

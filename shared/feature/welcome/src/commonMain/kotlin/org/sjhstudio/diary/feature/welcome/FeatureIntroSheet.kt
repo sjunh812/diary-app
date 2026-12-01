@@ -96,7 +96,7 @@ fun FeatureIntroSheet(intro: FeatureIntro, onOpen: () -> Unit, onDismiss: () -> 
         // 설명과 점 줄은 다른 묶음이라 기본 간격보다 조금 더 띄움
         Column(Modifier.padding(top = DiarySpacing.x1), verticalArrangement = Arrangement.spacedBy(DiarySpacing.x3)) {
             content.points.forEach { point ->
-                Row(horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x3)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x2_5)) {
                     Box(Modifier.height(line), contentAlignment = Alignment.Center) {
                         Box(Modifier.size(DiaryArtSize.introDot).clip(DiaryShapes.full).background(colors.accentIcon))
                     }
