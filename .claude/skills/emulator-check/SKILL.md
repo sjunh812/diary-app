@@ -62,7 +62,7 @@ adb -s emulator-5554 shell am start -n org.sjhstudio.diary/.debug.ScreenCatalogA
 
 화면 이름은 `ScreenCatalogActivity` 머리 주석에 있다. 개발 빌드에서만 된다. 1만 편 견본은 개발자 모드 [일기 1만 편 넣기]로 실제 일기 DB에 넣는다.
 요금제 바꾸기, 전면 광고 초기화, 화면 견본은 개발 빌드의 설정 맨 아래 개발자 모드(`DevModeActivity`)에 있다.
-새 기능 안내 시트는 개발자 모드 "화면 > 새 기능 안내"에서 골라 띄우고, "초기화 > 새 기능 안내"로 본 기록을 지우면 다음 실행에 업데이트 뒤처럼 뜬다. `FeatureIntro`에 안내를 더하면 목록에 저절로 들어온다.
+새 기능 안내 시트는 개발자 모드 "화면 > 새 기능 안내"에서 골라 띄우고, "초기화 > 새 기능 안내"로 본 기록을 지우면 다음 실행에 업데이트 뒤처럼 뜬다. `FeatureIntro`에 안내를 더하면 목록에 저절로 들어온다. iOS는 개발자 모드가 없어 개발 빌드를 `-diaryShowIntro YES` 인자로 실행하면 본 기록을 지워 다시 뜬다(실기기는 `xcrun devicectl device process launch --device <UDID> --terminate-existing org.sjhstudio.diary -- -diaryShowIntro YES`).
 비정상 종료 시험은 `adb shell am start -n org.sjhstudio.diary/.debug.DevModeActivity --ez crash true` 뒤 앱을 다시 연다.
 
 ## 알림으로 열 때 화면 쌓임

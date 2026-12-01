@@ -44,6 +44,7 @@ fun startApp(
     if (Platform.isDebugBinary) {
         applyDebugPlan()
         applyDebugUpdate()
+        applyDebugIntro()
     }
     val koin = KoinPlatform.getKoin()
     koin.get<Startup>().start()
