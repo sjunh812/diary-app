@@ -10,6 +10,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.sjhstudio.diary.core.database.DiaryDatabase
+import org.sjhstudio.diary.core.model.MigrationFailureKind
 import org.sjhstudio.diary.core.model.MigrationState
 import org.sjhstudio.diary.core.model.MigrationStep
 
@@ -73,6 +74,7 @@ class MigrationFollowUpTest {
                 // 화면을 다시 열면 진행 중으로 보이고, 다시 눌러도 같은 작업을 기다림
                 assertTrue(followUp.retryingDeferred)
                 val again = async { followUp.retryDeferredNow() }
+                testScheduler.advanceUntilIdle()
                 release.complete(Unit)
                 finished.await()
                 again.await()
@@ -151,6 +153,41 @@ class MigrationFollowUpTest {
                 opening.await()
                 settings.await()
                 assertEquals(listOf(true, false), kinds)
+            } finally {
+                db.close()
+            }
+        }
+    }
+
+    /** 앱 열기 작업이 실제로 옮기다 실패했으면 그 실패를 그대로 받고 다시 돌지 않음 */
+    @Test
+    fun settings_retry_takes_the_app_open_failure_as_is() = runTest {
+        val release = CompletableDeferred<Unit>()
+        val kinds = mutableListOf<Boolean>()
+        val failed = MigrationResult.Failed(MigrationStep.SNAPSHOTTING, MigrationFailureKind.NO_SPACE)
+        val migration =
+            object : LegacyMigration by NoLegacyMigration {
+                override suspend fun state(): MigrationState = MigrationState(step = MigrationStep.DEFERRED)
+
+                override suspend fun retryDeferred(db: DiaryDatabase, onlyAfterUpdate: Boolean): MigrationResult {
+                    kinds += onlyAfterUpdate
+                    release.await()
+                    return failed
+                }
+            }
+        TempDir().use { dir ->
+            val env = MigrationEnv(dir)
+            val db = env.open(env.paths.databasePath.toString())
+            try {
+                val followUp = MigrationFollowUp(migration, backgroundScope) { db }
+                val opening = async { followUp.run() }
+                testScheduler.advanceUntilIdle()
+                val settings = async { followUp.retryDeferredNow() }
+                testScheduler.advanceUntilIdle()
+                release.complete(Unit)
+                opening.await()
+                assertEquals(failed, settings.await())
+                assertEquals(listOf(true), kinds)
             } finally {
                 db.close()
             }

@@ -49,14 +49,14 @@ class MigrationFollowUp(
     /**
      * 설정에서 미뤄 둔 이전을 다시 시도할 때
      * 화면을 떠나도 앱 범위에서 끝까지 돌고, 화면은 결과만 기다림
-     * 업데이트 직후에만 옮기는 앱 열기 작업을 기다렸는데 아직 미룬 채면 한 번 더 돎
+     * 업데이트 직후가 아니라 건너뛴 앱 열기 작업을 기다렸으면 한 번 더 돎. 실패는 그대로 돌려줌
      */
-    suspend fun retryDeferredNow(): MigrationResult {
+    suspend fun retryDeferredNow(): MigrationResult = scope.async {
         val joined = deferredRetry(onlyAfterUpdate = false)
         val result = joined.job.await()
-        val stillDeferred = joined.onlyAfterUpdate && migration.state().step == MigrationStep.DEFERRED
-        return if (stillDeferred) deferredRetry(onlyAfterUpdate = false).job.await() else result
-    }
+        val skipped = joined.onlyAfterUpdate && result is MigrationResult.AlreadyFinished && result.state.step == MigrationStep.DEFERRED
+        if (skipped) deferredRetry(onlyAfterUpdate = false).job.await() else result
+    }.await()
 
     // 앱을 열 때와 설정의 다시 시도가 같은 임시 DB를 쓰므로 한 번에 하나만 돎. 도는 중이면 그 결과를 같이 기다림
     private suspend fun deferredRetry(onlyAfterUpdate: Boolean): RunningRetry = retryLock.withLock {
