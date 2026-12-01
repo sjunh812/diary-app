@@ -32,6 +32,7 @@ import org.sjhstudio.diary.feature.plus.resources.adfree_price
 import org.sjhstudio.diary.feature.plus.resources.adfree_title
 import org.sjhstudio.diary.feature.plus.resources.plus_failed
 import org.sjhstudio.diary.feature.plus.resources.plus_no_store
+import org.sjhstudio.diary.feature.plus.resources.plus_pending
 import org.sjhstudio.diary.feature.plus.resources.plus_retry
 
 /**
@@ -79,8 +80,18 @@ internal fun AdFreeSheetContent(
                 } else if (noPrice) {
                     PhraseText(stringResource(Res.string.plus_no_store), style = typography.body.copy(color = colors.textSecondary))
                 }
-                if (state.buyFailed) {
-                    PhraseText(stringResource(Res.string.plus_failed), style = typography.body.copy(color = colors.danger))
+                when (state.buyNotice) {
+                    PlusMessage.Failed -> PhraseText(
+                        stringResource(Res.string.plus_failed),
+                        style = typography.body.copy(color = colors.danger)
+                    )
+
+                    PlusMessage.Pending -> PhraseText(
+                        stringResource(Res.string.plus_pending),
+                        style = typography.body.copy(color = colors.textSecondary)
+                    )
+
+                    else -> Unit
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(DiarySpacing.x2)) {

@@ -136,7 +136,8 @@ class PlusViewModelTest {
         advanceUntilIdle()
 
         assertEquals(PlusMessage.Pending, viewModel.state.value.message)
-        assertEquals(false, viewModel.state.value.buyFailed)
+        // 토스트가 없는 광고 제거 시트도 보류를 직접 보임
+        assertEquals(PlusMessage.Pending, viewModel.state.value.buyNotice)
         assertEquals(false, viewModel.state.value.busy)
         // 승인되기 전에는 산 것처럼 화면을 닫지 않음
         assertEquals(emptyList(), bought)
@@ -288,12 +289,12 @@ class PlusViewModelTest {
 
         viewModel.buy(ProductId.AD_FREE)
         advanceUntilIdle()
-        assertEquals(true, viewModel.state.value.buyFailed)
+        assertEquals(PlusMessage.Failed, viewModel.state.value.buyNotice)
 
         store.result = PurchaseResult.CANCELLED
         viewModel.buy(ProductId.AD_FREE)
         advanceUntilIdle()
-        assertEquals(false, viewModel.state.value.buyFailed, "취소는 실패가 아니다")
+        assertEquals(null, viewModel.state.value.buyNotice, "취소는 실패가 아니다")
     }
 
     @Test
@@ -304,7 +305,7 @@ class PlusViewModelTest {
         viewModel.buy(ProductId.AD_FREE)
         advanceUntilIdle()
 
-        assertEquals(true, viewModel.state.value.buyFailed)
+        assertEquals(PlusMessage.Failed, viewModel.state.value.buyNotice)
     }
 
     @Test
@@ -316,7 +317,7 @@ class PlusViewModelTest {
 
         viewModel.failureShown()
 
-        assertEquals(false, viewModel.state.value.buyFailed)
+        assertEquals(null, viewModel.state.value.buyNotice)
     }
 
     /** 스토어가 구매나 복원을 알리면 화면은 요금제만 보고 바뀜 */
@@ -450,7 +451,7 @@ class PlusViewModelTest {
         viewModel.restore()
         advanceUntilIdle()
 
-        assertEquals(false, viewModel.state.value.buyFailed)
+        assertEquals(null, viewModel.state.value.buyNotice)
     }
 
     /** 표: 요금제마다 스토어로 가는 구매 */

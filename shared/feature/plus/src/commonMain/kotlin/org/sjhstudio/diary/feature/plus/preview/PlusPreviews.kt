@@ -11,6 +11,7 @@ import org.sjhstudio.diary.feature.plus.AllBenefitsSheet
 import org.sjhstudio.diary.feature.plus.PaywallScreen
 import org.sjhstudio.diary.feature.plus.PlusBenefit
 import org.sjhstudio.diary.feature.plus.PlusManageScreen
+import org.sjhstudio.diary.feature.plus.PlusMessage
 import org.sjhstudio.diary.feature.plus.PlusUiState
 
 /** 스토어가 1년·1개월을 모두 준 결제 화면 */
@@ -116,7 +117,15 @@ private fun AdFreeNoPrice() = DiaryTheme(darkTheme = false) { AdFreeSheetContent
 
 @Preview(name = "광고 제거 시트 · 결제 실패", locale = "ko")
 @Composable
-private fun AdFreeFailed() = DiaryTheme(darkTheme = false) { AdFreeSheetContent(AdFreePriced.copy(buyFailed = true), {}, {}, {}) }
+private fun AdFreeFailed() = DiaryTheme(darkTheme = false) {
+    AdFreeSheetContent(AdFreePriced.copy(buyNotice = PlusMessage.Failed), {}, {}, {})
+}
+
+@Preview(name = "광고 제거 시트 · 결제 승인 기다림", locale = "ko")
+@Composable
+private fun AdFreePending() = DiaryTheme(darkTheme = false) {
+    AdFreeSheetContent(AdFreePriced.copy(buyNotice = PlusMessage.Pending), {}, {}, {})
+}
 
 /** 스토어가 주는 원화 가격 */
 private fun won(text: String, value: Long) = Price("₩$text", value * 1_000_000, "KRW")
