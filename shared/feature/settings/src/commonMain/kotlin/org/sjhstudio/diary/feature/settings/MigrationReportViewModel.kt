@@ -51,13 +51,19 @@ class MigrationReportViewModel(
      * 미뤄 둔 이전을 다시 함(`MigrationFollowUp.retryDeferredNow`)
      * 앱 범위에서 돌아 화면을 떠나도 끝까지 감
      */
-    private val retryDeferred: suspend () -> MigrationResult = { MigrationResult.NoLegacy }
+    private val retryDeferred: suspend () -> MigrationResult = { MigrationResult.NoLegacy },
+    /** 앞서 누른 다시 시도가 아직 도는지(`MigrationFollowUp.retryingDeferred`) */
+    private val retryingDeferred: () -> Boolean = { false }
 ) : ViewModel() {
     private val _state = MutableStateFlow(MigrationReportUiState())
     val state: StateFlow<MigrationReportUiState> = _state.asStateFlow()
 
     init {
-        viewModelScope.launchSafely { load() }
+        viewModelScope.launchSafely {
+            load()
+            // 화면을 떠난 뒤에도 도는 다시 시도면 그 결과를 이어서 기다림
+            if (retryingDeferred()) retry()
+        }
     }
 
     fun retry() {

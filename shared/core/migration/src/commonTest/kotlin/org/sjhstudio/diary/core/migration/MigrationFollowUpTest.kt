@@ -6,6 +6,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.sjhstudio.diary.core.database.DiaryDatabase
@@ -48,9 +49,11 @@ class MigrationFollowUpTest {
         val started = CompletableDeferred<Unit>()
         val release = CompletableDeferred<Unit>()
         val finished = CompletableDeferred<Unit>()
+        var runs = 0
         val migration =
             object : LegacyMigration by NoLegacyMigration {
                 override suspend fun retryDeferred(db: DiaryDatabase, onlyAfterUpdate: Boolean): MigrationResult {
+                    runs++
                     started.complete(Unit)
                     release.await()
                     finished.complete(Unit)
@@ -67,10 +70,16 @@ class MigrationFollowUpTest {
                 started.await()
 
                 screen.cancel()
+                // 화면을 다시 열면 진행 중으로 보이고, 다시 눌러도 같은 작업을 기다림
+                assertTrue(followUp.retryingDeferred)
+                val again = async { followUp.retryDeferredNow() }
                 release.complete(Unit)
                 finished.await()
+                again.await()
 
                 assertTrue(screen.isCancelled)
+                assertEquals(1, runs)
+                assertFalse(followUp.retryingDeferred)
             } finally {
                 db.close()
             }

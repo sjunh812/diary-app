@@ -8,6 +8,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -80,7 +81,7 @@ class MigrationReportViewModelTest {
 
                 override suspend fun report(): MigrationReport? = report.takeIf { step != MigrationStep.DEFERRED }
             }
-        val vm = MigrationReportViewModel(migration, TimeZone.UTC, dispatcher) { result }
+        val vm = MigrationReportViewModel(migration, TimeZone.UTC, dispatcher, retryDeferred = { result })
         advanceUntilIdle()
         assertTrue(vm.state.value.deferred)
 
@@ -107,10 +108,10 @@ class MigrationReportViewModelTest {
                 override suspend fun report(): MigrationReport? = report.takeIf { step != MigrationStep.DEFERRED }
             }
         val vm =
-            MigrationReportViewModel(migration, TimeZone.UTC, dispatcher) {
+            MigrationReportViewModel(migration, TimeZone.UTC, dispatcher, retryDeferred = {
                 step = MigrationStep.PARTIAL
                 MigrationResult.AlreadyFinished(MigrationState(step = step))
-            }
+            })
         advanceUntilIdle()
 
         vm.retry()
@@ -118,6 +119,32 @@ class MigrationReportViewModelTest {
 
         assertEquals(MigrationRetry.Idle, vm.state.value.retry)
         assertFalse(vm.state.value.deferred)
+        assertEquals(report, vm.state.value.report)
+    }
+
+    /** 떠난 뒤에도 도는 다시 시도는 화면을 다시 열면 진행 중으로 보이고 결과까지 이어 기다림 */
+    @Test
+    fun reopening_during_a_retry_shows_it_running() = runTest(dispatcher) {
+        var step = MigrationStep.DEFERRED
+        val release = CompletableDeferred<Unit>()
+        val migration =
+            object : LegacyMigration by NoLegacyMigration {
+                override suspend fun state(): MigrationState = MigrationState(step = step)
+
+                override suspend fun report(): MigrationReport? = report.takeIf { step != MigrationStep.DEFERRED }
+            }
+        val vm =
+            MigrationReportViewModel(migration, TimeZone.UTC, dispatcher, retryDeferred = {
+                release.await()
+                step = MigrationStep.PARTIAL
+                MigrationResult.Finished(report, showResult = false)
+            }, retryingDeferred = { true })
+        advanceUntilIdle()
+        assertEquals(MigrationRetry.Running, vm.state.value.retry)
+
+        release.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(MigrationRetry.Idle, vm.state.value.retry)
         assertEquals(report, vm.state.value.report)
     }
 

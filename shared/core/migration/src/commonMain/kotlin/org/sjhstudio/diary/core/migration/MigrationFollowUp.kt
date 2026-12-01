@@ -1,7 +1,11 @@
 package org.sjhstudio.diary.core.migration
 
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.sjhstudio.diary.core.database.DiaryDatabase
 import org.sjhstudio.diary.core.model.MigrationStep
 
@@ -34,11 +38,22 @@ class MigrationFollowUp(
         )
     }
 
+    private val retryLock = Mutex()
+
+    @Volatile
+    private var retry: Deferred<MigrationResult>? = null
+
+    /** 다시 시도가 앱 범위에서 아직 도는 중인지. 화면을 다시 열어도 진행 중으로 보이게 */
+    val retryingDeferred: Boolean get() = retry?.isActive == true
+
     /**
      * 설정에서 미뤄 둔 이전을 다시 시도할 때
      * 화면을 떠나도 앱 범위에서 끝까지 돌고, 화면은 결과만 기다림
+     * 도는 중에 다시 부르면 같은 작업의 결과를 기다림
      */
-    suspend fun retryDeferredNow(): MigrationResult = scope.async { migration.retryDeferred(database()) }.await()
+    suspend fun retryDeferredNow(): MigrationResult = retryLock.withLock {
+        retry?.takeIf { it.isActive } ?: scope.async { migration.retryDeferred(database()) }.also { retry = it }
+    }.await()
 }
 
 /**
