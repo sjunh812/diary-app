@@ -49,7 +49,11 @@ fun AdFreeSheet(onDismiss: () -> Unit, onDayOff: (() -> Unit)? = null) {
     LaunchedEffect(viewModel) { viewModel.load() }
     val dismiss by rememberUpdatedState(onDismiss)
     LaunchedEffect(viewModel) { viewModel.purchased.collect { if (it == ProductId.AD_FREE) dismiss() } }
-    DisposableEffect(viewModel) { onDispose(viewModel::failureShown) }
+    // 열 때와 닫을 때 지난 결과를 지움. 앱 틀의 뷰모델은 오래 살아 지난 실패가 남을 수 있음
+    DisposableEffect(viewModel) {
+        viewModel.failureShown()
+        onDispose(viewModel::failureShown)
+    }
     AdFreeSheetContent(
         state = state,
         onDismiss = onDismiss,
