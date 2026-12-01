@@ -19,7 +19,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -59,10 +58,12 @@ import org.sjhstudio.diary.core.model.Checklist
 import org.sjhstudio.diary.core.model.Mood
 import org.sjhstudio.diary.core.model.Weather
 import org.sjhstudio.diary.core.platform.PlaceLookup
+import org.sjhstudio.diary.core.ui.DaySaver
 import org.sjhstudio.diary.core.ui.DiaryMonthDays
 import org.sjhstudio.diary.core.ui.DiaryMonthPicker
 import org.sjhstudio.diary.core.ui.DiaryMoodGrid
 import org.sjhstudio.diary.core.ui.DiaryWeatherGrid
+import org.sjhstudio.diary.core.ui.MonthSaver
 import org.sjhstudio.diary.core.ui.rememberDiaryDateFormat
 import org.sjhstudio.diary.core.ui.rememberReduceMotion
 import org.sjhstudio.diary.feature.write.resources.Res
@@ -409,14 +410,3 @@ internal fun DateTimeSheet(date: LocalDate, time: LocalTime, onDone: (LocalDate,
         )
     }
 }
-
-private val DaySaver = Saver<LocalDate, Long>(save = { it.toEpochDays() }, restore = { LocalDate.fromEpochDays(it) })
-
-private val MonthSaver = Saver<YearMonth, Int>(save = { it.year * MONTHS + it.month.number - 1 }, restore = {
-    YearMonth(
-        it / MONTHS,
-        it % MONTHS + 1
-    )
-})
-
-private const val MONTHS = 12

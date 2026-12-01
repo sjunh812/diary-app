@@ -6,14 +6,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.YearMonth
 import kotlinx.datetime.yearMonth
 import org.jetbrains.compose.resources.stringResource
 import org.sjhstudio.diary.core.designsystem.component.DiaryBottomSheet
@@ -31,6 +29,8 @@ import org.sjhstudio.diary.core.ui.DiaryMonthDays
 import org.sjhstudio.diary.core.ui.DiaryMonthPicker
 import org.sjhstudio.diary.core.ui.DiaryMoodGrid
 import org.sjhstudio.diary.core.ui.DiaryWeatherGrid
+import org.sjhstudio.diary.core.ui.MonthSaver
+import org.sjhstudio.diary.core.ui.OptionalDaySaver
 import org.sjhstudio.diary.core.ui.rememberDiaryDateFormat
 import org.sjhstudio.diary.feature.search.resources.Res
 import org.sjhstudio.diary.feature.search.resources.search_chip_mood
@@ -157,10 +157,11 @@ internal fun PeriodSheet(
  */
 @Composable
 internal fun RangeSheet(initial: DateRange?, today: LocalDate, onDone: (DateRange) -> Unit, onDismiss: () -> Unit) {
-    var month by remember { mutableStateOf<YearMonth>((initial?.end ?: today).yearMonth) }
-    var start by remember { mutableStateOf(initial?.start) }
-    var end by remember { mutableStateOf(initial?.end) }
-    var active by remember { mutableStateOf<DiaryDateSlot?>(if (initial == null) DiaryDateSlot.Start else null) }
+    // 회전·다크 전환 뒤에도 고르던 날짜가 남게
+    var month by rememberSaveable(stateSaver = MonthSaver) { mutableStateOf((initial?.end ?: today).yearMonth) }
+    var start by rememberSaveable(stateSaver = OptionalDaySaver) { mutableStateOf(initial?.start) }
+    var end by rememberSaveable(stateSaver = OptionalDaySaver) { mutableStateOf(initial?.end) }
+    var active by rememberSaveable { mutableStateOf<DiaryDateSlot?>(if (initial == null) DiaryDateSlot.Start else null) }
     val dates = rememberDiaryDateFormat()
     val label: (LocalDate) -> String = { if (it.year == today.year) dates.monthDay(it) else dates.fullDate(it) }
     DiaryBottomSheet(onDismiss = onDismiss, title = stringResource(Res.string.search_period_custom)) {

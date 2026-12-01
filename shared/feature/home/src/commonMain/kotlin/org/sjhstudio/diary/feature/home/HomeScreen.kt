@@ -163,7 +163,7 @@ fun HomeRoute(
     }
     val dates = rememberDiaryDateFormat()
     val today = rememberToday()
-    var picking by remember { mutableStateOf(false) }
+    var picking by rememberSaveable { mutableStateOf(false) }
     var menuFor by rememberSaveable { mutableStateOf<String?>(null) }
     // 스크롤마다 다시 그리지 않게 맨 위 줄의 달이 바뀔 때만 값이 바뀜
     val shown by remember(rows, list, grid, monthCounts, today) {

@@ -98,7 +98,8 @@ fun ReminderSettingsScreen(
 fun ReminderTimeSheet(minuteOfDay: Int, is24Hour: Boolean, onDismiss: () -> Unit, onSave: (Int) -> Unit) {
     var picked by rememberSaveable { mutableIntStateOf(minuteOfDay) }
     DiaryBottomSheet(onDismiss = onDismiss, title = stringResource(Res.string.reminder_time)) {
-        DiaryTimeWheel(minuteOfDay = minuteOfDay, onChange = { picked = it }, is24Hour = is24Hour)
+        // 회전 뒤에도 돌려 둔 값에서 시작
+        DiaryTimeWheel(minuteOfDay = picked, onChange = { picked = it }, is24Hour = is24Hour)
         DiaryButtonPair(
             stringResource(DsRes.string.ds_close),
             onDismiss,
