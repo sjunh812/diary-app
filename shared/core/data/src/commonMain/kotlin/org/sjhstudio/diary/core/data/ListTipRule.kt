@@ -13,7 +13,7 @@ import org.sjhstudio.diary.core.model.ContextTip
  * 팁은 설정이 있는 걸 모르는 사람에게 알리는 것
  * 설정에서 골랐거나 복원으로 바뀌었으면 이미 아는 사람이라, 처음 값으로 돌아와도 다시 띄우지 않음
  * - 목록 모양 → 목록 보기 팁
- * - 본문 길이를 직접 고름 → 전체 보기 팁(잘린 일기를 여러 번 엶, 옛 설정을 이음)
+ * - 본문 길이를 직접 고름 → 전체 보기 팁(잘린 일기를 여러 번 엶, 옛 설정을 이음). 복원도 고른 것으로 침(`previewChosen`)
  */
 class ListTipRule(private val settings: SettingsRepository, private val tips: ContextTips) {
     suspend fun watch() = coroutineScope {
