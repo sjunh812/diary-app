@@ -374,6 +374,9 @@ private fun PaywallArt() {
 private val PAYWALL_ART_TOP = DiarySpacing.x3
 private val PAYWALL_ART_BOTTOM = DiarySpacing.x5
 
+// 체크 줄 사이 16보다 넓어 목록의 다섯째 줄로 읽히지 않음
+private val SEE_ALL_TOP = DiarySpacing.x4 + DiarySpacing.x0_5
+
 @Composable
 private fun PaywallTopText(adFreeOwned: Boolean, from: PlusBenefit?, newBenefits: Set<PlusBenefit>, onSeeAll: () -> Unit) {
     val colors = DiaryTheme.colors
@@ -381,7 +384,7 @@ private fun PaywallTopText(adFreeOwned: Boolean, from: PlusBenefit?, newBenefits
         PlusHeading(stringResource(Res.string.plus_title), listOf(stringResource(Res.string.plus_subtitle)))
         Spacer(Modifier.height(DiarySpacing.x8))
         PlusChecklist(from, newBenefits)
-        Spacer(Modifier.height(DiarySpacing.x4))
+        Spacer(Modifier.height(SEE_ALL_TOP))
         DiaryButton(stringResource(Res.string.plus_see_all), onSeeAll, kind = DiaryButtonKind.Text, size = DiaryButtonSize.Header)
         if (adFreeOwned) {
             Spacer(Modifier.height(DiarySpacing.x2))
@@ -841,7 +844,7 @@ internal fun PlusManageScreen(
                 )
                 Spacer(Modifier.height(DiarySpacing.x8))
                 PlusChecklist()
-                Spacer(Modifier.height(DiarySpacing.x4))
+                Spacer(Modifier.height(SEE_ALL_TOP))
                 DiaryButton(stringResource(Res.string.plus_see_all), onSeeAll, kind = DiaryButtonKind.Text, size = DiaryButtonSize.Header)
                 Spacer(Modifier.height(DiarySpacing.x8))
                 ManageCard(state, plusProduct, onStore, onUpgrade, onRetry)
