@@ -85,4 +85,39 @@ class MigrationFollowUpTest {
             }
         }
     }
+
+    /** 앱을 열 때의 자동 재시도와 설정의 다시 시도는 같은 임시 DB를 쓰므로 하나만 돎 */
+    @Test
+    fun app_open_and_settings_retries_share_one_run() = runTest {
+        val release = CompletableDeferred<Unit>()
+        var runs = 0
+        val migration =
+            object : LegacyMigration by NoLegacyMigration {
+                override suspend fun state(): MigrationState = MigrationState(step = MigrationStep.DEFERRED)
+
+                override suspend fun retryDeferred(db: DiaryDatabase, onlyAfterUpdate: Boolean): MigrationResult {
+                    runs++
+                    release.await()
+                    return MigrationResult.AlreadyFinished(MigrationState(step = MigrationStep.DONE))
+                }
+            }
+        TempDir().use { dir ->
+            val env = MigrationEnv(dir)
+            val db = env.open(env.paths.databasePath.toString())
+            try {
+                val followUp = MigrationFollowUp(migration, backgroundScope) { db }
+                val opening = async { followUp.run() }
+                testScheduler.advanceUntilIdle()
+                assertTrue(followUp.retryingDeferred)
+                val settings = async { followUp.retryDeferredNow() }
+                testScheduler.advanceUntilIdle()
+                release.complete(Unit)
+                opening.await()
+                settings.await()
+                assertEquals(1, runs)
+            } finally {
+                db.close()
+            }
+        }
+    }
 }
