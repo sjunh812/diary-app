@@ -62,7 +62,7 @@ private class IntroContent(
 fun FeatureIntro.title(): String = stringResource(content().title)
 
 private fun FeatureIntro.content(): IntroContent = when (this) {
-    // 테마 다섯과 좋은 기분 다섯. 색이 겹치지 않게 고름(spec 014 prototype.md "그림")
+    // 테마 다섯과 좋은 기분 다섯. 색이 겹치지 않게 고름
     FeatureIntro.MOOD_THEMES ->
         IntroContent(
             title = Res.string.intro_mood_title,
