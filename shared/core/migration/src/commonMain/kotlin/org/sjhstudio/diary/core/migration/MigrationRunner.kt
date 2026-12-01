@@ -402,12 +402,8 @@ class MigrationRunner(
         }
     }
 
-    /**
-     * 옮길 일기의 번호를 쥔 일기가 있으면 번호만 비우고 넣음(`docs/migration.md` "미룬 이전과 합친 일기")
-     * 번호는 겹칠 수 없음. 그사이 합치기가 같은 번호를 넣어도 막히지 않게 같은 트랜잭션에서 비움
-     */
+    /** 임시 DB에 넣음. 일기 DB에는 [addVerified]가 검증한 줄만 옮김 */
     private suspend fun insert(db: DiaryDatabase, rows: List<CopiedRow>) {
-        rows.mapNotNull { it.mapped.entry.legacyId }.chunked(SQL_ARGS).forEach { db.entryDao().clearLegacyIds(it) }
         db.entryDao().insertAll(rows.map { it.mapped.entry.asEntity() })
         db.mediaDao().insertAll(rows.flatMap { row -> row.photos.map { it.media.asEntity() } })
     }
@@ -558,9 +554,7 @@ class MigrationRunner(
         val counts = Counts()
         var leftOut = 0
         if (missing.isNotEmpty()) {
-            copy(db, missing, missing.sumOf { PhotoPaths.fragments(it.picture).size }, counts)
-            // 사용자가 쓰고 고친 일기는 건드리지 않게 방금 더한 줄만 봄
-            leftOut = verify(db, notes.size, only = counts.added(missing), counts = counts)
+            leftOut = addVerified(db, notes.size, missing, missing.sumOf { PhotoPaths.fragments(it.picture).size }, counts)
             rememberMoved(db)
         }
         val added = missing.size - leftOut
@@ -584,6 +578,43 @@ class MigrationRunner(
         val step = if (report.outcome == MigrationOutcome.DONE) MigrationStep.DONE else MigrationStep.PARTIAL
         store.writeState(store.readState().copy(step = step, retriedVersionCode = versionCode, updatedAt = clock.now()))
         added
+    }
+
+    /**
+     * 지금 일기 DB에 [missing]을 더함
+     * 임시 DB에 옮겨 검증하고, 맞는 줄만 한 트랜잭션으로 넣음
+     * 도중에 끊겨도 검증하지 않은 줄이 일기 DB에 남지 않음
+     * 사용자가 쓰고 고친 일기는 건드리지 않게 방금 옮긴 줄만 검증
+     * 빠진 일기 수를 돌려줌
+     */
+    private suspend fun addVerified(
+        db: DiaryDatabase,
+        expectedRows: Int,
+        missing: List<LegacyNote>,
+        photosTotal: Int,
+        counts: Counts
+    ): Int {
+        deleteDatabase(paths.newDatabase)
+        fileSystem.createDirectories(paths.migrationDir)
+        val staging = openDatabase(paths.newDatabase.toString())
+        try {
+            copy(staging, missing, photosTotal, counts)
+            val added = counts.added(missing)
+            val leftOut = verify(staging, expectedRows, only = added, counts = counts)
+            val entries = added.values.mapNotNull { id -> id?.let { staging.entryDao().get(it) } }
+            val media = entries.flatMap { staging.mediaDao().forEntry(it.id) }
+            db.withWriteTransaction {
+                // 옮길 일기의 번호를 쥔 일기는 번호만 비움(`docs/migration.md` "미룬 이전과 합친 일기")
+                // 그사이 합치기가 같은 번호를 넣어도 막히지 않게 같은 트랜잭션에서 비움
+                entries.mapNotNull { it.legacyId }.chunked(SQL_ARGS).forEach { db.entryDao().clearLegacyIds(it) }
+                db.entryDao().insertAll(entries)
+                db.mediaDao().insertAll(media)
+            }
+            return leftOut
+        } finally {
+            staging.close()
+            deleteDatabase(paths.newDatabase)
+        }
     }
 
     /**
@@ -646,8 +677,7 @@ class MigrationRunner(
             val counts = Counts()
             var leftOut = 0
             if (missing.isNotEmpty()) {
-                copy(db, missing, fragments.size, counts)
-                leftOut = verify(db, notes.size, only = counts.added(missing), counts = counts)
+                leftOut = addVerified(db, notes.size, missing, fragments.size, counts)
                 if (leftOut ==
                     missing.size
                 ) {

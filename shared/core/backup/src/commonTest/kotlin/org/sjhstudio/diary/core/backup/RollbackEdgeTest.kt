@@ -14,9 +14,18 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
+import okio.FileMetadata
 import okio.FileSystem
+import okio.ForwardingFileSystem
 import okio.Path
 import okio.SYSTEM
 import org.sjhstudio.diary.core.database.DraftEntity
@@ -55,6 +64,27 @@ class RollbackEdgeTest {
         phone.write("before")
         phone.photo("before", 0, "바꾸기 전 사진")
         phone.manager().replace(backup(*ids), "drive")
+    }
+
+    /** 다른 백업 설정이 바뀌어도 되돌리기 사본을 다시 열지 않음 */
+    @Test
+    fun other_backup_settings_do_not_reopen_the_rollback_copy() = runTest {
+        replaced("first")
+        val looks = Channel<Unit>(Channel.UNLIMITED)
+        val watched =
+            object : ForwardingFileSystem(fs) {
+                override fun metadataOrNull(path: Path): FileMetadata? {
+                    if (path.parent?.parent == rollbackDir) looks.trySend(Unit)
+                    return super.metadataOrNull(path)
+                }
+            }
+        backgroundScope.launch(Dispatchers.Default) { phone.manager(watched).info.collect {} }
+
+        withContext(Dispatchers.Default) {
+            withTimeout(5.seconds) { looks.receive() }
+            phone.store.update { it.copy(folderRecreated = !it.folderRecreated) }
+            assertNull(withTimeoutOrNull(500.milliseconds) { looks.receive() })
+        }
     }
 
     @Test

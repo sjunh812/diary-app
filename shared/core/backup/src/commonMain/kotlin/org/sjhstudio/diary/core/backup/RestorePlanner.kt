@@ -216,9 +216,12 @@ class RestorePlanner(
     private fun canArrive(row: MediaEntity) =
         row.status == MediaStatus.PENDING.id || (row.status == MediaStatus.MISSING.id && row.fileName != null)
 
-    private companion object {
-        const val INCOMING = "incoming"
-        const val PACKED = "snapshot.db.gz"
+    internal companion object {
+        private const val INCOMING = "incoming"
+        private const val PACKED = "snapshot.db.gz"
+
+        /** 드라이브에서 받은 스냅샷 이름. 확인값이 같으면 다시 받지 않음 */
+        val RECEIVED = setOf(BundleExporter.SNAPSHOT, PACKED)
     }
 }
 

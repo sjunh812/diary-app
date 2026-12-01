@@ -96,6 +96,31 @@ class MigrationReportViewModelTest {
         assertEquals(report, vm.state.value.report)
     }
 
+    /** 앱을 열 때의 후속 작업이 먼저 끝냈으면 실패가 아니라 끝난 결과를 보임 */
+    @Test
+    fun retry_finished_elsewhere_shows_the_result() = runTest(dispatcher) {
+        var step = MigrationStep.DEFERRED
+        val migration =
+            object : LegacyMigration by NoLegacyMigration {
+                override suspend fun state(): MigrationState = MigrationState(step = step)
+
+                override suspend fun report(): MigrationReport? = report.takeIf { step != MigrationStep.DEFERRED }
+            }
+        val vm =
+            MigrationReportViewModel(migration, TimeZone.UTC, dispatcher) {
+                step = MigrationStep.PARTIAL
+                MigrationResult.AlreadyFinished(MigrationState(step = step))
+            }
+        advanceUntilIdle()
+
+        vm.retry()
+        advanceUntilIdle()
+
+        assertEquals(MigrationRetry.Idle, vm.state.value.retry)
+        assertFalse(vm.state.value.deferred)
+        assertEquals(report, vm.state.value.report)
+    }
+
     /** 설정 줄은 일부만 옮겨졌거나 미룬 기기에서만 둠 */
     @Test
     fun settings_row_only_for_partial_or_deferred() = runTest {

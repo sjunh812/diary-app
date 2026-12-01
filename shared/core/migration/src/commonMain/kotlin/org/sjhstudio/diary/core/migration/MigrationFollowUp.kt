@@ -1,5 +1,7 @@
 package org.sjhstudio.diary.core.migration
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
 import org.sjhstudio.diary.core.database.DiaryDatabase
 import org.sjhstudio.diary.core.model.MigrationStep
 
@@ -11,7 +13,12 @@ import org.sjhstudio.diary.core.model.MigrationStep
  * 일기 DB는 이전이 끝난 뒤에만 열기
  * 이전 전에 열면 빈 DB가 먼저 생겨 옮긴 DB와 부딪힘
  */
-class MigrationFollowUp(private val migration: LegacyMigration, private val database: () -> DiaryDatabase) {
+class MigrationFollowUp(
+    private val migration: LegacyMigration,
+    /** 화면을 떠나도 끝까지 도는 앱 범위 */
+    private val scope: CoroutineScope,
+    private val database: () -> DiaryDatabase
+) {
     suspend fun run(): FollowUpResult {
         migration.cleanUpSupportFiles()
         val step = migration.state().step
@@ -27,8 +34,11 @@ class MigrationFollowUp(private val migration: LegacyMigration, private val data
         )
     }
 
-    /** 설정에서 미뤄 둔 이전을 다시 시도할 때 */
-    suspend fun retryDeferredNow(): MigrationResult = migration.retryDeferred(database())
+    /**
+     * 설정에서 미뤄 둔 이전을 다시 시도할 때
+     * 화면을 떠나도 앱 범위에서 끝까지 돌고, 화면은 결과만 기다림
+     */
+    suspend fun retryDeferredNow(): MigrationResult = scope.async { migration.retryDeferred(database()) }.await()
 }
 
 /**

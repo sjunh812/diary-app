@@ -282,14 +282,15 @@ class RestoreController(
     /**
      * 준비는 한 번에 하나만, 메인 스레드 밖에서 실행
      * 지난번 사본을 지우고 시작하고, 멈추면 쓰던 사본을 남기지 않음
+     * [reuse]에 든 받은 파일은 남겨 두고, 받는 쪽이 확인값으로 다시 쓸지 정함
      * 받는 파일은 일기 사본이라 쓰지 않게 되면 바로 지움
      * 앱을 나가도 이어 받게 시간을 받아 둠
      */
-    private suspend fun <T> preparingCopy(block: suspend () -> T): T = gate.longWork.holding {
+    private suspend fun <T> preparingCopy(reuse: Set<String> = emptySet(), block: suspend () -> T): T = gate.longWork.holding {
         preparing.withLock {
             withContext(Dispatchers.IO) {
                 try {
-                    clearCopies()
+                    clearCopies(except = reuse)
                     block()
                 } catch (error: CancellationException) {
                     clearCopies()
@@ -299,12 +300,21 @@ class RestoreController(
         }
     }
 
-    /** 합치는 중이거나 사진을 꺼내는 중이면 그 일이 쓰는 파일은 두고 잊기만 함 */
-    private fun clearCopies() {
+    /**
+     * 합치는 중이거나 사진을 꺼내는 중이면 그 일이 쓰는 파일은 두고 잊기만 함
+     * [except]에 든 받은 파일은 남김
+     */
+    private fun clearCopies(except: Set<String> = emptySet()) {
         prepared = null
         preparedLegacy = null
         preparedFile = null
-        if (!restoring) fileSystem.deleteRecursively(workDir / INCOMING, mustExist = false)
+        if (restoring) return
+        val incoming = workDir / INCOMING
+        if (except.isEmpty()) {
+            fileSystem.deleteRecursively(incoming, mustExist = false)
+        } else {
+            fileSystem.listOrNull(incoming)?.filterNot { it.name in except }?.forEach { fileSystem.deleteRecursively(it) }
+        }
     }
 
     private val restoring: Boolean
@@ -375,7 +385,8 @@ class RestoreController(
 
         restoring -> busy()
 
-        else -> preparingCopy {
+        // 백업을 권하려고 막 받아 둔 스냅샷은 지우지 않음
+        else -> preparingCopy(reuse = RestorePlanner.RECEIVED) {
             val result = prepareFromDrive(snapshotName)
             if (result is RestorePreparation.Failed) clearCopies()
             result

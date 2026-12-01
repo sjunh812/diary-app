@@ -509,34 +509,6 @@ class MigrationRunnerTest {
     }
 
     @Test
-    fun follow_up_does_not_open_the_diary_database_before_migration() = runTest {
-        TempDir().use { dir ->
-            val env = MigrationEnv(dir)
-            LegacyFixtures.create(env.legacy.noteDb, listOf(LegacyFixtures.Row("2024-01-01 10:00:00"))).close()
-            val result = MigrationFollowUp(env.runner()) { error("이전 전에는 일기 DB를 열지 않는다") }.run()
-            assertEquals(FollowUpResult(), result)
-            assertFalse(dir.fs.exists(env.paths.databasePath))
-        }
-    }
-
-    @Test
-    fun follow_up_finds_a_photo_that_came_back() = runTest {
-        TempDir().use { dir ->
-            val env = MigrationEnv(dir)
-            val later = dir.root / "cache" / "later.jpg"
-            LegacyFixtures.create(env.legacy.noteDb, listOf(LegacyFixtures.Row("2024-01-01 10:00:00", picture = "$later,"))).close()
-            assertIs<MigrationResult.Finished>(env.runner().run())
-            val db = env.open(env.paths.databasePath.toString())
-            try {
-                env.photo("later.jpg", jpeg)
-                assertEquals(FollowUpResult(entriesRecovered = 0, photosFound = 1), MigrationFollowUp(env.runner()) { db }.run())
-            } finally {
-                db.close()
-            }
-        }
-    }
-
-    @Test
     fun missing_photo_is_found_again_at_most_once_a_day() = runTest {
         TempDir().use { dir ->
             val env = MigrationEnv(dir)

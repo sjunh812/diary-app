@@ -47,7 +47,10 @@ class MigrationReportViewModel(
      * 시험에서는 시험 디스패처로 바꿈
      */
     private val background: CoroutineDispatcher = Dispatchers.Default,
-    /** 미뤄 둔 이전을 다시 함(`MigrationFollowUp.retryDeferredNow`) */
+    /**
+     * 미뤄 둔 이전을 다시 함(`MigrationFollowUp.retryDeferredNow`)
+     * 앱 범위에서 돌아 화면을 떠나도 끝까지 감
+     */
     private val retryDeferred: suspend () -> MigrationResult = { MigrationResult.NoLegacy }
 ) : ViewModel() {
     private val _state = MutableStateFlow(MigrationReportUiState())
@@ -64,7 +67,8 @@ class MigrationReportViewModel(
             // 화면을 떠나 취소된 것은 실패가 아님
             val result =
                 orElseOnFailure(null) { withContext(background) { retryDeferred() } }
-            if (result is MigrationResult.Finished) {
+            // 앱을 열 때의 후속 작업이 먼저 끝냈으면 이미 끝난 결과
+            if (result is MigrationResult.Finished || result is MigrationResult.AlreadyFinished) {
                 load()
             } else {
                 _state.value = _state.value.copy(retry = MigrationRetry.Failed)

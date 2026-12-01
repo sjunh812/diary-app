@@ -9,6 +9,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -69,7 +70,9 @@ class RollbackManager(
     /** 바꾸기가 넣은 일기 ID. 되돌릴 때 이 밖의 일기는 모두 남김 */
     private fun insertedIn(slot: Path) = slot / "inserted.json"
 
-    val info: Flow<RollbackInfo?> = store.prefs.map { prefs -> prefs.rollbackUntil?.takeIf { it > clock.now() }?.let { info(it) } }
+    /** 다른 백업 설정이 바뀌어도 사본을 다시 열지 않게 되돌릴 시각만 봄 */
+    val info: Flow<RollbackInfo?> =
+        store.prefs.map { it.rollbackUntil }.distinctUntilChanged().map { until -> until?.takeIf { it > clock.now() }?.let { info(it) } }
 
     private suspend fun info(until: Instant): RollbackInfo? {
         val copy = copyIn(slot(until))

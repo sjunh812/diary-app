@@ -1,0 +1,79 @@
+package org.sjhstudio.diary.core.migration
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
+import org.sjhstudio.diary.core.database.DiaryDatabase
+import org.sjhstudio.diary.core.model.MigrationState
+import org.sjhstudio.diary.core.model.MigrationStep
+
+class MigrationFollowUpTest {
+    @Test
+    fun follow_up_does_not_open_the_diary_database_before_migration() = runTest {
+        TempDir().use { dir ->
+            val env = MigrationEnv(dir)
+            LegacyFixtures.create(env.legacy.noteDb, listOf(LegacyFixtures.Row("2024-01-01 10:00:00"))).close()
+            val result = MigrationFollowUp(env.runner(), backgroundScope) { error("이전 전에는 일기 DB를 열지 않는다") }.run()
+            assertEquals(FollowUpResult(), result)
+            assertFalse(dir.fs.exists(env.paths.databasePath))
+        }
+    }
+
+    @Test
+    fun follow_up_finds_a_photo_that_came_back() = runTest {
+        TempDir().use { dir ->
+            val env = MigrationEnv(dir)
+            val later = dir.root / "cache" / "later.jpg"
+            LegacyFixtures.create(env.legacy.noteDb, listOf(LegacyFixtures.Row("2024-01-01 10:00:00", picture = "$later,"))).close()
+            assertIs<MigrationResult.Finished>(env.runner().run())
+            val db = env.open(env.paths.databasePath.toString())
+            try {
+                env.photo("later.jpg", byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 1, 2, 3))
+                val followUp = MigrationFollowUp(env.runner(), backgroundScope) { db }
+                assertEquals(FollowUpResult(entriesRecovered = 0, photosFound = 1), followUp.run())
+            } finally {
+                db.close()
+            }
+        }
+    }
+
+    /** 설정의 다시 시도는 화면을 떠나도 끝까지 돎. 도중에 끊기면 다시 옮길 일만 남음 */
+    @Test
+    fun deferred_retry_from_settings_finishes_after_leaving_the_screen() = runTest {
+        val started = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val finished = CompletableDeferred<Unit>()
+        val migration =
+            object : LegacyMigration by NoLegacyMigration {
+                override suspend fun retryDeferred(db: DiaryDatabase, onlyAfterUpdate: Boolean): MigrationResult {
+                    started.complete(Unit)
+                    release.await()
+                    finished.complete(Unit)
+                    return MigrationResult.AlreadyFinished(MigrationState(step = MigrationStep.DONE))
+                }
+            }
+        TempDir().use { dir ->
+            val env = MigrationEnv(dir)
+            val db = env.open(env.paths.databasePath.toString())
+            try {
+                // 앱 범위는 시험이 끝날 때까지 살아 있음
+                val followUp = MigrationFollowUp(migration, backgroundScope) { db }
+                val screen = launch { followUp.retryDeferredNow() }
+                started.await()
+
+                screen.cancel()
+                release.complete(Unit)
+                finished.await()
+
+                assertTrue(screen.isCancelled)
+            } finally {
+                db.close()
+            }
+        }
+    }
+}

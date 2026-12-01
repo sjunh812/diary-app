@@ -355,6 +355,20 @@ class RestoreEdgeTest {
         assertEquals(setOf("normal"), rows.map { it.status }.toSet())
     }
 
+    /** "백업이 있어요"를 권하려고 받은 스냅샷은 복원 화면이 다시 받지 않음 */
+    @Test
+    fun the_snapshot_fetched_for_the_offer_is_not_downloaded_again() = runTest {
+        a.write("one")
+        a.backUp()
+        val snapshots = CountingSnapshots(drive)
+        val restore = b.controller(backgroundScope, api = snapshots)
+
+        val offered = assertNotNull(findBackupToOffer(restore, migrated = false))
+        restore.ready(offered.snapshotName)
+
+        assertEquals(1, snapshots.downloads)
+    }
+
     @Test
     fun deleting_one_of_two_entries_then_restoring_needs_no_download() = runTest {
         a.write("first")
@@ -926,6 +940,17 @@ private class CountingDrive(private val real: DriveApi) : DriveApi by real {
 
     override suspend fun download(fileId: String, to: Path): Long {
         lock.withLock { downloads++ }
+        return real.download(fileId, to)
+    }
+}
+
+/** 받은 스냅샷 수 계산 */
+private class CountingSnapshots(private val real: DriveApi) : DriveApi by real {
+    var downloads = 0
+        private set
+
+    override suspend fun download(fileId: String, to: Path): Long {
+        if (to.name.isSnapshotFile()) downloads++
         return real.download(fileId, to)
     }
 }
