@@ -33,7 +33,7 @@
     <string name="onboarding_tablet_body">See your list and an entry side by side,\nand write right away with a keyboard.</string>
     <string name="onboarding_look_back_title">Look back on past days</string>
     <string name="onboarding_look_back_body">See how your moods flow at a glance,\nand find entries by mood, weather, or date range.</string>
-    <!-- 새 기능 안내 시트(스펙 014) -->
+    <!-- 새 기능 안내 시트 -->
     <string name="intro_mood_title">Mood themes are here</string>
     <string name="intro_mood_body">Change your mood faces to the theme you like.</string>
     <string name="intro_mood_point_moods">There are now 15 moods</string>

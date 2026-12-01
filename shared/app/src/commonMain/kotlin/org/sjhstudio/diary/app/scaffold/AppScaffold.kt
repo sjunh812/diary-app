@@ -804,7 +804,7 @@ private val writeButtonExit = fadeOut(tween(DiaryMotion.EXIT_MILLIS)) + scaleOut
 
 private const val WRITE_BUTTON_FROM = 0.8f
 
-/** 업데이트 뒤 한 번 띄우는 새 기능 안내(스펙 014). 띄우는 순간 본 것으로 적음 */
+/** 업데이트 뒤 한 번 띄우는 새 기능 안내. 띄우는 순간 본 것으로 적음 */
 @Composable
 private fun FeatureIntroHost(canShow: Boolean, onOpen: (FeatureIntro) -> Unit) {
     val intros = koinViewModel<FeatureIntroViewModel>()

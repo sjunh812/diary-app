@@ -10,7 +10,7 @@ import org.sjhstudio.diary.core.model.MoodTheme
 import org.sjhstudio.diary.core.model.quietly
 
 /**
- * 업데이트 뒤 한 번 띄우는 새 기능 안내(스펙 014)
+ * 업데이트 뒤 한 번 띄우는 새 기능 안내
  * 본 안내는 시작 흐름 설정에 남음(백업 제외)
  */
 class FeatureIntros(

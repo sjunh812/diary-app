@@ -63,7 +63,7 @@
     <string name="lock_value_five_minutes">After 5 min</string>
     <string name="lock_value_cold_start">On restart</string>
 
-    <!-- Developer rows. Debug builds only (FR-029). -->
+    <!-- Developer rows. Debug builds only. -->
 
 
     <!-- Daily reminder (R1) -->

@@ -33,7 +33,7 @@
     <string name="onboarding_tablet_body">Veja a lista e a entrada lado a lado,\ne escreva na hora com o teclado.</string>
     <string name="onboarding_look_back_title">Relembre os dias passados</string>
     <string name="onboarding_look_back_body">Veja como seus humores mudam num relance,\ne encontre entradas por humor, clima ou período.</string>
-    <!-- 새 기능 안내 시트(스펙 014) -->
+    <!-- 새 기능 안내 시트 -->
     <string name="intro_mood_title">Chegaram os temas de humor</string>
     <string name="intro_mood_body">Troque as carinhas de humor pelo tema que quiser.</string>
     <string name="intro_mood_point_moods">Agora são 15 humores</string>

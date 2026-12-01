@@ -7,7 +7,7 @@ Play에는 2.0.0부터 업데이트로, App Store에는 2.0.1부터 새 앱으�
 
 | 문서 | 내용 |
 | --- | --- |
-| `docs/PRD.md` | 리뉴얼 기획 총괄: 목표, 범위, 단계, 열린 결정 |
+| `docs/PRD.md` | 리뉴얼 기획 총괄: 목표, 범위, 단계 |
 | `docs/migration.md` | 기존 기록 이전. 저장 형식을 건드리기 전에 반드시 본다 |
 | `docs/backup.md` | 백업·복원·동기화 설계 |
 | `docs/design.md` | 디자인 시스템과 넓은 화면 규칙 |
@@ -98,7 +98,7 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -sdk iphonesimulator 
   -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath iosApp/build build
 ```
 
-- iOS 실기기 화면 시험은 `iosApp/DiaryUITests`(기능 `FeatureFlow`, 샌드박스 구매 `PurchaseFlow`, 드라이브 왕복 `DriveFlow`)에 있다. 만들고 돌리는 법은 `iosApp/uitest.yml` 머리에 있다. 로그인·결제 확인은 사람이 누르고, 시험은 기다린다.
+- iOS 실기기 화면 시험은 `iosApp/DiaryUITests`(기능 `FeatureFlow`, 샌드박스 구매 `PurchaseFlow`, 드라이브 왕복 `DriveFlow` 등)에 있다. 만들고 돌리는 법은 `iosApp/uitest.yml` 머리에 있다. 로그인·결제 확인은 사람이 누르고, 시험은 기다린다.
 - 실기기 빌드도 `-derivedDataPath iosApp/build`를 쓴다. 다른 폴더를 쓰면 Xcode가 받은 라이브러리의 git 저장소를 안드로이드 스튜디오가 이 프로젝트의 저장소로 잡는다(2026-11-14).
 
 - 첫 안드로이드 빌드가 `installGitHooks`로 `.githooks`를 켠다. 그 뒤로는 제목이 커밋 규칙에 맞지 않으면 커밋이 막힌다.

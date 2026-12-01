@@ -58,7 +58,7 @@
     <string name="lock_value_five_minutes">5分後</string>
     <string name="lock_value_cold_start">起動時</string>
 
-    <!-- 開発ビルドのみ(FR-029) -->
+    <!-- 開発ビルドのみ -->
 
 
     <!-- 毎日のリマインダー(R1) -->

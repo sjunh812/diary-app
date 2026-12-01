@@ -180,7 +180,7 @@ class BackupController(
                 val dao = db.value.backupDao()
                 combine(dao.visibleEntries(), dao.visiblePhotos()) { entries, photos ->
                     // 이전한 사용자는 첫 홈부터 권하지만, 지킬 일기와 사진이 하나도 없으면 권하지 않음
-                    // 없을 때 권하면 "일기 0편이 이 휴대폰에만 있어요"가 뜸
+                    // 없을 때 권하면 "일기 0편이 이 기기에만 있어요"가 뜸
                     val hasAny = entries > 0 || photos > 0
                     val worth = (migrated() && hasAny) || entries >= NUDGE_ENTRIES || photos > 0
                     if (worth) BackupNudge(entries, photos, legacyAccount()) else null

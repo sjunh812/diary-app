@@ -33,7 +33,7 @@
     <string name="onboarding_tablet_body">Mira la lista y una entrada lado a lado,\ny escribe al instante con un teclado.</string>
     <string name="onboarding_look_back_title">Repasa los días pasados</string>
     <string name="onboarding_look_back_body">Mira de un vistazo cómo cambian tus ánimos,\ny busca entradas por ánimo, clima o fechas.</string>
-    <!-- 새 기능 안내 시트(스펙 014) -->
+    <!-- 새 기능 안내 시트 -->
     <string name="intro_mood_title">Llegaron los temas de ánimo</string>
     <string name="intro_mood_body">Cambia las caras de ánimo por el tema que quieras.</string>
     <string name="intro_mood_point_moods">Ahora hay 15 estados de ánimo</string>

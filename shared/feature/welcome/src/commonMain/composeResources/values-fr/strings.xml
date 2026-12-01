@@ -33,7 +33,7 @@
     <string name="onboarding_tablet_body">Affichez la liste et une entrée côte à côte,\net écrivez tout de suite au clavier.</string>
     <string name="onboarding_look_back_title">Revivez les jours passés</string>
     <string name="onboarding_look_back_body">Voyez l’évolution de vos humeurs d’un coup d’œil,\net trouvez des entrées par humeur, météo ou période.</string>
-    <!-- 새 기능 안내 시트(스펙 014) -->
+    <!-- 새 기능 안내 시트 -->
     <string name="intro_mood_title">Les thèmes d’humeur sont là</string>
     <string name="intro_mood_body">Choisissez le thème de vos visages d’humeur.</string>
     <string name="intro_mood_point_moods">Il y a maintenant 15 humeurs</string>

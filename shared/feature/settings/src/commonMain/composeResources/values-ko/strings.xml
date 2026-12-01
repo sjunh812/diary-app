@@ -58,7 +58,7 @@
     <string name="lock_value_five_minutes">5분 뒤 잠금</string>
     <string name="lock_value_cold_start">새로 열 때 잠금</string>
 
-    <!-- 개발 빌드에만 있는 줄(FR-029) -->
+    <!-- 개발 빌드에만 있는 줄 -->
 
 
     <!-- 쓰기 알림(R1) -->

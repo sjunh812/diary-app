@@ -28,7 +28,7 @@ sealed interface IntroState {
 }
 
 /**
- * 업데이트 뒤 한 번 띄우는 새 기능 안내(스펙 014)
+ * 업데이트 뒤 한 번 띄우는 새 기능 안내
  * 실행마다 한 번 묻고, 띄우는 순간 본 것으로 적음
  */
 class FeatureIntroViewModel(private val intros: FeatureIntros, private val log: (String, Map<String, String>) -> Unit) : ViewModel() {
@@ -80,7 +80,7 @@ class FeatureIntroViewModel(private val intros: FeatureIntros, private val log: 
 }
 
 /**
- * 새 기능 안내를 띄울 수 있는지(스펙 014 FR-003)
+ * 새 기능 안내를 띄울 수 있는지
  * 홈이 맨 앞이고, 다른 시트·광고 안내가 없고, 홈 맨 위 카드를 다 읽었고 꼭 필요한 업데이트 안내가 아닐 때
  */
 internal fun introCanShow(homeInFront: Boolean, otherSheet: Boolean, top: HomeTop): Boolean =

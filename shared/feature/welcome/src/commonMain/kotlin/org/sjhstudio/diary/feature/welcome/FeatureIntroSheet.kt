@@ -77,7 +77,7 @@ private fun FeatureIntro.content(): IntroContent = when (this) {
 }
 
 /**
- * 업데이트 뒤 한 번 띄우는 새 기능 안내 시트(스펙 014, Figma "새 기능 안내 (W6)")
+ * 업데이트 뒤 한 번 띄우는 새 기능 안내 시트(Figma "새 기능 안내 (W6)")
  * 광고·가격·결제 버튼 없음. 주 버튼은 그 기능을 여는 것 하나
  */
 @Composable

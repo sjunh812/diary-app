@@ -3,7 +3,7 @@ package org.sjhstudio.diary.core.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 
-/** 알림 허용을 묻는 시스템 창과 휴대폰 알림 설정 열기(매일 알림 R1) */
+/** 알림 허용을 묻는 시스템 창과 기기 알림 설정 열기(매일 알림) */
 @Stable
 interface NotificationAccess {
     /**

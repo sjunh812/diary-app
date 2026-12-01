@@ -69,7 +69,7 @@ fun LicensesScreen(
     Column(modifier.fillMaxSize().background(colors.canvas).systemBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         DiaryTopBar(title = stringResource(Res.string.settings_licenses), onBack = onBack)
         LazyColumn(Modifier.widthIn(max = DiaryWriteSize.settingsMax).fillMaxWidth()) {
-            // 날씨 자동 입력의 출처 표기(CC BY 4.0, 스펙 012 FR-011)
+            // 날씨 자동 입력의 출처 표기(CC BY 4.0)
             item(key = "data") {
                 val uri = LocalUriHandler.current
                 DiarySettingsHeader(stringResource(Res.string.licenses_group_data))

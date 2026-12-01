@@ -33,7 +33,7 @@
     <string name="onboarding_tablet_body">一覧と日記を並べて見て、\nキーボードですぐに書けます。</string>
     <string name="onboarding_look_back_title">過ぎた日を振り返る</string>
     <string name="onboarding_look_back_body">気分の流れをひと目で見て、\n気分、天気、期間で日記を探せます。</string>
-    <!-- 새 기능 안내 시트(스펙 014) -->
+    <!-- 새 기능 안내 시트 -->
     <string name="intro_mood_title">気分テーマが登場しました</string>
     <string name="intro_mood_body">気分の顔を好きなテーマに変えられます。</string>
     <string name="intro_mood_point_moods">気分が15種類になりました</string>

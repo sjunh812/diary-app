@@ -13,7 +13,7 @@ enum class DiaryFont(val id: String) {
     GOWUN_BATANG("gowun_batang"),
     OWNGLYPH_WISEELIST("ownglyph_wiseelist"),
 
-    /** 교보문고 서면 확인(2026-11-30)으로 다시 넣음. 원본 파일 그대로, 무료 */
+    /** 교보문고 서면 확인으로 다시 넣음. 원본 파일 그대로, 무료 */
     KYOBO_2019("kyobo_2019"),
     NANUM_JEOMGGOL("nanum_jeomggol"),
     NANUM_CHEER("nanum_cheer"),
