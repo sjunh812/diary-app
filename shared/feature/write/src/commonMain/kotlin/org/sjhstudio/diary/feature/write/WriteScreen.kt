@@ -414,7 +414,7 @@ internal fun WriteScreen(state: WriteUiState, actions: WriteActions, bodyStyle: 
                     WeatherAutoLine(
                         state.autoWeather,
                         state.weatherAuto,
-                        onRetry = { vm.retryAutoFill() },
+                        onRetry = vm::retryWeather,
                         onOpenSettings = locationAccess::openSettings
                     )
                 },
@@ -888,7 +888,7 @@ private fun SidePanel(
             WeatherAutoLine(
                 state.autoWeather,
                 state.weatherAuto,
-                onRetry = { vm.retryAutoFill() },
+                onRetry = vm::retryWeather,
                 onOpenSettings = openLocationSettings
             )
         }

@@ -558,6 +558,8 @@ class WriteViewModel(
     fun findPlace() {
         if (_state.value.locating == PlaceLocating.Finding) return
         auto.touched(AutoField.PLACE)
+        // 방금 권한 창에서 허용했을 수 있음. 권한 창은 화면을 가리지 않아 복귀 신호가 없어 여기서 팁과 날씨를 다시 맞춤
+        if (!leaving) auto.refresh()
         _state.update { it.copy(locating = PlaceLocating.Finding) }
         locatingJob =
             viewModelScope.launchSafely {
@@ -852,9 +854,9 @@ class WriteViewModel(
         changed()
     }
 
-    /** 날씨 시트의 [다시 시도] */
-    fun retryAutoFill() {
-        if (!leaving) auto.refresh(retryFailed = true)
+    /** 날씨 칸의 [다시 시도]. 실패한 장소는 다시 받지 않음 */
+    fun retryWeather() {
+        if (!leaving) auto.refresh(retry = AutoField.WEATHER)
     }
 
     /** 칩 줄 아래 권한 꺼짐 팁을 닫음. 이 화면에서는 다시 띄우지 않음 */

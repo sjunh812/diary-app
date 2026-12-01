@@ -104,9 +104,9 @@ internal class AutoFillSession(
 
     /**
      * 지금 설정·권한에 맞춰 팁을 고르고, 켜져 있고 비어 있으며 손대지 않은 칸을 받음
-     * 화면 복귀에서는 멈춘 칸과 설정에서 풀리는 실패만, [다시 시도]([retryFailed])는 모든 실패를 다시 받음
+     * 화면 복귀에서는 멈춘 칸과 설정에서 풀리는 실패만, [다시 시도]는 그 칸([retry])의 실패만 다시 받음
      */
-    fun refresh(retryFailed: Boolean = false) {
+    fun refresh(retry: AutoField? = null) {
         val now = settings
         if (now == null || !eligible) return
         val granted = location.granted()
@@ -116,7 +116,7 @@ internal class AutoFillSession(
         val wanted =
             on.filter {
                 val slot = state.value.slot(it)
-                val again = retryFailed || slot !is AutoSlot.Failed || slot.reason.fixedInSettings
+                val again = it == retry || slot !is AutoSlot.Failed || slot.reason.fixedInSettings
                 state.value.isEmpty(it) && it !in touched && it !in pending && again
             }.toSet()
         when {

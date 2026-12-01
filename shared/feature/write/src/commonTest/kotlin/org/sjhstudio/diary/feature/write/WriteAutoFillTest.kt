@@ -281,9 +281,26 @@ class WriteAutoFillTest {
         assertEquals(AutoSlot.Failed(AutoFillFailure.OFFLINE), viewModel.state.value.autoWeather)
         assertNull(viewModel.state.value.weather)
         weather = CompletableDeferred(WeatherResult.Found(Weather.PARTLY_CLOUDY))
-        viewModel.retryAutoFill()
+        viewModel.retryWeather()
         advanceUntilIdle()
         assertEquals(Weather.PARTLY_CLOUDY, viewModel.state.value.weather)
+    }
+
+    @Test
+    fun retryingWeatherLeavesTheFailedPlaceAlone() = runTest(dispatcher) {
+        val viewModel = vm()
+        place.complete(found(name = null))
+        weather.complete(WeatherResult.Offline)
+        advanceUntilIdle()
+        val placeSlot = viewModel.state.value.autoPlace
+        place = CompletableDeferred(found())
+        weather = CompletableDeferred(WeatherResult.Found(Weather.SUNNY))
+        viewModel.retryWeather()
+        advanceUntilIdle()
+        assertEquals(Weather.SUNNY, viewModel.state.value.weather)
+        // 장소는 그대로 비어 있고 칸 상태도 바뀌지 않음
+        assertEquals("", viewModel.state.value.placeName)
+        assertEquals(placeSlot, viewModel.state.value.autoPlace)
     }
 
     @Test
@@ -320,7 +337,7 @@ class WriteAutoFillTest {
         viewModel.setDate(LocalDate(2026, 11, 28))
         assertEquals(AutoSlot.Idle, viewModel.state.value.autoWeather)
         weather = CompletableDeferred(WeatherResult.Found(Weather.SUNNY))
-        viewModel.retryAutoFill()
+        viewModel.retryWeather()
         advanceUntilIdle()
         assertNull(viewModel.state.value.weather)
     }
@@ -349,6 +366,22 @@ class WriteAutoFillTest {
         advanceUntilIdle()
         assertEquals(Weather.SUNNY, viewModel.state.value.weather)
         assertEquals("마포구 망원동", viewModel.state.value.placeName)
+    }
+
+    @Test
+    fun allowingFromThePlaceSheetClearsTheTipAndFillsWeather() = runTest(dispatcher) {
+        granted = false
+        val viewModel = vm()
+        advanceUntilIdle()
+        assertEquals(AutoTip.PERMISSION_OFF, viewModel.state.value.autoTip)
+        // 장소 시트 [내 위치 가져오기]에서 권한 창이 떠 허용함. 화면 복귀 신호는 오지 않음
+        granted = true
+        place.complete(found())
+        weather.complete(WeatherResult.Found(Weather.SUNNY))
+        viewModel.findPlace()
+        advanceUntilIdle()
+        assertNull(viewModel.state.value.autoTip)
+        assertEquals(Weather.SUNNY, viewModel.state.value.weather)
     }
 
     @Test
