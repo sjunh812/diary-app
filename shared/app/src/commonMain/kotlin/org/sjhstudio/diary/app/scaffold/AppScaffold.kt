@@ -233,6 +233,9 @@ fun AppScaffold(startTab: TabScreen = HomeKey) {
     val adNotice by shell.adNotice.collectAsStateWithLifecycle()
     val removalState by adRemoval.state.collectAsStateWithLifecycle()
     val homeTop by koinInject<HomeTopState>().top.collectAsStateWithLifecycle()
+    // 새 기능 시트가 뜰 차례이거나 떠 있는 동안 홈 팁을 띄우지 않음. 시트 아래에서 팁이 "오늘 본 팁"으로 적히지 않게
+    val introState by koinViewModel<FeatureIntroViewModel>().state.collectAsStateWithLifecycle()
+    val introPending = introState != null
     // 위젯·알림으로 쓰기부터 열었으면 홈으로 돌아올 때 뜸
     FeatureIntroHost(
         canShow =
@@ -334,6 +337,7 @@ fun AppScaffold(startTab: TabScreen = HomeKey) {
                     Modifier.fillMaxSize(),
                     bottomInset = barInset,
                     onToastHeight = { toastHeight = it },
+                    introPending = introPending,
                     rail =
                         if (wide) {
                             {
@@ -458,6 +462,7 @@ private fun ContentWithToast(
     modifier: Modifier,
     bottomInset: Dp = Dp.Hairline,
     onToastHeight: (Dp) -> Unit = {},
+    introPending: Boolean = false,
     rail: (@Composable () -> Unit)? = null
 ) {
     Box(modifier) {
@@ -477,6 +482,7 @@ private fun ContentWithToast(
             notify = { message -> scope.launch { toast.show(if (message == Message.Saved) saved else draftKept) } },
             showText = { text -> scope.launch { toast.show(text) } },
             modifier = Modifier.fillMaxSize(),
+            introPending = introPending,
             onTrashed = { id ->
                 // 알림이 사라진 뒤에도 앱 틀은 그대로라 화면이 닫혀도 되돌릴 수 있음
                 scope.launch { if (toast.show(trashed, undo) == DiaryToastResult.ActionPerformed) shell.onRestore(id) }
@@ -514,6 +520,8 @@ private fun Content(
     notify: (Message) -> Unit,
     showText: (String) -> Unit,
     modifier: Modifier,
+    /** 새 기능 시트가 뜰 차례이거나 떠 있음. 그동안 홈 팁을 띄우지 않음 */
+    introPending: Boolean,
     onTrashed: (String) -> Unit
 ) {
     val pop: () -> Unit = nav::back
@@ -582,11 +590,11 @@ private fun Content(
                                 }
                             }
                         },
-                        // 카드가 없을 때만 목록 보기 팁이 그 자리를 씀
+                        // 카드가 없고 새 기능 시트가 없을 때만 목록 팁이 그 자리를 씀
                         onListStyle = {
                             nav.openTab(SettingsKey)
                             nav.push(ListStyleSettingsKey)
-                        }.takeIf { top == HomeTop.Empty },
+                        }.takeIf { top == HomeTop.Empty && !introPending },
                         onOpen = nav::openEntry,
                         onWrite = onWrite,
                         onSearch = { nav.push(SearchKey()) },
