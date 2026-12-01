@@ -1,5 +1,6 @@
 package org.sjhstudio.diary.benchmarks
 
+import android.graphics.Rect
 import android.os.SystemClock
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.benchmark.macro.junit4.BaselineProfileRule
@@ -110,16 +111,18 @@ class BaselineProfileGenerator {
         startActivityAndWait()
         waitForTabs()
         open(CALENDAR_TAB)
-        val pager = checkNotNull(device.wait(Until.findObject(By.scrollable(true)), TIMEOUT)) { "달력을 찾지 못했다" }
-        pager.setGestureMargin(device.displayWidth / GESTURE_MARGIN_DIVISOR)
-        repeat(MONTH_SWIPES) {
-            pager.swipe(Direction.LEFT, 1f)
+        // 첫 화면 다음 프레임에 양옆 달을 붙이며 달력 노드가 새로 생겨, 잡은 노드가 사라지면 다시 찾고 자리만 씀
+        fun calendarArea(): Rect? = device.findObject(By.scrollable(true))?.let { runCatching { it.visibleBounds }.getOrNull() }
+        var found: Rect? = null
+        check(waitUntil { calendarArea().also { found = it } != null }) { "달력을 찾지 못했다" }
+        val area = checkNotNull(found)
+        val margin = area.width() / GESTURE_MARGIN_DIVISOR
+        fun swipeMonth(from: Int, to: Int) {
+            device.swipe(from, area.centerY(), to, area.centerY(), MONTH_SWIPE_STEPS)
             device.waitForIdle()
         }
-        repeat(MONTH_SWIPES) {
-            pager.swipe(Direction.RIGHT, 1f)
-            device.waitForIdle()
-        }
+        repeat(MONTH_SWIPES) { swipeMonth(area.right - margin, area.left + margin) }
+        repeat(MONTH_SWIPES) { swipeMonth(area.left + margin, area.right - margin) }
         open(HOME_TAB)
     }
 
@@ -183,6 +186,7 @@ class BaselineProfileGenerator {
         const val POLL_MILLIS = 100L
         const val FLINGS = 10
         const val MONTH_SWIPES = 3
+        const val MONTH_SWIPE_STEPS = 20
         const val BACK_PRESSES = 3
         const val SEARCH_TEXT = "한강"
         const val GESTURE_MARGIN_DIVISOR = 5
