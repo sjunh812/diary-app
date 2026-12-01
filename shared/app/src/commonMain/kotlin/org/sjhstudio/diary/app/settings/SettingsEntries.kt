@@ -87,7 +87,6 @@ import org.sjhstudio.diary.feature.plus.PlusBenefit
 import org.sjhstudio.diary.feature.plus.PlusRoute
 import org.sjhstudio.diary.feature.settings.ClayLookSettingsScreen
 import org.sjhstudio.diary.feature.settings.ConvenienceSettingsRoute
-import org.sjhstudio.diary.feature.settings.FEATURE_SURVEY_URL
 import org.sjhstudio.diary.feature.settings.FontLicenseRoute
 import org.sjhstudio.diary.feature.settings.FontSettingsRoute
 import org.sjhstudio.diary.feature.settings.LibraryLicenseRoute
@@ -103,6 +102,7 @@ import org.sjhstudio.diary.feature.settings.SettingsScreen
 import org.sjhstudio.diary.feature.settings.SettingsViewModel
 import org.sjhstudio.diary.feature.settings.TextSizeSettingsScreen
 import org.sjhstudio.diary.feature.settings.ThemeSettingsScreen
+import org.sjhstudio.diary.feature.settings.featureSurveyUrl
 import org.sjhstudio.diary.feature.settings.rememberFeedbackLink
 import org.sjhstudio.diary.feature.settings.storeReviewUrl
 import org.sjhstudio.diary.feature.trash.TrashRoute
@@ -213,6 +213,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(
         val device = remember { deviceInfo() }
         val feedback = rememberFeedbackLink(app.versionName, device.os, device.model)
         val openLink = rememberOpenLink()
+        val language = diaryLanguage()
         val toast = remember { DiaryToastState() }
         val feedbackCard = koinViewModel<FeedbackCardViewModel>()
         val scope = rememberCoroutineScope()
@@ -226,7 +227,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(
                     onFeedback = {
                         // 홈 의견 카드도 다시 띄우지 않음
                         feedbackCard.surveyOpened()
-                        val opened = openLink(FEATURE_SURVEY_URL) || openLink(feedback.url)
+                        val opened = openLink(featureSurveyUrl(language)) || openLink(feedback.url)
                         if (!opened) scope.launch { toast.show(feedback.noMail) }
                     }
                 )

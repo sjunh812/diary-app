@@ -25,13 +25,14 @@ import org.sjhstudio.diary.core.backup.BackupAppInfo
 import org.sjhstudio.diary.core.data.AppUpdateRepository
 import org.sjhstudio.diary.core.data.BackupRepository
 import org.sjhstudio.diary.core.data.PromptRepository
+import org.sjhstudio.diary.core.designsystem.theme.diaryLanguage
 import org.sjhstudio.diary.core.model.BackupNudge
 import org.sjhstudio.diary.core.model.UpdateNotice
 import org.sjhstudio.diary.core.platform.deviceInfo
 import org.sjhstudio.diary.core.ui.launchSafely
 import org.sjhstudio.diary.core.ui.rememberOpenLink
 import org.sjhstudio.diary.feature.home.FeedbackCard
-import org.sjhstudio.diary.feature.settings.FEATURE_SURVEY_URL
+import org.sjhstudio.diary.feature.settings.featureSurveyUrl
 import org.sjhstudio.diary.feature.settings.rememberFeedbackLink
 
 /** 홈 맨 위 칸. 한 번에 한 장 */
@@ -127,11 +128,12 @@ internal fun HomeFeedbackCard(onNoMail: (String) -> Unit) {
     val app = koinInject<BackupAppInfo>()
     val device = remember { deviceInfo() }
     val feedback = rememberFeedbackLink(app.versionName, device.os, device.model)
+    val language = diaryLanguage()
     LaunchedEffect(Unit) { viewModel.shown() }
     FeedbackCard(
         onSend = {
             viewModel.surveyOpened()
-            if (!openLink(FEATURE_SURVEY_URL) && !openLink(feedback.url)) onNoMail(feedback.noMail)
+            if (!openLink(featureSurveyUrl(language)) && !openLink(feedback.url)) onNoMail(feedback.noMail)
         },
         onClose = viewModel::close
     )
