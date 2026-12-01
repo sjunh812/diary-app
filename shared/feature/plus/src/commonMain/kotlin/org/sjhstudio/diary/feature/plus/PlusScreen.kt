@@ -163,7 +163,7 @@ import org.sjhstudio.diary.feature.plus.resources.plus_upgrade_plain
 
 // 파동 두 겹은 배지 보라 하나를 투명도만 달리 씀(바깥이 옅음)
 // 키 작은 폰에서 그림을 줄일 수 있는 한도. 더 작으면 배지가 읽히지 않아 스크롤로 넘김
-private const val PAYWALL_ART_MIN_SCALE = 0.5f
+private const val PAYWALL_ART_MIN_SCALE = 0.35f
 private const val HALO_OUTER_ALPHA = 0.10f
 private const val HALO_INNER_ALPHA = 0.18f
 
@@ -390,7 +390,7 @@ private fun PaywallTopText(adFreeOwned: Boolean, from: PlusBenefit?, newBenefits
                 style = DiaryTheme.typography.caption.copy(color = colors.textSecondary, textAlign = TextAlign.Center)
             )
         }
-        Spacer(Modifier.height(DiarySpacing.x6))
+        Spacer(Modifier.height(DiarySpacing.x4))
     }
 }
 
