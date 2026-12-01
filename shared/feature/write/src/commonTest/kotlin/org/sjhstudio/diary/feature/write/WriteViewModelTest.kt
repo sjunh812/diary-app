@@ -714,7 +714,7 @@ class WriteViewModelTest {
     private class OnePlace(private val result: PlaceLookup, private val wait: Boolean = false) : PlaceFinder {
         var calls = 0
 
-        override suspend fun find(): PlaceLookup {
+        override suspend fun find(withName: Boolean): PlaceLookup {
             calls++
             if (wait) awaitCancellation()
             return result

@@ -20,11 +20,15 @@ class AutoFillTest {
     private var answer: WeatherResult = WeatherResult.Found(Weather.SUNNY)
     private val asked = mutableListOf<GeoPoint>()
     private var located = 0
+    private val namesAsked = mutableListOf<Boolean>()
 
     private val autoFill =
         AutoFill(
             object : PlaceFinder {
-                override suspend fun find(): PlaceLookup = lookup.also { located++ }
+                override suspend fun find(withName: Boolean): PlaceLookup = lookup.also {
+                    located++
+                    namesAsked += withName
+                }
             },
             object : WeatherSource {
                 override suspend fun current(point: GeoPoint): WeatherResult = answer.also { asked += point }
@@ -46,6 +50,8 @@ class AutoFillTest {
         assertEquals(emptyList(), fetch())
         // 둘 다 꺼짐이면 위치도 읽지 않음
         assertEquals(2, located)
+        // 날씨만 켜면 주소 변환을 하지 않음
+        assertEquals(listOf(true, false), namesAsked)
     }
 
     @Test

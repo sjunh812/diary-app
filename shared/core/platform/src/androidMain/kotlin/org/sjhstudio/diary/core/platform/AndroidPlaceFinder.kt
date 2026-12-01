@@ -21,11 +21,11 @@ import org.sjhstudio.diary.core.model.GeoPoint
 
 /** 위치를 한 번 읽고 기기 지오코더로 동네 이름을 찾음. 대략 위치만 허용돼도 그대로 씀 */
 class AndroidPlaceFinder(private val context: Context, private val state: LocationState) : PlaceFinder {
-    override suspend fun find(): PlaceLookup {
+    override suspend fun find(withName: Boolean): PlaceLookup {
         state.unavailable()?.let { return it }
         val location = withTimeoutOrNull(LOCATE_TIMEOUT_MILLIS) { currentLocation() } ?: return PlaceLookup.NotFound
         // 주소를 못 찾아도 날씨는 받을 수 있어 위치는 돌려줌
-        val name = if (Geocoder.isPresent()) withTimeoutOrNull(ADDRESS_MILLIS) { address(location) }?.parts()?.label() else null
+        val name = if (withName && Geocoder.isPresent()) withTimeoutOrNull(ADDRESS_MILLIS) { address(location) }?.parts()?.label() else null
         return PlaceLookup.Found(name, GeoPoint(location.latitude, location.longitude))
     }
 

@@ -53,7 +53,7 @@ class WriteAutoFillTest {
     private val autoFill =
         AutoFill(
             object : PlaceFinder {
-                override suspend fun find(): PlaceLookup {
+                override suspend fun find(withName: Boolean): PlaceLookup {
                     located++
                     return place.await()
                 }
@@ -460,7 +460,7 @@ class WriteAutoFillTest {
         val fill =
             AutoFill(
                 object : PlaceFinder {
-                    override suspend fun find(): PlaceLookup {
+                    override suspend fun find(withName: Boolean): PlaceLookup {
                         calls++
                         return if (calls == 1) {
                             kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { slowFinder.await() }

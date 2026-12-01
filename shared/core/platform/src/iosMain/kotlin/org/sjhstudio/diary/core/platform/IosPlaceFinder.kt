@@ -23,17 +23,17 @@ import platform.darwin.NSObject
  * CLGeocoder는 iOS 26에서 지원 중단 표시가 됐지만 대체 API가 iOS 26부터라 최소 버전 17에서는 이것을 씀
  */
 class IosPlaceFinder(private val state: LocationState) : PlaceFinder {
-    override suspend fun find(): PlaceLookup {
+    override suspend fun find(withName: Boolean): PlaceLookup {
         // 위치 관리자는 화면 스레드에서 다룸. 위치 서비스 확인은 스스로 뒤로 옮김
-        return withContext(Dispatchers.Main) { state.unavailable() ?: lookup() }
+        return withContext(Dispatchers.Main) { state.unavailable() ?: lookup(withName) }
     }
 
     @OptIn(ExperimentalForeignApi::class)
-    private suspend fun lookup(): PlaceLookup {
+    private suspend fun lookup(withName: Boolean): PlaceLookup {
         // 실내에서는 위치를 얻는 데만 몇 초가 걸림. 두 단계 시간을 나눠야 주소 변환할 시간이 남음
         val location = recentLocation() ?: withTimeoutOrNull(LOCATE_MILLIS) { currentLocation() } ?: return PlaceLookup.NotFound
         // 주소를 못 찾아도 날씨는 받을 수 있어 위치는 돌려줌
-        val name = withTimeoutOrNull(ADDRESS_MILLIS) { placemark(location) }?.parts()?.label()
+        val name = if (withName) withTimeoutOrNull(ADDRESS_MILLIS) { placemark(location) }?.parts()?.label() else null
         val point = location.coordinate.useContents { GeoPoint(latitude, longitude) }
         return PlaceLookup.Found(name, point)
     }

@@ -9,7 +9,8 @@ import org.sjhstudio.diary.core.model.GeoPoint
  * 권한을 묻는 시스템 창은 화면이 띄우고, 여기서는 지금 상태만 읽음
  */
 interface PlaceFinder {
-    suspend fun find(): PlaceLookup
+    /** [withName]이 거짓이면 주소 변환을 건너뛰어 좌표가 날씨 서비스에만 감 */
+    suspend fun find(withName: Boolean = true): PlaceLookup
 }
 
 /** 찾은 결과. 실패도 값이라 쓰기를 막지 않고 한 줄로 알림 */
@@ -27,7 +28,7 @@ sealed interface PlaceLookup {
 
 /** 위치를 쓸 수 없는 자리(미리보기, 시험) */
 object NoPlaceFinder : PlaceFinder {
-    override suspend fun find(): PlaceLookup = PlaceLookup.NotFound
+    override suspend fun find(withName: Boolean): PlaceLookup = PlaceLookup.NotFound
 }
 
 /** 운영체제 지오코더가 준 주소 조각. 비어 있는 칸이 흔함 */

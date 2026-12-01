@@ -11,7 +11,7 @@ import org.sjhstudio.diary.core.weather.WeatherSource
 /** 자동으로 채우는 칸 */
 enum class AutoField { WEATHER, PLACE }
 
-/** 못 받은 까닭. 가릴 수 있을 때만 원인을 씀(prototype.md "못 가져올 때 문구") */
+/** 못 받은 까닭. 가릴 수 있을 때만 원인을 씀 */
 enum class AutoFillFailure(
     /** 시스템 설정에서 풀리는 까닭. 화면에 돌아오면 다시 받음 */
     val fixedInSettings: Boolean = false
@@ -40,7 +40,8 @@ sealed interface AutoFillUpdate {
 class AutoFill(private val places: PlaceFinder, private val weather: WeatherSource) {
     fun fetch(fields: Set<AutoField>): Flow<AutoFillUpdate> = flow {
         if (fields.isEmpty()) return@flow
-        val located = when (val lookup = places.find()) {
+        val wantPlace = AutoField.PLACE in fields
+        val located = when (val lookup = places.find(withName = wantPlace)) {
             is PlaceLookup.Found -> lookup
 
             PlaceLookup.Denied -> return@flow fields.forEach { emit(AutoFillUpdate.Failed(it, AutoFillFailure.PERMISSION)) }
@@ -52,7 +53,6 @@ class AutoFill(private val places: PlaceFinder, private val weather: WeatherSour
                 emit(AutoFillUpdate.Failed(field, if (field == AutoField.PLACE) AutoFillFailure.NOT_FOUND else AutoFillFailure.FAILED))
             }
         }
-        val wantPlace = AutoField.PLACE in fields
         if (wantPlace) located.name?.let { emit(AutoFillUpdate.PlaceFound(it)) }
         val answer = if (AutoField.WEATHER in fields) weather.current(located.point) else null
         when (answer) {
