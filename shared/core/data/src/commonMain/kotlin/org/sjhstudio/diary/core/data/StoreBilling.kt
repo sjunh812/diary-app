@@ -172,24 +172,23 @@ class StoreBilling(
         get() = state.known.value && (state.plan.value != Plan.PLUS || _plusProduct.value != null)
 
     override suspend fun buy(id: ProductId): PurchaseResult = try {
-        val plus = id != ProductId.AD_FREE
-        // 재설치 직후면 계정 구매부터 가져오고, 그래도 상품을 모르면 스토어에 물음
-        if (plus && !state.known.value) recover()
-        if (plus && !currentPlusKnown) refresh()
+        // 재설치 직후면 계정 구매부터 가져오고, Plus인데 상품을 모르면 스토어에 물음
+        if (!state.known.value) recover()
+        if (!currentPlusKnown) refresh()
+        // 월 구독자가 1년을 사면 월 구독을 바꿈
+        val upgrade = id == ProductId.PLUS_YEARLY && _plusProduct.value == ProductId.PLUS_MONTHLY
         when {
             // 지금 구독을 모르면 사지 않음. 바꾸기 없이 사면 두 구독이 함께 결제될 수 있음
-            plus && !currentPlusKnown -> PurchaseResult.FAILED
+            !currentPlusKnown -> PurchaseResult.FAILED
+
+            // 이미 그 혜택이 있으면 다시 결제하지 않음. 1년 구독자가 1개월이나 광고 제거를 또 사지 않게
+            state.plan.value.includes(id) && !upgrade -> PurchaseResult.DONE
 
             else -> {
-                val current = _plusProduct.value
-                // 월 구독자가 1년을 사면 월 구독을 바꿈
-                val replacing = StoreIds.productOf(ProductId.PLUS_MONTHLY).takeIf {
-                    id == ProductId.PLUS_YEARLY &&
-                        current == ProductId.PLUS_MONTHLY
-                }
+                val replacing = StoreIds.productOf(ProductId.PLUS_MONTHLY).takeIf { upgrade }
                 onUpdate(client.purchase(StoreIds.productOf(id), replacing))
                 // 산 상품이 실제로 켜졌을 때만 성공. Plus는 요금제가 이미 Plus여도 그 상품으로 바뀌었는지 봄
-                val done = if (plus) _plusProduct.value == id else state.plan.value.includes(id)
+                val done = if (id != ProductId.AD_FREE) _plusProduct.value == id else state.plan.value.includes(id)
                 if (done) PurchaseResult.DONE else PurchaseResult.FAILED
             }
         }

@@ -530,6 +530,25 @@ class StoreBillingTest {
     }
 
     @Test
+    fun fresh_install_yearly_subscriber_is_not_charged_again_for_monthly() = runTest {
+        // 재설치 직후 요금제를 모르는 채 결제 화면에서 1개월을 고름. 계정에는 1년 구독이 있음
+        store.accountOwned = setOf(StoreIds.PLUS_ENTITLEMENT)
+        store.plusFrom = StoreIds.PLUS_PRODUCT
+        val billing = billing(saved = null)
+        assertEquals(PurchaseResult.DONE, billing.buy(ProductId.PLUS_MONTHLY))
+        assertTrue(store.bought.isEmpty())
+    }
+
+    @Test
+    fun plus_subscriber_is_not_charged_for_ad_free() = runTest {
+        store.accountOwned = setOf(StoreIds.PLUS_ENTITLEMENT)
+        store.plusFrom = StoreIds.PLUS_PRODUCT
+        val billing = billing(saved = null)
+        assertEquals(PurchaseResult.DONE, billing.buy(ProductId.AD_FREE))
+        assertTrue(store.bought.isEmpty())
+    }
+
+    @Test
     fun switching_counts_as_done_only_when_the_store_shows_yearly() = runTest {
         val billing = billing()
         billing.buy(ProductId.PLUS_MONTHLY)
