@@ -69,6 +69,9 @@ class WelcomeStore(dataStore: DataStore<Preferences>) {
 
     suspend fun introsSeen(ids: Set<String>) = store.edit { it[INTROS_SEEN] = it[INTROS_SEEN].orEmpty() + ids }
 
+    /** 본 안내를 모두 지움. 개발자 모드에서 업데이트 뒤 흐름을 다시 볼 때 씀 */
+    suspend fun clearIntrosSeen() = store.edit { it.remove(INTROS_SEEN) }
+
     private companion object {
         val LETTER_SEEN = booleanPreferencesKey("letter_seen")
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")

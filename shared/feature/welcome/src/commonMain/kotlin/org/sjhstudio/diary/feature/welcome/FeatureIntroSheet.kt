@@ -57,6 +57,10 @@ private class IntroContent(
     val faces: List<Pair<MoodTheme, Mood>>
 )
 
+/** 안내 제목. 개발자 모드가 안내 목록을 그릴 때 씀 */
+@Composable
+fun FeatureIntro.title(): String = stringResource(content().title)
+
 private fun FeatureIntro.content(): IntroContent = when (this) {
     // 테마 다섯과 좋은 기분 다섯. 색이 겹치지 않게 고름(spec 014 prototype.md "그림")
     FeatureIntro.MOOD_THEMES ->
