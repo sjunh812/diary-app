@@ -206,11 +206,17 @@ internal fun PlaceSheet(
         if (!typed && text.isEmpty() && autoName.isNotEmpty()) text = autoName
     }
     val autoFinding = auto == AutoSlot.Finding && locating == PlaceLocating.Idle
+    // 지우면 지우기 버튼이 사라져 내려가는 동안 시트가 줄어듦. 연 때의 값으로 둠
+    val clearable = remember { initial.isNotEmpty() }
     DiaryBottomSheet(
         onDismiss = onDismiss,
         title = stringResource(Res.string.write_place),
         description = stringResource(Res.string.write_place_body)
     ) {
+        val finish: (String) -> Unit = {
+            onDone(it)
+            close()
+        }
         Column {
             PlaceField(
                 text,
@@ -242,15 +248,15 @@ internal fun PlaceSheet(
             recent.filter {
                 it.contains(typed, ignoreCase = true) && it != text
             },
-            onDone
+            finish
         )
         DiaryButton(
             stringResource(Res.string.write_done),
-            { onDone(text) },
+            { finish(text) },
             Modifier.fillMaxWidth().padding(top = DiarySpacing.x3),
             size = DiaryButtonSize.XLarge
         )
-        if (initial.isNotEmpty()) ClearButton { onDone("") }
+        if (clearable) ClearButton { finish("") }
     }
 }
 
@@ -421,9 +427,12 @@ internal fun DateTimeSheet(date: LocalDate, time: LocalTime, onDone: (LocalDate,
         DiaryTimeWheel(minuteOfDay = minute, onChange = { minute = it }, is24Hour = dates.is24Hour, rows = rememberCalendarWheelRows())
         SheetButtons(
             stringResource(Res.string.write_close),
-            onDismiss,
+            ::close,
             stringResource(Res.string.write_done),
-            { onDone(picked, LocalTime(minute / 60, minute % 60)) }
+            {
+                onDone(picked, LocalTime(minute / 60, minute % 60))
+                close()
+            }
         )
     }
 }

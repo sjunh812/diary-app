@@ -413,7 +413,7 @@ internal fun WriteScreen(state: WriteUiState, actions: WriteActions, bodyStyle: 
             MoodSheet(
                 mood = state.mood,
                 onMood = vm::selectMood,
-                onClear = { state.mood?.let(vm::selectMood) },
+                onClear = { vm.selectMood(null) },
                 onDismiss = { sheet = null }
             )
 
@@ -446,7 +446,6 @@ internal fun WriteScreen(state: WriteUiState, actions: WriteActions, bodyStyle: 
                 onDone = {
                     vm.setPlace(it)
                     vm.stopFindingPlace()
-                    sheet = null
                 },
                 onDismiss = {
                     vm.stopFindingPlace()
@@ -458,7 +457,6 @@ internal fun WriteScreen(state: WriteUiState, actions: WriteActions, bodyStyle: 
             DateTimeSheet(state.date, state.time, onDone = { date: LocalDate, time: LocalTime ->
                 vm.setDate(date)
                 vm.setTime(time)
-                sheet = null
             }, onDismiss = { sheet = null })
 
         null -> Unit
