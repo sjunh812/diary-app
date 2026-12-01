@@ -5,6 +5,7 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.PagingSource
+import androidx.room3.withWriteTransaction
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlinx.coroutines.CoroutineDispatcher
@@ -211,14 +212,15 @@ class DefaultEntryRepository(
 
     override suspend fun toggleFavorite(id: String) = entries.toggleFavorite(id, nowMillis())
 
+    // 읽기부터 쓰기까지 한 트랜잭션이라 같은 일기 저장이 끼어 체크가 덮이지 않음
     override suspend fun toggleCheck(id: String, index: Int) {
-        entries.edit(id) { entry ->
-            Checklist.toggleInHtml(entry.bodyHtml, index)?.let { body ->
-                entry.copy(bodyHtml = body, plainText = toPlainText(body), updatedAt = nowMillis())
-            }
+        db.withWriteTransaction {
+            val entry = entries.get(id) ?: return@withWriteTransaction
+            val body = Checklist.toggleInHtml(entry.bodyHtml, index) ?: return@withWriteTransaction
+            entries.update(entry.copy(bodyHtml = body, plainText = toPlainText(body), updatedAt = nowMillis()))
+            // 고치다 남겨 둔 글을 저장해도 지금 누른 체크가 사라지지 않게. 바뀐 때만 표시
+            db.draftDao().markEntryChanged(id)
         }
-        // 고치다 남겨 둔 글을 저장해도 지금 누른 체크가 사라지지 않게
-        db.draftDao().markEntryChanged(id)
     }
 
     // 짝 표시는 남김. 짝이 휴지통에 있으면 표시가 숨고, 되돌리면 다시 보임
