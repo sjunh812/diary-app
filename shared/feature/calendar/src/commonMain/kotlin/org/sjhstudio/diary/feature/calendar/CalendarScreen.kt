@@ -38,6 +38,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -325,12 +326,19 @@ internal fun CalendarPanel(
         // 폰에서는 큰 제목이 머리에, 오늘·달 넘기기 단추가 위 바에 있음
         Weekdays(dates)
         Spacer(Modifier.height(DiarySpacing.x1_5))
-        // 이웃 달은 그리지 않고 기분만 미리 읽음. 세 달을 한꺼번에 그리면 탭을 열 때 첫 프레임이 무거움
-        // 넘기기 시작하면 Pager가 다음 달을 미리 짜 둠
-        for (page in listOf(pager.currentPage - 1, pager.currentPage + 1)) {
-            if (page in 0 until pager.pageCount) key(page) { moods(monthOfPage(page)).collectAsStateWithLifecycle() }
+        // 탭을 열 때는 이번 달만 그리고, 첫 화면이 뜬 뒤 손대기 전에 양옆 달을 미리 그림
+        // 세 달을 한꺼번에 그리면 첫 프레임이 무겁고, 미리 그리지 않으면 천천히 끌 때 다음 달이 늦게 채워짐
+        var neighbors by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            withFrameNanos {}
+            neighbors = true
         }
-        HorizontalPager(pager, Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) { page ->
+        HorizontalPager(
+            pager,
+            Modifier.fillMaxWidth(),
+            beyondViewportPageCount = if (neighbors) 1 else 0,
+            verticalAlignment = Alignment.Top
+        ) { page ->
             val month = monthOfPage(page)
             val cells = remember(month) { monthCells(month) }
             MonthGrid(month, cells, gridMoods(month, cells, moods), today, selected, lastMonth, twoPane, dates, onSelect)
