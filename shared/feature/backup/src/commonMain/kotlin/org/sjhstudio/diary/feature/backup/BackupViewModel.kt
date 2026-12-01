@@ -88,8 +88,9 @@ class BackupViewModel(private val controller: BackupRepository, private val rest
     /** 방금 연결에 실패한 까닭 */
     val connectFailure: StateFlow<BackupFailure?> = controller.connectFailure
 
+    /** 못 적으면 카드가 남으니 공통 안내로 알림 */
     fun dismissNudge() {
-        viewModelScope.launchSafely { quietly { controller.dismissNudge() } }
+        viewModelScope.launchWrite { controller.dismissNudge() }
     }
 
     /**

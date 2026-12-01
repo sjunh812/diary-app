@@ -197,8 +197,13 @@ class BackupController(
         return prefs.accountKey == null && !prefs.userDisconnected && prefs.nudgeDismissCount < NUDGE_LIMIT && !hidden
     }
 
+    // 이미 숨긴 동안 다시 눌러도(닫히는 연출 중 연타) 넘긴 횟수를 한 번만 셈
     override suspend fun dismissNudge() {
-        store.update { it.copy(nudgeDismissCount = it.nudgeDismissCount + 1, nudgeHiddenUntil = clock.now() + NUDGE_HIDE.days) }
+        val now = clock.now()
+        store.update {
+            if (it.nudgeHiddenUntil?.let { until -> until > now } == true) return@update it
+            it.copy(nudgeDismissCount = it.nudgeDismissCount + 1, nudgeHiddenUntil = now + NUDGE_HIDE.days)
+        }
     }
 
     override suspend fun connect(hint: String?): ConnectResult {
