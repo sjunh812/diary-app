@@ -172,7 +172,10 @@ fun SearchRoute(initial: SearchFilter, selectedId: String?, onBack: () -> Unit, 
             PeriodSheet(
                 selected = period,
                 customRange = filter.period?.let { rangeLabel(it, today) },
-                onPick = viewModel::setPeriod,
+                onPick = {
+                    viewModel.setPeriod(it)
+                    sheet = null
+                },
                 onCustom = { sheet = Sheet.Range.name },
                 onDismiss = { sheet = null }
             )
@@ -181,7 +184,10 @@ fun SearchRoute(initial: SearchFilter, selectedId: String?, onBack: () -> Unit, 
             RangeSheet(
                 initial = filter.period,
                 today = today,
-                onDone = viewModel::setCustomPeriod,
+                onDone = {
+                    viewModel.setCustomPeriod(it)
+                    sheet = null
+                },
                 onDismiss = { sheet = null }
             )
     }

@@ -372,7 +372,7 @@ internal fun ToneSheet(onDismiss: () -> Unit) {
             )
         }
         Spacer(Modifier.height(DiarySpacing.x2))
-        DiaryButton(stringResource(Res.string.insight_adv_tone_ok), { close() }, Modifier.fillMaxWidth(), kind = DiaryButtonKind.Secondary)
+        DiaryButton(stringResource(Res.string.insight_adv_tone_ok), onDismiss, Modifier.fillMaxWidth(), kind = DiaryButtonKind.Secondary)
     }
 }
 

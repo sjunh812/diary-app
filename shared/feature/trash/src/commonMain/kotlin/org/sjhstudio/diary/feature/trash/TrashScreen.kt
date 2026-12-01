@@ -117,8 +117,8 @@ fun TrashRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
     pickedId?.let { id ->
         DiaryBottomSheet(onDismiss = { pickedId = null }) {
             DiarySheetAction(DiaryIcons.Restore, stringResource(Res.string.trash_restore), DiaryTheme.colors.textPrimary) {
+                pickedId = null
                 viewModel.restore(id)
-                close()
             }
             DiarySheetAction(DiaryIcons.Trash, stringResource(Res.string.trash_delete_forever), DiaryTheme.colors.danger) {
                 pickedId = null

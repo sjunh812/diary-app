@@ -289,7 +289,10 @@ fun CalendarRoute(
             shown = shown,
             years = remember(last.year) { (FIRST_YEAR..last.year).toList() },
             enabled = { it <= last },
-            onPick = { month -> scope.launch { pager.scrollToPage(month.pageIndex()) } },
+            onPick = { month ->
+                picking = false
+                scope.launch { pager.scrollToPage(month.pageIndex()) }
+            },
             onDismiss = { picking = false }
         )
     }

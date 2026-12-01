@@ -101,7 +101,7 @@ internal fun AdFreeSheetContent(
             Column(verticalArrangement = Arrangement.spacedBy(DiarySpacing.x2)) {
                 DiaryButtonPair(
                     secondary = stringResource(Res.string.adfree_close),
-                    onSecondary = { this@DiaryBottomSheet.close() },
+                    onSecondary = onDismiss,
                     primary = stringResource(if (noPrice) Res.string.plus_retry else Res.string.adfree_buy),
                     onPrimary = if (noPrice) onRetry else onBuy,
                     size = DiaryButtonSize.XLarge,

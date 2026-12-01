@@ -27,7 +27,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -41,7 +40,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 import org.sjhstudio.diary.core.designsystem.theme.DiaryShapes
 import org.sjhstudio.diary.core.designsystem.theme.DiarySpacing
 import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
@@ -59,8 +57,8 @@ internal val LocalSheetButtonGap = staticCompositionLocalOf { 0.dp }
 /** [DiaryBottomSheet] 내용이 받는 범위 */
 interface DiarySheetScope : ColumnScope {
     /**
-     * 시트 안에서 고른 뒤 닫기. 내려가는 움직임이 끝난 뒤 시트의 onDismiss를 부름
-     * 부모가 시트를 바로 빼면 움직임 없이 한 번에 사라짐
+     * 시트 안 버튼으로 닫기. 내려가는 움직임 없이 바로 사라짐(밖 누르기·끌어내리기만 내려감)
+     * 시트의 onDismiss를 부름
      */
     fun close()
 }
@@ -94,12 +92,9 @@ fun DiaryBottomSheet(
     val maxHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } * MAX_HEIGHT_RATIO
     DismissBehindKeyboard()
     var typingInside by remember { mutableStateOf(false) }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val scope = rememberCoroutineScope()
-    val close: () -> Unit = { scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() } }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Color.Transparent,
         scrimColor = colors.scrim,
         dragHandle = null,
@@ -156,7 +151,7 @@ fun DiaryBottomSheet(
                                 }
                             }
                         }
-                        SheetScope(this, close).content()
+                        SheetScope(this, onDismiss).content()
                     }
                 }
             }

@@ -97,7 +97,7 @@ internal fun AdRemovalSheets(viewModel: AdRemovalViewModel) {
                 if (state.watching) AskConsentWhileShown(REWARD_ASKER)
                 DiaryButtonPair(
                     secondary = stringResource(Res.string.reward_close),
-                    onSecondary = { close() },
+                    onSecondary = viewModel::dismiss,
                     primary = stringResource(Res.string.reward_watch),
                     // 영상을 받는 몇 초 동안 시트를 두고 진행 점을 보임. 닫으면 눌린 줄 몰라 다시 누름
                     onPrimary = viewModel::watch,
@@ -114,7 +114,7 @@ internal fun AdRemovalSheets(viewModel: AdRemovalViewModel) {
             ) {
                 DiaryButton(
                     stringResource(Res.string.reward_close),
-                    onClick = { close() },
+                    onClick = viewModel::dismiss,
                     modifier = Modifier.fillMaxWidth().padding(top = DiarySpacing.x3),
                     size = DiaryButtonSize.XLarge
                 )

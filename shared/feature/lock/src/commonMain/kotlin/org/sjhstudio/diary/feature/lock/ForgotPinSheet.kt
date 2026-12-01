@@ -36,7 +36,7 @@ fun ForgotPinSheet(deviceSecure: Boolean, onDismiss: () -> Unit, onConfirm: () -
         if (deviceSecure) {
             DiaryButtonPair(
                 stringResource(DsRes.string.ds_close),
-                { close() },
+                onDismiss,
                 stringResource(Res.string.forgot_confirm),
                 onConfirm,
                 size = DiaryButtonSize.XLarge
@@ -44,7 +44,7 @@ fun ForgotPinSheet(deviceSecure: Boolean, onDismiss: () -> Unit, onConfirm: () -
         } else {
             DiaryButton(
                 stringResource(DsRes.string.ds_close),
-                { close() },
+                onDismiss,
                 Modifier.fillMaxWidth().padding(top = DiarySpacing.x3),
                 size = DiaryButtonSize.XLarge,
                 kind = DiaryButtonKind.Secondary

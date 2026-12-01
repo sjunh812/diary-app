@@ -132,7 +132,7 @@ internal fun MoodSheet(mood: Mood?, onMood: (Mood) -> Unit, onClear: () -> Unit,
             if (!closing) {
                 closing = true
                 onMood(picked)
-                // 칸이 커지는 순간을 본 뒤 내려 닫음
+                // 칸이 커지는 순간을 본 뒤 닫음
                 scope.launch {
                     delay(DiaryMotion.EXIT_MILLIS.toLong())
                     this@DiaryBottomSheet.close()
@@ -206,8 +206,6 @@ internal fun PlaceSheet(
         if (!typed && text.isEmpty() && autoName.isNotEmpty()) text = autoName
     }
     val autoFinding = auto == AutoSlot.Finding && locating == PlaceLocating.Idle
-    // 지우면 지우기 버튼이 사라져 내려가는 동안 시트가 줄어듦. 연 때의 값으로 둠
-    val clearable = remember { initial.isNotEmpty() }
     DiaryBottomSheet(
         onDismiss = onDismiss,
         title = stringResource(Res.string.write_place),
@@ -256,7 +254,7 @@ internal fun PlaceSheet(
             Modifier.fillMaxWidth().padding(top = DiarySpacing.x3),
             size = DiaryButtonSize.XLarge
         )
-        if (clearable) ClearButton { finish("") }
+        if (initial.isNotEmpty()) ClearButton { finish("") }
     }
 }
 

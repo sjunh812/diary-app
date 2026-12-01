@@ -146,7 +146,10 @@ fun ThemeSettingsScreen(
     if (picking) {
         CustomColorSheet(
             initial = theme.customRgb ?: (brand.tokens(dark = false).accent.toArgb() and RGB),
-            onApply = onCustom,
+            onApply = {
+                picking = false
+                onCustom(it)
+            },
             onDismiss = { picking = false }
         )
     }
@@ -257,12 +260,9 @@ private fun CustomColorSheet(initial: Int, onApply: (Int) -> Unit, onDismiss: ()
         )
         DiaryButtonPair(
             secondary = stringResource(Res.string.theme_custom_cancel),
-            onSecondary = { close() },
+            onSecondary = onDismiss,
             primary = stringResource(Res.string.theme_custom_apply),
-            onPrimary = {
-                onApply(picked)
-                close()
-            },
+            onPrimary = { onApply(picked) },
             size = DiaryButtonSize.XLarge,
             primaryEnabled = complete
         )
@@ -279,7 +279,7 @@ private fun ThemePlusSheet(onPlus: () -> Unit, onDismiss: () -> Unit) {
     ) {
         DiaryButtonPair(
             secondary = stringResource(Res.string.list_plus_later),
-            onSecondary = { close() },
+            onSecondary = onDismiss,
             primary = stringResource(Res.string.list_plus_action),
             onPrimary = {
                 onDismiss()

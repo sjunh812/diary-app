@@ -139,7 +139,10 @@ fun ListStyleSettingsScreen(
     }
     if (askPlus) FormattingPlusSheet(onPlus = onPlus, onDismiss = { askPlus = false })
     if (lengthSheet) {
-        LengthSheet(list.previewLength, onDismiss = { lengthSheet = false }, onSelect = onLength)
+        LengthSheet(list.previewLength, onDismiss = { lengthSheet = false }) {
+            onLength(it)
+            lengthSheet = false
+        }
     }
 }
 
@@ -236,7 +239,7 @@ private fun FormattingPlusSheet(onPlus: () -> Unit, onDismiss: () -> Unit) {
     ) {
         DiaryButtonPair(
             secondary = stringResource(Res.string.list_plus_later),
-            onSecondary = { close() },
+            onSecondary = onDismiss,
             primary = stringResource(Res.string.list_plus_action),
             onPrimary = {
                 onDismiss()
@@ -252,15 +255,10 @@ private val SAMPLE_TIME = LocalTime(9, 0)
 /** 본문 길이 고르기. 고르면 닫히고 위 미리보기가 바뀜 */
 @Composable
 private fun LengthSheet(selected: PreviewLength, onDismiss: () -> Unit, onSelect: (PreviewLength) -> Unit) {
-    // 고른 칸 표시가 내려가는 동안 옮겨 가지 않게 연 때의 값으로 둠
-    val shown = remember { selected }
     DiaryBottomSheet(onDismiss = onDismiss, title = stringResource(Res.string.list_group_length)) {
         Column(Modifier.fillMaxWidth()) {
             for (length in PreviewLength.entries) {
-                DiarySheetChoiceRow(stringResource(length.label()), selected = length == shown, onClick = {
-                    onSelect(length)
-                    this@DiaryBottomSheet.close()
-                })
+                DiarySheetChoiceRow(stringResource(length.label()), selected = length == selected, onClick = { onSelect(length) })
             }
         }
     }
