@@ -3,7 +3,6 @@ package org.sjhstudio.diary.core.datastore
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -30,9 +29,15 @@ data class WelcomePrefs(
     val introsSeen: Set<String> = emptySet()
 )
 
-class WelcomeStore(private val dataStore: DataStore<Preferences>) {
+/**
+ * 본 기록은 기기 기록보다 먼저 이 프로세스에 반영함
+ * 공간이 차 못 적어도 이번 실행에서는 새 기능 안내·팁이 다시 뜨지 않음
+ */
+class WelcomeStore(dataStore: DataStore<Preferences>) {
+    private val store = OverlaidPreferences(dataStore)
+
     val prefs: Flow<WelcomePrefs> =
-        dataStore.data.map {
+        store.data.map {
             WelcomePrefs(
                 letterSeen = it[LETTER_SEEN] ?: false,
                 onboardingDone = it[ONBOARDING_DONE] ?: false,
@@ -47,22 +52,22 @@ class WelcomeStore(private val dataStore: DataStore<Preferences>) {
 
     suspend fun current(): WelcomePrefs = prefs.first()
 
-    suspend fun letterSeen() = dataStore.edit { it[LETTER_SEEN] = true }
+    suspend fun letterSeen() = store.edit { it[LETTER_SEEN] = true }
 
-    suspend fun onboardingDone() = dataStore.edit { it[ONBOARDING_DONE] = true }
+    suspend fun onboardingDone() = store.edit { it[ONBOARDING_DONE] = true }
 
-    suspend fun tipSeen(id: String) = dataStore.edit { it[TIPS_SEEN] = it[TIPS_SEEN].orEmpty() + id }
+    suspend fun tipSeen(id: String) = store.edit { it[TIPS_SEEN] = it[TIPS_SEEN].orEmpty() + id }
 
-    suspend fun tipOpened(id: String) = dataStore.edit { it[TIPS_OPENED] = it[TIPS_OPENED].orEmpty() + id }
+    suspend fun tipOpened(id: String) = store.edit { it[TIPS_OPENED] = it[TIPS_OPENED].orEmpty() + id }
 
-    suspend fun tipShown(day: String, id: String) = dataStore.edit {
+    suspend fun tipShown(day: String, id: String) = store.edit {
         it[LAST_TIP_DAY] = day
         it[LAST_TIP] = id
     }
 
-    suspend fun clippedOpens(count: Int) = dataStore.edit { it[CLIPPED_OPENS] = count }
+    suspend fun clippedOpens(count: Int) = store.edit { it[CLIPPED_OPENS] = count }
 
-    suspend fun introsSeen(ids: Set<String>) = dataStore.edit { it[INTROS_SEEN] = it[INTROS_SEEN].orEmpty() + ids }
+    suspend fun introsSeen(ids: Set<String>) = store.edit { it[INTROS_SEEN] = it[INTROS_SEEN].orEmpty() + ids }
 
     private companion object {
         val LETTER_SEEN = booleanPreferencesKey("letter_seen")
