@@ -58,6 +58,8 @@ class BackupDisconnectTest {
 
         assertEquals(1, calls)
         assertEquals(1, closed)
+        // 이 화면은 닫히므로 계정 작업 중을 풀지 않음
+        assertEquals(true, viewModel.connecting.value)
     }
 
     @Test

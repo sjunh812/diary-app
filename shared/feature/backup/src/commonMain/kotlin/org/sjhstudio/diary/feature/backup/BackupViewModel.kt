@@ -155,7 +155,7 @@ class BackupViewModel(private val controller: BackupRepository, private val rest
 
     /**
      * 도는 동안 다시 확인하거나 계정을 바꾸려 해도 한 번만 끊음. 두 번 닫히면 백업 화면까지 닫힘
-     * 성공하면 화면이 닫히므로 계정 작업 중을 풀지 않음
+     * 성공하면 이 화면이 닫히므로 계정 작업 중을 풀지 않음. 화면 항목마다 화면 모델이 따로라 백업 첫 화면에는 남지 않음
      */
     fun disconnect() {
         if (!_connecting.compareAndSet(expect = false, update = true)) return
