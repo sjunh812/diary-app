@@ -58,7 +58,6 @@
     <string name="plus_plan_yearly">1年</string>
     <string name="plus_plan_monthly">1か月</string>
     <string name="plus_plan_per_month">月あたり約%1$s</string>
-    <string name="plus_plan_monthly_billing">毎月お支払い</string>
     <string name="plus_save">%1$d%お得</string>
     <string name="plus_start_price_monthly">月額%1$sで始める</string>
     <string name="plus_notice_monthly">1か月ごとに自動更新され、いつでも解約できます。</string>

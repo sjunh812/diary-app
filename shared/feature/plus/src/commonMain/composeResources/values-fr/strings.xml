@@ -58,7 +58,6 @@
     <string name="plus_plan_yearly">1 an</string>
     <string name="plus_plan_monthly">1 mois</string>
     <string name="plus_plan_per_month">Environ %1$s/mois</string>
-    <string name="plus_plan_monthly_billing">Facturé chaque mois</string>
     <string name="plus_save">−%1$d %</string>
     <string name="plus_start_price_monthly">Commencer pour %1$s/mois</string>
     <string name="plus_notice_monthly">Renouvellement mensuel. Résiliable à tout moment dans le store.</string>

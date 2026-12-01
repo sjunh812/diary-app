@@ -58,7 +58,6 @@
     <string name="plus_plan_yearly">1 年</string>
     <string name="plus_plan_monthly">1 個月</string>
     <string name="plus_plan_per_month">每月約 %1$s</string>
-    <string name="plus_plan_monthly_billing">每月付款</string>
     <string name="plus_save">省 %1$d%</string>
     <string name="plus_start_price_monthly">以每月%1$s開始</string>
     <string name="plus_notice_monthly">每月自動續訂，可隨時在商店取消。</string>

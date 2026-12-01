@@ -58,7 +58,6 @@
     <string name="plus_plan_yearly">1년</string>
     <string name="plus_plan_monthly">1개월</string>
     <string name="plus_plan_per_month">한 달 약 %1$s</string>
-    <string name="plus_plan_monthly_billing">매월 결제</string>
     <string name="plus_save">%1$d% 저렴</string>
     <string name="plus_start_price_monthly">월 %1$s에 시작하기</string>
     <string name="plus_notice_monthly">매월 자동 갱신되며 언제든 해지할 수 있습니다.</string>

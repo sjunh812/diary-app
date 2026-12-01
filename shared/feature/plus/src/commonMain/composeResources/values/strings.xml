@@ -58,7 +58,6 @@
     <string name="plus_plan_yearly">1 year</string>
     <string name="plus_plan_monthly">1 month</string>
     <string name="plus_plan_per_month">About %1$s/month</string>
-    <string name="plus_plan_monthly_billing">Billed monthly</string>
     <string name="plus_save">Save %1$d%</string>
     <string name="plus_start_price_monthly">Start for %1$s/month</string>
     <string name="plus_notice_monthly">Renews every month. Cancel anytime in the store.</string>

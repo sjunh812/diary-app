@@ -58,7 +58,6 @@
     <string name="plus_plan_yearly">1 Jahr</string>
     <string name="plus_plan_monthly">1 Monat</string>
     <string name="plus_plan_per_month">Etwa %1$s/Monat</string>
-    <string name="plus_plan_monthly_billing">Monatliche Zahlung</string>
     <string name="plus_save">%1$d% sparen</string>
     <string name="plus_start_price_monthly">Für %1$s/Monat starten</string>
     <string name="plus_notice_monthly">Verlängert sich monatlich. Jederzeit im Store kündbar.</string>

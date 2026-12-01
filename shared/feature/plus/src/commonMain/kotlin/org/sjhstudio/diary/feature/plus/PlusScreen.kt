@@ -10,6 +10,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -79,6 +80,7 @@ import org.sjhstudio.diary.core.designsystem.component.DiaryToastHost
 import org.sjhstudio.diary.core.designsystem.component.DiaryToastState
 import org.sjhstudio.diary.core.designsystem.component.DiaryTopBar
 import org.sjhstudio.diary.core.designsystem.component.PhraseText
+import org.sjhstudio.diary.core.designsystem.component.diaryPress
 import org.sjhstudio.diary.core.designsystem.component.diaryScrollFade
 import org.sjhstudio.diary.core.designsystem.icon.DiaryIcons
 import org.sjhstudio.diary.core.designsystem.theme.CenteredLineBreak
@@ -94,7 +96,9 @@ import org.sjhstudio.diary.core.designsystem.theme.LocalScreenGutter
 import org.sjhstudio.diary.core.designsystem.theme.diaryLanguage
 import org.sjhstudio.diary.core.model.Plan
 import org.sjhstudio.diary.core.model.ProductId
+import org.sjhstudio.diary.core.ui.DiarySkeleton
 import org.sjhstudio.diary.core.ui.LegalLinks
+import org.sjhstudio.diary.core.ui.SkeletonLine
 import org.sjhstudio.diary.core.ui.rememberOpenWebLink
 import org.sjhstudio.diary.core.ui.rememberReduceMotion
 import org.sjhstudio.diary.feature.plus.resources.Res
@@ -131,7 +135,6 @@ import org.sjhstudio.diary.feature.plus.resources.plus_pending
 import org.sjhstudio.diary.feature.plus.resources.plus_photos_body
 import org.sjhstudio.diary.feature.plus.resources.plus_photos_title
 import org.sjhstudio.diary.feature.plus.resources.plus_plan_monthly
-import org.sjhstudio.diary.feature.plus.resources.plus_plan_monthly_billing
 import org.sjhstudio.diary.feature.plus.resources.plus_plan_per_month
 import org.sjhstudio.diary.feature.plus.resources.plus_plan_yearly
 import org.sjhstudio.diary.feature.plus.resources.plus_price
@@ -601,10 +604,13 @@ private fun PaywallBuy(
     val price = state.price(chosen)?.label()
     Column(modifier) {
         if (price != null || state.loading) {
-            if (state.plusPlans.size > 1) {
-                PlanCards(state, onSelect)
-                Spacer(Modifier.height(DiarySpacing.x4))
+            when {
+                state.plusPlans.size > 1 -> PlanCards(state, onSelect)
+
+                // 가격을 받는 동안 같은 크기의 칸 자리를 둠. 칸이 늦게 덜컥 나타나 버튼이 밀리지 않게
+                state.loading -> PlanCardsSkeleton()
             }
+            if (state.plusPlans.size > 1 || state.loading) Spacer(Modifier.height(DiarySpacing.x4))
             val monthly = chosen == ProductId.PLUS_MONTHLY
             DiaryButton(
                 when {
@@ -666,12 +672,8 @@ private fun PlanCards(state: PlusUiState, onSelect: (ProductId) -> Unit) {
             PlanCard(
                 name = stringResource(if (yearly) Res.string.plus_plan_yearly else Res.string.plus_plan_monthly),
                 price = price.label(),
-                detail =
-                    if (yearly) {
-                        price.perMonth?.let { stringResource(Res.string.plus_plan_per_month, it.label()) }
-                    } else {
-                        stringResource(Res.string.plus_plan_monthly_billing)
-                    },
+                // 1개월은 이름이 이미 기간이라 덧붙이지 않음. 1년만 한 달 값으로 견주게 둠
+                detail = price.perMonth?.takeIf { yearly }?.let { stringResource(Res.string.plus_plan_per_month, it.label()) },
                 tag = savings?.takeIf { yearly }?.let { stringResource(Res.string.plus_save, it) },
                 selected = id == state.chosen,
                 onClick = { onSelect(id) },
@@ -697,18 +699,20 @@ private fun PlanCard(
 ) {
     val colors = DiaryTheme.colors
     val typography = DiaryTheme.typography
+    val press = remember { MutableInteractionSource() }
     Box(modifier) {
         Column(
             Modifier
                 .padding(top = DiaryArtSize.planTagLift)
                 .fillMaxSize()
+                .diaryPress(press, colors.textPrimary, DiaryShapes.r16)
                 .clip(DiaryShapes.r16)
                 .border(
                     if (selected) DiaryArtSize.planBorderSelected else DiaryArtSize.planBorder,
                     if (selected) colors.accentIcon else colors.line,
                     DiaryShapes.r16
                 )
-                .selectable(selected, onClick = onClick, role = Role.RadioButton)
+                .selectable(selected, interactionSource = press, indication = null, role = Role.RadioButton, onClick = onClick)
                 .padding(start = DiarySpacing.x4, top = topPadding, end = DiarySpacing.x4, bottom = DiarySpacing.x4),
             verticalArrangement = Arrangement.spacedBy(DiarySpacing.x1)
         ) {
@@ -734,6 +738,43 @@ private fun PlanCard(
         }
     }
 }
+
+/**
+ * 요금제 칸 두 개의 자리(`docs/design.md` 스켈레톤)
+ * 테두리와 높이는 실제 칸과 같고, 이름·가격·한 달 값 줄만 깜빡임
+ */
+@Composable
+private fun PlanCardsSkeleton() {
+    val colors = DiaryTheme.colors
+    val typography = DiaryTheme.typography
+    val density = LocalDensity.current
+    val lines = with(density) { listOf(typography.label, typography.headline, typography.caption).map { it.lineHeight.toDp() } }
+    DiarySkeleton {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x2)) {
+            repeat(2) {
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .padding(top = DiaryArtSize.planTagLift)
+                        .border(DiaryArtSize.planBorder, colors.line, DiaryShapes.r16)
+                        .padding(DiarySpacing.x4),
+                    verticalArrangement = Arrangement.spacedBy(DiarySpacing.x1)
+                ) {
+                    val widths = listOf(SKELETON_NAME, SKELETON_PRICE, SKELETON_DETAIL)
+                    lines.zip(widths).forEach { (line, width) ->
+                        Box(Modifier.height(line), contentAlignment = Alignment.CenterStart) {
+                            SkeletonLine(Modifier.fillMaxWidth(width), line / 2)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private const val SKELETON_NAME = 0.3f
+private const val SKELETON_PRICE = 0.6f
+private const val SKELETON_DETAIL = 0.75f
 
 /** 고름 표시. 고르면 보라 원에 흰 체크, 아니면 회색 테두리 */
 @Composable
@@ -863,8 +904,10 @@ private fun ManageCard(state: PlusUiState, plusProduct: ProductId?, onStore: () 
             .border(DiaryArtSize.planBorder, colors.line, DiaryShapes.r16)
             .padding(vertical = DiarySpacing.x1)
     ) {
-        if (price != null || switchLine != null) {
-            if (price != null) {
+        // 가격을 받는 동안에도 요금 줄 자리를 둠. 값만 깜빡이는 자리로 두어 카드가 늦게 커지지 않게
+        val priceLoading = price == null && state.loading && plusProduct != null
+        if (price != null || priceLoading || switchLine != null) {
+            if (price != null || priceLoading) {
                 // 바꾸기 줄은 요금 줄에 붙은 한 묶음
                 Row(
                     Modifier
@@ -878,17 +921,31 @@ private fun ManageCard(state: PlusUiState, plusProduct: ProductId?, onStore: () 
                         modifier = Modifier.weight(1f),
                         style = typography.body.copy(color = colors.textPrimary)
                     )
-                    PhraseText(
-                        stringResource(if (monthly) Res.string.plus_price_monthly else Res.string.plus_price, price),
-                        style = typography.bodyStrong.copy(color = colors.textPrimary)
-                    )
+                    if (price != null) {
+                        PhraseText(
+                            stringResource(if (monthly) Res.string.plus_price_monthly else Res.string.plus_price, price),
+                            style = typography.bodyStrong.copy(color = colors.textPrimary)
+                        )
+                    } else {
+                        val line = with(LocalDensity.current) { typography.bodyStrong.lineHeight.toDp() }
+                        DiarySkeleton(Modifier.width(DiarySpacing.x14 + DiarySpacing.x6)) {
+                            Box(Modifier.height(line), contentAlignment = Alignment.Center) {
+                                SkeletonLine(Modifier.fillMaxWidth(), line / 2)
+                            }
+                        }
+                    }
                 }
             }
             switchLine?.invoke()
             Box(Modifier.fillMaxWidth().padding(horizontal = DiarySpacing.x4).height(DiaryArtSize.planBorder).background(colors.line))
         }
+        val storePress = remember { MutableInteractionSource() }
         Row(
-            Modifier.fillMaxWidth().clickable(onClick = onStore).padding(horizontal = DiarySpacing.x4, vertical = DiarySpacing.x3_5),
+            Modifier
+                .fillMaxWidth()
+                .diaryPress(storePress, colors.textPrimary)
+                .clickable(interactionSource = storePress, indication = null, role = Role.Button, onClick = onStore)
+                .padding(horizontal = DiarySpacing.x4, vertical = DiarySpacing.x3_5),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DiarySpacing.x0_5)) {
