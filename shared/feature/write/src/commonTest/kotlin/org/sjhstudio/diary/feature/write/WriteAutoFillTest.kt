@@ -420,6 +420,25 @@ class WriteAutoFillTest {
         assertEquals("", viewModel.state.value.placeName)
     }
 
+    // 임시 저장에 실패해 화면에 남으면 멈췄던 칸을 다시 받음
+    @Test
+    fun aFailedCloseKeepsFilling() = runTest(dispatcher) {
+        val repository = FakeDraftRepository()
+        val viewModel = vm(repository = repository)
+        runCurrent()
+        viewModel.selectMood(Mood.entries.first())
+        repository.failWrites = true
+
+        viewModel.close()
+        advanceUntilIdle()
+        place.complete(found())
+        weather.complete(WeatherResult.Found(Weather.SUNNY))
+        advanceUntilIdle()
+
+        assertEquals(Weather.SUNNY, viewModel.state.value.weather)
+        assertEquals("마포구 망원동", viewModel.state.value.placeName)
+    }
+
     @Test
     fun autoValuesAloneDoNotKeepADraft() = runTest(dispatcher) {
         val repository = FakeDraftRepository()

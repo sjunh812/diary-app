@@ -20,6 +20,12 @@
     <string name="write_discard_edit_title">Annuler vos modifications ?</string>
     <string name="write_photo_no_space">Le stockage de votre appareil est plein, certaines photos n’ont pas été ajoutées</string>
     <string name="write_photo_unreadable">Certaines photos n’ont pas pu être lues</string>
+    <string name="write_photo_add_failed">Impossible d’ajouter les photos</string>
+    <string name="write_photo_remove_failed">Impossible de retirer la photo</string>
+    <string name="write_photo_undo_failed">Impossible de rétablir la photo</string>
+    <string name="write_photo_move_failed">Impossible de changer l’ordre des photos</string>
+    <string name="write_discard_failed">Impossible de supprimer cette entrée</string>
+    <string name="write_close_failed">Fermeture impossible. Votre texte est toujours là.</string>
     <string name="write_save_failed">Enregistrement impossible. Votre texte est toujours là, touchez à nouveau « Enregistrer ».</string>
     <string name="write_open_failed">Impossible d’ouvrir cette entrée. Fermez-la et rouvrez-la.</string>
     <string name="write_format_bold">Gras</string>

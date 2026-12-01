@@ -4,8 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.CompletableDeferred
@@ -84,7 +82,13 @@ sealed interface PhotoNotice {
     data object NoSpace : PhotoNotice
 
     data object Unreadable : PhotoNotice
+
+    /** 까닭을 모르는 실패 */
+    data object Failed : PhotoNotice
 }
+
+/** 저장이 아닌 쓰기가 실패해 한 번 알릴 일 */
+enum class WriteFailure { PHOTO_REMOVE, PHOTO_UNDO, PHOTO_MOVE, DISCARD, CLOSE }
 
 /** 사진을 어디서 고르는지 */
 enum class PhotoSource { LIBRARY, CAMERA }
@@ -264,6 +268,10 @@ class WriteViewModel(
     private val _photoRemovals = Channel<Unit>(Channel.CONFLATED)
     val photoRemovals: Flow<Unit> = _photoRemovals.receiveAsFlow()
 
+    // 저장 실패 안내는 [저장]을 다시 누르라고 하니 사진 빼기·닫기 같은 일은 따로 알림
+    private val _failures = Channel<WriteFailure>(Channel.BUFFERED)
+    val failures: Flow<WriteFailure> = _failures.receiveAsFlow()
+
     private var key: DraftKey = DraftKey.New()
     private var body: String = ""
 
@@ -315,21 +323,18 @@ class WriteViewModel(
 
     /**
      * 화면을 떠나는 중. 저장, 닫기, 버리기는 모두 떠나는 길이라 먼저 시작한 하나만 감
-     * 실패해 남게 되면 다시 해제
+     * 실패해 남게 되면 다시 해제하고 자동 입력도 다시 받음
      * 떠나기 시작하면 기다리던 사진·체크리스트 누름도 끝냄. 떠나는 화면에서 고르기를 열거나 표시를 넣지 않게
      */
     private var leaving = false
         set(value) {
             field = value
-            if (value) {
-                dropWaitingPicks()
-                auto.end()
-            }
+            if (value) dropWaitingPicks()
+            auto.leaving = value
         }
     private var photoWait: Job? = null
 
     private var checklistWait: Job? = null
-    private var lastRemoved: Instant? = null
 
     /** 마지막으로 뺀 사진과 자리. 되돌리기용 */
     private var undoRemove: Pair<DraftPhoto, Int>? = null
@@ -559,7 +564,7 @@ class WriteViewModel(
         if (_state.value.locating == PlaceLocating.Finding) return
         auto.touched(AutoField.PLACE)
         // 방금 권한 창에서 허용했을 수 있음. 권한 창은 화면을 가리지 않아 복귀 신호가 없어 여기서 팁과 날씨를 다시 맞춤
-        if (!leaving) auto.refresh()
+        auto.refresh()
         _state.update { it.copy(locating = PlaceLocating.Finding) }
         locatingJob =
             viewModelScope.launchSafely {
@@ -610,21 +615,9 @@ class WriteViewModel(
         val work = viewModelScope.launchSafely {
             ready.await()
             pending?.cancel()
-            val notice =
-                try {
-                    flush(force = true)
-                    watchPhotos()
-                    when (val result = drafts.addPhotos(key, picked)) {
-                        is AddPhotosResult.Added -> if (result.failed > 0) PhotoNotice.Unreadable else null
-                        is AddPhotosResult.LimitReached -> PhotoNotice.Limit(result.limit, result.canUpgrade)
-                        is AddPhotosResult.NoSpace -> PhotoNotice.NoSpace
-                    }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    // 사진 파일은 썼는데 DB에 적지 못한 때. 공간이 찼을 때 일어남
-                    PhotoNotice.NoSpace
-                }
+            // 사진을 붙일 임시 저장본부터 씀. 쓰지 못하면 저장 실패로 알림
+            val saved = saveOrReport { flush(force = true) }
+            val notice = if (saved) orElseOnFailure(PhotoNotice.Failed) { addToDraft(picked) } else PhotoNotice.Failed
             _state.update { it.copy(photoNotice = notice) }
         }
         photoWork += work
@@ -634,14 +627,24 @@ class WriteViewModel(
         }
     }
 
-    /** 빼면 뒤 사진이 그 자리로 당겨짐. 연타한 두 번째가 다음 사진까지 빼지 않게 잠깐 받지 않음 */
-    fun removePhoto(index: Int) {
-        val now = clock.now()
-        if (lastRemoved?.let { now - it < REMOVE_GAP } == true) return
-        lastRemoved = now
-        write {
-            val photo = drafts.removePhoto(key, index) ?: return@write
-            undoRemove = photo to index
+    // 공간 부족은 저장소가 결과로 알려 줌. 그 밖의 실패는 까닭을 몰라 [PhotoNotice.Failed]
+    private suspend fun addToDraft(picked: List<PickedImage>): PhotoNotice? {
+        watchPhotos()
+        return when (val result = drafts.addPhotos(key, picked)) {
+            is AddPhotosResult.Added -> if (result.failed > 0) PhotoNotice.Unreadable else null
+            is AddPhotosResult.LimitReached -> PhotoNotice.Limit(result.limit, result.canUpgrade)
+            is AddPhotosResult.NoSpace -> PhotoNotice.NoSpace
+        }
+    }
+
+    /**
+     * 화면에 보인 [photo]를 뺌. [index]는 같은 사진이 두 장일 때 고를 자리
+     * 자리 번호가 아닌 파일로 찾아, 화면이 앞 빼기를 알기 전에 눌러도 다음 사진을 빼지 않음
+     */
+    fun removePhoto(photo: DraftPhoto, index: Int) {
+        write(WriteFailure.PHOTO_REMOVE) {
+            val removed = drafts.removePhoto(key, photo.fileName, index) ?: return@write
+            undoRemove = removed to index
             _photoRemovals.send(Unit)
         }
     }
@@ -653,7 +656,7 @@ class WriteViewModel(
     fun undoRemovePhoto() {
         val (photo, index) = undoRemove ?: return
         undoRemove = null
-        write { drafts.restorePhoto(key, photo, index) }
+        write(WriteFailure.PHOTO_UNDO) { drafts.restorePhoto(key, photo, index) }
     }
 
     /** [from]번째 사진을 [by]칸 옮김. 범위는 지금 목록으로 자름(화면이 쥔 목록은 옛것일 수 있음) */
@@ -663,7 +666,7 @@ class WriteViewModel(
         val to = (from + by).coerceIn(0, size - 1)
         if (from == to) return
         val order = (0 until size).toMutableList().apply { add(to, removeAt(from)) }
-        write { drafts.reorderPhotos(key, order) }
+        write(WriteFailure.PHOTO_MOVE) { drafts.reorderPhotos(key, order) }
     }
 
     fun photoNoticeShown() = _state.update { it.copy(photoNotice = null) }
@@ -724,7 +727,7 @@ class WriteViewModel(
      */
     fun onShown() {
         auto.visible = true
-        if (!leaving) auto.refresh()
+        auto.refresh()
     }
 
     /** 쓰기 화면이 가려짐(앱 내림, 잠금, 회전). 늦게 온 결과는 넣지 않음 */
@@ -739,7 +742,7 @@ class WriteViewModel(
         if (leaving) return
         pending?.cancel()
         takeEditorBody()
-        write { flush() }
+        saveLater { flush() }
     }
 
     /** 연타해도 한 번만 저장. 메인에서만 불리니 표시를 먼저 세우면 두 번째나 닫기가 들어오지 못함 */
@@ -785,7 +788,7 @@ class WriteViewModel(
         pending?.cancel()
         takeEditorBody()
         // 임시 저장본을 쓰지 못하면 닫지 않음. 닫으면 쓴 글이 어디에도 남지 않음(헌법 I)
-        write(onFailure = { leaving = false }) {
+        write(WriteFailure.CLOSE, onFailure = { leaving = false }) {
             photoWork.toList().joinAll()
             val edit = key as? DraftKey.Edit
             when {
@@ -823,7 +826,7 @@ class WriteViewModel(
     fun discard() {
         if (leaving) return
         leaving = true
-        write(onFailure = { leaving = false }) {
+        write(WriteFailure.DISCARD, onFailure = { leaving = false }) {
             pending?.cancel()
             photoWork.toList().joinAll()
             drafts.discard(key)
@@ -833,7 +836,7 @@ class WriteViewModel(
 
     /** 시트의 [버리기]: 쓰던 글을 지우고 빈 화면으로 시작 */
     fun discardOffered() {
-        write {
+        write(WriteFailure.DISCARD) {
             drafts.latestNew()?.let { drafts.discard(it.key) }
             // 남아 있는 다른 임시 저장본을 덮지 않게 새 키로 시작
             startBlank((target as? WriteTarget.New)?.date, freshKey())
@@ -856,7 +859,7 @@ class WriteViewModel(
 
     /** 날씨 칸의 [다시 시도]. 실패한 장소는 다시 받지 않음 */
     fun retryWeather() {
-        if (!leaving) auto.refresh(retry = AutoField.WEATHER)
+        auto.refresh(retry = AutoField.WEATHER)
     }
 
     /** 칩 줄 아래 권한 꺼짐 팁을 닫음. 이 화면에서는 다시 띄우지 않음 */
@@ -867,25 +870,37 @@ class WriteViewModel(
         refreshCanSave()
         pending?.cancel()
         pending =
-            write {
+            saveLater {
                 delay(SAVE_DELAY_MILLIS)
                 flush()
             }
     }
 
     /**
-     * 임시 저장본을 고치는 일
+     * 임시 저장본에 글을 씀
      * 저장 공간이 차서 실패해도 앱을 끄지 않음. 앱이 꺼지면 아직 쓰지 못한 글을 잃음
      * 글은 화면에 남아 있으니 알리고, 다음에 쓸 때 다시 해 봄
      */
-    private fun write(onFailure: () -> Unit = {}, block: suspend () -> Unit): Job = viewModelScope.launchSafely {
-        try {
+    private fun saveLater(block: suspend () -> Unit): Job = viewModelScope.launchSafely { saveOrReport(block) }
+
+    /** 실패하면 저장 실패로 알리고 false */
+    private suspend fun saveOrReport(block: suspend () -> Unit): Boolean = orElseOnFailure(false) {
+        block()
+        true
+    }.also { saved -> if (!saved) _state.update { it.copy(saveFailed = true) } }
+
+    /**
+     * 사진 빼기, 닫기, 버리기처럼 저장이 아닌 쓰기
+     * 실패하면 [failure]를 한 번 알림. 저장 실패 안내를 띄우지 않음
+     */
+    private fun write(failure: WriteFailure, onFailure: () -> Unit = {}, block: suspend () -> Unit): Job = viewModelScope.launchSafely {
+        val done = orElseOnFailure(false) {
             block()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
+            true
+        }
+        if (!done) {
             onFailure()
-            _state.update { it.copy(saveFailed = true) }
+            _failures.send(failure)
         }
     }
 
@@ -947,6 +962,5 @@ class WriteViewModel(
 
     private companion object {
         const val SAVE_DELAY_MILLIS = 1_000L
-        val REMOVE_GAP = 400.milliseconds
     }
 }

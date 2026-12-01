@@ -24,6 +24,7 @@ import org.sjhstudio.diary.core.data.diary.memoryDatabase
 import org.sjhstudio.diary.core.data.diary.newDraft
 import org.sjhstudio.diary.core.data.diary.photo
 import org.sjhstudio.diary.core.data.diary.photoStore
+import org.sjhstudio.diary.core.data.diary.removeAt
 import org.sjhstudio.diary.core.data.diary.seed
 import org.sjhstudio.diary.core.data.diary.seedPhotos
 import org.sjhstudio.diary.core.datastore.AdStore
@@ -190,10 +191,10 @@ class PlanTableTest {
         repository.openEdit("e1")
         val key = DraftKey.Edit("e1")
 
-        repository.removePhoto(key, 0)
+        repository.removeAt(key, 0)
         assertIs<AddPhotosResult.LimitReached>(repository.addPhotos(key, listOf(image("a"))), "10장이면 아직 못 더한다")
 
-        repository.removePhoto(key, 0)
+        repository.removeAt(key, 0)
         assertEquals(AddPhotosResult.Added(1, 0), repository.addPhotos(key, listOf(image("b"))))
         repository.commit(key)
         assertEquals(10, db.mediaDao().forEntry("e1").size)

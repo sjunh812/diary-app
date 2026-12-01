@@ -98,8 +98,9 @@ internal fun PhotoRow(state: WriteUiState, actions: WriteActions, onPick: () -> 
     ) {
         itemsIndexed(order, key = { _, saved -> keys[saved] }) { index, saved ->
             val dragging = drag.dragging == index
+            val photo = state.photos[saved]
             PhotoCell(
-                photo = state.photos[saved],
+                photo = photo,
                 mediaPath = actions.mediaPath,
                 dragging = dragging,
                 // 끄는 칸은 손을, 놓은 칸은 제자리로 돌아오는 움직임을 따름. 나머지는 비키는 움직임
@@ -108,7 +109,7 @@ internal fun PhotoRow(state: WriteUiState, actions: WriteActions, onPick: () -> 
                     drag.settling == index -> Modifier.zIndex(1f).graphicsLayer { translationX = drag.settleOffset }
                     else -> Modifier.animateItem()
                 },
-                onRemove = { vm.removePhoto(saved) }
+                onRemove = { vm.removePhoto(photo, saved) }
             )
         }
         item(key = ADD_KEY) {

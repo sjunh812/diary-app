@@ -20,6 +20,12 @@
     <string name="write_discard_edit_title">Änderungen verwerfen?</string>
     <string name="write_photo_no_space">Der Speicher deines Geräts ist voll, daher wurden einige Fotos nicht hinzugefügt</string>
     <string name="write_photo_unreadable">Einige Fotos konnten nicht gelesen werden</string>
+    <string name="write_photo_add_failed">Fotos konnten nicht hinzugefügt werden</string>
+    <string name="write_photo_remove_failed">Foto konnte nicht entfernt werden</string>
+    <string name="write_photo_undo_failed">Foto konnte nicht wiederhergestellt werden</string>
+    <string name="write_photo_move_failed">Reihenfolge der Fotos konnte nicht geändert werden</string>
+    <string name="write_discard_failed">Eintrag konnte nicht verworfen werden</string>
+    <string name="write_close_failed">Schließen fehlgeschlagen. Dein Text ist noch da.</string>
     <string name="write_save_failed">Speichern fehlgeschlagen. Dein Text ist noch da, tippe noch einmal auf „Speichern“.</string>
     <string name="write_open_failed">Eintrag konnte nicht geöffnet werden. Schließe ihn und öffne ihn erneut.</string>
     <string name="write_format_bold">Fett</string>

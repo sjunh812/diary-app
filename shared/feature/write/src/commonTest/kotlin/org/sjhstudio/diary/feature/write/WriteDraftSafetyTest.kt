@@ -210,15 +210,35 @@ class WriteDraftSafetyTest {
         vm.addPhotos(listOf(PickedImage { byteArrayOf(1) }, PickedImage { byteArrayOf(2) }))
         advanceUntilIdle()
 
-        vm.removePhoto(0)
-        vm.removePhoto(0)
+        // 화면이 아직 바뀌기 전이라 같은 사진을 두 번 누름
+        val first = vm.state.value.photos[0]
+        vm.removePhoto(first, 0)
+        vm.removePhoto(first, 0)
         advanceUntilIdle()
         assertEquals(1, repository.saved.single().photos.size)
 
-        clock.advance(1.seconds)
-        vm.removePhoto(0)
+        vm.removePhoto(vm.state.value.photos[0], 0)
         advanceUntilIdle()
         assertEquals(0, repository.saved.single().photos.size)
+    }
+
+    // 앞 사진을 뺀 소식이 화면에 닿기 전에 다음 사진을 빼도 고른 두 장이 빠짐
+    @Test
+    fun removing_two_photos_quickly_removes_the_two_chosen() = runTest(dispatcher) {
+        val repository = FakeDraftRepository()
+        val vm = vm(repository)
+        advanceUntilIdle()
+        val editor = FakeEditor(vm)
+        editor.type("<p>글</p>")
+        vm.addPhotos(listOf(PickedImage { byteArrayOf(1) }, PickedImage { byteArrayOf(2) }, PickedImage { byteArrayOf(3) }))
+        advanceUntilIdle()
+        val (a, b, c) = vm.state.value.photos
+
+        vm.removePhoto(a, 0)
+        vm.removePhoto(b, 1)
+        advanceUntilIdle()
+
+        assertEquals(listOf(c), repository.saved.single().photos)
     }
 
     // 잘못 뺀 사진은 토스트의 [되돌리기]로 원래 자리에 돌아옴
@@ -235,7 +255,7 @@ class WriteDraftSafetyTest {
 
         val removals = mutableListOf<Unit>()
         backgroundScope.launch { vm.photoRemovals.collect { removals += it } }
-        vm.removePhoto(1)
+        vm.removePhoto(vm.state.value.photos[1], 1)
         advanceUntilIdle()
         assertEquals(1, removals.size)
         assertEquals(2, repository.saved.single().photos.size)

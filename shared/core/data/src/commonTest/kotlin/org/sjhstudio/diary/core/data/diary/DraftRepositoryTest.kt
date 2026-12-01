@@ -34,6 +34,7 @@ import org.sjhstudio.diary.core.database.asModel
 import org.sjhstudio.diary.core.model.AddPhotosResult
 import org.sjhstudio.diary.core.model.Checklist
 import org.sjhstudio.diary.core.model.DraftKey
+import org.sjhstudio.diary.core.model.DraftPhoto
 import org.sjhstudio.diary.core.model.MediaStatus
 import org.sjhstudio.diary.core.model.Mood
 import org.sjhstudio.diary.core.model.PhotoLimit
@@ -434,7 +435,7 @@ class DraftRepositoryTest {
         val before = assertNotNull(repository.draft(DraftKey.New()).first()).photos
 
         repository.reorderPhotos(DraftKey.New(), listOf(2, 0, 1))
-        repository.removePhoto(DraftKey.New(), 1)
+        repository.removeAt(DraftKey.New(), 1)
 
         assertEquals(listOf(before[2], before[1]), repository.draft(DraftKey.New()).first()?.photos)
     }
@@ -446,7 +447,7 @@ class DraftRepositoryTest {
         repository.addPhotos(DraftKey.New(), listOf(image("a"), image("b"), image("c")))
         val before = assertNotNull(repository.draft(DraftKey.New()).first()).photos
 
-        val removed = assertNotNull(repository.removePhoto(DraftKey.New(), 1))
+        val removed = assertNotNull(repository.removeAt(DraftKey.New(), 1))
         assertEquals(before[1], removed)
         assertEquals(true, repository.restorePhoto(DraftKey.New(), removed, 1))
 
@@ -454,11 +455,37 @@ class DraftRepositoryTest {
         assertEquals(listOf(0, 1, 2), db.draftDao().media(DraftKey.New().value).map { it.sortOrder })
     }
 
-    /** 없는 자리를 빼면 아무것도 돌려주지 않음 */
+    /** 이미 빠진 사진을 빼면 아무것도 돌려주지 않음 */
     @Test
     fun removing_a_missing_photo_returns_nothing() = runTest {
         repository.save(newDraft())
-        assertEquals(null, repository.removePhoto(DraftKey.New(), 3))
+        assertEquals(null, repository.removePhoto(DraftKey.New(), "none.jpg", 3))
+    }
+
+    /** 화면이 앞 사진 빼기를 알기 전에 다음 사진을 빼도 고른 두 장이 빠짐 */
+    @Test
+    fun removing_two_photos_quickly_removes_the_two_chosen() = runTest {
+        repository.save(newDraft())
+        repository.addPhotos(DraftKey.New(), listOf(image("a"), image("b"), image("c")))
+        val seen = assertNotNull(repository.draft(DraftKey.New()).first()).photos
+
+        repository.removePhoto(DraftKey.New(), seen[0].fileName, 0)
+        repository.removePhoto(DraftKey.New(), seen[1].fileName, 1)
+
+        assertEquals(listOf(seen[2]), repository.draft(DraftKey.New()).first()?.photos)
+    }
+
+    /** 같은 사진이 두 줄이면 누른 자리에 가까운 줄을 뺌 */
+    @Test
+    fun removing_a_repeated_photo_takes_the_nearest_row() = runTest {
+        repository.save(newDraft())
+        repository.addPhotos(DraftKey.New(), listOf(image("a"), image("b"), image("a")))
+        val seen = assertNotNull(repository.draft(DraftKey.New()).first()).photos
+        assertEquals(seen[0].fileName, seen[2].fileName)
+
+        repository.removePhoto(DraftKey.New(), seen[2].fileName, 2)
+
+        assertEquals(seen.take(2), repository.draft(DraftKey.New()).first()?.photos)
     }
 
     /** 앞선 더하기가 그림을 읽는 동안 다른 더하기가 끼어들어도 같은 순번을 쓰지 않음 */
@@ -497,7 +524,7 @@ class DraftRepositoryTest {
         repository.addPhotos(DraftKey.New(), listOf(image("a"), image("b"), image("c")))
         val order = listOf(2, 0, 1)
 
-        repository.removePhoto(DraftKey.New(), 0)
+        repository.removeAt(DraftKey.New(), 0)
         repository.reorderPhotos(DraftKey.New(), order)
 
         assertEquals(listOf(0, 1), db.draftDao().media(DraftKey.New().value).map { it.sortOrder })
@@ -544,7 +571,7 @@ class DraftRepositoryTest {
 
     @Test
     fun removing_a_photo_raises_the_edit_time() = runTest {
-        val saved = commitAfter { repository.removePhoto(DraftKey.Edit("e1"), 0) }
+        val saved = commitAfter { repository.removeAt(DraftKey.Edit("e1"), 0) }
 
         assertEquals(T0 + 1.hours, saved)
     }
@@ -618,3 +645,7 @@ private class FullDisk(delegate: FileSystem, private val full: () -> Boolean) : 
 
 private const val ROUNDS = 30
 private const val WAIT_MILLIS = 300L
+
+/** 지금 [index]번째 사진을 뺌 */
+internal suspend fun DraftRepository.removeAt(key: DraftKey, index: Int): DraftPhoto? =
+    removePhoto(key, requireNotNull(draft(key).first()).photos[index].fileName, index)

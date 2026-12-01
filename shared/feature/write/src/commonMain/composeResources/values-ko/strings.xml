@@ -20,6 +20,12 @@
     <string name="write_discard_edit_title">수정한 내용을 버릴까요?</string>
     <string name="write_photo_no_space">기기 저장 공간이 부족해 일부 사진을 추가하지 못했어요</string>
     <string name="write_photo_unreadable">읽지 못한 사진이 있어요</string>
+    <string name="write_photo_add_failed">사진을 추가하지 못했어요</string>
+    <string name="write_photo_remove_failed">사진을 삭제하지 못했어요</string>
+    <string name="write_photo_undo_failed">사진을 되돌리지 못했어요</string>
+    <string name="write_photo_move_failed">사진 순서를 바꾸지 못했어요</string>
+    <string name="write_discard_failed">글을 버리지 못했어요</string>
+    <string name="write_close_failed">닫지 못했어요. 쓴 글은 그대로 있어요.</string>
     <string name="write_save_failed">저장하지 못했어요. 쓴 글은 그대로 있으니 [저장]을 다시 눌러주세요.</string>
     <string name="write_open_failed">일기를 불러오지 못했어요. 닫고 다시 열어주세요.</string>
     <string name="write_format_bold">굵게</string>

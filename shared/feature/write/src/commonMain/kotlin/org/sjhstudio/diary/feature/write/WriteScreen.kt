@@ -33,6 +33,8 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SnapshotMutationPolicy
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -83,6 +85,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.io.buffered
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.sjhstudio.diary.core.data.autofill.AutoField
 import org.sjhstudio.diary.core.designsystem.component.DiaryButton
@@ -124,20 +127,26 @@ import org.sjhstudio.diary.feature.write.resources.write_adding_photos
 import org.sjhstudio.diary.feature.write.resources.write_camera_off_message
 import org.sjhstudio.diary.feature.write.resources.write_camera_off_title
 import org.sjhstudio.diary.feature.write.resources.write_close
+import org.sjhstudio.diary.feature.write.resources.write_close_failed
 import org.sjhstudio.diary.feature.write.resources.write_discard
 import org.sjhstudio.diary.feature.write.resources.write_discard_confirm
 import org.sjhstudio.diary.feature.write.resources.write_discard_edit
 import org.sjhstudio.diary.feature.write.resources.write_discard_edit_title
+import org.sjhstudio.diary.feature.write.resources.write_discard_failed
 import org.sjhstudio.diary.feature.write.resources.write_discard_message
 import org.sjhstudio.diary.feature.write.resources.write_discard_title
 import org.sjhstudio.diary.feature.write.resources.write_entry_changed
 import org.sjhstudio.diary.feature.write.resources.write_hint
 import org.sjhstudio.diary.feature.write.resources.write_mood
 import org.sjhstudio.diary.feature.write.resources.write_open_failed
+import org.sjhstudio.diary.feature.write.resources.write_photo_add_failed
 import org.sjhstudio.diary.feature.write.resources.write_photo_limit
+import org.sjhstudio.diary.feature.write.resources.write_photo_move_failed
 import org.sjhstudio.diary.feature.write.resources.write_photo_no_space
+import org.sjhstudio.diary.feature.write.resources.write_photo_remove_failed
 import org.sjhstudio.diary.feature.write.resources.write_photo_removed
 import org.sjhstudio.diary.feature.write.resources.write_photo_undo
+import org.sjhstudio.diary.feature.write.resources.write_photo_undo_failed
 import org.sjhstudio.diary.feature.write.resources.write_photo_unreadable
 import org.sjhstudio.diary.feature.write.resources.write_place
 import org.sjhstudio.diary.feature.write.resources.write_place_settings
@@ -173,7 +182,7 @@ internal fun WriteScreen(state: WriteUiState, actions: WriteActions, bodyStyle: 
     var sheet by rememberSaveable { mutableStateOf<Sheet?>(null) }
     val locationAccess = rememberLocationAccess()
     val cameraAccess = rememberCameraAccess()
-    var cameraOff by remember { mutableStateOf(false) }
+    var cameraOff by rememberSaveable { mutableStateOf(false) }
     val openSheet = { target: Sheet -> sheet = target }
     // 재생성된 화면은 쓰던 중이었을 때만 커서와 키보드 돌려줌
     // 키보드를 내렸으면 다른 일로 넘어간 것이라 안 돌려줌
@@ -182,7 +191,7 @@ internal fun WriteScreen(state: WriteUiState, actions: WriteActions, bodyStyle: 
     var editorHasFocus by remember { mutableStateOf(false) }
     RememberWriting(memory) { editorHasFocus }
     val softKeyboard = LocalSoftwareKeyboardController.current
-    var askDiscard by remember { mutableStateOf(false) }
+    var askDiscard by rememberSaveable { mutableStateOf(false) }
     var askDiscardHere by rememberSaveable { mutableStateOf(false) }
     val editorFocus = remember { FocusRequester() }
     // 새 글은 바로 쓸 수 있게 처음 한 번만 커서를 줌
@@ -321,6 +330,10 @@ internal fun WriteScreen(state: WriteUiState, actions: WriteActions, bodyStyle: 
     val undoLabel = stringResource(Res.string.write_photo_undo)
     LaunchedEffect(vm) {
         vm.photoRemovals.collect { if (toast.show(removedMessage, undoLabel) == DiaryToastResult.ActionPerformed) vm.undoRemovePhoto() }
+    }
+    val failureMessages = WriteFailure.entries.associateWith { stringResource(it.message) }
+    LaunchedEffect(vm) {
+        vm.failures.collect { toast.show(failureMessages.getValue(it)) }
     }
     // 키보드 여백은 안쪽에 둠
     // 바깥에 두면 키보드가 움직이는 프레임마다 제약이 바뀌어 화면 전체를 다시 구성
@@ -651,6 +664,8 @@ private fun Notices(state: WriteUiState, modifier: Modifier = Modifier) {
 
             PhotoNotice.Unreadable -> stringResource(Res.string.write_photo_unreadable)
 
+            PhotoNotice.Failed -> stringResource(Res.string.write_photo_add_failed)
+
             null ->
                 when {
                     state.addingPhotos -> stringResource(Res.string.write_adding_photos)
@@ -752,8 +767,11 @@ private fun Editor(
             currentOnAutoFocus()
         }
     }
+    // 글자마다 편집기 전체를 다시 그리지 않게 비었는지와 체크리스트 항목이 바뀔 때만 읽음
+    val empty by remember(state) { derivedStateOf { state.annotatedString.isEmpty() } }
+    val checklistText by remember(state, plain) { derivedStateOf(SameChecklist) { plain() } }
     Box(modifier.padding(horizontal = LocalScreenGutter.current, vertical = DiarySpacing.x3)) {
-        if (state.annotatedString.isEmpty()) {
+        if (empty) {
             BasicText(stringResource(Res.string.write_hint), style = style.copy(color = colors.placeholder))
         }
         var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
@@ -799,7 +817,7 @@ private fun Editor(
             }
         }
         val actions =
-            checklistActions(plain()) { item, _ ->
+            checklistActions(checklistText) { item, _ ->
                 state.applyEdit(Checklist.toggle(state.toText(), item.start))
             }
         DiaryRichEditor(
@@ -839,6 +857,21 @@ private fun Editor(
         )
     }
 }
+
+/** 체크리스트 항목이 같으면 같은 글로 침 */
+private object SameChecklist : SnapshotMutationPolicy<String> {
+    override fun equivalent(a: String, b: String): Boolean = Checklist.items(a) == Checklist.items(b)
+}
+
+private val WriteFailure.message: StringResource
+    get() =
+        when (this) {
+            WriteFailure.PHOTO_REMOVE -> Res.string.write_photo_remove_failed
+            WriteFailure.PHOTO_UNDO -> Res.string.write_photo_undo_failed
+            WriteFailure.PHOTO_MOVE -> Res.string.write_photo_move_failed
+            WriteFailure.DISCARD -> Res.string.write_discard_failed
+            WriteFailure.CLOSE -> Res.string.write_close_failed
+        }
 
 internal fun RichTextState.applyEdit(edit: ChecklistEdit) = when {
     edit.start == edit.end -> addTextAtIndex(edit.start, edit.text)

@@ -20,6 +20,12 @@
     <string name="write_discard_edit_title">要捨棄變更嗎？</string>
     <string name="write_photo_no_space">裝置儲存空間不足，部分照片沒有加入</string>
     <string name="write_photo_unreadable">部分照片無法讀取</string>
+    <string name="write_photo_add_failed">無法加入照片</string>
+    <string name="write_photo_remove_failed">無法移除照片</string>
+    <string name="write_photo_undo_failed">無法復原照片</string>
+    <string name="write_photo_move_failed">無法變更照片順序</string>
+    <string name="write_discard_failed">無法捨棄這篇日記</string>
+    <string name="write_close_failed">無法關閉。你寫的內容都還在。</string>
     <string name="write_save_failed">無法儲存。你寫的內容都還在，請再點一次「儲存」。</string>
     <string name="write_open_failed">無法開啟這篇日記，請關閉後再開啟一次。</string>
     <string name="write_format_bold">粗體</string>

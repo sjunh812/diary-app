@@ -49,6 +49,13 @@ internal class AutoFillSession(
     /** 쓰기 화면이 보이는 중. 가려진 동안 설정이 바뀌어도 받지 않고, 보이면 받음 */
     var visible = true
 
+    /** 저장, 닫기, 버리기로 화면을 떠나는 중. 떠나지 못하고 남으면 멈춘 칸을 다시 받음 */
+    var leaving = false
+        set(value) {
+            field = value
+            if (value) stop() else refresh()
+        }
+
     // 칸을 채울 때마다 한 번. 칩이 톡 하고 들어오는 움직임
     // 날씨 칩과 장소 칩이 함께 들어 채널 대신 나눠 받는 흐름. 화면이 없을 때 놓쳐도 움직임만 빠짐
     private val _filled = MutableSharedFlow<AutoField>(extraBufferCapacity = 2)
@@ -72,7 +79,7 @@ internal class AutoFillSession(
         refresh()
     }
 
-    /** 수정, 이어 쓰기, 지난 날로 바꿈, 떠남. 더 받지 않고 칸 상태와 팁도 거둠 */
+    /** 수정, 이어 쓰기, 지난 날로 바꿈. 더 받지 않고 칸 상태와 팁도 거둠 */
     fun end() {
         eligible = false
         clear()
@@ -108,7 +115,7 @@ internal class AutoFillSession(
      */
     fun refresh(retry: AutoField? = null) {
         val now = settings
-        if (now == null || !eligible) return
+        if (now == null || !eligible || leaving) return
         val granted = location.granted()
         showTip(now, granted)
         val (on, off) = AutoField.entries.partition { now.wants(it) }

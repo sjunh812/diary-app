@@ -123,10 +123,11 @@ interface DraftRepository {
     suspend fun addPhotos(key: DraftKey, picked: List<PickedImage>): AddPhotosResult
 
     /**
-     * [index]번째 사진을 빼고 뺀 사진을 돌려줌
-     * 사진 파일은 지우지 않아 [restorePhoto]로 되돌릴 수 있음. 없는 자리면 null
+     * [fileName] 사진을 빼고 뺀 사진을 돌려줌. 자리 번호는 앞 사진을 빼면 바뀌어 파일 이름으로 찾음
+     * 같은 사진이 두 줄이면 [near] 자리에 가까운 줄
+     * 사진 파일은 지우지 않아 [restorePhoto]로 되돌릴 수 있음. 이미 빠졌으면 null
      */
-    suspend fun removePhoto(key: DraftKey, index: Int): DraftPhoto?
+    suspend fun removePhoto(key: DraftKey, fileName: String, near: Int): DraftPhoto?
 
     /**
      * 뺀 사진을 [index] 자리에 다시 넣음(되돌리기)
