@@ -64,6 +64,7 @@ class BackupViewModel(private val controller: BackupRepository, private val rest
         statusRetries.tryEmit(Unit)
     }
 
+    // 연결·계정 바꾸기·연결 해제가 함께 쓰는 "계정 작업 중". 둘이 엇갈리면 끊은 계정이 다시 저장될 수 있음
     private val _connecting = MutableStateFlow(false)
     val connecting: StateFlow<Boolean> = _connecting.asStateFlow()
 
@@ -152,20 +153,20 @@ class BackupViewModel(private val controller: BackupRepository, private val rest
     /** 연결 해제가 저장된 뒤 한 번 옴. 화면은 그때 닫아 저장이 끊기지 않음 */
     val disconnected: Flow<Unit> = _disconnected.receiveAsFlow()
 
-    private val _disconnecting = MutableStateFlow(false)
-
-    /** 연결을 끊는 중. 화면은 그동안 계정·연결 해제 줄을 받지 않음 */
-    val disconnecting: StateFlow<Boolean> = _disconnecting.asStateFlow()
-
-    /** 도는 동안 다시 확인해도 한 번만 끊음. 두 번 닫히면 백업 화면까지 닫힘 */
+    /**
+     * 도는 동안 다시 확인하거나 계정을 바꾸려 해도 한 번만 끊음. 두 번 닫히면 백업 화면까지 닫힘
+     * 성공하면 화면이 닫히므로 계정 작업 중을 풀지 않음
+     */
     fun disconnect() {
-        if (!_disconnecting.compareAndSet(expect = false, update = true)) return
+        if (!_connecting.compareAndSet(expect = false, update = true)) return
         viewModelScope.launchWrite {
+            var done = false
             try {
                 controller.disconnect()
+                done = true
                 _disconnected.send(Unit)
             } finally {
-                _disconnecting.value = false
+                if (!done) _connecting.value = false
             }
         }
     }

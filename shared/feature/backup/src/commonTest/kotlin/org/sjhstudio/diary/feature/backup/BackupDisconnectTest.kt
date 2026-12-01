@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.sjhstudio.diary.core.data.BackupRepository
+import org.sjhstudio.diary.core.model.AccountChange
 import org.sjhstudio.diary.core.testing.FakeBackupRepository
 import org.sjhstudio.diary.core.testing.FakeRestoreRepository
 
@@ -47,7 +48,7 @@ class BackupDisconnectTest {
 
         viewModel.disconnect()
         advanceUntilIdle()
-        assertEquals(true, viewModel.disconnecting.value)
+        assertEquals(true, viewModel.connecting.value)
         // 도는 동안 다시 확인해도 한 번만 끊고 한 번만 닫음
         viewModel.disconnect()
         advanceUntilIdle()
@@ -76,11 +77,40 @@ class BackupDisconnectTest {
 
         viewModel.disconnect()
         advanceUntilIdle()
-        assertEquals(false, viewModel.disconnecting.value)
+        assertEquals(false, viewModel.connecting.value)
         viewModel.disconnect()
         advanceUntilIdle()
 
         assertEquals(0, closed)
         assertEquals(2, calls)
+    }
+
+    /** 계정을 바꾸는 동안에는 끊지 않음. 엇갈리면 끊은 뒤 새 계정이 다시 저장될 수 있음 */
+    @Test
+    fun disconnect_waits_out_an_account_change() = runTest(dispatcher) {
+        val picked = CompletableDeferred<AccountChange>()
+        var disconnects = 0
+        val fake = FakeBackupRepository()
+        val backup =
+            object : BackupRepository by fake {
+                override suspend fun changeAccount(): AccountChange = picked.await()
+
+                override suspend fun disconnect() {
+                    disconnects++
+                }
+            }
+        val viewModel = BackupViewModel(backup, FakeRestoreRepository())
+
+        viewModel.changeAccount()
+        advanceUntilIdle()
+        viewModel.disconnect()
+        advanceUntilIdle()
+        assertEquals(0, disconnects)
+
+        picked.complete(AccountChange.KEPT)
+        advanceUntilIdle()
+        viewModel.disconnect()
+        advanceUntilIdle()
+        assertEquals(1, disconnects)
     }
 }

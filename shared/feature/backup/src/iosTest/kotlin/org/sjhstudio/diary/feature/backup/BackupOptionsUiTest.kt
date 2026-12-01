@@ -40,6 +40,26 @@ class BackupOptionsUiTest {
         assertEquals(1, changes)
     }
 
+    /** 계정을 바꾸거나 끊는 동안에는 계정 줄을 눌러도 다시 묻지 않음 */
+    @Test
+    fun the_account_row_waits_while_busy() = runComposeUiTest {
+        var changes = 0
+        setContent {
+            DiaryTheme(darkTheme = false) {
+                BackupOptionsScreen(
+                    BackupStatus(BackupConnection.Connected(EMAIL)),
+                    onChangeAccount = { changes++ },
+                    onPhotosOnCellular = {},
+                    onDisconnect = {},
+                    onBack = {},
+                    accountBusy = true
+                )
+            }
+        }
+        onNodeWithText(EMAIL).performClick()
+        assertEquals(0, changes)
+    }
+
     private companion object {
         const val EMAIL = "diary@gmail.com"
     }
