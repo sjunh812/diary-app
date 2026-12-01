@@ -553,6 +553,7 @@ https://sjunh812.pages.dev/ja/1day1diary/
 | 2026-12-01 (앱 소개 신청) | @FablessBridge 무료 30초 소개 영상 고정 글(https://x.com/FablessBridge/status/2123334145267159459), @horidashi_app 앱 모집 글(https://x.com/horidashi_app/status/2127477412510552233)에 `/ja/` 사이트 링크로 신청. @AImastar777 개인 개발 콘테스트 INDIE FRONTIER 2026(https://x.com/AImastar777/status/2120124623614300350)에 앱 부문 참가 답글. 마감 12-07 23:59(일본 시간), 작품 URL은 나중에 제출, 발표 12-14 | @AImastar777 콘테스트 모집 글(참가 조건) | 없음 |
 | 2026-12-01 (노출용 답글) | 반응이 많은 글 위주. 12월 1일 "수첩의 날" 맞춰 문구회사 @NOLTY_Official, 고치현 마스코트 @kuroshiokun_kc. 기술 잡지 @gihyosd(엔지니어 UI 특집), App Store 순위 오른 개인 개발자 @yacchanharry. 개발자 @MopuruGames, @HikaruGyoji, @soldier12e21, @az_input2, @nneprogramming, @oto_dopamine. @yacchanharry 감사 답글에 하트 | @NOLTY_Official, @yacchanharry, @MopuruGames, @az_input2 | @MopuruGames, @HikaruGyoji, @az_input2, @nneprogramming |
 | 2026-12-01 (콘테스트 제출) | INDIE FRONTIER 2026 모집 글에 작품 답글 "【作品】1日1日記（アプリ部門）"을 `/ja/` 사이트 링크와 태그 두 개로 올림(참가 표명만으로는 응모가 끝나지 않는다는 주최자 안내에 따름). 모집 글 리포스트 상태 확인. 새 앱 소개 계정은 찾지 못했고, @FablessBridge·@horidashi_app 신청에는 아직 답 없음 | 없음 | 없음 |
+| 2026-12-01 (저녁 답글) | 첫 앱을 낸 @In_apuri, 앱 시상식에서 상을 받은 @Shin_Engineer, 앱 판을 낸 독서 스탬프 랠리 @Book_Meyer 축하. 옛 일기를 다시 읽은 @AQ_ruka, 수첩의 날 "좋은 일 3가지" 아이디어를 올린 문구회사 @ShachihataBS에 공감. 알림의 답글은 모두 하트를 누른 상태였음. 새 팔로워 중 개발자 @tachiuo_2026 맞팔(암호화폐 계정은 뺌) | 없음 | @tachiuo_2026 |
 
 ### Zenn / Qiita 기술 글 뼈대
 
