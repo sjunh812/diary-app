@@ -474,7 +474,10 @@ class BackupController(
 
     override suspend fun setPhotosOnCellular(enabled: Boolean) = store.update { it.copy(photosOnCellular = enabled) }
 
-    override suspend fun disconnect() {
+    // 화면이 닫혀도 기록 지우기와 권한 지우기가 반쯤 끊기지 않게 앱 범위에서 끝까지 돎
+    override suspend fun disconnect() = scope.async { disconnectNow() }.await()
+
+    private suspend fun disconnectNow() {
         // 도는 드라이브 찾기를 먼저 멈춤. 끊은 뒤 끝나면 끊은 계정의 권유가 뜸
         searchStart.withLock { search?.cancelAndJoin() }
         // 기록을 먼저 삭제
