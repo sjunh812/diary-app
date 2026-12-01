@@ -110,10 +110,10 @@ fun ListStyleSettingsScreen(
                 formatting = formatting,
                 previewStyle = previewStyle,
                 today = today,
-                // 상자 아래 8과 첫 묶음 머리 위 20(Figma G4)
-                modifier = Modifier.padding(horizontal = LocalScreenGutter.current).padding(top = DiarySpacing.x4, bottom = DiarySpacing.x2)
+                // 상자와 첫 묶음 머리 사이는 설정 묶음 사이와 같게. 좁으면 머리가 상자와 줄 사이에 떠 보임
+                modifier = Modifier.padding(horizontal = LocalScreenGutter.current).padding(top = DiarySpacing.x4, bottom = DiarySpacing.x5)
             )
-            DiarySettingsHeader(stringResource(Res.string.list_group_style))
+            DiarySettingsHeader(stringResource(Res.string.list_group_style), gapAbove = true)
             for (style in ListStyle.entries) {
                 DiarySettingsChoiceRow(stringResource(style.label()), selected = list.listStyle == style, onClick = { onStyle(style) })
             }

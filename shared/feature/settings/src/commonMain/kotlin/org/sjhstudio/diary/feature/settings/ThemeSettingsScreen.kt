@@ -137,7 +137,9 @@ fun ThemeSettingsScreen(
                 canCustom,
                 onColor = onColor,
                 onCustom = { if (canCustom == true) picking = true else askPlus = true },
-                modifier = Modifier.padding(horizontal = LocalScreenGutter.current).padding(bottom = DiarySpacing.x6)
+                modifier = Modifier.padding(
+                    horizontal = LocalScreenGutter.current
+                ).padding(top = GROUP_CONTENT_TOP, bottom = DiarySpacing.x6)
             )
         }
     }
@@ -154,13 +156,16 @@ fun ThemeSettingsScreen(
     if (askPlus) ThemePlusSheet(onPlus = onPlus, onDismiss = { askPlus = false })
 }
 
+// 묶음 머리 아래 8에 더함. 줄이 아닌 그림·색은 위 안쪽 여백이 없어 8만으로는 머리에 붙어 보임
+private val GROUP_CONTENT_TOP = DiarySpacing.x1
+
 /** 라이트·다크 그림. 시스템 설정을 따르면 둘 다 고르지 않은 모양 */
 @Composable
 private fun ModePictures(mode: ThemeMode, brand: DiaryBrand, layout: MiniHomeLayout, onMode: (ThemeMode) -> Unit) {
     val light = remember(brand) { diaryColors(dark = false, brand = brand) }
     val dark = remember(brand) { diaryColors(dark = true, brand = brand) }
     Row(
-        Modifier.fillMaxWidth().padding(top = DiarySpacing.x2),
+        Modifier.fillMaxWidth().padding(top = GROUP_CONTENT_TOP),
         horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x14, Alignment.CenterHorizontally)
     ) {
         DiaryThemeModeOption(
