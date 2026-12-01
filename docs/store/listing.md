@@ -602,6 +602,20 @@ App Store는 상품 설명 칸이 짧아(비소모품 45자, 구독 55자 안팎
 | `plus_yearly` 설명 | 광고 없이 쓰기 · 한 편에 사진 30장 · 체크리스트 · 고급 통계 | No ads · 30 photos/entry · Checklists · Advanced stats | 広告なしで書く · 1件に写真30枚 · チェックリスト · 詳しい統計 |
 | `plus_monthly` 설명 | `plus_yearly`와 같음 | 같음 | 같음 |
 
+### 다른 언어 상품 이름(2026-12-01)
+
+Play는 세 상품에 아래 다섯 언어를 넣었다(1개월·1년 같은 내용). App Store는 같은 문구를 줄인 꼴로 넣는다.
+
+| 언어 | Plus 이름 | Plus 혜택 | 광고 제거 이름 | 광고 제거 설명 |
+| --- | --- | --- | --- | --- |
+| zh-TW | 1日1日記 Plus | 無廣告書寫 · 每篇最多30張照片 · 檢查清單 · 進階統計 | 移除廣告 | 這不是訂閱。只要付款一次，之後都沒有廣告。 |
+| es-419 | 1 Day 1 Diary Plus | Escribe sin anuncios · Hasta 30 fotos por entrada · Listas de tareas · Estadísticas avanzadas | Quitar anuncios | No es una suscripción. Paga una vez y sin anuncios para siempre. |
+| pt-BR | 1 Day 1 Diary Plus | Escreva sem anúncios · Até 30 fotos por entrada · Checklists · Estatísticas avançadas | Remover anúncios | Não é uma assinatura. Pague uma vez e fique sem anúncios para sempre. |
+| de-DE | 1 Day 1 Diary Plus | Ohne Werbung schreiben · Bis zu 30 Fotos pro Eintrag · Checklisten · Erweiterte Statistiken | Werbung entfernen | Kein Abo. Einmal zahlen und dauerhaft ohne Werbung. |
+| fr-FR | 1 Day 1 Diary Plus | Écrire sans pub · Jusqu’à 30 photos par entrée · Listes de contrôle · Statistiques avancées | Supprimer les pubs | Ce n’est pas un abonnement. Payez une fois, sans pub pour toujours. |
+
+App Store 줄인 설명(구독 55자, 비소모품 45자 안): Plus는 zh 無廣告書寫 · 每篇30張照片 · 檢查清單 · 進階統計, es Sin anuncios · 30 fotos · Listas · Estadísticas, pt Sem anúncios · 30 fotos · Checklists · Estatísticas, de Ohne Werbung · 30 Fotos · Checklisten · Statistiken, fr Sans pub · 30 photos · Listes · Statistiques. 광고 제거는 zh 不是訂閱。付款一次，從此沒有廣告。, es No es suscripción. Un pago, sin anuncios., pt Não é assinatura. Um pagamento, sem anúncios., de Kein Abo. Einmal zahlen, keine Werbung., fr Pas un abonnement. Un paiement, sans pub.
+
 ## 새로운 기능
 
 두 스토어가 같은 노트를 쓰고, 두 스토어의 버전과 빌드 번호를 맞춘다(`docs/DECISIONS.md` 2026-11-21).
