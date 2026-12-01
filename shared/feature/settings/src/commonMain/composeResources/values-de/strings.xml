@@ -216,7 +216,7 @@
     <string name="auto_weather_body">Trägt das aktuelle Wetter in neue Einträge ein.</string>
     <string name="auto_place">Ort automatisch eintragen</string>
     <string name="auto_place_body">Trägt deinen aktuellen Ort in neue Einträge ein.</string>
-    <string name="auto_denied">Der Standortzugriff ist aus, daher wurde es nicht eingeschaltet</string>
+    <string name="auto_denied">Der Standortzugriff ist aus, daher konnte es nicht eingeschaltet werden</string>
     <string name="auto_cannot_ask">Erlaube den Standortzugriff, um das einzuschalten</string>
     <string name="auto_permission_off">Der Standortzugriff ist aus</string>
     <string name="auto_location_off">Die Standortermittlung ist auf diesem Gerät aus</string>

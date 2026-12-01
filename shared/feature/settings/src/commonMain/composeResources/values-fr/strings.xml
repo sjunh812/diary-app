@@ -210,7 +210,7 @@
     <string name="auto_weather_body">Ajoute la météo actuelle aux nouvelles entrées.</string>
     <string name="auto_place">Ajouter le lieu automatiquement</string>
     <string name="auto_place_body">Ajoute votre position actuelle aux nouvelles entrées.</string>
-    <string name="auto_denied">L’accès à la position est désactivé, la fonction n’a donc pas été activée</string>
+    <string name="auto_denied">L’accès à la position est désactivé, la fonction n’a donc pas pu être activée</string>
     <string name="auto_cannot_ask">Autorisez l’accès à la position pour l’activer</string>
     <string name="auto_permission_off">L’accès à la position est désactivé</string>
     <string name="auto_location_off">La localisation est désactivée sur cet appareil</string>

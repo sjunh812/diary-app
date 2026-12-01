@@ -210,7 +210,7 @@
     <string name="auto_weather_body">Agrega el clima actual a las entradas nuevas.</string>
     <string name="auto_place">Agregar el lugar automáticamente</string>
     <string name="auto_place_body">Agrega tu ubicación actual a las entradas nuevas.</string>
-    <string name="auto_denied">El acceso a la ubicación está desactivado, así que no se activó</string>
+    <string name="auto_denied">El acceso a la ubicación está desactivado, así que no se pudo activar</string>
     <string name="auto_cannot_ask">Permite el acceso a la ubicación para activarlo</string>
     <string name="auto_permission_off">El acceso a la ubicación está desactivado</string>
     <string name="auto_location_off">La ubicación está desactivada en este dispositivo</string>
