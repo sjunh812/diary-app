@@ -23,18 +23,26 @@ private class IosLocationAccess : LocationAccess {
     // 관리자는 대리자를 약하게 잡아 여기서 들고 있음
     private var waiter: AuthorizationWaiter? = null
 
+    // 창이 뜨기 전에 다시 누르면 같은 창의 답을 함께 받음. 창 열림 수가 어긋나면 잠금 가림막이 안 뜸
+    private val pending = mutableListOf<(Boolean) -> Unit>()
+
     override fun request(onResult: (Boolean) -> Unit) {
         if (manager.authorizationStatus != kCLAuthorizationStatusNotDetermined) {
             onResult(manager.locationGranted())
             return
         }
+        pending += onResult
+        if (waiter != null) return
         SystemPrompt.started()
         waiter =
             AuthorizationWaiter {
                 waiter = null
                 manager.delegate = null
                 SystemPrompt.ended()
-                onResult(manager.locationGranted())
+                val granted = manager.locationGranted()
+                val callbacks = pending.toList()
+                pending.clear()
+                callbacks.forEach { it(granted) }
             }
         manager.delegate = waiter
         manager.requestWhenInUseAuthorization()
