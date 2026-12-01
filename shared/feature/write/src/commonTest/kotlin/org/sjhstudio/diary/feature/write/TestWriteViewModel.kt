@@ -2,6 +2,7 @@ package org.sjhstudio.diary.feature.write
 
 import kotlin.time.Clock
 import kotlinx.datetime.TimeZone
+import org.sjhstudio.diary.core.data.ContextTips
 import org.sjhstudio.diary.core.data.PlanRepository
 import org.sjhstudio.diary.core.data.SettingsRepository
 import org.sjhstudio.diary.core.data.autofill.AutoFill
@@ -30,7 +31,8 @@ internal fun testWriteViewModel(
     autoFill: AutoFill? = null,
     autoFillPreferences: AutoFillPreferences? = null,
     location: LocationState = NoLocationState,
-    restoredKey: String? = null
+    restoredKey: String? = null,
+    tips: ContextTips? = null
 ) = WriteViewModel(
     target,
     drafts,
@@ -44,5 +46,6 @@ internal fun testWriteViewModel(
     autoFill = autoFill,
     autoFillPreferences = autoFillPreferences,
     location = location,
-    restoredKey = restoredKey
+    restoredKey = restoredKey,
+    tips = tips
 )

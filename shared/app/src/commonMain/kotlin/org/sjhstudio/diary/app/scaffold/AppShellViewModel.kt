@@ -24,7 +24,7 @@ import org.sjhstudio.diary.app.lock.LockState
 import org.sjhstudio.diary.app.navigation.EntryDetailKey
 import org.sjhstudio.diary.app.navigation.WriteKey
 import org.sjhstudio.diary.core.data.AdRepository
-import org.sjhstudio.diary.core.data.ListStyleTipRule
+import org.sjhstudio.diary.core.data.ListTipRule
 import org.sjhstudio.diary.core.data.PlanRepository
 import org.sjhstudio.diary.core.data.PlusLookReset
 import org.sjhstudio.diary.core.data.PromptRepository
@@ -186,7 +186,7 @@ class AppShellViewModel(
 val appShellModule =
     module {
         viewModel {
-            AppRootViewModel(get(), get(), get(), get(), get(), get(), PlusLookReset(get(), get()), ListStyleTipRule(get(), get()))
+            AppRootViewModel(get(), get(), get(), get(), get(), get(), PlusLookReset(get(), get()), ListTipRule(get(), get()))
         }
         viewModel {
             val ads = get<AdRepository>()

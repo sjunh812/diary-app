@@ -6,7 +6,7 @@ import org.sjhstudio.diary.app.maintenance.DiaryCleanup
 import org.sjhstudio.diary.app.scaffold.HomeTopState
 import org.sjhstudio.diary.core.data.AppUpdateRepository
 import org.sjhstudio.diary.core.data.BackupRepository
-import org.sjhstudio.diary.core.data.ListStyleTipRule
+import org.sjhstudio.diary.core.data.ListTipRule
 import org.sjhstudio.diary.core.data.PlusLookReset
 import org.sjhstudio.diary.core.data.RestoreRepository
 import org.sjhstudio.diary.core.ui.launchSafely
@@ -24,11 +24,11 @@ class AppRootViewModel(
     homeTop: HomeTopState,
     homeMonths: HomeMonths,
     plusLook: PlusLookReset,
-    listStyleTip: ListStyleTipRule
+    listTips: ListTipRule
 ) : ViewModel() {
     init {
         viewModelScope.launchSafely { plusLook.watch() }
-        viewModelScope.launchSafely { listStyleTip.watch() }
+        viewModelScope.launchSafely { listTips.watch() }
         homeTop.start()
         // 홈 큰 제목이 첫 장면부터 맞는 달이게 홈보다 먼저 읽기 시작
         homeMonths.start()

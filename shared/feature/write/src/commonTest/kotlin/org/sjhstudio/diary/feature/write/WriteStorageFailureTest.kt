@@ -24,10 +24,12 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import org.sjhstudio.diary.core.data.diary.DraftRepository
 import org.sjhstudio.diary.core.model.AddPhotosResult
+import org.sjhstudio.diary.core.model.ContextTip
 import org.sjhstudio.diary.core.model.Draft
 import org.sjhstudio.diary.core.model.DraftKey
 import org.sjhstudio.diary.core.model.DraftPhoto
 import org.sjhstudio.diary.core.model.PickedImage
+import org.sjhstudio.diary.core.testing.FakeContextTips
 import org.sjhstudio.diary.core.testing.FakeDraftRepository
 import org.sjhstudio.diary.core.testing.TestClock
 
@@ -284,5 +286,19 @@ class WriteStorageFailureTest {
         advanceUntilIdle()
 
         assertEquals(listOf("b", "c", "a"), vm.state.value.photos.map { it.sha256 })
+    }
+
+    /** 사진 순서 팁이 알리려던 끌어 옮기기를 이미 했으면 팁을 끝냄 */
+    @Test
+    fun moving_a_photo_ends_the_reorder_tip() = runTest(dispatcher) {
+        val drafts = FakeDraftRepository(editable = mapOf("e1" to draft(DraftKey.Edit("e1"), photo("a"), photo("b"))))
+        val tips = FakeContextTips()
+        val vm = testWriteViewModel(WriteTarget.Edit("e1"), drafts, clock, TimeZone.UTC, tips = tips)
+        advanceUntilIdle()
+
+        vm.movePhoto(0, 1)
+        advanceUntilIdle()
+
+        assertEquals(listOf(ContextTip.PHOTO_REORDER), tips.done)
     }
 }

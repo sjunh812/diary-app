@@ -18,7 +18,8 @@ val writeFeatureModule =
                 autoFill = get(),
                 autoFillPreferences = get(),
                 location = get(),
-                restoredKey = restoredKey.value
+                restoredKey = restoredKey.value,
+                tips = get()
             )
         }
     }

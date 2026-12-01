@@ -30,6 +30,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import org.sjhstudio.diary.core.data.ContextTips
 import org.sjhstudio.diary.core.data.PlanRepository
 import org.sjhstudio.diary.core.data.SettingsRepository
 import org.sjhstudio.diary.core.data.autofill.AutoField
@@ -40,6 +41,7 @@ import org.sjhstudio.diary.core.data.autofill.AutoFillUpdate
 import org.sjhstudio.diary.core.data.diary.DraftRepository
 import org.sjhstudio.diary.core.data.diary.canSave
 import org.sjhstudio.diary.core.model.AddPhotosResult
+import org.sjhstudio.diary.core.model.ContextTip
 import org.sjhstudio.diary.core.model.Draft
 import org.sjhstudio.diary.core.model.DraftKey
 import org.sjhstudio.diary.core.model.DraftPhoto
@@ -232,7 +234,9 @@ class WriteViewModel(
     private val autoFillPreferences: AutoFillPreferences? = null,
     private val location: LocationState = NoLocationState,
     /** 앱이 종료되거나 잠겼다 돌아와 이어 쓰는 새 일기의 키 */
-    private val restoredKey: String? = null
+    private val restoredKey: String? = null,
+    /** 사진 순서를 바꾸면 그 팁을 끝냄 */
+    private val tips: ContextTips? = null
 ) : ViewModel() {
     /** 한 편에 넣을 수 있는 사진 수. 요금제를 바꾸면 바로 따름 */
     val photoLimit: StateFlow<Int> =
@@ -666,6 +670,8 @@ class WriteViewModel(
         val to = (from + by).coerceIn(0, size - 1)
         if (from == to) return
         val order = (0 until size).toMutableList().apply { add(to, removeAt(from)) }
+        // 팁이 알리려던 것을 이미 해 봤으니 다시 띄우지 않음
+        tips?.done(ContextTip.PHOTO_REORDER)
         write(WriteFailure.PHOTO_MOVE) { drafts.reorderPhotos(key, order) }
     }
 
