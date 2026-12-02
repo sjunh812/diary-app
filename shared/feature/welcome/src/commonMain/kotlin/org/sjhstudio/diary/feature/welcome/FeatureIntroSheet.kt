@@ -108,11 +108,13 @@ fun FeatureIntroSheet(intro: FeatureIntro, onOpen: () -> Unit, onDismiss: () -> 
                 }
             }
         }
+        // 버튼 아래가 32라 위도 32. 24면 버튼이 점 줄에 붙어 보임
         DiaryButtonPair(
             secondary = stringResource(Res.string.intro_close),
             onSecondary = onDismiss,
             primary = stringResource(content.open),
             onPrimary = onOpen,
+            modifier = Modifier.padding(top = DiarySpacing.x2),
             size = DiaryButtonSize.XLarge
         )
     }
