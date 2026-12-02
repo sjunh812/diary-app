@@ -718,7 +718,7 @@ private fun PlanCard(
                 mark = { PlanMark(selected) },
                 price = { PhraseText(price, style = typography.headline.copy(color = colors.textPrimary)) },
                 // 한 달 값이 없어도 빈 줄로 자리를 지켜 칸 높이가 같음
-                detail = { PhraseText(detail.orEmpty(), style = typography.caption.copy(color = colors.textSecondary)) }
+                detail = { PhraseText(detail ?: EMPTY_LINE, style = typography.caption.copy(color = colors.textSecondary)) }
             )
         }
         tag?.let {
@@ -751,7 +751,7 @@ private fun PlanCardsSkeleton() {
     val line: @Composable (TextStyle, Float) -> Unit = { style, width ->
         // 같은 글자 스타일의 빈 글줄로 높이를 잡음. 큰 글자에서 줄 높이 반올림까지 실제 글과 같게
         Box(contentAlignment = Alignment.CenterStart) {
-            PhraseText("", style = style)
+            PhraseText(EMPTY_LINE, style = style)
             SkeletonLine(Modifier.fillMaxWidth(width), with(density) { style.lineHeight.toDp() } / 2)
         }
     }
@@ -780,6 +780,9 @@ private fun PlanCardsSkeleton() {
 private const val SKELETON_NAME = 0.3f
 private const val SKELETON_PRICE = 0.6f
 private const val SKELETON_DETAIL = 0.75f
+
+// 빈 줄 자리. 빈 글자에는 Android가 줄 높이를 적용하지 않아 공백 하나를 씀
+private const val EMPTY_LINE = " "
 
 /** 요금제 칸 안의 세 줄(이름과 고름 표시, 가격, 한 달 값). 자리 칸과 실제 칸이 함께 씀 */
 @Composable
