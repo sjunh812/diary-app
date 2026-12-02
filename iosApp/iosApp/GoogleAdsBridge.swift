@@ -81,6 +81,17 @@ final class GoogleAdsBridge: NSObject, IosAdBridge {
         }
     }
 
+    /// 광고를 볼 사람이 홈에 처음 오면 Kotlin이 부름. 첫 광고를 기다리지 않아 늘 같은 때 뜸(App Store 심사 2.1)
+    /// 동의(유럽만)에 아직 답하지 않았으면 묻지 않음. 그때는 광고 자리에서 동의 창 다음에 물음
+    func askTracking() {
+        onMain { [self] in
+            guard available else { return }
+            whenConsented { [self] allowed in
+                if allowed { askTrackingOnce {} }
+            }
+        }
+    }
+
     private func start() {
         guard !started else { return }
         started = true

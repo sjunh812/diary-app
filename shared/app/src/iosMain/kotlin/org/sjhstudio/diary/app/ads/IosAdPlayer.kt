@@ -25,6 +25,9 @@ interface IosAdBridge : IosConsentBridge {
 
     fun warmUp()
 
+    /** 광고 동의(유럽만)를 받은 뒤 앱 추적 허용을 아직 묻지 않았으면 물음 */
+    fun askTracking()
+
     fun prepareInterstitial()
 
     /** 띄웠다 닫히면 true, 받아 둔 광고가 없거나 못 띄우면 false */
@@ -138,6 +141,10 @@ class IosAdPlayer(private val bridge: IosAdBridge) : AdPlayer {
         if (!available) return
         bridge.warmUp()
         consent.prepare()
+    }
+
+    override fun askTracking() {
+        if (available) bridge.askTracking()
     }
 
     override fun prepareInterstitial() {

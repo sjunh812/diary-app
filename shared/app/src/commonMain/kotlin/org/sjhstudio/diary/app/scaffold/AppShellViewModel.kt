@@ -70,6 +70,7 @@ class AppShellViewModel(
     private val removal: AdRemovalFlow,
     locked: Flow<Boolean>,
     showAds: Flow<Boolean> = flowOf(false),
+    private val askTracking: () -> Unit = {},
     private val askReview: suspend () -> Unit,
     private val screen: (String) -> Unit
 ) : ViewModel() {
@@ -96,6 +97,9 @@ class AppShellViewModel(
             }
         }
     }
+
+    /** 광고를 볼 사람이 홈에 처음 옴. 앱 추적 허용(iOS)을 아직 묻지 않았으면 물음 */
+    fun homeReady() = askTracking()
 
     /** 저장 뒤 광고 차례. 화면을 옮겨도 이어지고 잠기면 거둠 */
     private var adTurn: Job? = null
@@ -196,6 +200,7 @@ val appShellModule =
                 removal = get<AdRemoval>(),
                 locked = get<LockController>().appLocked,
                 showAds = ads.showAds,
+                askTracking = ads::askTracking,
                 ads = object : AfterSaveAds {
                     override suspend fun prepare() = ads.prepareAfterSave()
 
