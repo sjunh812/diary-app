@@ -99847,7 +99847,6 @@ SPLorg/sjhstudio/diary/feature/settings/FontReplacedNoticeViewModel$1;->create(L
 SPLorg/sjhstudio/diary/feature/settings/FontReplacedNoticeViewModel$1;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 SPLorg/sjhstudio/diary/feature/settings/FontReplacedNoticeViewModel$1;->invoke(Lkotlinx/coroutines/CoroutineScope;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 SPLorg/sjhstudio/diary/feature/settings/FontReplacedNoticeViewModel$1;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
-Lorg/slf4j/spi/SLF4JServiceProvider;Landroid/net/ssl/InvalidEchDataException;
 PLandroidx/compose/animation/ChangeSize;-><clinit>()V
 PLandroidx/compose/animation/ChangeSize;-><init>(Landroidx/compose/ui/Alignment;Lkotlin/jvm/functions/Function1;Landroidx/compose/animation/core/FiniteAnimationSpec;Z)V
 PLandroidx/compose/animation/ChangeSize;->equals(Ljava/lang/Object;)Z
@@ -101232,7 +101231,6 @@ PLorg/sjhstudio/diary/feature/write/resources/String0_commonMainKt$$ExternalSynt
 PLorg/sjhstudio/diary/feature/write/resources/String0_commonMainKt$$ExternalSyntheticLambda88;-><init>()V
 PLorg/sjhstudio/diary/feature/write/resources/String0_commonMainKt$$ExternalSyntheticLambda88;->invoke()Ljava/lang/Object;
 PLorg/sjhstudio/diary/feature/write/resources/String0_commonMainKt$$ExternalSyntheticLambda89;-><init>()V
-Lorg/slf4j/spi/SLF4JServiceProvider;L_COROUTINE/ArtificialStackFrames;
 PLandroidx/collection/MutableIntIntMap;->remove(I)V
 PLandroidx/collection/MutableIntSet;->clear()V
 SPLandroidx/collection/MutableScatterSet;->remove(Ljava/lang/Object;)Z
