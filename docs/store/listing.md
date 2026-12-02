@@ -626,6 +626,61 @@ App Store 줄인 설명(구독 55자, 비소모품 45자 안): Plus는 zh 無廣
 - 리뷰 창은 적지 않는다. 스토어가 띄울지 정하므로 약속이 될 수 있다.
 - Play 출시 노트 칸에는 언어 태그째 붙여 넣는다. `<b>`는 글자로 보일 수 있어 쓰지 않는다.
 
+### 2.4.0 (53) — 확인 전
+
+업데이트 안내(Remote Config) 세 줄을 사용자가 확정했다(2026-12-01). 출시 노트는 같은 세 줄 앞에 버전 줄만 붙인다. 넣기 전에 다시 확인받는다.
+
+```text
+<ko-KR>
+[버전 2.4.0]
+• 날씨와 장소를 자동으로 넣을 수 있어요.
+• Plus를 한 달씩 구독할 수 있어요.
+• 교보손글씨 2019 글꼴을 다시 고를 수 있어요.
+</ko-KR>
+<en-US>
+[Version 2.4.0]
+• You can now add weather and location automatically.
+• Plus is now available as a monthly plan.
+• You can choose the Kyobo Handwriting 2019 font again.
+</en-US>
+<ja-JP>
+[バージョン 2.4.0]
+• 天気と場所を自動で入れられます。
+• Plusを月額でも利用できます。
+• Kyobo Handwriting 2019 フォントをまた選べます。
+</ja-JP>
+<zh-TW>
+[版本 2.4.0]
+• 現在可以自動加入天氣和地點。
+• Plus 現在也有月訂方案。
+• 可以再次選擇 Kyobo Handwriting 2019 字型。
+</zh-TW>
+<es-419>
+[Versión 2.4.0]
+• Ahora puedes añadir el tiempo y el lugar automáticamente.
+• Plus ya está disponible con plan mensual.
+• Puedes volver a elegir la fuente Kyobo Handwriting 2019.
+</es-419>
+<pt-BR>
+[Versão 2.4.0]
+• Agora você pode adicionar o clima e o local automaticamente.
+• O Plus agora tem plano mensal.
+• Você pode escolher de novo a fonte Kyobo Handwriting 2019.
+</pt-BR>
+<de-DE>
+[Version 2.4.0]
+• Wetter und Ort lassen sich jetzt automatisch eintragen.
+• Plus gibt es jetzt auch im Monatsabo.
+• Die Schrift Kyobo Handwriting 2019 ist wieder wählbar.
+</de-DE>
+<fr-FR>
+[Version 2.4.0]
+• Vous pouvez maintenant ajouter la météo et le lieu automatiquement.
+• Plus est désormais disponible en abonnement mensuel.
+• Vous pouvez de nouveau choisir la police Kyobo Handwriting 2019.
+</fr-FR>
+```
+
 ### 2.3.0 (52)
 
 Play 프로덕션(8개 언어)과 App Store 9개 현지화(영국 영어는 미국 영어와 같은 글)에 넣었다. 기분 테마는 무료 테마(도형·과슈 붓·테두리·도트)가 있어 Plus를 따로 적지 않는다. 다섯 언어는 원어민 검수 전이고, 낱말은 앱 화면 문구(`write_mood`, `settings_mood_theme`)에 맞췄다.
