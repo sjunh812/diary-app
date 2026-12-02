@@ -559,6 +559,7 @@ https://sjunh812.pages.dev/ja/1day1diary/
 | 2026-12-02 (답글 확인) | 무료로 먼저 해 보게 했다는 @Loverace_web(텍스트 게임) 답에 "텍스트 게임은 해 봐야 좋은 점을 안다, 광고 없는 것도 반갑다"로 답글과 하트. @MopuruGames 인사에 하트(@Shin_Engineer 답은 이미 하트). 새 팔로워 중 @ChronoVillaine(추리 RPG), @momongaJumpSky(엔지니어) 맞팔, 암호화폐 계정은 뺌 | 없음 | @ChronoVillaine, @momongaJumpSky |
 | 2026-12-02 (앱 소개 답글) | 일기가 이어지지 않는다는 글에만 앱 이름과 `/ja/` 사이트 링크를 넣어 답글: AI 요약 일기 앱도 안 이어진다는 @snowpurify, 감정 일기를 시작한 @unico_kinoco, 수첩·일기가 안 이어져 휴대폰 메모에 남긴다는 @sorawomiageyo4. 도카이 라디오 @groove929 오늘의 질문("지금 일기를 쓰나요")에는 앱 이름·링크 없이 "네, 기분을 골라 몇 줄 씁니다"로 태그 답글. 추천을 구하는 글은 찾지 못함 | 없음 | 없음 |
 | 2026-12-02 (일기 공감 답글) | korilla_dev(일기 앱 만드는 개인 개발자), 1128nij, senkousyoujoz, tadayanooo9, travelerliu0316에 링크 없이 공감 답글. 앱을 직접 찾는 글은 없었고, 이날 링크 답글은 3개로 멈춤 | 없음 | 없음 |
+| 2026-12-03 (/x-inbox, /x-promo 첫 실행) | 받은 답글은 새로 없음(모두 하트 상태). 일기 앱 추천을 구하는 글은 못 찾음. 링크 답글: 일기 앱을 깔아도 6일 만에 멈췄다는 @swim_the_sea, 일기가 사흘 만에 멈췄다는 @saikouninemuiyo. 공감: 줄글 일기 400일 @tawapan1, 나흘째 일기 @Sebakoh11103. 맞팔 기대 답글: 집객용 SNS를 묻는 @Ku9aDQcGyu81562, 심사 제출 @App_miru, 꿈 그림일기 앱 @4545nameless, 팔로워 300명 @app_engineer | 없음 | 새 팔로워 맞팔 @WAZGO(게임·앱 개발), @jirosh1998(프로덕트 디자이너). 포켓몬 나눔 계정 @ryu_monbomania는 뺌. 답글 4명 @Ku9aDQcGyu81562, @App_miru, @4545nameless, @app_engineer |
 
 ### Zenn / Qiita 기술 글 뼈대
 
