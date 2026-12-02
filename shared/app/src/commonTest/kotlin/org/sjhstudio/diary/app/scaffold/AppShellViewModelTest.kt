@@ -372,4 +372,17 @@ class AppShellViewModelTest {
         advanceUntilIdle()
         assertEquals(listOf("e1"), entries.restored)
     }
+
+    @Test
+    fun `asks for tracking only when the home says it is ready`() {
+        var asked = 0
+        val shell =
+            AppShellViewModel(FakeEntryRepository(), FakePlanRepository(), Ads(), removal, locked, askTracking = {
+                asked++
+            }, askReview = {}) {}
+
+        assertEquals(0, asked)
+        shell.homeReady()
+        assertEquals(1, asked)
+    }
 }

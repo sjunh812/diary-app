@@ -35,6 +35,9 @@ interface AdPlayer {
     /** 광고 SDK를 미리 켬. 첫 광고가 늦지 않게. 화면 스레드를 막지 않고, 실패해도 던지지 않음 */
     fun warmUp() {}
 
+    /** 앱 추적 허용(iOS ATT)을 아직 묻지 않았으면 물음. Android는 할 일 없음 */
+    fun askTracking() {}
+
     /**
      * 전면 광고를 미리 받음
      * 저장한 순간 기다리지 않게 작성 화면을 열 때 호출
@@ -130,6 +133,9 @@ class AdRepository(
             if (interstitialDue()) player.prepareInterstitial()
         }
     }
+
+    /** 광고를 볼 사람이 홈에 처음 오면 앱 추적 허용을 물음. 이미 답했으면 운영체제가 다시 띄우지 않음 */
+    fun askTracking() = player.askTracking()
 
     private fun adsAllowed(prefs: AdPrefs) = player.available && !rewarded(prefs.rewardUntil)
 

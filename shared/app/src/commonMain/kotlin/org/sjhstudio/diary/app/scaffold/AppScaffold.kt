@@ -236,12 +236,14 @@ fun AppScaffold(startTab: TabScreen = HomeKey) {
     // 새 기능 시트가 뜰 차례이거나 떠 있는 동안 홈 팁을 띄우지 않음. 시트 아래에서 팁이 "오늘 본 팁"으로 적히지 않게
     val introState by koinViewModel<FeatureIntroViewModel>().state.collectAsStateWithLifecycle()
     val introPending = introState != null
+    val homeInFront = !fullScreen && nav.tab == HomeKey && nav.current.size <= 1
+    val otherSheet = adNotice != AdNotice.None || !removalState.idle
     // 위젯·알림으로 쓰기부터 열었으면 홈으로 돌아올 때 뜸
     FeatureIntroHost(
         canShow =
             introCanShow(
-                homeInFront = !fullScreen && nav.tab == HomeKey && nav.current.size <= 1,
-                otherSheet = adNotice != AdNotice.None || !removalState.idle,
+                homeInFront = homeInFront,
+                otherSheet = otherSheet,
                 top = homeTop
             )
     ) { intro ->
@@ -249,6 +251,10 @@ fun AppScaffold(startTab: TabScreen = HomeKey) {
             FeatureIntro.MOOD_THEMES -> nav.openInTab(SettingsKey, MoodThemeSettingsKey)
         }
     }
+    // 광고를 볼 사람이 홈에 처음 오면 앱 추적 허용(iOS)을 물음. 새 기능 시트·광고 안내가 떠 있지 않을 때만
+    val showAds by shell.showAds.collectAsStateWithLifecycle()
+    val homeClear = homeInFront && !introPending && !otherSheet
+    if (showAds && homeClear) LaunchedEffect(shell) { shell.homeReady() }
     // 홈 쓰기 버튼은 일기 유무를 읽은 뒤 표시. 미리 두면 빈 홈에서 보였다 사라짐
     val hasEntries by shell.hasEntries.collectAsStateWithLifecycle()
 

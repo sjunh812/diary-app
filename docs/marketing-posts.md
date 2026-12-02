@@ -556,6 +556,8 @@ https://sjunh812.pages.dev/ja/1day1diary/
 | 2026-12-01 (저녁 답글) | 첫 앱을 낸 @In_apuri, 앱 시상식에서 상을 받은 @Shin_Engineer, 앱 판을 낸 독서 스탬프 랠리 @Book_Meyer 축하. 옛 일기를 다시 읽은 @AQ_ruka, 수첩의 날 "좋은 일 3가지" 아이디어를 올린 문구회사 @ShachihataBS에 공감. 알림의 답글은 모두 하트를 누른 상태였음. 새 팔로워 중 개발자 @tachiuo_2026 맞팔(암호화폐 계정은 뺌) | 없음 | @tachiuo_2026 |
 | 2026-12-01 (일기 고민 답글) | 일기 앱 추천을 구하는 최근 글은 없어 홍보 답글은 올리지 않음. 5년 일기를 다시 산 @sqim2z에 응원, 내년 덕질 수첩을 해 보려는 @e8_wt2w에 공감(앱 이름·링크 없음) | 없음 | 없음 |
 | 2026-12-01 (맞팔 기대 팔로우) | 최근 "개인 개발자와 연결되고 싶다" 태그나 맞팔을 밝힌 개인 개발자 10명을 팔로우. 팔로워 수가 아주 많은 계정과 개발이 아닌 계정은 뺌 | 없음 | @daylingogo, @mazusitemiru, @Toocre8, @Yuu_game0412, @In_apuri, @low_wins_game, @TsuriikoNAVI, @taijin_sikou_, @aoi_myapp, @kaz_yoshida_web |
+| 2026-12-02 (답글 확인) | 무료로 먼저 해 보게 했다는 @Loverace_web(텍스트 게임) 답에 "텍스트 게임은 해 봐야 좋은 점을 안다, 광고 없는 것도 반갑다"로 답글과 하트. @MopuruGames 인사에 하트(@Shin_Engineer 답은 이미 하트). 새 팔로워 중 @ChronoVillaine(추리 RPG), @momongaJumpSky(엔지니어) 맞팔, 암호화폐 계정은 뺌 | 없음 | @ChronoVillaine, @momongaJumpSky |
+| 2026-12-02 (앱 소개 답글) | 일기가 이어지지 않는다는 글에만 앱 이름과 `/ja/` 사이트 링크를 넣어 답글: AI 요약 일기 앱도 안 이어진다는 @snowpurify, 감정 일기를 시작한 @unico_kinoco, 수첩·일기가 안 이어져 휴대폰 메모에 남긴다는 @sorawomiageyo4. 도카이 라디오 @groove929 오늘의 질문("지금 일기를 쓰나요")에는 앱 이름·링크 없이 "네, 기분을 골라 몇 줄 씁니다"로 태그 답글. 추천을 구하는 글은 찾지 못함 | 없음 | 없음 |
 
 ### Zenn / Qiita 기술 글 뼈대
 
