@@ -1,21 +1,25 @@
 package org.sjhstudio.diary.feature.plus
 
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
@@ -42,6 +46,10 @@ import org.sjhstudio.diary.feature.plus.resources.price_krw
 
 private val PHONE_WIDTH = 360.dp
 private val SHORT_PHONE_HEIGHT = 720.dp
+private val TALL_PHONE_HEIGHT = 900.dp
+
+// 꼬리표가 칸 안으로 내려오는 글자 배율. 결제 칸이 고정되는 높이 안
+private const val LARGE_TEXT = 1.3f
 
 // 결제 화면: 혜택 체크 목록, 누르고 들어온 혜택 한 줄, 1년·1개월 고르기
 @OptIn(ExperimentalTestApi::class)
@@ -51,6 +59,8 @@ class PaywallBenefitsUiTest {
     private fun won(value: Long) = Price("₩$value", value * 1_000_000, "KRW")
 
     private val both = listOf(StoreProduct(ProductId.PLUS_YEARLY, won(14_900)), StoreProduct(ProductId.PLUS_MONTHLY, won(1_900)))
+
+    private val withPerMonth = listOf(StoreProduct(ProductId.PLUS_YEARLY, won(14_900).copy(perMonth = won(1_242))), both[1])
 
     private fun run(
         from: PlusBenefit? = null,
@@ -143,4 +153,45 @@ class PaywallBenefitsUiTest {
         onNodeWithText(text(Res.string.plus_plan_yearly)).assertDoesNotExist()
         onNodeWithText(text(Res.string.plus_start_price, text(Res.string.price_krw, "14,900"))).assertIsDisplayed()
     }
+
+    @Test
+    fun the_buy_area_keeps_its_height_when_prices_arrive() = buyAreaKeepsHeight(withPerMonth)
+
+    @Test
+    fun the_buy_area_keeps_its_height_without_a_monthly_value_from_the_store() = buyAreaKeepsHeight(both)
+
+    @Test
+    fun the_buy_area_keeps_its_height_with_large_text() =
+        buyAreaKeepsHeight(withPerMonth, fontScale = LARGE_TEXT, height = TALL_PHONE_HEIGHT)
+
+    // 가격을 받기 전 자리 칸과 받은 뒤 칸의 높이가 같아야 위쪽 묶음이 덜컥 밀리지 않음
+    private fun buyAreaKeepsHeight(products: List<StoreProduct>, fontScale: Float = 1f, height: Dp = SHORT_PHONE_HEIGHT) =
+        runComposeUiTest {
+            var state by mutableStateOf(PlusUiState())
+            val heights = mutableListOf<Int>()
+            setContent {
+                val density = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+                    DiaryTheme(darkTheme = false) {
+                        PaywallScreen(
+                            state,
+                            adFreeOwned = false,
+                            onClose = {},
+                            onRestore = {},
+                            onRetry = {},
+                            onSelect = {},
+                            onBuy = {},
+                            onBuyHeight = { heights += it },
+                            modifier = Modifier.requiredSize(PHONE_WIDTH, height)
+                        )
+                    }
+                }
+            }
+            waitForIdle()
+            val loading = heights.last()
+            state = PlusUiState(products = products, loading = false)
+            waitForIdle()
+            assertTrue(loading > 0)
+            assertEquals(loading, heights.last())
+        }
 }

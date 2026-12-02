@@ -661,10 +661,7 @@ private fun PaywallBuy(
 @Composable
 private fun PlanCards(state: PlusUiState, onSelect: (ProductId) -> Unit) {
     val savings = state.savingsPercent
-    val density = LocalDensity.current
-    var tagHeight by remember { mutableIntStateOf(0) }
-    // 큰 글자에서 꼬리표가 칸 안으로 내려와도 이름을 덮지 않게, 두 칸이 같은 위 여백을 씀
-    val topPadding = maxOf(DiarySpacing.x4, with(density) { tagHeight.toDp() } - DiaryArtSize.planTagLift + DiarySpacing.x1)
+    val topPadding = planTopPadding()
     Row(
         Modifier.fillMaxWidth().height(IntrinsicSize.Max).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x2)
@@ -681,7 +678,6 @@ private fun PlanCards(state: PlusUiState, onSelect: (ProductId) -> Unit) {
                 selected = id == state.chosen,
                 onClick = { onSelect(id) },
                 topPadding = topPadding,
-                onTagHeight = { tagHeight = it },
                 modifier = Modifier.weight(1f).fillMaxHeight()
             )
         }
@@ -697,7 +693,6 @@ private fun PlanCard(
     selected: Boolean,
     onClick: () -> Unit,
     topPadding: Dp,
-    onTagHeight: (Int) -> Unit,
     modifier: Modifier
 ) {
     val colors = DiaryTheme.colors
@@ -716,15 +711,15 @@ private fun PlanCard(
                     DiaryShapes.r16
                 )
                 .selectable(selected, interactionSource = press, indication = null, role = Role.RadioButton, onClick = onClick)
-                .padding(start = DiarySpacing.x4, top = topPadding, end = DiarySpacing.x4, bottom = DiarySpacing.x4),
-            verticalArrangement = Arrangement.spacedBy(DiarySpacing.x1)
+                .padding(start = DiarySpacing.x4, top = topPadding, end = DiarySpacing.x4, bottom = DiarySpacing.x4)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                PhraseText(name, modifier = Modifier.weight(1f), style = typography.label.copy(color = colors.textSecondary))
-                PlanMark(selected)
-            }
-            PhraseText(price, style = typography.headline.copy(color = colors.textPrimary))
-            detail?.let { PhraseText(it, style = typography.caption.copy(color = colors.textSecondary)) }
+            PlanLines(
+                name = { PhraseText(name, style = typography.label.copy(color = colors.textSecondary)) },
+                mark = { PlanMark(selected) },
+                price = { PhraseText(price, style = typography.headline.copy(color = colors.textPrimary)) },
+                // 한 달 값이 없어도 빈 줄로 자리를 지켜 칸 높이가 같음
+                detail = { PhraseText(detail.orEmpty(), style = typography.caption.copy(color = colors.textSecondary)) }
+            )
         }
         tag?.let {
             PhraseText(
@@ -732,11 +727,12 @@ private fun PlanCard(
                 modifier =
                     Modifier
                         .padding(start = DiarySpacing.x4)
-                        .onSizeChanged { onTagHeight(it.height) }
                         .clip(DiaryShapes.r8)
                         .background(colors.accentIcon)
                         .padding(horizontal = DiarySpacing.x2, vertical = DiarySpacing.x0_5),
-                style = typography.micro.copy(color = colors.onAccent)
+                style = typography.micro.copy(color = colors.onAccent),
+                // 위 여백을 한 줄 높이로 셈
+                maxLines = 1
             )
         }
     }
@@ -744,31 +740,37 @@ private fun PlanCard(
 
 /**
  * 요금제 칸 두 개의 자리(`docs/design.md` 스켈레톤)
- * 테두리와 높이는 실제 칸과 같고, 이름·가격·한 달 값 줄만 깜빡임
+ * 실제 칸과 같은 틀([PlanLines], [planTopPadding])이라 가격이 와도 높이가 그대로이고, 글줄만 깜빡임
  */
 @Composable
 private fun PlanCardsSkeleton() {
     val colors = DiaryTheme.colors
     val typography = DiaryTheme.typography
     val density = LocalDensity.current
-    val lines = with(density) { listOf(typography.label, typography.headline, typography.caption).map { it.lineHeight.toDp() } }
+    val topPadding = planTopPadding()
+    val line: @Composable (TextStyle, Float) -> Unit = { style, width ->
+        // 같은 글자 스타일의 빈 글줄로 높이를 잡음. 큰 글자에서 줄 높이 반올림까지 실제 글과 같게
+        Box(contentAlignment = Alignment.CenterStart) {
+            PhraseText("", style = style)
+            SkeletonLine(Modifier.fillMaxWidth(width), with(density) { style.lineHeight.toDp() } / 2)
+        }
+    }
     DiarySkeleton {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x2)) {
             repeat(2) {
-                Column(
+                Box(
                     Modifier
                         .weight(1f)
                         .padding(top = DiaryArtSize.planTagLift)
                         .border(DiaryArtSize.planBorder, colors.line, DiaryShapes.r16)
-                        .padding(DiarySpacing.x4),
-                    verticalArrangement = Arrangement.spacedBy(DiarySpacing.x1)
+                        .padding(start = DiarySpacing.x4, top = topPadding, end = DiarySpacing.x4, bottom = DiarySpacing.x4)
                 ) {
-                    val widths = listOf(SKELETON_NAME, SKELETON_PRICE, SKELETON_DETAIL)
-                    lines.zip(widths).forEach { (line, width) ->
-                        Box(Modifier.height(line), contentAlignment = Alignment.CenterStart) {
-                            SkeletonLine(Modifier.fillMaxWidth(width), line / 2)
-                        }
-                    }
+                    PlanLines(
+                        name = { line(typography.label, SKELETON_NAME) },
+                        mark = { Spacer(Modifier.size(DiaryArtSize.planMark)) },
+                        price = { line(typography.headline, SKELETON_PRICE) },
+                        detail = { line(typography.caption, SKELETON_DETAIL) }
+                    )
                 }
             }
         }
@@ -778,6 +780,34 @@ private fun PlanCardsSkeleton() {
 private const val SKELETON_NAME = 0.3f
 private const val SKELETON_PRICE = 0.6f
 private const val SKELETON_DETAIL = 0.75f
+
+/** 요금제 칸 안의 세 줄(이름과 고름 표시, 가격, 한 달 값). 자리 칸과 실제 칸이 함께 씀 */
+@Composable
+private fun PlanLines(
+    name: @Composable () -> Unit,
+    mark: @Composable () -> Unit,
+    price: @Composable () -> Unit,
+    detail: @Composable () -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(DiarySpacing.x1)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { name() }
+            mark()
+        }
+        price()
+        detail()
+    }
+}
+
+/**
+ * 칸 위 여백. 큰 글자에서 꼬리표가 칸 안으로 내려와도 이름을 덮지 않게 두 칸이 같은 값을 씀
+ * 꼬리표를 그린 뒤 재지 않고 글자 크기로 셈. 첫 프레임 뒤에 칸이 다시 커지지 않게
+ */
+@Composable
+private fun planTopPadding(): Dp {
+    val tag = with(LocalDensity.current) { DiaryTheme.typography.micro.lineHeight.toDp() } + DiarySpacing.x0_5 * 2
+    return maxOf(DiarySpacing.x4, tag - DiaryArtSize.planTagLift + DiarySpacing.x1)
+}
 
 /** 고름 표시. 고르면 보라 원에 흰 체크, 아니면 회색 테두리 */
 @Composable
