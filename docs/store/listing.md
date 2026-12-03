@@ -10,10 +10,11 @@
 
 | 칸 | 한국어 | 영어(미국) | 영어(영국) | 일본어 |
 | --- | --- | --- | --- | --- |
-| Play 이름(30자) | 1일 1일기 - 바쁜 현대인을 위한 간편한 일기장 | 1 Day 1 Diary - Simple Journal | (영어 미국과 같음) | 1日1日記 - 忙しい人のためのかんたん日記帳 |
+| Play 이름(30자) | 1일 1일기 - 간편하게 매일 쓰는 일기장, 다이어리 | 1 Day 1 Diary - Simple Journal | (영어 미국과 같음) | 1日1日記 - 毎日かんたん日記帳・ダイアリー |
 | App Store 이름(30자) | 1일 1일기 - 바쁜 현대인을 위한 간편한 일기장 | 1Day1Diary - Simple Journal | 1Day1Diary: Simple Journal | 1日1日記 - 忙しい人のためのかんたん日記帳 |
 | App Store 부제(30자) | 하루 한 줄, 매일 쓰는 습관 | Build a daily journaling habit | Build a daily journaling habit | 1日1行、毎日つづく日記習慣 |
 
+- Play 이름은 2026-12-03에 바꿨다(아래 "검색어 손보기"). App Store 이름은 2.4.1에서 바꾼다. 아래 줄은 지금 App Store 이름의 까닭이다.
 - 한국어 이름은 1.7.4부터 쓰던 것이다. "브랜드 - 한 줄 소개" 꼴이라 무엇을 하는 앱인지 읽히고, 기존 사용자와 검색 노출이 이어진다(`docs/DECISIONS.md` 2026-11-12).
 - App Store도 2.2.1부터 Play와 같은 이름이다. 가장 센 검색 칸인 이름에 "일기장"을 두려는 것이다. 부제는 이름과 겹치지 않는 낱말(습관, 매일, 한 줄)로 일기 습관을 말한다.
 - App Store에서는 영어 "1 Day 1 Diary"와 일본어 「1日1日記」를 다른 앱이 이미 써서 그 이름만으로는 넣을 수 없다. 그래서 "브랜드 - 한 줄 소개" 꼴로 늘렸고, 영어 브랜드는 붙여 쓴 "1Day1Diary"다(`docs/DECISIONS.md` 2026-11-16).
@@ -24,16 +25,15 @@
 
 Play 80자 칸이다.
 
-- 한국어: 한 줄이면 오늘 일기 끝. 짧게 써도 매일 쌓이면 나만의 기록이 돼요.
-- 영어: Today's diary entry in one line. Short entries add up to a record of your own.
-- 일본어: 1行で今日の日記は完了。短くても、毎日つづければ自分だけの記録になります。
+- 한국어: 한 줄이면 오늘 일기 끝. 그날 기분을 골라 감정 일기로 남기고, 꾸준히 쓰는 습관을 만들어보세요.
+- 영어: One line and today's diary is done. Pick a mood and build a daily diary habit.
+- 일본어: 1行で今日の日記は完了。その日の気分を選んで気分日記に残し、毎日書く習慣をつくりましょう。
 
 정한 까닭:
 
 - 짧은 칸에는 앱을 쓰는 까닭만 둔다. 드라이브 백업은 줄여 쓰면 무엇이 어디로 가는지 흐려져 자세한 설명에서 다룬다.
-- 이름의 "바쁜 현대인을 위한 간편한 일기장"을 되풀이하지 않고, App Store 홍보 문구 앞 두 줄과 같은 말을 쓴다.
-- 기분은 고르지 않아도 되므로 첫머리에 기분을 앞세우지 않는다(소개 사이트와 같은 말).
-- 영어는 이름 밖에서 "diary"를 한 번 더 쓰려고 "diary entry"라고 썼다.
+- 앞 문장은 "한 줄이면 끝"으로 쉽다는 것을, 뒤 문장은 많이 찾는 "감정 일기"(일본어 気分日記)와 습관을 말한다(2026-12-03).
+- 잠금은 자세한 설명에서 다룬다. 짧은 칸은 기분과 습관으로 끝낸다.
 
 ## 자세한 설명
 
@@ -44,8 +44,9 @@ Play는 목록 태그를 받지 않아 줄머리표(•)로 쓰고 묶음 제목
 ### 한국어
 
 ```text
-바쁜 날에도 쓰기 쉽게 꼭 필요한 것만 담은 일기장이에요.
-매일 한 편씩 쓰는 습관을 만들어보세요.
+바쁜 날에도 한 줄이면 오늘 일기를 쓸 수 있어요.
+그날 기분을 고르면 감정 일기가 되고, 사진을 넣으면 사진 일기가 돼요.
+꼭 필요한 것만 담은 일기장으로 매일 쓰는 습관을 만들어보세요.
 
 <b>일기 쓰기</b>
 • 사진, 날씨, 장소를 함께 담아 사진 일기로 남겨요. 사진은 한 편에 10장까지 넣을 수 있어요.
@@ -85,8 +86,9 @@ Play는 목록 태그를 받지 않아 줄머리표(•)로 쓰고 묶음 제목
 ### 영어
 
 ```text
-A diary with just what you need, so it's easy to write even on busy days.
-Build a habit of writing one entry a day.
+Even on busy days, one line is all your diary needs.
+Pick a mood and it becomes a mood journal. Add photos and it becomes a photo diary.
+A simple diary with just the essentials, to help you write every day.
 
 <b>Write</b>
 • Add photos, weather, and place to keep a photo diary. Up to 10 photos per entry.
@@ -126,8 +128,9 @@ Contact: sjunh812@naver.com
 ### 일본어
 
 ```text
-忙しい日でも書きやすいように、必要なものだけを入れた日記帳です。
-毎日1つずつ書く習慣をつくってみましょう。
+忙しい日でも、1行で今日の日記が書けます。
+その日の気分を選べば気分日記に、写真を入れれば写真日記になります。
+必要なものだけを入れた日記帳で、毎日書く習慣をつくってみましょう。
 
 <b>日記を書く</b>
 • 写真、天気、場所を一緒に残して、写真日記にできます。写真は1件に10枚までです。
@@ -166,24 +169,26 @@ Contact: sjunh812@naver.com
 
 ## App Store 홍보 문구
 
-170자 칸이다. 심사 없이 바꿀 수 있다. 설명 첫 줄과 화면에 이어 보이므로 같은 말이 두 번 나오지 않게 한다.
+170자 칸이다. 심사 없이 바꿀 수 있지만 다른 버전이 심사 중이면 배포 중인 버전 칸은 잠긴다. 검색 순위에는 쓰이지 않고 제품 페이지 맨 위에 보인다([Apple 검색 안내](https://developer.apple.com/app-store/search/)). 설명 첫 줄과 화면에 이어 보이므로 같은 말이 두 번 나오지 않게 한다.
+
+2026-12-03 아홉 언어를 심사 중인 2.4.0 칸에 넣었다. 2.4.0이 출시되면 보인다. 첫 줄은 기분 하나로 시작한다는 것, 둘째 줄은 짧게도 길게도 쓸 수 있다는 것, 셋째 줄은 일기가 어디에 저장되는지다.
 
 ```text
-한 줄이면 오늘 일기 끝.
-짧게 써도 매일 쌓이면 나만의 기록이 돼요.
-일기와 사진은 내 기기와 내 구글 드라이브에만 남아요.
+기분만 골라도 오늘 일기가 시작돼요.
+한 줄로 끝내도 되고, 사진과 날씨를 더해도 좋아요.
+일기와 사진은 기기와 내 구글 드라이브에만 저장돼요.
 ```
 
 ```text
-Today's entry, in one line.
-Short entries add up to a record of your own.
-Your entries and photos stay on your device and your own Google Drive.
+Just pick a mood and today's diary begins.
+Stop at one line, or add photos and the weather.
+Your diary and photos are saved only on your device and in your Google Drive.
 ```
 
 ```text
-1行で今日の日記は完了。
-短くても、毎日つづければ自分だけの記録になります。
-日記と写真は、自分の端末と自分のGoogleドライブだけに残ります。
+気分を選ぶだけで、今日の日記がはじまります。
+1行で終えても、写真や天気を足してもOK。
+日記と写真は、自分の端末と自分のGoogleドライブだけに保存されます。
 ```
 
 ## App Store 설명
@@ -372,19 +377,19 @@ diary,mood,tracker,log,feelings,emotions,photo,private,secret,lock,gratitude,not
 ダイアリー,日記アプリ,気分日記,感情日記,一行日記,写真日記,鍵付き日記,感謝日記,絵日記,気分,感情,記録,写真,一行,メモ,ロック,感謝,振り返り,日常,手帳,ライフログ,バックアップ
 ```
 
-2.2.1 출시 뒤 한국 순위(iTunes 검색 API, 2026-11-28): 일기장 57, 한줄일기 52, 비밀일기 112, 감정일기 139, 사진일기 157, 일기·다이어리·기분일기·일기앱·감정기록은 200위 밖. 2.3.0 뒤 순위와 다음 판 안은 아래 "다음 판 검색어 안".
+2.2.1 출시 뒤 한국 순위(iTunes 검색 API, 2026-11-28): 일기장 57, 한줄일기 52, 비밀일기 112, 감정일기 139, 사진일기 157, 일기·다이어리·기분일기·일기앱·감정기록은 200위 밖. 2.3.0 뒤 순위와 2.4.1 안은 아래 "검색어 손보기".
 
-## 다음 판 검색어 안
+## 검색어 손보기
 
-다음 업데이트 때 바꿀 안이다(2026-12-03). 아직 스토어에 넣지 않았다. 넣기 전에 사용자가 이름 안을 고르고 문구를 확인한다. App Store 이름·부제·키워드는 새 버전을 제출할 때만 바뀐다. Play 제목·간단한 설명은 바로 바뀌므로 App Store와 같은 날 맞춘다.
+2026-12-03에 정했다. Play 여덟 언어는 그날 검토에 보냈다(제목, 간단한 설명, 자세한 설명 첫 줄). App Store 이름·부제·키워드는 새 버전을 제출할 때만 바뀐다. 그래서 2.4.0 (54)가 승인된 뒤 메타데이터만 바꾼 2.4.1 (55)로 낸다. 홍보 문구는 심사 중인 2.4.0 칸에 넣었다.
 
-### 무엇이 문제인가
+### 무엇이 문제였나
 
 App Store 순위(iTunes 검색 API, limit=200, 2026-12-03):
 
 | 나라 | 검색어와 우리 순위 |
 | --- | --- |
-| 한국 | 1일 1일기 1, 비밀일기장 41, 일기쓰기 53, 일기장 68, 기분일기 68, 하루일기 82, 비밀일기 96, 한줄일기 145, 감정 일기(띄움) 162, 사진일기 184 |
+| 한국 | 1일 1일기 1, 무료 일기장 4, 하루 한줄 일기 12, 심플 일기 12, 일기 습관 33, 매일 일기 39, 비밀일기장 41, 일기쓰기 53, 일기장 68, 기분일기 68, 하루일기 82, 비밀일기 96, 한줄일기 145, 감정 일기(띄움) 162, 사진일기 184 |
 | 한국 | 일기, 다이어리, 일기앱, 감정일기(붙임), 감사일기, 저널: 200위 밖 |
 | 미국·영국 | diary, journal, diary with lock, mood tracker 등 12개: 200위 밖 |
 | 일본 | 日記, 日記帳, 日記アプリ, 一行日記 등 11개: 200위 밖 |
@@ -392,183 +397,132 @@ App Store 순위(iTunes 검색 API, limit=200, 2026-12-03):
 
 Play(웹 검색 결과 앞 30개, 2026-12-03): 여덟 언어 대표 검색어 모두 30위 안에 없다. "1일 1일기"만 1위다.
 
-- API 순서는 받는 개수에 따라 달라서 실제 앱 화면과 같지 않다. 큰 흐름만 본다.
-- 한국 "일기"는 키워드 칸에 이미 있는데도 200위 밖이다. 이름의 "1일기"는 한 덩어리라 "일기"로 잡히지 않는다.
-- "일기" 상위 앱은 이름에 "일기"가 띄어 쓴 한 낱말로 있다. 평가가 적은 새 앱도 같다(토끼의 일기, 멜로그 - 대화로 완성하는 AI 일기).
-- 다른 나라 상위 앱도 이름에 그 나라 대표 낱말을 한 낱말로 둔다: Diary With Password, Daily Journal: Diary with Lock, シンプル日記 - 写真を貼れる日記帳ダイアリー, Diario Personal con Contraseña, Meu Diário com Senha, Tagebuch und Stimmungstagebuch, Journal Intime - Carnet Secret.
-- Play 상위 앱도 제목에 검색어를 한두 개 둔다: 꼬박일기 - 일기, 일기장, 기분일기장, 다이어리 / My Diary - Daily Diary Journal / Mi Diario - Diario Personal.
-- 순위는 이름·키워드가 검색어와 맞는지와 다운로드·평가 같은 사용자 반응을 함께 본다([Apple 검색 안내](https://developer.apple.com/app-store/search/)). 우리 평가는 한국 7개다. 이름을 고쳐도 평가와 다운로드가 쌓여야 위로 오른다.
+- API 순서는 받는 개수에 따라 달라 실제 화면과 같지 않다. 큰 흐름만 본다.
+- 한국 "일기"는 키워드 칸에 있는데도 200위 밖이다. 이름의 "1일기"는 한 덩어리라 "일기"로 잡히지 않는다.
+- 상위 앱은 이름에 그 나라 대표 낱말을 한 낱말로 둔다: 꼬박일기 - 일기, 일기장, 기분일기장, 다이어리 / Daily Journal: Diary with Lock / シンプル日記 - 写真を貼れる日記帳ダイアリー / Diario Personal con Contraseña / Meu Diário com Senha / Tagebuch und Stimmungstagebuch / Journal Intime - Carnet Secret.
+- 순위는 이름·키워드가 검색어와 맞는지와 다운로드·평가를 함께 본다([Apple 검색 안내](https://developer.apple.com/app-store/search/)). 우리 평가는 한국 7개라 이름을 고쳐도 평가와 다운로드가 쌓여야 오른다.
 
-### "일기장"을 키워드 칸에 넣을까
+### 검색어를 고른 근거
 
-넣지 않는다. 대신 이름에 그대로 둔다.
+자동완성 검색어로 그 나라 사람이 실제로 치는 말을 모았다(2026-12-03). App Store는 Apple 검색 힌트(`MZSearchHints`, 나라별 `X-Apple-Store-Front`), Play는 웹 검색창 자동완성이다.
 
-- Apple은 이름·부제·카테고리에 있는 낱말을 키워드에 되풀이하지 말라고 한다. 같은 낱말은 하나로 센다([Apple 검색 안내](https://developer.apple.com/app-store/search/) "Don't repeat any words … included in your app name, subtitle, or category").
-- "일기장"은 지금도 이름에 한 낱말로 있어 검색에 잡힌다(68위). 키워드 칸에 또 넣어도 더해지는 것이 없고 4자만 쓴다.
-- 빠진 것은 "일기장"이 아니라 "일기"다. 키워드 칸의 "일기"는 200위 밖이라 이름이나 부제에 띄어 쓴 "일기"를 둬야 한다.
+| 나라 | 많이 치는 말 |
+| --- | --- |
+| 한국 | 일기장, 일기 앱, 일기어플, 감정 일기, 기분 일기, 사진 일기, 비밀 일기장, 하루 일기, 일기 쓰기 |
+| 일본 | 日記帳アプリ, 日記アプリ, 鍵付き日記, シンプル日記, 気分日記, 写真日記, 日記カレンダー, 一行日記 |
+| 미국 | diary with lock, private diary, mood journal, mood diary, journal app, simple diary, photo diary, daily journal |
+| 대만 | 日記本, 帶密碼的日記本, 私密心情日記, 心情日記, 照片日記, 日記密碼 |
+| 멕시코 | diario personal, diario con contraseña, diario secreto, diario íntimo, mi diario, diario de emociones |
+| 브라질 | diário pessoal, diário secreto com senha, meu diário, diário de emoções, diário com fotos |
+| 독일 | tagebuch app, tagebuch mit passwort, geheimes tagebuch, stimmungstagebuch, fototagebuch |
+| 프랑스 | journal intime, journal intime avec code, journal humeur, journal secret, journal photo |
 
-### 고칠 원칙
+- 한국은 일기어플(이름에 쓴 앱 2개)·하루일기(2개)·일기쓰기(1개)·사진일기장(8개)처럼 찾는 사람에 비해 다투는 앱이 적은 말을 키워드에 넣었다.
+- 뜻이 다른 말로 이어지는 낱말은 뺐다: 잠금(잠금화면), 메모(메모장), 일상(일상카페), 저널(저널서클).
+- 카테고리는 라이프스타일(주)·생산성(부)을 그대로 둔다. 한국 "일기" 상위 20개 중 라이프스타일 14개, 생산성 3개다. 카테고리 낱말도 검색에 쓰인다.
 
-- 그 나라 대표 검색어는 이름에, 그다음 검색어는 부제에 띄어 쓴 한 낱말로 둔다. 키워드 칸은 그 밖의 낱말과 붙여 쓴 검색어에 쓴다.
-- 이름·부제에 있는 낱말은 키워드에서 뺀다. 붙여 쓴 검색어(감정일기, 비밀일기장, Fototagebuch)는 따로 잡힌다는 보장이 없어 남긴다. 한국 "감정 일기"(띄움)는 162위, "감정일기"(붙임)는 200위 밖이라 두 꼴이 다르게 잡힌다.
-- 없는 기능은 쓰지 않는다. 그림을 그리는 기능이 없어 일본어 「絵日記」를 뺀다. 일기를 찾는 사람이 거의 치지 않는 「バックアップ」도 뺀다.
-- Apple이 넣지 말라는 낱말은 뺀다: 다른 앱 이름, 복수형, "app"처럼 너무 넓은 말. 일기앱·日記アプリ는 사람들이 실제로 치는 붙임 검색어라 남긴다.
-- 브랜드 "1일 1일기"·"1Day1Diary"·「1日1日記」는 그대로 둔다. App Store 이름은 다른 앱과도, 우리 현지화끼리도 달라야 한다(영국 영어는 쌍점 꼴). 제출 때 "이미 사용 중"이 나오면 쌍점과 줄표를 바꿔 본다.
+### Play (2026-12-03 검토 제출)
 
-### 쓰지 않는 현지화 칸
+Play에는 키워드 칸이 없다. 제목, 간단한 설명, 자세한 설명이 검색에 쓰인다. 키워드를 나열하거나 되풀이하면 메타데이터 정책 위반이다([Play 메타데이터 정책](https://support.google.com/googleplay/android-developer/answer/9898842)). 그래서 제목에는 검색어를 한두 개만, 설명에는 문장 안에 한 번씩만 둔다.
 
-새로 열지 않는다.
+| 언어 | 제목 | 간단한 설명 |
+| --- | --- | --- |
+| 한국어 | 1일 1일기 - 간편하게 매일 쓰는 일기장, 다이어리 | 한 줄이면 오늘 일기 끝. 그날 기분을 골라 감정 일기로 남기고, 꾸준히 쓰는 습관을 만들어보세요. |
+| 영어 | 1 Day 1 Diary - Simple Journal (그대로) | One line and today's diary is done. Pick a mood and build a daily diary habit. |
+| 일본어 | 1日1日記 - 毎日かんたん日記帳・ダイアリー | 1行で今日の日記は完了。その日の気分を選んで気分日記に残し、毎日書く習慣をつくりましょう。 |
+| 중국어(번체) | 1日1日記 - 心情日記・私密日記本 | 一行就寫完今天的日記。選擇當天的心情寫成心情日記，養成每天寫的習慣吧。 |
+| 스페인어 | 1 Day 1 Diary: Diario personal | Tu diario en una línea. Elige tu ánimo y crea tu diario de emociones día a día. |
+| 포르투갈어 | 1 Day 1 Diary: Diário pessoal | Seu diário em uma linha. Escolha o humor e crie seu diário de emoções todo dia. |
+| 독일어 | 1 Day 1 Diary – Tagebuch-App | Dein Tagebuch in einer Zeile. Wähle deine Stimmung für dein Stimmungstagebuch. |
+| 프랑스어 | 1 Day 1 Diary - Journal intime (그대로) | Votre journal intime en une ligne. Notez votre humeur et écrivez chaque jour. |
 
-- Apple 현지화 표에서 한국 스토어의 추가 언어는 영국 영어 하나다. 이미 핵심 영어 낱말을 넣어 쓰고 있다. 대만·멕시코·브라질·독일·프랑스도 추가 언어가 영국 영어뿐이다([App Store 현지화 표](https://developer.apple.com/help/app-store-connect/reference/app-store-localizations)).
-- 미국 스토어 추가 언어 가운데 아랍어·중국어 간체·러시아어·베트남어는 우리가 쓰지 않는다. 열면 그 언어 사용자에게 그 칸의 이름과 설명이 보이므로 키워드만 채우는 칸으로 쓸 수 없다.
-- 추가 언어의 키워드가 그 스토어 검색에 쓰인다는 말은 Apple 공식 문서에 없다. 표는 보여줄 수 있는 언어만 말한다. 그래서 영국 영어 칸에 다른 나라 말(diario, tagebuch)을 섞는 안은 근거가 없어서 하지 않는다.
+- 한국어 간단한 설명은 "감정 일기"를 쓴다. "기분 일기"보다 감정 일기(띄움)가 더 잡히고 경쟁 앱도 감정 일기를 쓴다. 잠금은 짧은 칸에서 빼고 습관으로 끝낸다.
+- 자세한 설명 첫 줄은 "한 줄 → 감정 일기 → 사진 일기 → 습관" 흐름으로 바꿨다. 위 "자세한 설명"과 "다른 언어"에 넣은 글 그대로 있다.
+- 맞춤 등록정보 8개는 기본 등록정보를 물려받아 함께 바뀌었다. 한국어 맞춤 등록정보에 남아 있던 보내지 않은 초안은 삭제했다.
+- 맞춤 등록정보의 검색 키워드는 순위를 올리지 않는다. 그 검색어로 들어온 사람에게 어느 등록정보를 보여줄지만 정한다. 지금은 모두 기본 등록정보를 물려받아 방문자가 "-"다. 키워드를 더 넣어도 효과가 없어서 하지 않는다.
 
-### App Store 한국어 이름 안
+### App Store 2.4.1 (55)
 
-셋 가운데 사용자가 고른다. 브랜드 "1일 1일기"는 모두 그대로다. Play 제목도 고른 이름과 같게 둔다.
+2.4.0이 승인되면 이 값으로 2.4.1을 낸다. 코드는 그대로다.
 
-| 안 | 이름 | 부제 | 이름·부제에서 잡히는 낱말 | 좋은 점 | 아쉬운 점 |
-| --- | --- | --- | --- | --- | --- |
-| 지금 | 1일 1일기 - 바쁜 현대인을 위한 간편한 일기장 (27자) | 하루 한 줄, 매일 쓰는 습관 (15자) | 일기장 | | 일기, 다이어리가 없음 |
-| A | 그대로 | 하루 한 줄 일기, 매일 쓰는 습관 (19자) | 일기장, 일기 | 이름이 1.7.4부터 같아 바꾸는 것이 적다 | 다이어리가 키워드 칸에만 있음 |
-| B(추천) | 1일 1일기 - 하루 한 줄 일기장, 다이어리 (25자) | 감정 일기, 사진 일기, 비밀 일기 (19자) | 일기장, 다이어리, 일기, 감정, 사진, 비밀 | 대표 검색어 셋과 기능 셋이 모두 이름·부제에 있다 | "바쁜 현대인을 위한"이 빠진다 |
-| C | 1일 1일기 - 일기장 & 다이어리 (19자) | 하루 한 줄, 감정 일기, 사진 일기 (20자) | 일기장, 다이어리, 일기, 감정, 사진 | 이름이 가장 짧아 목록에서 잘리지 않는다 | 비밀 일기가 키워드 칸에만 있음 |
+| 현지화 | 이름 | 부제 |
+| --- | --- | --- |
+| 한국어 | 1일 1일기 - 간편하게 매일 쓰는 일기장, 다이어리 (29자) | 기분 하나로 쌓아가는 감정 일기 (17자) |
+| 영어(미국) | 1Day1Diary - Diary with Lock (28자) | Daily journal & mood tracker (28자) |
+| 영어(영국) | 1Day1Diary: Diary with Lock (27자) | Daily journal & mood tracker (28자) |
+| 일본어 | 1日1日記 - 毎日かんたん日記帳 (17자) | 気分ひとつで続ける感情日記 (13자) |
+| 중국어(번체) | 1日1日記 - 心情日記・私密日記本 (18자) | 選個心情，一行寫完的照片日記 (14자) |
+| 스페인어(멕시코) | 1Day1Diary: Diario personal (27자) | Diario de emociones con fotos (29자) |
+| 포르투갈어(브라질) | 1Day1Diary: Diário pessoal (26자) | Diário de emoções com fotos (27자) |
+| 독일어 | 1Day1Diary: Einfaches Tagebuch (그대로, 30자) | Stimmungstagebuch mit Fotos (27자) |
+| 프랑스어(프랑스) | 1Day1Diary: Journal intime (26자) | Journal d’humeur avec photos (28자) |
 
-B를 추천한다. 한국에서 많이 찾는 일기·일기장·다이어리와 우리 앱의 세 기능(감정, 사진, 잠금)이 가장 센 두 칸에 모두 들어간다. 경쟁 앱(꼬박일기 - 일기, 일기장, 기분일기장, 다이어리 / 일기: 감정일기・사진일기・비밀일기)과 같은 꼴이다.
+- 한국어 부제는 "기분을 고르면 감정 일기가 쌓인다"는 앱의 쓰임을 습관과 함께 말한다. 비밀 일기는 키워드 칸에서 잡는다.
+- App Store 이름은 다른 앱과도, 우리 현지화끼리도 달라야 한다. 제출 때 "이미 사용 중"이 나오면 쌍점과 줄표를 바꿔 본다.
 
-한국어 키워드(안마다 이름·부제 낱말을 뺐다):
+키워드(100자, 이름·부제 낱말은 되도록 뺐다):
 
-A (90자):
+한국어 (99자). "일기"와 "일기장"은 사용자 결정으로 넣는다. 이름의 "1일기"가 "일기"로 잡히지 않아 키워드 칸에 둔다.
 
 ```text
-다이어리,일기앱,한줄일기,감정일기,기분일기,사진일기,비밀일기,하루일기,감사일기,일기쓰기,비밀일기장,감정,기분,사진,비밀,잠금,기록,메모,감사,저널,무드트래커,일상
+일기,일기장,일기앱,일기어플,한줄일기,감정일기,기분일기,사진일기,비밀일기,비밀일기장,사진일기장,하루일기,감사일기,일기쓰기,감정기록,기록,사진,비밀,감사,무드트래커,하루,한줄,습관
 ```
-
-B (90자):
-
-```text
-일기앱,한줄일기,감정일기,기분일기,사진일기,비밀일기,하루일기,감사일기,일기쓰기,비밀일기장,감정기록,기분,기록,잠금,메모,감사,무드트래커,저널,습관,일상,매일,간편
-```
-
-C (85자):
-
-```text
-일기앱,한줄일기,감정일기,기분일기,사진일기,비밀일기,하루일기,감사일기,일기쓰기,비밀일기장,비밀,잠금,기분,기록,메모,감사,무드트래커,저널,습관,일상,매일
-```
-
-지금 키워드에서 바뀌는 것: 이름·부제로 옮긴 낱말(일기, 다이어리 등)을 빼고, 일기쓰기(53위)·비밀일기장(41위)처럼 이미 잡히는 붙임 검색어는 남겼다. 무드트래커·저널·습관·일상을 더했다.
-
-### App Store 다른 언어
-
-| 현지화 | 칸 | 지금 | 바꿀 값 | 까닭 |
-| --- | --- | --- | --- | --- |
-| 영어(미국) | 이름 | 1Day1Diary - Simple Journal | 1Day1Diary - Diary with Lock (28자) | diary가 이름에 한 낱말로 없다. 미국 diary 상위가 Diary With Password, Daily Journal: Diary with Lock 꼴 |
-| 영어(미국) | 부제 | Build a daily journaling habit | Daily journal & mood tracker (28자) | journal, daily, mood, tracker를 부제로 |
-| 영어(미국) | 키워드 | diary,mood,tracker,log,… (14개) | 아래 | 이름·부제 낱말을 빼고 password, writing, simple을 더함 |
-| 영어(영국) | 이름 | 1Day1Diary: Simple Journal | 1Day1Diary: Diary with Lock (27자) | 미국 영어와 같은 이름은 거절돼 쌍점 꼴 |
-| 영어(영국) | 부제 | Build a daily journaling habit | Daily journal & mood tracker | 미국 영어와 같음 |
-| 일본어 | 이름 | 1日1日記 - 忙しい人のためのかんたん日記帳 | 1日1日記 - かんたん日記・日記帳 (18자) | 日記를 한 낱말로 둔다. 상위가 シンプル日記, 日記帳 꼴 |
-| 일본어 | 부제 | 1日1行、毎日つづく日記習慣 | 1行から続く写真日記・鍵付き日記 (16자) | 写真日記·鍵付き日記를 부제로 |
-| 중국어(번체) | 이름 | 1日1日記 - 簡單日記本 | 1日1日記 - 心情日記・日記本 (16자) | 대만 日記 상위가 我的日記-心情日記，日記本 꼴 |
-| 중국어(번체) | 부제 | 每天一句，養成寫日記的習慣 | 每天一句，有密碼的私密照片日記 (15자) | 私密·密碼·照片을 부제로 |
-| 스페인어(멕시코) | 이름 | 1Day1Diary - Diario simple | 1Day1Diary: Diario personal (27자) | 상위가 Mi Diario : Diario Personal, Diario Personal con Contraseña |
-| 스페인어(멕시코) | 부제 | Crea el hábito de escribir | Diario íntimo con contraseña (28자) | íntimo·contraseña를 부제로 |
-| 포르투갈어(브라질) | 이름 | 1Day1Diary - Diário simples | 1Day1Diary: Diário pessoal (26자) | 상위가 Meu Diário com Senha, Diarium: Diário pessoal |
-| 포르투갈어(브라질) | 부제 | Crie o hábito de escrever | Diário secreto com senha (24자) | secreto·senha를 부제로 |
-| 독일어 | 이름 | 1Day1Diary: Einfaches Tagebuch | 그대로 (30자) | 이미 Tagebuch가 한 낱말로 있다 |
-| 독일어 | 부제 | Jeden Tag eine Zeile schreiben | Geheimes Tagebuch mit Passwort (30자) | 상위가 Tagebuch mit Passwort, Geheimes Tagebuch 꼴 |
-| 프랑스어 | 이름 | 1Day1Diary - Journal simple | 1Day1Diary: Journal intime (26자) | 프랑스 대표 검색어가 journal intime. 상위가 Journal Intime - Carnet Secret |
-| 프랑스어 | 부제 | Prenez l’habitude d’écrire | Carnet secret avec code (23자) | carnet·secret·code를 부제로 |
-
-키워드:
 
 영어(미국)·영어(영국) (99자):
 
 ```text
-private,secret,photo,gratitude,feelings,emotions,notes,memories,password,log,reflect,writing,simple
+private,secret,photo,password,gratitude,feelings,emotions,notes,memories,log,reflect,writing,simple
 ```
 
-일본어 (85자):
+일본어 (88자):
 
 ```text
-ダイアリー,日記アプリ,一行日記,気分日記,感情日記,感謝日記,気分,感情,記録,写真,メモ,ロック,感謝,振り返り,日常,手帳,ライフログ,ジャーナル,習慣,パスワード
+ダイアリー,日記アプリ,一行日記,気分日記,写真日記,鍵付き日記,シンプル日記,日記カレンダー,感謝日記,写真,記録,メモ,ロック,パスワード,振り返り,習慣,手帳,ジャーナル
 ```
 
-중국어(번체) (65자):
+중국어(번체) (69자):
 
 ```text
-寫日記,情緒日記,感恩日記,一行日記,每日日記,日誌,手帳,記事本,心情,情緒,紀錄,照片,上鎖,感恩,回顧,生活紀錄,習慣,每天
+寫日記,情緒日記,照片日記,密碼日記,感恩日記,一行日記,每日日記,日誌,手帳,記事本,情緒,紀錄,密碼,上鎖,感恩,回顧,生活紀錄,習慣
 ```
 
-스페인어(멕시코) (94자):
+스페인어(멕시코) (96자):
 
 ```text
-journal,ánimo,emociones,notas,fotos,privado,secreto,gratitud,recuerdos,candado,escribir,hábito
+journal,ánimo,íntimo,secreto,contraseña,privado,notas,gratitud,recuerdos,candado,escribir,hábito
 ```
 
-포르투갈어(브라질) (98자):
+포르투갈어(브라질) (94자):
 
 ```text
-journal,humor,emoções,notas,fotos,privado,gratidão,memórias,rotina,cadeado,simples,escrever,hábito
+journal,humor,secreto,senha,privado,notas,gratidão,memórias,rotina,cadeado,escrever,hábito,meu
 ```
 
-독일어 (98자):
+독일어 (92자):
 
 ```text
-journal,stimmung,stimmungstagebuch,gefühle,notizen,fotos,fototagebuch,privat,dankbarkeit,schreiben
+journal,stimmung,gefühle,geheimes,passwort,notizen,fototagebuch,privat,dankbarkeit,schreiben
 ```
 
-프랑스어 (91자):
+프랑스어 (86자):
 
 ```text
-humeur,émotions,notes,photos,privé,verrou,gratitude,personnel,souvenirs,mot de passe,écrire
+secret,code,carnet,émotions,notes,privé,verrou,gratitude,souvenirs,mot de passe,écrire
 ```
 
-- 영국 영어 칸은 한국·대만·멕시코·브라질·독일·프랑스에서도 보이는 유일한 영어 칸이라 미국 영어와 같은 핵심 낱말을 둔다. 두 칸을 함께 보는 나라는 없다.
-- 중국어는 「心情日記」를 이름에 두면서 心情·照片을 키워드에도 남겼다. 중국어를 어디서 끊어 읽는지 Apple이 밝히지 않아서다. 자리는 넉넉하다.
+- Apple은 이름·부제·카테고리에 있는 낱말을 키워드에 되풀이하지 말라고 한다([Apple 검색 안내](https://developer.apple.com/app-store/search/) "Don't repeat any words … included in your app name, subtitle, or category"). 글자를 아끼라는 뜻이다. 되풀이한 낱말을 어떻게 세는지는 Apple이 밝히지 않았다.
+- 붙여 쓴 검색어(감정일기, 비밀일기장, Fototagebuch)는 따로 잡힌다는 보장이 없어 남긴다. 한국 "감정 일기"(띄움)는 162위, "감정일기"(붙임)는 200위 밖이라 두 꼴이 다르게 잡힌다.
+- 없는 기능은 쓰지 않는다. 그림 기능이 없어 「絵日記」를, 일기를 찾는 사람이 거의 치지 않는 「バックアップ」·「備份」을 뺐다.
+- 영국 영어 칸은 한국·대만·멕시코·브라질·독일·프랑스에서도 보이는 유일한 영어 칸이라 미국 영어와 같은 낱말을 둔다.
 - 다섯 언어(중국어 번체·스페인어·포르투갈어·독일어·프랑스어)는 원어민 검수 전이다.
 
-### Play
+### 쓰지 않는 현지화 칸
 
-Play에는 키워드 칸이 없다. 제목, 간단한 설명, 자세한 설명이 검색에 쓰이고, 검색어별로 맞춤 등록정보를 보여줄 수 있다. 키워드를 나열하거나 같은 낱말을 되풀이하면 메타데이터 정책 위반이다([Play 메타데이터 정책](https://support.google.com/googleplay/android-developer/answer/9898842), [등록정보 권장사항](https://support.google.com/googleplay/android-developer/answer/13393723) "not a list of keywords"). 그래서 제목에는 검색어를 한두 개만, 설명에는 문장 안에 한 번씩만 둔다.
-
-| 언어 | 칸 | 지금 | 바꿀 값 | 까닭 |
-| --- | --- | --- | --- | --- |
-| 한국어 | 제목 | 1일 1일기 - 바쁜 현대인을 위한 간편한 일기장 | App Store에서 고른 이름(B면 1일 1일기 - 하루 한 줄 일기장, 다이어리) | 상위 앱 제목에 일기·일기장·다이어리가 있다 |
-| 한국어 | 간단한 설명 | 한 줄이면 오늘 일기 끝. 짧게 써도 매일 쌓이면 나만의 기록이 돼요. | 한 줄이면 오늘 일기 끝. 감정 일기, 사진 일기, 비밀 일기를 간편하게 써요. (44자) | 많이 찾는 세 검색어를 문장 안에 |
-| 영어 | 제목 | 1 Day 1 Diary - Simple Journal | 1 Day 1 Diary: Private Journal (30자) | 상위가 Diary with Lock, Journal with Lock 꼴. 브랜드에 diary가 있어 journal을 둔다 |
-| 영어 | 간단한 설명 | Today's diary entry in one line. … | Write today's diary in one line. A simple journal with moods, photos and a lock. (80자) | diary·journal·mood·photo·lock |
-| 일본어 | 제목 | 1日1日記 - 忙しい人のためのかんたん日記帳 | 그대로 | 이미 日記帳이 있고 30자 안에 다른 낱말을 넣으면 나열이 된다 |
-| 일본어 | 간단한 설명 | 1行で今日の日記は完了。短くても、… | 1行で今日の日記は完了。気分や写真も残せる、鍵付きのかんたん日記帳です。 (36자) | 写真·鍵付き·日記帳 |
-| 중국어(번체) | 제목 | 1日1日記 - 給忙碌的人的簡單日記本 | 1日1日記 - 心情日記・私密日記本 (18자) | 心情日記·私密日記 |
-| 중국어(번체) | 간단한 설명 | 一行就寫完今天的日記。… | 一行就寫完今天的日記。可記錄心情、照片，還能上鎖的私密日記本。 (31자) | 心情·照片·上鎖 |
-| 스페인어 | 제목 | 1 Day 1 Diary - Diario simple | 1 Day 1 Diary: Diario personal (30자) | 상위가 Mi Diario - Diario Personal |
-| 스페인어 | 간단한 설명 | Tu entrada de hoy en una línea. … | Tu diario de hoy en una línea. Un diario personal con fotos, ánimo y contraseña. (80자) | |
-| 포르투갈어 | 제목 | 1 Day 1 Diary - Diário simples | 1 Day 1 Diary: Diário pessoal (29자) | 상위가 Diarium: Diário pessoal, Meu Diário |
-| 포르투갈어 | 간단한 설명 | A entrada de hoje em uma linha. … | Seu diário de hoje em uma linha. Um diário pessoal com fotos, humor e senha. (76자) | |
-| 독일어 | 제목 | 1 Day 1 Diary - Tagebuch | 그대로 | Tagebuch가 있다. Geheimes Tagebuch는 30자를 넘는다 |
-| 독일어 | 간단한 설명 | Dein Eintrag für heute in einer Zeile. … | Dein Tagebuch für heute in einer Zeile. Mit Stimmung, Fotos und Passwortschutz. (79자) | |
-| 프랑스어 | 제목 | 1 Day 1 Diary - Journal intime | 그대로 | 대표 검색어 journal intime이 이미 있다 |
-| 프랑스어 | 간단한 설명 | L’entrée du jour en une ligne. … | Le journal du jour en une ligne. Un journal intime avec photos, humeur et code. (79자) | |
-
-자세한 설명은 이미 사진 일기, 감정 일기, 비밀 일기, 일기장 같은 낱말이 문장 안에 있다. 첫 줄만 이렇게 바꾼다. 다른 줄은 그대로다.
-
-| 언어 | 지금 첫 줄 | 바꿀 첫 줄 |
-| --- | --- | --- |
-| 한국어 | 그대로 | (일기장이 이미 있음) |
-| 영어 | A diary with just what you need, so it's easy to write even on busy days. | A simple diary and journal with just what you need, so it's easy to write even on busy days. |
-| 중국어(번체) | 一本只放必要功能的日記，忙碌的日子也能輕鬆寫。 | 一本只放必要功能的日記本，忙碌的日子也能輕鬆寫。 |
-| 스페인어 | Un diario con solo lo que necesitas, … | Un diario personal con solo lo que necesitas, … |
-| 포르투갈어 | Um diário só com o que você precisa, … | Um diário pessoal só com o que você precisa, … |
-| 프랑스어 | Un journal avec l’essentiel, … | Un journal intime avec l’essentiel, … |
-
-일본어·독일어 첫 줄은 이미 日記帳·Tagebuch가 있어 그대로 둔다.
-
-맞춤 등록정보 검색 키워드는 일본어가 10개로 가장 적다. 다음 검색어를 더한다: シンプル 日記, 日記 パスワード, 毎日 日記, ジャーナル, 気分 記録, ライフログ. 다른 언어는 그대로 둔다.
+새로 열지 않는다. 한국·대만·멕시코·브라질·독일·프랑스 스토어의 추가 언어는 영국 영어뿐이다([App Store 현지화 표](https://developer.apple.com/help/app-store-connect/reference/app-store-localizations)). 미국 스토어 추가 언어 가운데 아랍어·중국어 간체·러시아어·베트남어는 열면 그 언어 사용자에게 그 칸의 이름과 설명이 보여 키워드만 채우는 칸으로 쓸 수 없다. 추가 언어 키워드가 그 스토어 검색에 쓰인다는 말도 Apple 문서에 없다.
 
 ### 넣은 뒤 잴 것
 
-- 바꾼 판이 열리고 한두 주 뒤 같은 검색어로 다시 잰다. App Store Connect 분석의 "App Store 검색" 노출·다운로드도 같이 본다.
+- 바뀐 판이 열리고 한두 주 뒤 같은 검색어로 다시 잰다. App Store Connect 분석의 "App Store 검색" 노출·다운로드도 같이 본다.
 - Play는 Play Console 획득 보고서의 검색어별 방문자로 본다.
 
 ## 맞춤 페이지
@@ -1043,18 +997,19 @@ X·Threads·릴스에 올릴 세로 영상이다(1080×1920, 60fps, 5.8Mbps, 20.
 
 | 언어 | Play 이름 | App Store 이름 | App Store 부제 |
 | --- | --- | --- | --- |
-| 번체 중국어(대만, zh-TW) | 1日1日記 - 給忙碌的人的簡單日記本 (19자) | 1日1日記 - 簡單日記本 (13자) | 每天一句，養成寫日記的習慣 (13자) |
-| 스페인어(중남미 중립, es-MX·es-419, tú) | 1 Day 1 Diary - Diario simple (29자) | 1Day1Diary - Diario simple (26자) | Crea el hábito de escribir (26자) |
-| 브라질 포르투갈어(pt-BR, você) | 1 Day 1 Diary - Diário simples (30자) | 1Day1Diary - Diário simples (27자) | Crie o hábito de escrever (25자) |
-| 독일어(de-DE, du) | 1 Day 1 Diary - Tagebuch (24자) | 1Day1Diary: Einfaches Tagebuch (30자) | Jeden Tag eine Zeile schreiben (30자) |
+| 번체 중국어(대만, zh-TW) | 1日1日記 - 心情日記・私密日記本 (18자) | 1日1日記 - 簡單日記本 (13자) | 每天一句，養成寫日記的習慣 (13자) |
+| 스페인어(중남미 중립, es-MX·es-419, tú) | 1 Day 1 Diary: Diario personal (30자) | 1Day1Diary - Diario simple (26자) | Crea el hábito de escribir (26자) |
+| 브라질 포르투갈어(pt-BR, você) | 1 Day 1 Diary: Diário pessoal (29자) | 1Day1Diary - Diário simples (27자) | Crie o hábito de escrever (25자) |
+| 독일어(de-DE, du) | 1 Day 1 Diary – Tagebuch-App (28자) | 1Day1Diary: Einfaches Tagebuch (30자) | Jeden Tag eine Zeile schreiben (30자) |
 | 프랑스어(fr-FR, vous) | 1 Day 1 Diary - Journal intime (30자) | 1Day1Diary - Journal simple (27자) | Prenez l’habitude d’écrire (26자) |
 
-- 독일어 Play 이름은 30자에 맞추려고 "1 Day 1 Diary - Tagebuch"로 줄였다. App Store 이름 "1Day1Diary: Einfaches Tagebuch"는 30자가 꽉 찬다.
+- Play 이름과 간단한 설명, 자세한 설명 첫 줄은 2026-12-03 그 나라에서 많이 찾는 말(diario personal, diário pessoal, Tagebuch-App, journal intime, 心情日記)로 바꿨다. App Store 이름·부제는 2.4.1에서 바꾼다(위 "검색어 손보기").
+- App Store 이름 "1Day1Diary: Einfaches Tagebuch"는 30자가 꽉 찬다.
 
 ### 번체 중국어(대만, zh-TW)
 
-- Play 이름: 1日1日記 - 給忙碌的人的簡單日記本 (19자)
-- Play 간단한 설명: 一行就寫完今天的日記。短短幾句，每天累積，就是屬於你的紀錄。 (30자)
+- Play 이름: 1日1日記 - 心情日記・私密日記本 (18자)
+- Play 간단한 설명: 一行就寫完今天的日記。選擇當天的心情寫成心情日記，養成每天寫的習慣吧。 (35자)
 - App Store 이름: 1日1日記 - 簡單日記本 (13자)
 - App Store 부제: 每天一句，養成寫日記的習慣 (13자)
 - App Store 키워드 (83자):
@@ -1063,19 +1018,20 @@ X·Threads·릴스에 올릴 세로 영상이다(1080×1920, 60fps, 5.8Mbps, 20.
 寫日記,心情日記,情緒日記,照片日記,私密日記,感恩日記,一行日記,每日日記,日誌,手帳,記事本,心情,情緒,紀錄,照片,私密,密碼,上鎖,備份,感恩,回顧,生活紀錄
 ```
 
-App Store 홍보 문구 (63자)
+App Store 홍보 문구 (67자)
 
 ```text
-一行就寫完今天的日記。
-短短幾句，每天累積，就是屬於你的紀錄。
-日記和照片只會留在你的裝置和你自己的 Google 雲端硬碟。
+只要選個心情，今天的日記就開始了。
+寫一行就好，也可以加上照片和天氣。
+日記和照片只會存在你的裝置和你自己的 Google 雲端硬碟。
 ```
 
 Play 자세한 설명 (572자)
 
 ```text
-一本只放必要功能的日記，忙碌的日子也能輕鬆寫。
-養成每天寫一篇的習慣吧。
+忙碌的日子，一行也能寫完今天的日記。
+選擇當天的心情就是心情日記，放進照片就是照片日記。
+只放必要功能的日記本，陪你養成每天寫的習慣。
 
 <b>寫日記</b>
 • 加入照片、天氣和地點。每篇最多10張照片。
@@ -1162,8 +1118,8 @@ Plus（年或月訂閱）
 
 ### 스페인어(중남미 중립, es-MX·es-419, tú)
 
-- Play 이름: 1 Day 1 Diary - Diario simple (29자)
-- Play 간단한 설명: Tu entrada de hoy en una línea. Las entradas cortas se vuelven tu registro. (75자)
+- Play 이름: 1 Day 1 Diary: Diario personal (30자)
+- Play 간단한 설명: Tu diario en una línea. Elige tu ánimo y crea tu diario de emociones día a día. (79자)
 - App Store 이름: 1Day1Diary - Diario simple (26자)
 - App Store 부제: Crea el hábito de escribir (26자)
 - App Store 키워드 (97자):
@@ -1172,19 +1128,20 @@ Plus（年或月訂閱）
 personal,íntimo,journal,ánimo,emociones,notas,fotos,privado,secreto,contraseña,gratitud,recuerdos
 ```
 
-App Store 홍보 문구 (161자)
+App Store 홍보 문구 (170자)
 
 ```text
-Tu entrada de hoy, en una línea.
-Las entradas cortas se vuelven tu propio registro.
-Tus entradas y fotos se quedan en tu dispositivo y en tu propio Google Drive.
+Elige tu ánimo y tu diario de hoy ya empezó.
+Quédate en una línea o agrega fotos y el clima.
+Tu diario y tus fotos se guardan solo en tu dispositivo y en tu Google Drive.
 ```
 
 Play 자세한 설명 (1625자)
 
 ```text
-Un diario con solo lo que necesitas, para que escribir sea fácil incluso en los días ocupados.
-Crea el hábito de escribir una entrada al día.
+Incluso en días ocupados, una línea basta para tu diario de hoy.
+Elige tu ánimo y tendrás un diario de emociones. Agrega fotos y será un diario con fotos.
+Un diario personal con lo esencial para crear el hábito de escribir cada día.
 
 <b>Escribe</b>
 • Agrega fotos, clima y lugar. Hasta 10 fotos por entrada.
@@ -1271,8 +1228,8 @@ Política de privacidad: https://sjunh812.pages.dev/en/1day1diary/privacy/
 
 ### 브라질 포르투갈어(pt-BR, você)
 
-- Play 이름: 1 Day 1 Diary - Diário simples (30자)
-- Play 간단한 설명: A entrada de hoje em uma linha. Entradas curtas viram um registro só seu. (73자)
+- Play 이름: 1 Day 1 Diary: Diário pessoal (29자)
+- Play 간단한 설명: Seu diário em uma linha. Escolha o humor e crie seu diário de emoções todo dia. (79자)
 - App Store 이름: 1Day1Diary - Diário simples (27자)
 - App Store 부제: Crie o hábito de escrever (25자)
 - App Store 키워드 (88자):
@@ -1281,19 +1238,20 @@ Política de privacidad: https://sjunh812.pages.dev/en/1day1diary/privacy/
 pessoal,journal,humor,emoções,notas,fotos,privado,secreto,senha,gratidão,memórias,rotina
 ```
 
-App Store 홍보 문구 (160자)
+App Store 홍보 문구 (168자)
 
 ```text
-A entrada de hoje, em uma linha.
-Entradas curtas se somam e viram um registro só seu.
-Suas entradas e fotos ficam no seu aparelho e no seu próprio Google Drive.
+Escolha seu humor e o diário de hoje já começou.
+Fique em uma linha ou adicione fotos e o clima.
+Seu diário e suas fotos ficam só no seu aparelho e no seu Google Drive.
 ```
 
 Play 자세한 설명 (1512자)
 
 ```text
-Um diário só com o que você precisa, para escrever com facilidade até nos dias corridos.
-Crie o hábito de escrever uma entrada por dia.
+Mesmo nos dias corridos, uma linha basta para o diário de hoje.
+Escolha seu humor e ele vira um diário de emoções. Adicione fotos e vira um diário com fotos.
+Um diário pessoal só com o essencial para criar o hábito de escrever todo dia.
 
 <b>Escreva</b>
 • Adicione fotos, clima e local. Até 10 fotos por entrada.
@@ -1380,8 +1338,8 @@ Política de Privacidade: https://sjunh812.pages.dev/en/1day1diary/privacy/
 
 ### 독일어(de-DE, du)
 
-- Play 이름: 1 Day 1 Diary - Tagebuch (24자)
-- Play 간단한 설명: Dein Eintrag für heute in einer Zeile. Kurze Einträge werden zu deiner Chronik. (79자)
+- Play 이름: 1 Day 1 Diary – Tagebuch-App (28자)
+- Play 간단한 설명: Dein Tagebuch in einer Zeile. Wähle deine Stimmung für dein Stimmungstagebuch. (78자)
 - App Store 이름: 1Day1Diary: Einfaches Tagebuch (30자)
 - App Store 부제: Jeden Tag eine Zeile schreiben (30자)
 - App Store 키워드 (92자):
@@ -1393,16 +1351,17 @@ journal,stimmung,gefühle,notizen,fotos,privat,geheim,passwort,dankbarkeit,track
 App Store 홍보 문구 (160자)
 
 ```text
-Dein Eintrag für heute, in einer Zeile.
-Kurze Einträge werden zu deiner eigenen Chronik.
-Einträge und Fotos bleiben auf deinem Gerät und in deinem Google Drive.
+Wähle deine Stimmung – schon beginnt dein Tagebuch.
+Eine Zeile reicht, gern auch mit Fotos und Wetter.
+Alles bleibt auf deinem Gerät und in deinem Google Drive.
 ```
 
 Play 자세한 설명 (1616자)
 
 ```text
-Ein Tagebuch mit genau dem, was du brauchst, damit das Schreiben auch an vollen Tagen leichtfällt.
-Gewöhn dir an, jeden Tag einen Eintrag zu schreiben.
+Auch an vollen Tagen reicht eine Zeile für dein Tagebuch.
+Wähle deine Stimmung, und es wird ein Stimmungstagebuch. Füge Fotos hinzu, und es wird ein Fototagebuch.
+Ein Tagebuch mit dem Nötigsten, damit Schreiben zur täglichen Gewohnheit wird.
 
 <b>Schreiben</b>
 • Füge Fotos, Wetter und Ort hinzu. Bis zu 10 Fotos pro Eintrag.
@@ -1490,7 +1449,7 @@ Datenschutzerklärung: https://sjunh812.pages.dev/en/1day1diary/privacy/
 ### 프랑스어(fr-FR, vous)
 
 - Play 이름: 1 Day 1 Diary - Journal intime (30자)
-- Play 간단한 설명: L’entrée du jour en une ligne. Peu à peu, vos entrées forment votre journal. (76자)
+- Play 간단한 설명: Votre journal intime en une ligne. Notez votre humeur et écrivez chaque jour. (77자)
 - App Store 이름: 1Day1Diary - Journal simple (27자)
 - App Store 부제: Prenez l’habitude d’écrire (26자)
 - App Store 키워드 (92자):
@@ -1499,19 +1458,20 @@ Datenschutzerklärung: https://sjunh812.pages.dev/en/1day1diary/privacy/
 intime,carnet,humeur,émotions,notes,photos,privé,secret,verrou,gratitude,personnel,souvenirs
 ```
 
-App Store 홍보 문구 (164자)
+App Store 홍보 문구 (158자)
 
 ```text
-L’entrée du jour, en une ligne.
-Peu à peu, vos courtes entrées forment votre journal.
-Vos entrées et photos restent sur votre appareil et votre propre Google Drive.
+Choisissez votre humeur : le journal du jour commence.
+Une ligne suffit, ou ajoutez photos et météo.
+Tout reste sur votre appareil et dans votre Google Drive.
 ```
 
 Play 자세한 설명 (1715자)
 
 ```text
-Un journal avec l’essentiel, pour écrire facilement même les jours chargés.
-Prenez l’habitude d’écrire une entrée par jour.
+Même les jours chargés, une ligne suffit pour le journal du jour.
+Choisissez votre humeur et c’est un journal d’humeur. Ajoutez des photos et c’est un journal photo.
+Un journal intime avec l’essentiel, pour prendre l’habitude d’écrire chaque jour.
 
 <b>Écrire</b>
 • Ajoutez photos, météo et lieu. Jusqu’à 10 photos par entrée.
