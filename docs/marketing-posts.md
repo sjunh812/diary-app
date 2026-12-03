@@ -563,6 +563,19 @@ https://sjunh812.pages.dev/ja/1day1diary/
 #日記
 ```
 
+### X 개발자 질문 글 (2026-12-04 0시 25분쯤 올림)
+
+앱 글 조회수가 17~90에 머물러, 개인 개발자들이 자기 작품을 답하기 쉬운 글을 앱 링크 없이 올렸다. 달린 답글은 모두 보러 가서 답한다(글에서 약속함). https://x.com/sjunh812/status/2128509564094136721
+
+```text
+日本のXを始めて5日。
+いちばんうれしかったのは、#個人開発 の方たちが気軽に声をかけてくれることでした🙏
+
+韓国から、気分を選んで数行書くだけの日記アプリを作っています。
+
+みなさんが今作っているもの、よかったら教えてください。全部見に行きます👀
+```
+
 ### X 답글·팔로우 기록
 
 순서와 기준은 `/x-promo`(찾아서 답글), `/x-inbox`(알림·맞팔). 앱 이름과 링크는 일기 앱 추천을 구하는 글과 일기가 안 이어진다는 맞는 글에만 넣는다. 사람 손 속도로 하루 몇 개.
@@ -589,6 +602,7 @@ https://sjunh812.pages.dev/ja/1day1diary/
 | 2026-12-02 (일기 공감 답글) | korilla_dev(일기 앱 만드는 개인 개발자), 1128nij, senkousyoujoz, tadayanooo9, travelerliu0316에 링크 없이 공감 답글. 앱을 직접 찾는 글은 없었고, 이날 링크 답글은 3개로 멈춤 | 없음 | 없음 |
 | 2026-12-03 (/x-inbox, /x-promo 첫 실행) | 받은 답글은 새로 없음(모두 하트 상태). 일기 앱 추천을 구하는 글은 못 찾음. 링크 답글: 일기 앱을 깔아도 6일 만에 멈췄다는 @swim_the_sea, 일기가 사흘 만에 멈췄다는 @saikouninemuiyo. 공감: 줄글 일기 400일 @tawapan1, 나흘째 일기 @Sebakoh11103. 맞팔 기대 답글: 집객용 SNS를 묻는 @Ku9aDQcGyu81562, 심사 제출 @App_miru, 꿈 그림일기 앱 @4545nameless, 팔로워 300명 @app_engineer | 없음 | 새 팔로워 맞팔 @WAZGO(게임·앱 개발), @jirosh1998(프로덕트 디자이너). 포켓몬 나눔 계정 @ryu_monbomania는 뺌. 답글 4명 @Ku9aDQcGyu81562, @App_miru, @4545nameless, @app_engineer |
 | 2026-12-03 (/x-promo 2차) | 일기 앱 추천을 구하는 글은 못 찾음. 링크 답글: 매일 하는 건 X뿐이라 X에 일기를 쓴다는 @uyu_yun0(이날 링크 답글 3개째). 공감: 게임 시작 때 일기를 쓸걸 그랬다는 @Shigure_ff14, 10자 일기 @techo_tsugihagi. 개발자 축하: 심사 중인 새 게임 @yonabe_app, 게임을 낸 @KARINsHappyLife | 없음 | @techo_tsugihagi, @yonabe_app, @KARINsHappyLife |
+| 2026-12-04 (/x-inbox, /x-promo) | 새 답글·새 팔로워는 없음(@kingrrrr_는 이미 맞팔). 추천을 구하는 글은 못 찾아 링크 답글 없음. 개발자: 출시 뒤 아무도 못 찾았다는 한국 개인 개발자 @SushiRushgo(초밥 게임), 게임 3개를 낸 @shunpedesu, 비공개 시험 14일을 넘긴 @pict_garage, 예약 순위 8위 @swipaholic2026, 기능 그만 넣고 출시하자는 @CcCjatL2iOdxfsX. 일기: 2주째 매일 쓰는 @spam_of_onigiri, 10일째 @p1k0mqru | @SushiRushgo | @SushiRushgo, @shunpedesu, @pict_garage, @swipaholic2026, @CcCjatL2iOdxfsX |
 
 ### Zenn / Qiita 기술 글 뼈대
 
