@@ -703,6 +703,14 @@ Google Play:https://play.google.com/store/apps/details?id=org.sjhstudio.diary&hl
 
 ---
 
+## 6. 한국 Threads (@seojunyang.dev)
+
+답글은 초안을 사용자가 검토한 뒤에만 올린다. 링크는 한국어 미리보기 카드가 뜨는 `sjunh812.pages.dev/1day1diary`. 말투는 원글에 맞춘다(반말 글엔 반말, 존댓말 글엔 해요체).
+
+| 날짜 | 답글 |
+| --- | --- |
+| 2026-12-03 | 일기·글쓰기 앱 추천을 구한 @9ahee.l22(앱 이름·링크, 구글 드라이브 백업), 앱 알리기가 어렵다는 1인 개발자 @yongjae.builds(링크 없이 경험 공유), 앱 소개 품앗이 계정 @app.zip_(앱 이름·링크, 소개 부탁) |
+
 ## 점검 기록
 
 - 사실 확인: 기능, 광고 위치, 사진 한도(무료 10장, Plus 30장), 서버 없음, 구글 드라이브 백업은 `docs/store/listing.md`, `CLAUDE.md`, `docs/DECISIONS.md`와 같다.
