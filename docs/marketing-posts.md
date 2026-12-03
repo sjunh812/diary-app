@@ -733,7 +733,7 @@ Google Play:https://play.google.com/store/apps/details?id=org.sjhstudio.diary&hl
 
 ## 6. 한국 Threads (@seojunyang.dev)
 
-답글은 초안을 사용자가 검토한 뒤에만 올린다. 링크는 한국어 미리보기 카드가 뜨는 `sjunh812.pages.dev/1day1diary`. 말투는 원글에 맞춘다(반말 글엔 반말, 존댓말 글엔 해요체).
+답글은 초안을 사용자가 검토한 뒤에만 올린다. 링크는 한국어 미리보기 카드가 뜨는 `sjunh812.pages.dev/1day1diary`. 말투는 원글에 맞춘다(반말 글엔 반말, 존댓말 글엔 해요체). "스친 하자" 같은 팔로우 제안은 프로필에서 이미 서로 팔로우인지("팔로잉"과 "회원님을 팔로우") 본 뒤에만 쓴다.
 
 | 날짜 | 답글 |
 | --- | --- |
