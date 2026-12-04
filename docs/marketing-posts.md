@@ -605,6 +605,7 @@ https://sjunh812.pages.dev/ja/1day1diary/
 | 2026-12-04 (/x-inbox, /x-promo) | 새 답글·새 팔로워는 없음(@kingrrrr_는 이미 맞팔). 추천을 구하는 글은 못 찾아 링크 답글 없음. 개발자: 출시 뒤 아무도 못 찾았다는 한국 개인 개발자 @SushiRushgo(초밥 게임), 게임 3개를 낸 @shunpedesu, 비공개 시험 14일을 넘긴 @pict_garage, 예약 순위 8위 @swipaholic2026, 기능 그만 넣고 출시하자는 @CcCjatL2iOdxfsX. 일기: 2주째 매일 쓰는 @spam_of_onigiri, 10일째 @p1k0mqru | @SushiRushgo | @SushiRushgo, @shunpedesu, @pict_garage, @swipaholic2026, @CcCjatL2iOdxfsX |
 | 2026-12-04 (일반 사람) | 개발자가 아닌 일기·수첩 사용자와도 친해지려고 링크 없이 답글: 주별로 쓰는 느낌이 달라진다는 ほぼ日 @amhyume, 프랑스어·스페인어로 일기를 쓰는 @yehiroyo, "생각한 것이라면 쓸 게 많다"는 @a408sa_6_6, 5년 일기를 주말에 몰아 쓴다는 @ajinogenjitu, 수첩 꾸미기·스리 굿 싱스로 교류하고 싶다는 @himari_himari12, 내년 마이북을 찾다 다른 수첩을 산 @puluco_pumpkin | 없음 | 답글 6명 모두 |
 | 2026-12-04 (프로필) | 프로필 웹사이트 링크를 `sjunh812.pages.dev/1day1diary/`(한국어 카드)에서 `/ja/1day1diary/`(일본어 카드)로 바꿈(사용자 확인) | 없음 | 없음 |
+| 2026-12-04 (답글 확인) | @FablessBridge가 앱 소개 신청에 답함: "소개 영상으로 만들어 공개 전에 보여 주겠다"(https://x.com/FablessBridge/status/2128552440861737194). 하트와 "기대하며 기다리겠다, 필요한 것이 있으면 말해 달라" 답글. 개발자 질문 글과 어젯밤 답글 13개에는 아직 답 없음(@MopuruGames 하트 1). 새 팔로워 없음 | 없음 | 없음 |
 
 ### Zenn / Qiita 기술 글 뼈대
 
