@@ -892,21 +892,21 @@ Play 프로덕션(8개 언어)과 App Store 9개 현지화(영국 영어는 미�
 
 ### Remote Config 업데이트 요약
 
-홈 카드 "새 버전이 나왔어요" 아래 두 줄이다. 첫 줄은 출시 노트 첫 줄과 같은 뜻이다. 2.3.0 값을 게시했다(config v5).
+홈 카드 "새 버전이 나왔어요" 아래 줄이다. 줄마다 "•"로 한 가지씩 쓴다. 2.4.0 값을 게시했다(config v6, 2026-12-04).
 
-이 값은 이미 설치된 2.1.0·2.2.0 앱도 읽으므로, 콘솔 값에 **실제 줄바꿈**을 넣는다. `\n`을 글자로 적으면 옛 앱에 "\n"이 그대로 보인다. 아래 표의 ⏎ 자리가 줄바꿈이다.
+이 값은 이미 설치된 옛 앱도 읽으므로, 콘솔 값에 **실제 줄바꿈**을 넣는다. `\n`을 글자로 적으면 옛 앱에 "\n"이 그대로 보인다. 아래 표의 ⏎ 자리가 줄바꿈이다.
 
 | 키 | 값 |
 | --- | --- |
-| `update_note_version` | 2.3.0 |
-| `update_note_ko` | 고를 수 있는 기분이 15가지로 늘었어요. ⏎ 개성 넘치는 기분 테마를 고를 수 있어요. |
-| `update_note_en` | You can now choose from 15 moods. ⏎ Pick a mood theme full of character. |
-| `update_note_ja` | 選べる気分が15種類に増えました。 ⏎ 個性あふれる気分テーマを選べます。 |
-| `update_note_zh_Hant` | 可選的心情增加到 15 種。 ⏎ 可以挑選個性十足的心情主題。 |
-| `update_note_es` | Ahora hay 15 estados de ánimo. ⏎ Elige un tema de ánimo con personalidad. |
-| `update_note_pt` | Agora são 15 humores para escolher. ⏎ Escolha um tema de humor cheio de personalidade. |
-| `update_note_de` | Jetzt gibt es 15 Stimmungen. ⏎ Wähle ein Stimmungsthema mit Charakter. |
-| `update_note_fr` | Choisissez parmi 15 humeurs. ⏎ Optez pour un thème d’humeur plein de caractère. |
+| `update_note_version` | 2.4.0 |
+| `update_note_ko` | • 날씨와 장소를 자동으로 넣을 수 있어요. ⏎ • Plus를 한 달씩 구독할 수 있어요. ⏎ • 교보손글씨 2019 글꼴이 돌아왔어요. |
+| `update_note_en` | • You can now add weather and location automatically. ⏎ • Plus is now available as a monthly plan. ⏎ • The Kyobo Handwriting 2019 font is back. |
+| `update_note_ja` | • 天気と場所を自動で入れられます。 ⏎ • Plusを月額でも利用できます。 ⏎ • Kyobo Handwriting 2019 フォントが戻ってきました。 |
+| `update_note_zh_Hant` | • 現在可以自動加入天氣和地點。 ⏎ • Plus 現在也有月訂方案。 ⏎ • Kyobo Handwriting 2019 字型回來了。 |
+| `update_note_es` | • Ahora puedes añadir el tiempo y el lugar automáticamente. ⏎ • Plus ya está disponible con plan mensual. ⏎ • Vuelve la fuente Kyobo Handwriting 2019. |
+| `update_note_pt` | • Agora você pode adicionar o clima e o local automaticamente. ⏎ • O Plus agora tem plano mensal. ⏎ • A fonte Kyobo Handwriting 2019 está de volta. |
+| `update_note_de` | • Wetter und Ort lassen sich jetzt automatisch eintragen. ⏎ • Plus gibt es jetzt auch im Monatsabo. ⏎ • Die Schrift Kyobo Handwriting 2019 ist zurück. |
+| `update_note_fr` | • Vous pouvez maintenant ajouter la météo et le lieu automatiquement. ⏎ • Plus est désormais disponible en abonnement mensuel. ⏎ • La police Kyobo Handwriting 2019 est de retour. |
 
 ## 스크린샷
 
