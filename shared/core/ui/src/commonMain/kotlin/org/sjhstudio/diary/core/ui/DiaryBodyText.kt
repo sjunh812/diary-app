@@ -16,8 +16,12 @@ import org.sjhstudio.diary.core.designsystem.resources.changwon_round_regular
 import org.sjhstudio.diary.core.designsystem.resources.hakgyoansim_badasseugi_light
 import org.sjhstudio.diary.core.designsystem.resources.nanum_cheer_regular
 import org.sjhstudio.diary.core.designsystem.resources.rix_watermelon_regular
+import org.sjhstudio.diary.core.designsystem.theme.BodyFontSize
+import org.sjhstudio.diary.core.designsystem.theme.DiaryFontMetrics
 import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
+import org.sjhstudio.diary.core.designsystem.theme.DiaryTypeface
 import org.sjhstudio.diary.core.designsystem.theme.pretendardFamily
+import org.sjhstudio.diary.core.designsystem.theme.withTypeface
 import org.sjhstudio.diary.core.model.AppSettings
 import org.sjhstudio.diary.core.model.BodyTextSize
 import org.sjhstudio.diary.core.model.DiaryFont
@@ -38,7 +42,7 @@ val BUNDLED_DIARY_FONTS: Set<DiaryFont> =
     )
 
 /**
- * 사용자가 고른 글꼴
+ * 사용자가 고른 글꼴과 그 메트릭
  * 앱에 넣은 글꼴은 리소스에서 읽고, 받는 글꼴은 [installed]의 받은 파일로 만듦
  * 받기 전이거나 읽지 못하면 Pretendard로 보임(글꼴을 받는 동안에도 일기는 읽힘)
  * 고른 글꼴 하나만 읽음
@@ -46,27 +50,51 @@ val BUNDLED_DIARY_FONTS: Set<DiaryFont> =
  * [installed]는 기본값이 없음. 빠뜨리면 받은 글꼴이 Pretendard로 보임
  */
 @Composable
-fun diaryBodyFontFamily(font: DiaryFont, installed: (DiaryFont) -> FontFamily?): FontFamily = key(font) {
+fun diaryBodyTypeface(font: DiaryFont, installed: (DiaryFont) -> FontFamily?): DiaryTypeface = key(font) {
     // iOS의 Font()는 화면 상태 자리를 씀
     // 글꼴마다 자리를 나누지 않으면 글꼴을 바꿀 때 자리가 어긋나 앱이 멈춤
-    fontFamilyOf(font, installed)
+    typefaceOf(font, installed)
 }
 
 @Composable
-private fun fontFamilyOf(font: DiaryFont, installed: (DiaryFont) -> FontFamily?): FontFamily = when (font) {
-    DiaryFont.SYSTEM -> FontFamily.Default
-    DiaryFont.PRETENDARD -> pretendardFamily()
-    DiaryFont.NANUM_CHEER -> FontFamily(Font(Res.font.nanum_cheer_regular))
-    DiaryFont.CHANGWON_ROUND -> FontFamily(Font(Res.font.changwon_round_regular))
-    DiaryFont.HAKGYOANSIM_BADASSEUGI -> FontFamily(Font(Res.font.hakgyoansim_badasseugi_light))
-    DiaryFont.RIX_WATERMELON -> FontFamily(Font(Res.font.rix_watermelon_regular))
-    else -> installed(font) ?: pretendardFamily()
+private fun typefaceOf(font: DiaryFont, installed: (DiaryFont) -> FontFamily?): DiaryTypeface = when (font) {
+    DiaryFont.SYSTEM -> DiaryTypeface(FontFamily.Default, font.metrics)
+    DiaryFont.PRETENDARD -> pretendardTypeface()
+    DiaryFont.NANUM_CHEER -> DiaryTypeface(FontFamily(Font(Res.font.nanum_cheer_regular)), font.metrics)
+    DiaryFont.CHANGWON_ROUND -> DiaryTypeface(FontFamily(Font(Res.font.changwon_round_regular)), font.metrics)
+    DiaryFont.HAKGYOANSIM_BADASSEUGI -> DiaryTypeface(FontFamily(Font(Res.font.hakgyoansim_badasseugi_light)), font.metrics)
+    DiaryFont.RIX_WATERMELON -> DiaryTypeface(FontFamily(Font(Res.font.rix_watermelon_regular)), font.metrics)
+    else -> installed(font)?.let { DiaryTypeface(it, font.metrics) } ?: pretendardTypeface()
 }
+
+@Composable
+private fun pretendardTypeface() = DiaryTypeface(pretendardFamily(), DiaryFontMetrics.Pretendard)
+
+/**
+ * 글꼴 파일에서 잰 줄 상자와 한글 잉크 범위(글자 크기 1 기준)
+ * 줄 상자는 OS/2 USE_TYPO_METRICS가 켜진 글꼴은 typo 값, 그 밖은 hhea 값(Skia가 고르는 값)
+ * 잉크는 자주 쓰는 한글 41자 경계의 평균. 글꼴 파일을 바꾸면 다시 잼(`docs/design.md` 일기 본문 글꼴)
+ */
+private val DiaryFont.metrics: DiaryFontMetrics?
+    get() = when (this) {
+        DiaryFont.PRETENDARD -> DiaryFontMetrics.Pretendard
+        DiaryFont.SYSTEM -> null
+        DiaryFont.HAKGYOANSIM_BADASSEUGI -> DiaryFontMetrics(0.820f, 0.200f, 0.720f, -0.111f)
+        DiaryFont.CHANGWON_ROUND -> DiaryFontMetrics(0.940f, 0.260f, 0.768f, -0.052f)
+        DiaryFont.BUSAN_DANDI_MYEONGJO -> DiaryFontMetrics(1.130f, 0.385f, 0.789f, -0.161f)
+        DiaryFont.GOWUN_BATANG -> DiaryFontMetrics(1.160f, 0.288f, 0.843f, -0.028f)
+        DiaryFont.OWNGLYPH_WISEELIST -> DiaryFontMetrics(0.800f, 0.200f, 0.664f, -0.060f)
+        DiaryFont.KYOBO_2019 -> DiaryFontMetrics(0.900f, 0.350f, 0.651f, -0.084f)
+        DiaryFont.NANUM_JEOMGGOL -> DiaryFontMetrics(0.920f, 0.230f, 0.620f, -0.056f)
+        DiaryFont.NANUM_CHEER -> DiaryFontMetrics(0.920f, 0.230f, 0.528f, -0.075f)
+        DiaryFont.RIX_WATERMELON -> DiaryFontMetrics(0.951f, 0.242f, 0.719f, -0.095f)
+        DiaryFont.SEJONG_GEULGGOT -> DiaryFontMetrics(0.910f, 0.230f, 0.715f, -0.083f)
+    }
 
 /**
  * 앱에 넣은 글꼴의 리소스 파일 이름(`composeResources/.../font/`)
  * 시작할 때 미리 읽는 쪽이 씀
- * [fontFamilyOf]의 리소스와 같은 파일이어야 미리 읽은 것이 쓰임
+ * [typefaceOf]의 리소스와 같은 파일이어야 미리 읽은 것이 쓰임
  */
 val BUNDLED_FONT_FILES: Map<DiaryFont, String> =
     mapOf(
@@ -83,11 +111,9 @@ val BUNDLED_FONT_FILES: Map<DiaryFont, String> =
  */
 @Composable
 fun diaryBodyTextStyle(font: DiaryFont, size: BodyTextSize, installed: (DiaryFont) -> FontFamily?): TextStyle =
-    DiaryTheme.typography.reading.copy(
-        fontFamily = diaryBodyFontFamily(font, installed),
-        fontSize = size.fontSizeSp.sp,
-        lineHeight = size.lineHeightSp.sp
-    )
+    DiaryTheme.typography.reading
+        .copy(fontSize = size.fontSizeSp.sp, lineHeight = size.lineHeightSp.sp)
+        .withTypeface(diaryBodyTypeface(font, installed))
 
 /**
  * 목록 미리보기
@@ -98,11 +124,9 @@ fun diaryBodyTextStyle(font: DiaryFont, size: BodyTextSize, installed: (DiaryFon
 fun diaryPreviewTextStyle(font: DiaryFont, size: BodyTextSize, installed: (DiaryFont) -> FontFamily?): TextStyle {
     val body = DiaryTheme.typography.body
     val ratio = size.fontSizeSp.toFloat() / BodyTextSize.DEFAULT.fontSizeSp
-    return body.copy(
-        fontFamily = diaryBodyFontFamily(font, installed),
-        fontSize = body.fontSize * ratio,
-        lineHeight = body.lineHeight * ratio
-    )
+    return body
+        .copy(fontSize = BodyFontSize * ratio, lineHeight = body.lineHeight * ratio)
+        .withTypeface(diaryBodyTypeface(font, installed))
 }
 
 /**

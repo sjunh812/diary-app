@@ -70,24 +70,34 @@ internal expect val PHRASE_LINE_BREAK: LineBreak
 /** 가운데 맞춘 여러 줄 글. 줄 길이를 고르게 나눠 마지막 낱말만 떨어지지 않게 함 */
 expect val CenteredLineBreak: LineBreak
 
+/** `body` 글자 크기(글꼴 보정 전). 고른 글꼴에 맞춘 크기에 다시 곱하지 않게 목록 미리보기가 씀 */
+val BodyFontSize: TextUnit = 15.sp
+
 @Composable
-internal fun diaryTypography(chosen: FontFamily? = null): DiaryTypography {
+internal fun diaryTypography(chosen: DiaryTypeface? = null): DiaryTypography {
     // 기본 글꼴의 일본어·중국어 화면은 시스템 글꼴을 씀(열린 결정 D13 추천, docs/design.md 여러 언어)
     // Pretendard에는 가나는 있지만 한자가 없어 섞으면 한 낱말 안에서 글꼴이 바뀜
     // 고른 글꼴 유무에 따라 Font() 호출이 달라져 자리를 나눔(iOS)
-    val family = key(chosen == null) { chosen ?: if (usesSystemFont(diaryLanguage())) FontFamily.Default else pretendardFamily() }
+    val typeface = key(chosen == null) {
+        chosen ?: if (usesSystemFont(diaryLanguage())) {
+            DiaryTypeface(FontFamily.Default, metrics = null)
+        } else {
+            DiaryTypeface(pretendardFamily(), DiaryFontMetrics.Pretendard)
+        }
+    }
+    val family = typeface.family
     fun style(size: TextUnit, lineHeight: TextUnit, weight: FontWeight) = TextStyle(
         fontFamily = family,
         fontSize = size,
         lineHeight = lineHeight,
         fontWeight = weight,
         letterSpacing = 0.sp,
-        // Figma처럼 줄 높이 안에서 글자를 가운데에
+        // 줄 높이 안에서 글자를 가운데에. 글꼴마다 잉크 크기·자리가 달라 fittedTo가 다시 맞춤
         lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None),
         // 한국어·일본어는 낱말 가운데서 줄을 바꾸지 않고 구절 단위로 바꿈(Android 13 이상)
         // 글의 언어는 정하지 않고 화면 언어를 따름. 한국어로 묶으면 일본어 한자가 한국어 글자 모양으로 그려짐
         lineBreak = PHRASE_LINE_BREAK
-    )
+    ).fittedTo(typeface.metrics)
     return DiaryTypography(
         display = style(28.sp, 38.sp, FontWeight.Bold),
         title1 = style(22.sp, 30.sp, FontWeight.Bold),
@@ -96,8 +106,8 @@ internal fun diaryTypography(chosen: FontFamily? = null): DiaryTypography {
         keypad = style(28.sp, 34.sp, FontWeight.Normal),
         headline = style(17.sp, 24.sp, FontWeight.SemiBold),
         reading = style(17.sp, 28.sp, FontWeight.Normal),
-        body = style(15.sp, 22.sp, FontWeight.Normal),
-        bodyStrong = style(15.sp, 22.sp, FontWeight.SemiBold),
+        body = style(BodyFontSize, 22.sp, FontWeight.Normal),
+        bodyStrong = style(BodyFontSize, 22.sp, FontWeight.SemiBold),
         label = style(14.sp, 20.sp, FontWeight.Medium),
         caption = style(13.sp, 18.sp, FontWeight.Normal),
         captionStrong = style(13.sp, 18.sp, FontWeight.Medium),

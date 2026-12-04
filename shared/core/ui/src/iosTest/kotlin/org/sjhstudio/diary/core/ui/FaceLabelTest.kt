@@ -22,7 +22,7 @@ class FaceLabelTest {
         val results = mutableListOf<TextLayoutResult>()
         runComposeUiTest {
             setContent {
-                DiaryTheme(darkTheme = false, fontFamily = diaryBodyFontFamily(font) { null }) {
+                DiaryTheme(darkTheme = false, typeface = diaryBodyTypeface(font) { null }) {
                     Box(Modifier.width(width.dp)) { FaceLabel(name, selected) }
                 }
             }

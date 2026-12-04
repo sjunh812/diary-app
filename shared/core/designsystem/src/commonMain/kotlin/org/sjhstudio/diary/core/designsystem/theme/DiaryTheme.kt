@@ -9,7 +9,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.text.font.FontFamily
 
 private val LocalDiaryColors = staticCompositionLocalOf { LightDiaryColors }
 private val LocalDiaryTypography = staticCompositionLocalOf<DiaryTypography> { error("DiaryTheme 안에서만 쓴다") }
@@ -24,12 +23,12 @@ private val LocalDiaryBrand = staticCompositionLocalOf { DiaryBrand.Lavender }
 @Composable
 fun DiaryTheme(
     darkTheme: Boolean,
-    fontFamily: FontFamily? = null,
+    typeface: DiaryTypeface? = null,
     brand: DiaryBrand = DiaryBrand.Lavender,
     content: @Composable () -> Unit
 ) {
     val colors = remember(darkTheme, brand) { diaryColors(darkTheme, brand) }
-    val typography = diaryTypography(fontFamily)
+    val typography = diaryTypography(typeface)
     // Material 값은 equals가 없어 매번 만들면 설정이 바뀔 때마다 앱 전체가 다시 그려짐
     val colorScheme = remember(colors, darkTheme) { colors.toMaterialColorScheme(darkTheme) }
     val materialTypography = remember(typography) { typography.toMaterialTypography() }
@@ -43,8 +42,8 @@ fun DiaryTheme(
 }
 
 /**
- * 사용자가 고른 글꼴은 [fontFamily]로 받아 앱 전체 글자에 씀. null이면 기본 글꼴
- * 글자 크기·굵기·줄 높이는 글꼴과 상관없이 같은 토큰
+ * 사용자가 고른 글꼴은 [typeface]로 받아 앱 전체 글자에 씀. null이면 기본 글꼴
+ * 글자 크기·굵기는 글꼴과 상관없이 같은 토큰. 글자 크기와 세로 자리만 글꼴 메트릭에 맞춤
  */
 object DiaryTheme {
     val colors: DiaryColors

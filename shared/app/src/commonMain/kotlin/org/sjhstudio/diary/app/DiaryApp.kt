@@ -8,7 +8,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.text.font.FontFamily
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
@@ -28,6 +27,7 @@ import org.sjhstudio.diary.core.data.SettingsRepository
 import org.sjhstudio.diary.core.data.photo.ThumbnailRepository
 import org.sjhstudio.diary.core.designsystem.component.ProvideScreenGutter
 import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
+import org.sjhstudio.diary.core.designsystem.theme.DiaryTypeface
 import org.sjhstudio.diary.core.model.AppSettings
 import org.sjhstudio.diary.core.model.DiaryFont
 import org.sjhstudio.diary.core.model.ThemeMode
@@ -35,13 +35,13 @@ import org.sjhstudio.diary.core.platform.FontInstaller
 import org.sjhstudio.diary.core.ui.LocalMoodLook
 import org.sjhstudio.diary.core.ui.ProvideDiaryImageLoader
 import org.sjhstudio.diary.core.ui.ShownMoodLook
-import org.sjhstudio.diary.core.ui.diaryBodyFontFamily
+import org.sjhstudio.diary.core.ui.diaryBodyTypeface
 import org.sjhstudio.diary.core.ui.rememberFileFontFamily
 import org.sjhstudio.diary.core.ui.rememberThemeBrand
 
 /** 고른 글꼴은 앱 전체에 씀(헌법 V). 기본 글꼴이면 null이라 테마가 언어에 맞는 글꼴을 고름 */
 @Composable
-private fun chosenFontFamily(font: DiaryFont): FontFamily? {
+private fun chosenTypeface(font: DiaryFont): DiaryTypeface? {
     val installer = koinInject<FontInstaller>()
     val changes by installer.changes.collectAsStateWithLifecycle()
     // 화면 스레드에서 파일을 보지 않음. 시작 때 확인해 둔 값을 먼저 쓰고, 글꼴이나 받은 파일이 바뀌면 뒤에서 확인
@@ -49,8 +49,7 @@ private fun chosenFontFamily(font: DiaryFont): FontFamily? {
         value = withContext(Dispatchers.IO) { installer.installedPath(font.id) }
     }
     val installed = rememberFileFontFamily(path)
-    val family = diaryBodyFontFamily(font) { installed }
-    return family.takeUnless { font == DiaryFont.PRETENDARD }
+    return diaryBodyTypeface(font) { installed }.takeUnless { font == DiaryFont.PRETENDARD }
 }
 
 /**
@@ -77,7 +76,7 @@ fun DiaryApp() {
     // 요금제는 기기에 남긴 값이라 첫 프레임부터 Plus의 직접 고른 색이 보임
     val plan by koinInject<PlanRepository>().plan.collectAsStateWithLifecycle()
     val brand = rememberThemeBrand(settings.theme, customAllowed = plan.customTheme)
-    DiaryTheme(darkTheme = darkTheme, fontFamily = chosenFontFamily(settings.font), brand = brand) {
+    DiaryTheme(darkTheme = darkTheme, typeface = chosenTypeface(settings.font), brand = brand) {
         ApplyPlatformTheme(settings.themeMode, darkTheme)
         val moodLook = settings.moodLook
         val shownMood = remember(moodLook, plan.moodThemes) { ShownMoodLook.of(moodLook, plan.moodThemes) }

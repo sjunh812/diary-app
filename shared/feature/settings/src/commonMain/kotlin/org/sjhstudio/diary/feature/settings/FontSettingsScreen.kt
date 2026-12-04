@@ -25,8 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.getString
@@ -43,8 +43,8 @@ import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
 import org.sjhstudio.diary.core.designsystem.theme.DiaryWriteSize
 import org.sjhstudio.diary.core.designsystem.theme.LocalScreenGutter
 import org.sjhstudio.diary.core.designsystem.theme.diaryLanguage
+import org.sjhstudio.diary.core.model.BodyTextSize
 import org.sjhstudio.diary.core.model.DiaryFont
-import org.sjhstudio.diary.core.ui.diaryBodyFontFamily
 import org.sjhstudio.diary.core.ui.diaryBodyTextStyle
 import org.sjhstudio.diary.core.ui.rememberFileFontFamily
 import org.sjhstudio.diary.core.ui.rememberReduceMotion
@@ -147,12 +147,10 @@ private fun FontRow(font: DiaryFont, state: FontUiState, selected: Boolean, new:
 @Composable
 private fun FontName(font: DiaryFont, name: String, ready: Boolean, installedPath: String?) {
     val colors = DiaryTheme.colors
-    val style = DiaryTheme.typography.reading
     val preview = font.namePreview(korean = diaryLanguage() == "ko")
     if (!ready && preview != null) {
-        // 이름 그림은 줄 높이 28 기준(글자 17)
-        // 기기 글자 크기를 따라 같이 커짐
-        val height = with(LocalDensity.current) { style.lineHeight.toDp() }
+        // 이름 그림은 본문 기본 크기(17/28)의 줄 상자. 기기 글자 크기를 따라 같이 커짐
+        val height = with(LocalDensity.current) { BodyTextSize.DEFAULT.lineHeightSp.sp.toDp() }
         Image(
             painterResource(preview),
             contentDescription = null,
@@ -163,8 +161,9 @@ private fun FontName(font: DiaryFont, name: String, ready: Boolean, installedPat
         )
     } else {
         val installedFamily = rememberFileFontFamily(installedPath)
-        val family: FontFamily = diaryBodyFontFamily(font) { installedFamily }
-        BasicText(name, style = style.copy(color = colors.textPrimary, fontFamily = family), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // 그 글꼴의 본문 기본 크기. 앱 글자 스타일은 고른 글꼴에 맞춰 크기가 바뀌어 쓰지 않음
+        val nameStyle = diaryBodyTextStyle(font, BodyTextSize.DEFAULT) { installedFamily }
+        BasicText(name, style = nameStyle.copy(color = colors.textPrimary), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
