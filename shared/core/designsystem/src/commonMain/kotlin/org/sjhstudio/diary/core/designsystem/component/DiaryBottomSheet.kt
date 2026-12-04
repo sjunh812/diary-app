@@ -39,6 +39,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.sjhstudio.diary.core.designsystem.theme.DiaryShapes
 import org.sjhstudio.diary.core.designsystem.theme.DiarySpacing
@@ -185,4 +186,52 @@ fun DiarySheetAction(icon: ImageVector, label: String, tint: Color, modifier: Mo
         DiaryIcon(icon, contentDescription = null, tint = tint)
         BasicText(label, style = DiaryTheme.typography.body.copy(color = tint))
     }
+}
+
+/**
+ * 시트 맨 아래 글자 버튼(`docs/design.md` 바텀 시트)
+ * 누르는 칸 48은 그대로 두고 글자 아래 빈칸만큼 자리를 덜 차지해, 글자 아래 보이는 여백이 시트 아래 32와 같음.
+ * 빈칸까지 자리를 차지하면 글자 아래가 44로 벌어져 버튼이 따로 떨어져 보임
+ * 다른 길로 가는 버튼은 [DiaryButtonKind.Text], 지우거나 물러서는 버튼은 [DiaryButtonKind.QuietText]
+ */
+@Composable
+fun DiarySheetTextButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, kind: DiaryButtonKind = DiaryButtonKind.Text) {
+    val line = DiaryTheme.typography.headline.lineHeight
+    DiaryButton(
+        text,
+        onClick,
+        modifier.layout { measurable, constraints ->
+            val placeable = measurable.measure(constraints)
+            val blank = ((DiarySpacing.minTouchTarget.toPx() - line.toPx()) / 2).toInt().coerceAtLeast(0)
+            layout(placeable.width, placeable.height - blank) { placeable.place(0, 0) }
+        },
+        kind = kind
+    )
+}
+
+/**
+ * 시트 끝 동작 줄 묶음([DiarySheetAction])
+ * 마지막 줄의 아래 안쪽 12만큼 자리를 덜 차지해 보이는 아래가 시트 아래 32와 같음
+ */
+@Composable
+fun DiarySheetActions(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.trimBottom(DiarySpacing.x3), verticalArrangement = Arrangement.spacedBy(DiarySpacing.x3), content = content)
+}
+
+/**
+ * 시트 끝 고르기 줄 묶음([DiarySheetChoiceRow]). 줄끼리 붙임
+ * 마지막 줄의 아래 안쪽 14만큼 자리를 덜 차지해 보이는 아래가 시트 아래 32에 가까움
+ */
+@Composable
+fun DiarySheetChoices(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.fillMaxWidth().trimBottom(CHOICE_ROW_INSET), content = content)
+}
+
+/** 고르기 줄 위아래 안쪽(`DiarySettingsChoiceRow`) */
+private val CHOICE_ROW_INSET = 14.dp
+
+/** 아래 [blank]만큼 자리를 덜 차지함. 누르는 칸은 그대로 */
+private fun Modifier.trimBottom(blank: Dp): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    layout(placeable.width, (placeable.height - blank.roundToPx()).coerceAtLeast(0)) { placeable.place(0, 0) }
 }

@@ -47,6 +47,7 @@ import org.sjhstudio.diary.core.designsystem.component.DiaryButtonSize
 import org.sjhstudio.diary.core.designsystem.component.DiaryChip
 import org.sjhstudio.diary.core.designsystem.component.DiaryLoadingDots
 import org.sjhstudio.diary.core.designsystem.component.DiaryNoteLine
+import org.sjhstudio.diary.core.designsystem.component.DiarySheetTextButton
 import org.sjhstudio.diary.core.designsystem.component.DiaryTimeWheel
 import org.sjhstudio.diary.core.designsystem.component.rememberCalendarWheelRows
 import org.sjhstudio.diary.core.designsystem.icon.DiaryIcons
@@ -109,7 +110,7 @@ internal fun WeatherGrid(selected: Weather?, onSelect: (Weather) -> Unit, modifi
 /** 이미 고른 값을 지우는 버튼. 고르기 전에는 할 일이 없어 두지 않음 */
 @Composable
 private fun ClearButton(onClick: () -> Unit) {
-    DiaryButton(stringResource(Res.string.write_none), onClick, Modifier.fillMaxWidth(), kind = DiaryButtonKind.Text)
+    DiarySheetTextButton(stringResource(Res.string.write_none), onClick, Modifier.fillMaxWidth(), DiaryButtonKind.QuietText)
 }
 
 /**
@@ -396,12 +397,7 @@ internal fun ResumeSheet(offer: ResumeOffer, onContinue: () -> Unit, onFresh: ()
             )
         }
         SheetButtons(stringResource(Res.string.write_new_entry), onFresh, stringResource(Res.string.write_resume_continue), onContinue)
-        DiaryButton(
-            stringResource(Res.string.write_discard),
-            onDiscard,
-            Modifier.fillMaxWidth(),
-            kind = DiaryButtonKind.Text
-        )
+        DiarySheetTextButton(stringResource(Res.string.write_discard), onDiscard, Modifier.fillMaxWidth(), DiaryButtonKind.QuietText)
     }
 }
 

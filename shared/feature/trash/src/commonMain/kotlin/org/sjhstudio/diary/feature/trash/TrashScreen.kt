@@ -46,6 +46,7 @@ import org.sjhstudio.diary.core.designsystem.component.DiaryEmptyState
 import org.sjhstudio.diary.core.designsystem.component.DiaryNotice
 import org.sjhstudio.diary.core.designsystem.component.DiaryPreviewText
 import org.sjhstudio.diary.core.designsystem.component.DiarySheetAction
+import org.sjhstudio.diary.core.designsystem.component.DiarySheetActions
 import org.sjhstudio.diary.core.designsystem.component.DiaryToastHost
 import org.sjhstudio.diary.core.designsystem.component.DiaryToastState
 import org.sjhstudio.diary.core.designsystem.component.DiaryTopBar
@@ -116,13 +117,15 @@ fun TrashRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
     }
     pickedId?.let { id ->
         DiaryBottomSheet(onDismiss = { pickedId = null }) {
-            DiarySheetAction(DiaryIcons.Restore, stringResource(Res.string.trash_restore), DiaryTheme.colors.textPrimary) {
-                pickedId = null
-                viewModel.restore(id)
-            }
-            DiarySheetAction(DiaryIcons.Trash, stringResource(Res.string.trash_delete_forever), DiaryTheme.colors.danger) {
-                pickedId = null
-                confirmOne = id
+            DiarySheetActions {
+                DiarySheetAction(DiaryIcons.Restore, stringResource(Res.string.trash_restore), DiaryTheme.colors.textPrimary) {
+                    pickedId = null
+                    viewModel.restore(id)
+                }
+                DiarySheetAction(DiaryIcons.Trash, stringResource(Res.string.trash_delete_forever), DiaryTheme.colors.danger) {
+                    pickedId = null
+                    confirmOne = id
+                }
             }
         }
     }

@@ -16,6 +16,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.sjhstudio.diary.core.data.diary.EntryRepository
 import org.sjhstudio.diary.core.designsystem.component.DiaryBottomSheet
 import org.sjhstudio.diary.core.designsystem.component.DiarySheetAction
+import org.sjhstudio.diary.core.designsystem.component.DiarySheetActions
 import org.sjhstudio.diary.core.designsystem.icon.DiaryIcons
 import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
 import org.sjhstudio.diary.core.model.Entry
@@ -42,15 +43,17 @@ fun EntryMenu(
 ) {
     val colors = DiaryTheme.colors
     DiaryBottomSheet(onDismiss = onDismiss) {
-        DiarySheetAction(DiaryIcons.EditText, stringResource(Res.string.entry_menu_edit), colors.textPrimary, onClick = onEdit)
-        DiarySheetAction(
-            if (favorite) DiaryIcons.StarOff else DiaryIcons.StarOutline,
-            stringResource(if (favorite) Res.string.entry_menu_unfavorite else Res.string.entry_menu_favorite),
-            colors.textPrimary,
-            onClick = onFavorite
-        )
-        DiarySheetAction(DiaryIcons.Share, stringResource(Res.string.entry_menu_share), colors.textPrimary, onClick = onShare)
-        DiarySheetAction(DiaryIcons.Trash, stringResource(Res.string.entry_menu_trash), colors.danger, onClick = onTrash)
+        DiarySheetActions {
+            DiarySheetAction(DiaryIcons.EditText, stringResource(Res.string.entry_menu_edit), colors.textPrimary, onClick = onEdit)
+            DiarySheetAction(
+                if (favorite) DiaryIcons.StarOff else DiaryIcons.StarOutline,
+                stringResource(if (favorite) Res.string.entry_menu_unfavorite else Res.string.entry_menu_favorite),
+                colors.textPrimary,
+                onClick = onFavorite
+            )
+            DiarySheetAction(DiaryIcons.Share, stringResource(Res.string.entry_menu_share), colors.textPrimary, onClick = onShare)
+            DiarySheetAction(DiaryIcons.Trash, stringResource(Res.string.entry_menu_trash), colors.danger, onClick = onTrash)
+        }
     }
 }
 

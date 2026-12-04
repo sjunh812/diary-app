@@ -63,6 +63,7 @@ import org.sjhstudio.diary.core.designsystem.component.DiaryEmptyState
 import org.sjhstudio.diary.core.designsystem.component.DiaryIcon
 import org.sjhstudio.diary.core.designsystem.component.DiaryIconButton
 import org.sjhstudio.diary.core.designsystem.component.DiarySheetAction
+import org.sjhstudio.diary.core.designsystem.component.DiarySheetActions
 import org.sjhstudio.diary.core.designsystem.component.DiaryStatusBox
 import org.sjhstudio.diary.core.designsystem.component.FirstLineIcon
 import org.sjhstudio.diary.core.designsystem.component.diaryPress
@@ -182,13 +183,15 @@ fun EntryDetailRoute(
     }
     if (more && current != null) {
         DiaryBottomSheet(onDismiss = { more = false }) {
-            DiarySheetAction(DiaryIcons.Share, stringResource(Res.string.detail_share), colors.textPrimary) {
-                more = false
-                share(shareText(current.entry))
-            }
-            DiarySheetAction(DiaryIcons.Trash, stringResource(Res.string.detail_trash), colors.danger) {
-                more = false
-                viewModel.moveToTrash()
+            DiarySheetActions {
+                DiarySheetAction(DiaryIcons.Share, stringResource(Res.string.detail_share), colors.textPrimary) {
+                    more = false
+                    share(shareText(current.entry))
+                }
+                DiarySheetAction(DiaryIcons.Trash, stringResource(Res.string.detail_trash), colors.danger) {
+                    more = false
+                    viewModel.moveToTrash()
+                }
             }
         }
     }

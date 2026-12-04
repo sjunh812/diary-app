@@ -1,6 +1,5 @@
 package org.sjhstudio.diary.feature.search
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -21,6 +20,7 @@ import org.sjhstudio.diary.core.designsystem.component.DiaryButtonSize
 import org.sjhstudio.diary.core.designsystem.component.DiaryDateSlot
 import org.sjhstudio.diary.core.designsystem.component.DiaryDateSlots
 import org.sjhstudio.diary.core.designsystem.component.DiarySheetChoiceRow
+import org.sjhstudio.diary.core.designsystem.component.DiarySheetChoices
 import org.sjhstudio.diary.core.designsystem.theme.DiarySpacing
 import org.sjhstudio.diary.core.model.DateRange
 import org.sjhstudio.diary.core.model.Mood
@@ -132,8 +132,7 @@ internal fun PeriodSheet(
     onDismiss: () -> Unit
 ) {
     DiaryBottomSheet(onDismiss = onDismiss, title = stringResource(Res.string.search_chip_period)) {
-        // 고르기 목록 줄끼리는 시트 내용 간격 없이 붙임
-        Column {
+        DiarySheetChoices {
             for (period in SearchPeriod.entries) {
                 val isCustom = period == SearchPeriod.Custom
                 // 직접 선택한 기간은 줄 아래에 짧게 보여 시트를 열면 무엇을 골랐는지 바로 알게

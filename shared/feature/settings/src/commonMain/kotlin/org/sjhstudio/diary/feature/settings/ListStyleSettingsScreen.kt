@@ -39,6 +39,7 @@ import org.sjhstudio.diary.core.designsystem.component.DiarySettingsHeader
 import org.sjhstudio.diary.core.designsystem.component.DiarySettingsRow
 import org.sjhstudio.diary.core.designsystem.component.DiarySettingsSwitchRow
 import org.sjhstudio.diary.core.designsystem.component.DiarySheetChoiceRow
+import org.sjhstudio.diary.core.designsystem.component.DiarySheetChoices
 import org.sjhstudio.diary.core.designsystem.component.DiaryTopBar
 import org.sjhstudio.diary.core.designsystem.theme.DiarySpacing
 import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
@@ -256,7 +257,7 @@ private val SAMPLE_TIME = LocalTime(9, 0)
 @Composable
 private fun LengthSheet(selected: PreviewLength, onDismiss: () -> Unit, onSelect: (PreviewLength) -> Unit) {
     DiaryBottomSheet(onDismiss = onDismiss, title = stringResource(Res.string.list_group_length)) {
-        Column(Modifier.fillMaxWidth()) {
+        DiarySheetChoices {
             for (length in PreviewLength.entries) {
                 DiarySheetChoiceRow(stringResource(length.label()), selected = length == selected, onClick = { onSelect(length) })
             }

@@ -15,10 +15,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.sjhstudio.diary.core.designsystem.component.DiaryBottomSheet
-import org.sjhstudio.diary.core.designsystem.component.DiaryButton
-import org.sjhstudio.diary.core.designsystem.component.DiaryButtonKind
 import org.sjhstudio.diary.core.designsystem.component.DiaryButtonPair
 import org.sjhstudio.diary.core.designsystem.component.DiaryButtonSize
+import org.sjhstudio.diary.core.designsystem.component.DiarySheetTextButton
 import org.sjhstudio.diary.core.designsystem.component.PhraseText
 import org.sjhstudio.diary.core.designsystem.theme.DiarySpacing
 import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
@@ -108,11 +107,10 @@ internal fun AdFreeSheetContent(
                     primaryEnabled = (noPrice || price != null) && !state.busy
                 )
                 if (onDayOff != null) {
-                    DiaryButton(
+                    DiarySheetTextButton(
                         stringResource(Res.string.adfree_day_off),
                         onDayOff,
-                        Modifier.align(Alignment.CenterHorizontally),
-                        kind = DiaryButtonKind.Text
+                        Modifier.align(Alignment.CenterHorizontally)
                     )
                 }
             }
