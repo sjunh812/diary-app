@@ -115,10 +115,26 @@ class CalendarViewModelTest {
         assertEquals(LocalDate(2026, 9, 7), model.selected.value)
     }
 
+    /** 내년 일정도 메모로 쓰게 일기가 없어도 10년 뒤 12월까지 넘김 */
     @Test
-    fun future_entries_extend_the_last_month() {
-        assertEquals(YearMonth(2026, 12), viewModel(LocalDate(2026, 12, 25)).lastMonth.value)
-        assertEquals(YearMonth(2026, 10), viewModel(LocalDate(2026, 1, 1)).lastMonth.value)
+    fun the_calendar_turns_to_ten_years_ahead() {
+        assertEquals(YearMonth(2036, 12), viewModel().lastMonth.value)
+        assertEquals(YearMonth(2036, 12), viewModel(LocalDate(2027, 3, 1)).lastMonth.value)
+    }
+
+    @Test
+    fun an_entry_past_ten_years_opens_its_month() {
+        assertEquals(YearMonth(2050, 3), viewModel(LocalDate(2050, 3, 1)).lastMonth.value)
+    }
+
+    @Test
+    fun a_new_year_moves_the_last_month() {
+        val model = viewModel()
+
+        today = LocalDate(2027, 1, 1)
+        model.refreshToday()
+
+        assertEquals(YearMonth(2037, 12), model.lastMonth.value)
     }
 
     /** 일기가 있는 날에 "이 날 쓰기"가 먼저 보이지 않게 읽는 중과 빈 날을 구분 */
@@ -270,7 +286,6 @@ class CalendarViewModelTest {
         today = LocalDate(2026, 11, 1)
 
         assertEquals(true, model.refreshToday())
-        assertEquals(YearMonth(2026, 11), model.lastMonth.value)
         assertEquals(today, model.selected.value)
     }
 
@@ -285,7 +300,7 @@ class CalendarViewModelTest {
 
     @Test
     fun page_numbers_round_trip() {
-        for (month in listOf(YearMonth(1970, 1), YearMonth(1999, 12), YearMonth(2026, 10))) {
+        for (month in listOf(YearMonth(1900, 1), YearMonth(1999, 12), YearMonth(2100, 12))) {
             assertEquals(month, monthOfPage(month.pageIndex()))
         }
     }

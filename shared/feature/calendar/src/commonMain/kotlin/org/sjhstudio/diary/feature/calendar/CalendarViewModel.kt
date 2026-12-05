@@ -29,9 +29,11 @@ import org.sjhstudio.diary.core.model.EntryRow
 import org.sjhstudio.diary.core.model.currentDate
 import org.sjhstudio.diary.core.platform.FontInstaller
 import org.sjhstudio.diary.core.ui.BodyLook
+import org.sjhstudio.diary.core.ui.DiaryFirstMonth
 import org.sjhstudio.diary.core.ui.EntryMenuWork
 import org.sjhstudio.diary.core.ui.WhileUiSubscribed
 import org.sjhstudio.diary.core.ui.bodyLookIn
+import org.sjhstudio.diary.core.ui.diaryLastMonth
 import org.sjhstudio.diary.core.ui.launchSafely
 import org.sjhstudio.diary.core.ui.stateInSafely
 
@@ -131,10 +133,10 @@ class CalendarViewModel(
             }
     }
 
-    /** 넘길 수 있는 마지막 달. 이번 달과 일기가 있는 마지막 달 중 늦은 쪽(옛 앱은 미래 날짜도 허용) */
+    /** 넘길 수 있는 마지막 달. 작성·검색 날짜 고르기와 같은 끝 */
     val lastMonth: StateFlow<YearMonth> =
-        combine(entries.months(), _todayState) { months, date -> maxOf(months.maxOrNull() ?: date.yearMonth, date.yearMonth) }
-            .stateInSafely(viewModelScope, SharingStarted.Eagerly, thisMonth())
+        combine(entries.months(), _todayState) { months, date -> diaryLastMonth(date, months.maxOrNull()) }
+            .stateInSafely(viewModelScope, SharingStarted.Eagerly, diaryLastMonth(today()))
 
     val look: StateFlow<BodyLook> =
         settings.bodyLookIn(viewModelScope, fonts)
@@ -184,12 +186,10 @@ class CalendarViewModel(
     }
 }
 
-/** 달력 넘기기의 쪽 번호. 1970년 1월이 0쪽 */
-internal fun YearMonth.pageIndex(): Int = (year - FIRST_YEAR) * MONTHS + (month.number - 1)
+/** 달력 넘기기의 쪽 번호. [DiaryFirstMonth]가 0쪽 */
+internal fun YearMonth.pageIndex(): Int = (year - DiaryFirstMonth.year) * MONTHS + (month.number - 1)
 
-internal fun monthOfPage(page: Int): YearMonth = YearMonth(FIRST_YEAR + page / MONTHS, page % MONTHS + 1)
-
-internal const val FIRST_YEAR = 1970
+internal fun monthOfPage(page: Int): YearMonth = YearMonth(DiaryFirstMonth.year + page / MONTHS, page % MONTHS + 1)
 private const val MONTHS = 12
 
 private const val SELECTED_KEY = "calendar_selected"

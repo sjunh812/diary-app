@@ -92,6 +92,7 @@ import org.sjhstudio.diary.core.model.DayMood
 import org.sjhstudio.diary.core.model.EntryRow
 import org.sjhstudio.diary.core.ui.DiaryDateFormat
 import org.sjhstudio.diary.core.ui.DiaryEntryLine
+import org.sjhstudio.diary.core.ui.DiaryFirstMonth
 import org.sjhstudio.diary.core.ui.DiaryMonthSheet
 import org.sjhstudio.diary.core.ui.DiaryTitleButton
 import org.sjhstudio.diary.core.ui.EntryMenuEvents
@@ -287,7 +288,7 @@ fun CalendarRoute(
             title = stringResource(Res.string.calendar_month_sheet_title),
             initialYear = shown.year,
             shown = shown,
-            years = remember(last.year) { (FIRST_YEAR..last.year).toList() },
+            years = remember(last.year) { (DiaryFirstMonth.year..last.year).toList() },
             enabled = { it <= last },
             onPick = { month ->
                 picking = false

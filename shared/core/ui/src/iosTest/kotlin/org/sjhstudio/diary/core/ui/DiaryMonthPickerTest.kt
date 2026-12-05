@@ -7,7 +7,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.onAllNodesWithText
@@ -24,6 +28,7 @@ import kotlin.test.assertEquals
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.number
 import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
+import org.sjhstudio.diary.core.model.currentDate
 
 private val DAYS_HEIGHT = 240.dp
 
@@ -66,5 +71,30 @@ class DiaryMonthPickerTest {
         onRoot().performTouchInput { swipeRight() }
         waitForIdle()
         assertEquals(YearMonth(2026, 7), month)
+    }
+
+    /** 연 휠도 화살표·밀기와 같은 끝까지 감. 올해에서 막혀 내년으로 못 가던 문제 */
+    @Test
+    fun the_year_wheel_reaches_next_year() = runComposeUiTest {
+        val thisYear = currentDate().year
+        var month by mutableStateOf(YearMonth(thisYear, 12))
+        setContent {
+            DiaryTheme(darkTheme = false) { DiaryMonthPicker(month, { month = it }) { BasicText("days") } }
+        }
+        onAllNodes(hasClickAction())[1].performClick()
+
+        // 기기 언어와 상관없이 올해를 보이는 열이 연 휠, 동작은 [이전, 다음] 순서
+        val yearColumn =
+            onNode(
+                SemanticsMatcher("year column") {
+                    it.config.getOrNull(SemanticsProperties.StateDescription)?.contains("$thisYear") ==
+                        true
+                }
+            )
+        val next = yearColumn.fetchSemanticsNode().config[SemanticsActions.CustomActions][1]
+        runOnIdle { next.action() }
+        waitForIdle()
+
+        assertEquals(YearMonth(thisYear + 1, 12), month)
     }
 }

@@ -67,8 +67,8 @@ fun DiaryMonthPicker(
     month: YearMonth,
     onChange: (YearMonth) -> Unit,
     modifier: Modifier = Modifier,
-    first: YearMonth = YearMonth(FIRST_YEAR, 1),
-    last: YearMonth = YearMonth(currentDate().year + FUTURE_YEARS, MONTHS),
+    first: YearMonth = DiaryFirstMonth,
+    last: YearMonth = diaryLastMonth(currentDate()),
     days: @Composable (YearMonth) -> Unit
 ) {
     val dates = rememberDiaryDateFormat()
@@ -96,14 +96,13 @@ fun DiaryMonthPicker(
             }
         }
         if (wheel) {
-            val thisYear = currentDate().year
             DiaryMonthWheel(
                 year = month.year,
                 month = month.month.number,
-                years = minOf(FIRST_YEAR, month.year)..maxOf(thisYear, month.year),
+                years = first.year..last.year,
                 yearLabel = { dates.year(LocalDate(it, 1, 1)) },
                 monthLabel = { dates.month(LocalDate(2026, it, 1)) },
-                onChange = { year, number -> onChange(YearMonth(year, number)) }
+                onChange = { year, number -> onChange(YearMonth(year, number).coerceIn(first, last)) }
             )
         } else {
             MonthPages(month, first, last, onChange, days)
@@ -309,12 +308,3 @@ private fun DayCell(
 private const val DAYS_IN_WEEK = 7
 private const val MONTHS = 12
 private const val HALF_TURN = 180f
-
-/**
- * 연 휠의 첫해
- * 이보다 옛 일기가 있으면 그 해부터 보임
- */
-private const val FIRST_YEAR = 2010
-
-// 미래 날짜도 고를 수 있어 넘길 수 있는 끝을 넉넉히 둠
-private const val FUTURE_YEARS = 10
