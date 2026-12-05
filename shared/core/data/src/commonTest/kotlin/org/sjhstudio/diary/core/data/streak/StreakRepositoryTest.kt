@@ -5,6 +5,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
@@ -20,6 +21,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.minus
+import org.sjhstudio.diary.core.data.Today
 import org.sjhstudio.diary.core.data.diary.entry
 import org.sjhstudio.diary.core.data.diary.memoryDatabase
 import org.sjhstudio.diary.core.data.diary.seed
@@ -28,6 +30,7 @@ import org.sjhstudio.diary.core.model.Anniversary
 import org.sjhstudio.diary.core.model.Mood
 import org.sjhstudio.diary.core.model.RecentDay
 import org.sjhstudio.diary.core.model.Streak
+import org.sjhstudio.diary.core.model.StreakArt
 import org.sjhstudio.diary.core.testing.InMemoryDataStore
 import org.sjhstudio.diary.core.testing.TestClock
 
@@ -44,7 +47,7 @@ class StreakRepositoryTest {
         store = StreakStore(dataStore),
         clock = clock,
         timeZone = { TimeZone.UTC },
-        waitForTomorrow = waitForTomorrow
+        today = Today(clock, { TimeZone.UTC }, waitForTomorrow)
     )
 
     @AfterTest
@@ -235,6 +238,28 @@ class StreakRepositoryTest {
         assertFalse(repo.wasNotificationAsked())
         repo.markNotificationAsked()
         assertTrue(repo.wasNotificationAsked())
+    }
+
+    /** 연속 그림은 그 연속의 날만, 그날 마지막 기분으로. 휴지통 일기는 뺌 */
+    @Test
+    fun streak_art_reads_moods_of_the_run() = runTest {
+        write(7, mood = Mood.SAD)
+        write(6, 5, 4, 3, 2, 1, mood = Mood.GOOD)
+        write(0)
+        write(3, mood = Mood.ANGRY)
+        trash("d3-angry")
+        val art = repo().art(Anniversary.StreakDays(7, start = day(6)))
+        assertEquals(StreakArt.Days(List(6) { Mood.GOOD } + null), art)
+    }
+
+    /** 쓴 날 그림은 오늘까지 해마다 날수. 앞날짜 일기는 뺌 */
+    @Test
+    fun written_art_counts_days_by_year_until_today() = runTest {
+        write(400, 5, 4, mood = Mood.GOOD)
+        write(-1, mood = Mood.SAD)
+        val art = repo().art(Anniversary.WrittenDays(100))
+        assertIs<StreakArt.Written>(art)
+        assertEquals(listOf(2025 to 1, 2026 to 2), art.years.map { it.year to it.days })
     }
 
     private fun LocalDate.plus(days: Int) = minus(DatePeriod(days = -days))

@@ -44,4 +44,37 @@
     <string name="mood_group_mind">心裡難受</string>
     <string name="mood_group_body">身體不舒服</string>
     <string name="mood_group_neutral">平平淡淡</string>
+    <!-- 연속 기록 기념일 카드·공유 이미지(스펙 016) -->
+    <plurals name="anniversary_streak_title">
+        <item quantity="one">連續寫日記第%1$s天</item>
+        <item quantity="other">連續寫日記第%1$s天</item>
+    </plurals>
+    <string name="anniversary_week_line">整整一週，一天都沒有漏掉。</string>
+    <string name="anniversary_since_line">從%1$s起一天都沒有漏掉。</string>
+    <plurals name="anniversary_years_line">
+        <item quantity="one">已經每天寫了%1$s年多。第一天是%2$s。</item>
+        <item quantity="other">已經每天寫了%1$s年多。第一天是%2$s。</item>
+    </plurals>
+    <plurals name="anniversary_written_title">
+        <item quantity="one">至今已經寫了%1$s天日記</item>
+        <item quantity="other">至今已經寫了%1$s天日記</item>
+    </plurals>
+    <string name="anniversary_written_line">就算有休息的日子，也一路走到了這裡。</string>
+    <string name="anniversary_share">分享</string>
+    <string name="anniversary_confirm">確定</string>
+    <plurals name="streak_art_days">
+        <item quantity="one">%1$s天</item>
+        <item quantity="other">%1$s天</item>
+    </plurals>
+    <plurals name="share_image_streak">
+        <item quantity="one">第%1$s天</item>
+        <item quantity="other">第%1$s天</item>
+    </plurals>
+    <string name="share_image_streak_title">每天都寫了日記</string>
+    <plurals name="share_image_written">
+        <item quantity="one">%1$s天</item>
+        <item quantity="other">%1$s天</item>
+    </plurals>
+    <string name="share_image_written_title">至今寫日記的天數</string>
+    <string name="share_app_name">1日1日記</string>
 </resources>

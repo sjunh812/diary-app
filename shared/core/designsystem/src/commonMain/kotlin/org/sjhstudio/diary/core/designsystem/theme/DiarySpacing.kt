@@ -270,4 +270,63 @@ object DiaryStreakSize {
 
     /** 머리 숫자와 뒤 문구 사이 */
     val headGap: Dp = DiarySpacing.x1_5
+
+    /** 기념일 카드 폭(Figma "연속 기록 · 기념일 카드 (S1-e)") */
+    val card: Dp = 342.dp
+
+    /** 그림 칸 안쪽. 얼굴 칸·점 그림 */
+    val artPadding: Dp = 28.dp
+
+    /** 7일까지 큰 얼굴 */
+    val artFace: Dp = 32.dp
+    val artFaceGap: Dp = DiarySpacing.x1
+
+    /** 100일 전까지 작은 얼굴 7칸씩 */
+    val artSmallFace: Dp = 24.dp
+
+    /** 200일 전까지 얼굴 10칸씩 */
+    val artGridFace: Dp = 18.dp
+    val artSmallGap: Dp = DiarySpacing.x1_5
+
+    /** 1년까지 기분 색 점 */
+    val artDot: Dp = 8.dp
+    val artDotGap: Dp = DiarySpacing.x1
+
+    /** 1년 넘은 연속의 달 칸. 연도 이름 칸은 칸 앞 12까지 */
+    val artMonth: Dp = 14.dp
+    val artMonthGap: Dp = 5.dp
+    val artYearRowGap: Dp = DiarySpacing.x1_5
+    val artYearLabel: Dp = 40.dp
+
+    /** 쓴 날 막대 */
+    val artBar: Dp = 16.dp
+    val artBarRowGap: Dp = DiarySpacing.x2_5
+
+    /** 막대 옆 일수 칸. "1,000일"이 한 줄에 들어감 */
+    val artCount: Dp = 48.dp
+
+    /** 막대 안 기분 사이 */
+    val artBarSegmentGap: Dp = DiarySpacing.hairline
+
+    /** 달 칸·막대 모서리(자료 그림 막대 끝 4) */
+    val artCellRadius: Dp = DiarySpacing.x1
+
+    /** 공유 이미지를 그리는 기준 폭. 미리보기와 저장 그림이 같은 배치를 이만큼 줄이거나 늘림 */
+    val shareFrame: Dp = 216.dp
+
+    /** 공유 이미지 저장 폭(px). 인스타그램 스토리 1080×1920 */
+    const val SHARE_PIXELS: Int = 1080
+
+    /** 공유 이미지 앱 아이콘과 모서리 */
+    val shareIcon: Dp = 18.dp
+    val shareIconRadius: Dp = 4.5.dp
+
+    /** 공유 이미지 그림 배율. 카드 그림보다 작게(얼굴 32 → 24) */
+    const val SHARE_ART_SCALE: Float = 0.75f
+
+    /** 공유 화면 배경 견본 */
+    val shareSwatch: Dp = 32.dp
+
+    /** 공유 화면 고른 견본 테두리 */
+    val shareSwatchRing: Dp = 2.dp
 }

@@ -44,4 +44,37 @@
     <string name="mood_group_mind">Seelisch belastet</string>
     <string name="mood_group_body">Körperlich unwohl</string>
     <string name="mood_group_neutral">Ganz neutral</string>
+    <!-- 연속 기록 기념일 카드·공유 이미지(스펙 016) -->
+    <plurals name="anniversary_streak_title">
+        <item quantity="one">Tag %1$s in Folge geschrieben</item>
+        <item quantity="other">Tag %1$s in Folge geschrieben</item>
+    </plurals>
+    <string name="anniversary_week_line">Eine ganze Woche ohne einen einzigen Tag Pause.</string>
+    <string name="anniversary_since_line">Seit dem %1$s keinen einzigen Tag ausgelassen.</string>
+    <plurals name="anniversary_years_line">
+        <item quantity="one">Seit über %1$s Jahr jeden Tag geschrieben. Der erste Tag war der %2$s.</item>
+        <item quantity="other">Seit über %1$s Jahren jeden Tag geschrieben. Der erste Tag war der %2$s.</item>
+    </plurals>
+    <plurals name="anniversary_written_title">
+        <item quantity="one">Du hast an %1$s Tag geschrieben</item>
+        <item quantity="other">Du hast an %1$s Tagen geschrieben</item>
+    </plurals>
+    <string name="anniversary_written_line">Auch mit Pausen bist du bis hierher gekommen.</string>
+    <string name="anniversary_share">Teilen</string>
+    <string name="anniversary_confirm">OK</string>
+    <plurals name="streak_art_days">
+        <item quantity="one">%1$s Tag</item>
+        <item quantity="other">%1$s Tage</item>
+    </plurals>
+    <plurals name="share_image_streak">
+        <item quantity="one">Tag %1$s</item>
+        <item quantity="other">Tag %1$s</item>
+    </plurals>
+    <string name="share_image_streak_title">jeden Tag geschrieben</string>
+    <plurals name="share_image_written">
+        <item quantity="one">%1$s Tag</item>
+        <item quantity="other">%1$s Tage</item>
+    </plurals>
+    <string name="share_image_written_title">bisher geschrieben</string>
+    <string name="share_app_name">1 Day 1 Diary</string>
 </resources>

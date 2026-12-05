@@ -112,7 +112,7 @@
                 android:value="androidx.startup"
                 tools:node="remove" />
         </provider>
-        <!-- 복구 문의 묶음(files/migration/support)만 메일 앱에 읽기 권한으로 넘긴다(FR-010a). -->
+        <!-- 복구 문의 묶음(files/migration/support, FR-010a)과 연속 기록 공유 그림(cache/share, 스펙 016)만 읽기 권한으로 넘긴다. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.support"

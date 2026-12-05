@@ -44,4 +44,37 @@
     <string name="mood_group_mind">心がしんどかった</string>
     <string name="mood_group_body">体がしんどかった</string>
     <string name="mood_group_neutral">淡々としていた</string>
+    <!-- 연속 기록 기념일 카드·공유 이미지(스펙 016) -->
+    <plurals name="anniversary_streak_title">
+        <item quantity="one">日記を書いて%1$s日目です</item>
+        <item quantity="other">日記を書いて%1$s日目です</item>
+    </plurals>
+    <string name="anniversary_week_line">1週間、1日も欠かさず書きました。</string>
+    <string name="anniversary_since_line">%1$sから1日も欠かさず書いています。</string>
+    <plurals name="anniversary_years_line">
+        <item quantity="one">%1$s年以上、毎日書いています。初日は%2$sです。</item>
+        <item quantity="other">%1$s年以上、毎日書いています。初日は%2$sです。</item>
+    </plurals>
+    <plurals name="anniversary_written_title">
+        <item quantity="one">これまで%1$s日、日記を書きました</item>
+        <item quantity="other">これまで%1$s日、日記を書きました</item>
+    </plurals>
+    <string name="anniversary_written_line">休んだ日があっても、ここまで来ました。</string>
+    <string name="anniversary_share">共有する</string>
+    <string name="anniversary_confirm">OK</string>
+    <plurals name="streak_art_days">
+        <item quantity="one">%1$s日</item>
+        <item quantity="other">%1$s日</item>
+    </plurals>
+    <plurals name="share_image_streak">
+        <item quantity="one">%1$s日目</item>
+        <item quantity="other">%1$s日目</item>
+    </plurals>
+    <string name="share_image_streak_title">毎日日記を書きました</string>
+    <plurals name="share_image_written">
+        <item quantity="one">%1$s日</item>
+        <item quantity="other">%1$s日</item>
+    </plurals>
+    <string name="share_image_written_title">これまで日記を書きました</string>
+    <string name="share_app_name">1日1日記</string>
 </resources>

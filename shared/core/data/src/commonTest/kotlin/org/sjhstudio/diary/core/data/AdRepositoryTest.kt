@@ -267,8 +267,15 @@ class AdRepositoryTest {
     fun paid_plans_share_without_a_video() = runTest {
         plans.plan.value = Plan.AD_FREE
 
-        assertNull(ShareRewardAds(repo(), player).load())
+        val share = ShareRewardAds(repo(), player)
+        assertNull(share.load())
+        assertTrue(share.adFree())
         assertEquals(0, player.rewardedShown)
+    }
+
+    @Test
+    fun free_plan_is_not_ad_free_for_sharing() = runTest {
+        assertFalse(ShareRewardAds(repo(), player).adFree())
     }
 
     @Test

@@ -309,7 +309,7 @@ fun Weather.icon(): ImageVector = when (this) {
 @Composable
 fun moodColor(mood: Mood): Color = DiaryTheme.colors.mood.of(mood)
 
-private fun DiaryMoodColors.of(mood: Mood): Color = when (mood) {
+internal fun DiaryMoodColors.of(mood: Mood): Color = when (mood) {
     Mood.ANGRY -> angry
     Mood.COOL -> cool
     Mood.SAD -> sad

@@ -11,16 +11,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlin.time.Clock
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.Instant
 import kotlinx.coroutines.delay
-import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.plus
 import org.sjhstudio.diary.core.model.currentDate
+import org.sjhstudio.diary.core.model.untilNextDay
 
 /**
  * 오늘 날짜
@@ -47,13 +42,4 @@ fun rememberToday(waitForTomorrow: suspend (LocalDate) -> Unit = ::waitUntilNext
 
 private suspend fun waitUntilNextDay(shown: LocalDate) {
     delay(untilNextDay(shown, Clock.System.now(), TimeZone.currentSystemDefault()))
-}
-
-/**
- * 보인 날짜의 다음 자정까지. 이미 지났으면 0이라 바로 다시 읽음
- * 아직이면 시계가 조금 일러도 어제를 다시 읽지 않게 1초 더
- */
-internal fun untilNextDay(shown: LocalDate, now: Instant, zone: TimeZone): Duration {
-    val midnight = shown.plus(DatePeriod(days = 1)).atStartOfDayIn(zone)
-    return if (now >= midnight) Duration.ZERO else midnight - now + 1.seconds
 }

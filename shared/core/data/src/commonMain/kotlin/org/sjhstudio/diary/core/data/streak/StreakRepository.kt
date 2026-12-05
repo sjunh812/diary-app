@@ -5,6 +5,7 @@ import kotlinx.datetime.LocalDate
 import org.sjhstudio.diary.core.model.Anniversary
 import org.sjhstudio.diary.core.model.RecentDay
 import org.sjhstudio.diary.core.model.Streak
+import org.sjhstudio.diary.core.model.StreakArt
 
 /** 연속 기록(스펙 016). 홈 칩·기록 시트, 기념일 카드, 알림 시각과 쉬어 간 날 */
 interface StreakRepository {
@@ -18,6 +19,12 @@ interface StreakRepository {
     suspend fun anniversary(): Anniversary?
 
     suspend fun markShown(anniversary: Anniversary)
+
+    /** 복원으로 일기가 들어옴. 복원한 기록으로 이미 지난 기념일은 띄우지 않음 */
+    suspend fun restored()
+
+    /** 기념일 카드·공유 이미지 그림. 읽지 못하면 null */
+    suspend fun art(anniversary: Anniversary): StreakArt?
 
     /** 연속 알림 시(0~23) */
     suspend fun reminderHour(): Int
