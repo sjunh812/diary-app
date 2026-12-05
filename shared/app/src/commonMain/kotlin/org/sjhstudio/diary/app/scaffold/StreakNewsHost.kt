@@ -2,6 +2,8 @@ package org.sjhstudio.diary.app.scaffold
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import org.sjhstudio.diary.app.resources.Res
@@ -21,6 +23,7 @@ import org.sjhstudio.diary.core.ui.rememberNotificationAccess
 @Composable
 internal fun StreakNewsHost(shell: AppShellViewModel, toast: DiaryToastState, onOpenSheet: () -> Unit) {
     val notifications = rememberNotificationAccess()
+    val openSheet by rememberUpdatedState(onOpenSheet)
     LaunchedEffect(shell, toast, notifications) {
         shell.streakNews.collect { news ->
             when (news) {
@@ -31,10 +34,8 @@ internal fun StreakNewsHost(shell: AppShellViewModel, toast: DiaryToastState, on
                             3 -> getString(Res.string.streak_toast_three)
                             else -> getPluralString(Res.plurals.streak_toast, news.days, news.days.grouped())
                         }
-                    if (toast.show(text, getString(Res.string.streak_toast_action)) == DiaryToastResult.ActionPerformed) onOpenSheet()
+                    if (toast.show(text, getString(Res.string.streak_toast_action)) == DiaryToastResult.ActionPerformed) openSheet()
                 }
-
-                is StreakNews.Card -> Unit
 
                 StreakNews.AskNotification -> notifications.askInContext()
             }

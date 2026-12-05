@@ -161,6 +161,15 @@ class AppShellViewModelTest {
     private fun streakOf(days: Int) =
         Streak(days, writtenToday = true, start = LocalDate(2026, 12, 1), longest = days, daysWritten = days, brokenBefore = false)
 
+    /** 앱이 [days] - 1일을 본 뒤 이번 저장으로 [days]일이 됨 */
+    private fun TestScope.growingShell(days: Int, ads: AfterSaveAds): AppShellViewModel {
+        streaks.streak.value = streakOf(days - 1)
+        val shell = shell(ads = ads)
+        advanceUntilIdle()
+        streaks.streak.value = streakOf(days)
+        return shell
+    }
+
     private fun TestScope.newsOf(shell: AppShellViewModel): List<StreakNews> {
         val news = mutableListOf<StreakNews>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { shell.streakNews.toList(news) }
@@ -170,9 +179,8 @@ class AppShellViewModelTest {
     /** 광고가 닫힌 뒤 토스트. 광고 차례였으니 리뷰는 묻지 않음 */
     @Test
     fun streak_toast_comes_after_the_ad() = runTest(dispatcher) {
-        streaks.streak.value = streakOf(3)
         val ads = Ads(due = true)
-        val shell = shell(ads = ads)
+        val shell = growingShell(3, ads)
         val news = newsOf(shell)
         shell.saved("e1")
         advanceUntilIdle()
@@ -192,9 +200,43 @@ class AppShellViewModelTest {
         shell.saved("e1")
         shell.screenShown(EntryDetailKey("e1"))
         advanceUntilIdle()
-        assertEquals(listOf<StreakNews>(StreakNews.Card(card)), news)
+        assertEquals(AnniversaryCardState(card, art = null), shell.card.value)
+        assertTrue(news.isEmpty())
         assertEquals(listOf<Anniversary>(card), streaks.shown)
         assertEquals(0, reviews)
+    }
+
+    /** 카드를 닫은 뒤에 알림 허용을 물음 */
+    @Test
+    fun notification_is_asked_after_the_card_closes() = runTest(dispatcher) {
+        streaks.streak.value = streakOf(7)
+        streaks.nextAnniversary = Anniversary.StreakDays(7, LocalDate(2026, 12, 1))
+        askDue = true
+        val shell = shell(ads = Ads(due = false))
+        val news = newsOf(shell)
+        shell.saved("e1")
+        advanceUntilIdle()
+        assertTrue(news.isEmpty())
+        shell.cardClosed()
+        advanceUntilIdle()
+        assertEquals(listOf<StreakNews>(StreakNews.AskNotification), news)
+    }
+
+    /** 홈을 열 때도 카드. 저장 뒤 카드와 겹쳐도 한 번만 */
+    @Test
+    fun home_shows_the_card_once() = runTest(dispatcher) {
+        val card = Anniversary.StreakDays(30, LocalDate(2026, 11, 6))
+        streaks.nextAnniversary = card
+        val shell = shell(ads = Ads(due = false))
+        shell.homeShown()
+        shell.saved("e1")
+        advanceUntilIdle()
+        assertEquals(card, shell.card.value?.anniversary)
+        assertEquals(listOf<Anniversary>(card), streaks.shown)
+        shell.cardClosed()
+        shell.homeShown()
+        advanceUntilIdle()
+        assertEquals(null, shell.card.value)
     }
 
     /** 1일째와 끊긴 뒤에는 토스트 없이 리뷰 차례 그대로 */
@@ -228,15 +270,59 @@ class AppShellViewModelTest {
     /** 토스트가 닫힌 뒤 알림 허용을 한 번만 물음 */
     @Test
     fun notification_is_asked_once_after_the_toast() = runTest(dispatcher) {
-        streaks.streak.value = streakOf(3)
         askDue = true
-        val shell = shell(ads = Ads(due = false))
+        val shell = growingShell(3, Ads(due = false))
+        val news = newsOf(shell)
+        shell.saved("e1")
+        advanceUntilIdle()
+        streaks.streak.value = streakOf(4)
+        shell.saved("e2")
+        advanceUntilIdle()
+        assertEquals(listOf(StreakNews.Toast(3), StreakNews.AskNotification, StreakNews.Toast(4)), news)
+    }
+
+    /** 일수가 늘지 않는 저장(지난 일기 고치기, 같은 날 두 번째 일기)은 토스트 없이 리뷰 차례 */
+    @Test
+    fun saving_without_growth_shows_no_toast() = runTest(dispatcher) {
+        val shell = growingShell(3, Ads(due = false))
         val news = newsOf(shell)
         shell.saved("e1")
         advanceUntilIdle()
         shell.saved("e1")
+        shell.screenShown(EntryDetailKey("e1"))
         advanceUntilIdle()
-        assertEquals(listOf(StreakNews.Toast(3), StreakNews.AskNotification, StreakNews.Toast(3)), news)
+        assertEquals(listOf<StreakNews>(StreakNews.Toast(3)), news)
+        assertEquals(1, reviews)
+    }
+
+    /** 카드로 알린 일수도 알린 것으로 봄. 고쳐 저장해도 토스트 없음 */
+    @Test
+    fun card_counts_as_announced() = runTest(dispatcher) {
+        val shell = growingShell(7, Ads(due = false))
+        streaks.nextAnniversary = Anniversary.StreakDays(7, LocalDate(2026, 12, 1))
+        val news = newsOf(shell)
+        shell.saved("e1")
+        advanceUntilIdle()
+        shell.cardClosed()
+        advanceUntilIdle()
+        shell.saved("e1")
+        advanceUntilIdle()
+        assertTrue(news.isEmpty())
+    }
+
+    /** 지우기·자정으로 줄었다가 다시 늘면 토스트 */
+    @Test
+    fun toast_returns_after_the_streak_drops() = runTest(dispatcher) {
+        val shell = growingShell(3, Ads(due = false))
+        val news = newsOf(shell)
+        shell.saved("e1")
+        advanceUntilIdle()
+        streaks.streak.value = streakOf(2)
+        advanceUntilIdle()
+        streaks.streak.value = streakOf(3)
+        shell.saved("e1")
+        advanceUntilIdle()
+        assertEquals(listOf(StreakNews.Toast(3), StreakNews.Toast(3)), news)
     }
 
     /** 연속이 없는 첫날에는 묻지 않음. 연속 알림이 쓸모 있는 때에 물음 */
@@ -255,9 +341,8 @@ class AppShellViewModelTest {
     /** 첫 광고 안내에 답한 뒤 광고, 그 뒤 토스트 */
     @Test
     fun streak_toast_waits_for_the_first_ad_notice() = runTest(dispatcher) {
-        streaks.streak.value = streakOf(2)
         val ads = Ads(notice = true)
-        val shell = shell(ads = ads)
+        val shell = growingShell(2, ads)
         val news = newsOf(shell)
         shell.saved("e1")
         advanceUntilIdle()

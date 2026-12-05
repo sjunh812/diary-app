@@ -114,6 +114,7 @@ class AppScaffoldUiTest {
             modules(
                 backupFeatureModule,
                 appShellModule,
+                fakeStreakModule,
                 module {
                     single { AppLaunch() }
                     // 광고 없애기 시트가 잠금을 봄. 시험은 잠그지 않음

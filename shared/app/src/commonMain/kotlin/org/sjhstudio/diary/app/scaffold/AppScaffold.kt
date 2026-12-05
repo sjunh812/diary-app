@@ -168,6 +168,7 @@ import org.sjhstudio.diary.core.ui.DiaryDismissSlot
 import org.sjhstudio.diary.core.ui.LocalTabReselect
 import org.sjhstudio.diary.core.ui.WriteFailures
 import org.sjhstudio.diary.core.ui.rememberReduceMotion
+import org.sjhstudio.diary.core.ui.streak.AnniversaryCard
 import org.sjhstudio.diary.feature.backup.BackupAlertButton
 import org.sjhstudio.diary.feature.backup.BackupFoundPrompt
 import org.sjhstudio.diary.feature.backup.BackupNudgeCard
@@ -241,7 +242,27 @@ fun AppScaffold(startTab: TabScreen = HomeKey) {
     AdRemovalSheets(adRemoval)
     FirstAdNotice(shell)
     StreakNewsHost(shell, toast) { streakSheet = true }
-    if (streakSheet) StreakSheetRoute(onShare = { streakSheet = false }, onDismiss = { streakSheet = false })
+    if (streakSheet) {
+        StreakSheetRoute(
+            onShare = { days ->
+                streakSheet = false
+                nav.push(StreakShareKey(days))
+            },
+            onDismiss = { streakSheet = false }
+        )
+    }
+    val card by shell.card.collectAsStateWithLifecycle()
+    card?.let { shown ->
+        AnniversaryCard(
+            shown.anniversary,
+            shown.art,
+            onShare = {
+                shell.cardClosed()
+                nav.push(StreakShareKey.of(shown.anniversary))
+            },
+            onDismiss = shell::cardClosed
+        )
+    }
     val adNotice by shell.adNotice.collectAsStateWithLifecycle()
     val removalState by adRemoval.state.collectAsStateWithLifecycle()
     val homeTop by koinInject<HomeTopState>().top.collectAsStateWithLifecycle()
@@ -249,7 +270,7 @@ fun AppScaffold(startTab: TabScreen = HomeKey) {
     val introState by koinViewModel<FeatureIntroViewModel>().state.collectAsStateWithLifecycle()
     val introPending = introState != null
     val homeInFront = !fullScreen && nav.tab == HomeKey && nav.current.size <= 1
-    val otherSheet = adNotice != AdNotice.None || !removalState.idle
+    val otherSheet = adNotice != AdNotice.None || !removalState.idle || card != null || streakSheet
     // 위젯·알림으로 쓰기부터 열었으면 홈으로 돌아올 때 뜸
     FeatureIntroHost(
         canShow =
@@ -267,6 +288,8 @@ fun AppScaffold(startTab: TabScreen = HomeKey) {
     val showAds by shell.showAds.collectAsStateWithLifecycle()
     val homeClear = homeInFront && !introPending && !otherSheet
     if (showAds && homeClear) LaunchedEffect(shell) { shell.homeReady() }
+    // 저장 없이 닿은 기념일(미래 일기, 복원)은 홈을 열 때 카드
+    if (homeClear) LaunchedEffect(shell) { shell.homeShown() }
     // 홈 쓰기 버튼은 일기 유무를 읽은 뒤 표시. 미리 두면 빈 홈에서 보였다 사라짐
     val hasEntries by shell.hasEntries.collectAsStateWithLifecycle()
 
