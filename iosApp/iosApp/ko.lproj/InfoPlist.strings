@@ -4,3 +4,4 @@
 "NSLocationWhenInUseUsageDescription" = "새 일기에 날씨와 장소를 넣을 때만 위치를 확인해요. 위치 정보는 저장하지 않아요.";
 "NSCameraUsageDescription" = "찍은 사진을 일기에 넣을 때만 카메라를 써요.";
 "NSUserTrackingUsageDescription" = "허용하면 관심사에 맞는 광고가 나와요. 일기 내용은 광고에 쓰지 않아요.";
+"NSPhotoLibraryAddUsageDescription" = "연속 기록 이미지를 사진에 저장할 때만 써요.";

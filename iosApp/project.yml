@@ -84,6 +84,8 @@ targets:
         NSFaceIDUsageDescription: Use Face ID to unlock your diary.
         # 쓰기 화면의 카메라를 처음 누를 때 묻는다. 없으면 iOS가 앱을 바로 끝낸다.
         NSCameraUsageDescription: The camera is used only to add a photo you take to your diary.
+        # 연속 기록 공유 창에서 이미지 저장을 고를 때 묻는다. 없으면 iOS가 앱을 바로 끝낸다.
+        NSPhotoLibraryAddUsageDescription: Used only to save your streak image to Photos.
         # 편의 기능에서 자동 입력을 켜거나 장소 시트의 내 위치 가져오기를 누를 때 묻는다.
         NSLocationWhenInUseUsageDescription: Your location is checked only to add weather and place to new entries. It is not stored.
         # 홈 목록의 첫 광고를 받기 직전에 한 번 묻는다(docs/DECISIONS.md 2026-11-12 ATT).

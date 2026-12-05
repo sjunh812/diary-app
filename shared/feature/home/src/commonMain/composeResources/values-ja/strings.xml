@@ -72,4 +72,24 @@
         <item quantity="one">%1$s日</item>
         <item quantity="other">%1$s日</item>
     </plurals>
+    <!-- 연속 기록 공유 화면(스펙 016) -->
+    <string name="streak_share_title">共有する</string>
+    <string name="streak_share_background">背景</string>
+    <string name="streak_share_ratio">比率</string>
+    <string name="streak_share_lavender">ラベンダー</string>
+    <string name="streak_share_paper">紙</string>
+    <string name="streak_share_apricot">アプリコット</string>
+    <string name="streak_share_blossom">桜</string>
+    <string name="streak_share_sage">セージ</string>
+    <string name="streak_share_mist">霧</string>
+    <string name="streak_share_night">夜</string>
+    <string name="streak_share_story">9:16</string>
+    <string name="streak_share_square">1:1</string>
+    <string name="streak_share_button">共有する</string>
+    <string name="streak_share_failed">画像を作成できませんでした。もう一度タップしてください。</string>
+    <string name="streak_share_reward_title">短い広告を見ると共有できます</string>
+    <string name="streak_share_reward_body">広告が終わるとすぐに共有できます。</string>
+    <string name="streak_share_reward_cancel">キャンセル</string>
+    <string name="streak_share_reward_watch">広告を見る</string>
+    <string name="streak_share_remove_ads">広告を削除</string>
 </resources>

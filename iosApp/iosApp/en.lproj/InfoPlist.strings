@@ -4,3 +4,4 @@
 "NSLocationWhenInUseUsageDescription" = "Your location is checked only to add weather and place to new entries. It isn't stored.";
 "NSCameraUsageDescription" = "The camera is used only to add a photo you take to your diary.";
 "NSUserTrackingUsageDescription" = "If you allow, you'll see ads that match your interests. Your diary entries are never used for ads.";
+"NSPhotoLibraryAddUsageDescription" = "Used only to save your streak image to Photos.";

@@ -103,6 +103,7 @@ import org.sjhstudio.diary.app.navigation.RestoreProgressKey
 import org.sjhstudio.diary.app.navigation.SETTINGS_LIST
 import org.sjhstudio.diary.app.navigation.SearchKey
 import org.sjhstudio.diary.app.navigation.SettingsKey
+import org.sjhstudio.diary.app.navigation.StreakShareKey
 import org.sjhstudio.diary.app.navigation.TABS
 import org.sjhstudio.diary.app.navigation.TAB_ROOT
 import org.sjhstudio.diary.app.navigation.TabNavigation
@@ -178,9 +179,11 @@ import org.sjhstudio.diary.feature.calendar.CalendarRoute
 import org.sjhstudio.diary.feature.home.EntryDetailRoute
 import org.sjhstudio.diary.feature.home.HomeRoute
 import org.sjhstudio.diary.feature.home.PhotoViewerRoute
+import org.sjhstudio.diary.feature.home.StreakShareRoute
 import org.sjhstudio.diary.feature.home.StreakSheetRoute
 import org.sjhstudio.diary.feature.insight.AdvancedStatsRoute
 import org.sjhstudio.diary.feature.insight.InsightRoute
+import org.sjhstudio.diary.feature.plus.AdFreeSheet
 import org.sjhstudio.diary.feature.search.SearchRoute
 import org.sjhstudio.diary.feature.settings.FontReplacedNotice
 import org.sjhstudio.diary.feature.welcome.FeatureIntroSheet
@@ -216,7 +219,8 @@ fun AppScaffold(startTab: TabScreen = HomeKey) {
     FontReplacedNotice(toast) { nav.openInTab(SettingsKey, FontSettingsKey) }
     // 쓰기, 쓰기 위 편의 기능, 사진 크게 보기, 결제는 전체 화면이라 탭과 레일을 덮음
     val writing = nav.top is WriteKey
-    val fullScreen = writing || nav.top is WriteConvenienceKey || nav.top is PhotoViewerKey || nav.top is PlusKey
+    val fullScreen =
+        writing || nav.top is WriteConvenienceKey || nav.top is PhotoViewerKey || nav.top is PlusKey || nav.top is StreakShareKey
     // 파일 불러오기는 일기를 지우지 않으니 다른 탭에 쌓인 화면(쓰던 일기 포함)을 비울 까닭 없음
     BundleStoppedNotice(toast) { nav.openInTab(SettingsKey, FileBackupKey) }
     BackupSkipNotice(toast)
@@ -654,6 +658,15 @@ private fun Content(
                 }
                 entry<PhotoViewerKey>(clazzContentKey = { "${it.entryId}/${it.index}" }, metadata = FullScreenEntry) { key ->
                     PhotoViewerRoute(key.entryId, key.index, onClose = pop)
+                }
+                // 기록 시트·기념일 카드의 [공유하기]. 무료 사용자의 광고 제거 시트에는 하루 광고 없음을 두지 않음
+                entry<StreakShareKey>(clazzContentKey = { it.contentKey }, metadata = FullScreenEntry) { key ->
+                    StreakShareRoute(
+                        target = key.target,
+                        onBack = pop,
+                        adFreeSheet = { onDismiss -> AdFreeSheet(onDismiss = onDismiss) },
+                        showText = showText
+                    )
                 }
                 entry<CalendarKey>(metadata = tabRoot(CalendarKey)) {
                     CalendarRoute(

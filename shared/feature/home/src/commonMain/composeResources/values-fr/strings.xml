@@ -72,4 +72,24 @@
         <item quantity="one">%1$s jour</item>
         <item quantity="other">%1$s jours</item>
     </plurals>
+    <!-- 연속 기록 공유 화면(스펙 016) -->
+    <string name="streak_share_title">Partager</string>
+    <string name="streak_share_background">Fond</string>
+    <string name="streak_share_ratio">Format</string>
+    <string name="streak_share_lavender">Lavande</string>
+    <string name="streak_share_paper">Papier</string>
+    <string name="streak_share_apricot">Abricot</string>
+    <string name="streak_share_blossom">Cerisier</string>
+    <string name="streak_share_sage">Sauge</string>
+    <string name="streak_share_mist">Brume</string>
+    <string name="streak_share_night">Nuit</string>
+    <string name="streak_share_story">9:16</string>
+    <string name="streak_share_square">1:1</string>
+    <string name="streak_share_button">Partager</string>
+    <string name="streak_share_failed">Impossible de créer l’image. Touchez à nouveau.</string>
+    <string name="streak_share_reward_title">Regardez une courte pub pour partager</string>
+    <string name="streak_share_reward_body">Vous pourrez partager dès la fin de la pub.</string>
+    <string name="streak_share_reward_cancel">Annuler</string>
+    <string name="streak_share_reward_watch">Regarder la pub</string>
+    <string name="streak_share_remove_ads">Retirer les pubs</string>
 </resources>

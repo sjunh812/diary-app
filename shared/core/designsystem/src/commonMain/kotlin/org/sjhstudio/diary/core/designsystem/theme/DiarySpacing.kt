@@ -271,6 +271,9 @@ object DiaryStreakSize {
     /** 머리 숫자와 뒤 문구 사이 */
     val headGap: Dp = DiarySpacing.x1_5
 
+    /** 공유 화면 미리보기 최소 높이. 가로 폰에서도 그림이 보이게 */
+    val sharePreviewMin: Dp = 240.dp
+
     /** 기념일 카드 폭(Figma "연속 기록 · 기념일 카드 (S1-e)") */
     val card: Dp = 342.dp
 
@@ -298,15 +301,12 @@ object DiaryStreakSize {
     val artYearRowGap: Dp = DiarySpacing.x1_5
     val artYearLabel: Dp = 40.dp
 
-    /** 쓴 날 막대 */
-    val artBar: Dp = 16.dp
-    val artBarRowGap: Dp = DiarySpacing.x2_5
+    /** 쓴 날 막대. 디자인 시스템 "막대 줄"과 같은 높이·사이 */
+    val artBar: Dp = DiarySpacing.x2
+    val artBarRowGap: Dp = DiarySpacing.x3
 
     /** 막대 옆 일수 칸. "1,000일"이 한 줄에 들어감 */
     val artCount: Dp = 48.dp
-
-    /** 막대 안 기분 사이 */
-    val artBarSegmentGap: Dp = DiarySpacing.hairline
 
     /** 달 칸·막대 모서리(자료 그림 막대 끝 4) */
     val artCellRadius: Dp = DiarySpacing.x1
@@ -320,9 +320,6 @@ object DiaryStreakSize {
     /** 공유 이미지 앱 아이콘과 모서리 */
     val shareIcon: Dp = 18.dp
     val shareIconRadius: Dp = 4.5.dp
-
-    /** 공유 이미지 그림 배율. 카드 그림보다 작게(얼굴 32 → 24) */
-    const val SHARE_ART_SCALE: Float = 0.75f
 
     /** 공유 화면 배경 견본 */
     val shareSwatch: Dp = 32.dp

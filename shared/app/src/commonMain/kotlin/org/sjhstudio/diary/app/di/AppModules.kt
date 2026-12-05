@@ -14,6 +14,7 @@ import okio.SYSTEM
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.core.scope.Scope
+import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.sjhstudio.diary.app.Startup
 import org.sjhstudio.diary.app.StartupWork
@@ -58,6 +59,7 @@ import org.sjhstudio.diary.core.data.PromptRepository
 import org.sjhstudio.diary.core.data.RestoreRepository
 import org.sjhstudio.diary.core.data.SettingsRepository
 import org.sjhstudio.diary.core.data.ShareRewardAds
+import org.sjhstudio.diary.core.data.ShareRewards
 import org.sjhstudio.diary.core.data.WelcomeRepository
 import org.sjhstudio.diary.core.data.autofill.AutoFill
 import org.sjhstudio.diary.core.data.autofill.AutoFillPreferences
@@ -264,7 +266,7 @@ private val streakModule =
         // 띄운 기념일과 알림 권한 물음. 연속 숫자는 일기 DB에서 처음 셀 때 엶
         single { StreakStore(get<DataStoreFactory>().streak()) }
         single<StreakRepository> { DefaultStreakRepository(lazy { get<DiaryDatabase>() }, get()) }
-        single { ShareRewardAds(get(), get()) }
+        single { ShareRewardAds(get(), get()) } bind ShareRewards::class
         // 연속 알림. 저장 뒤·앱을 열 때 Reminders가 쓰기 알림과 함께 다시 맞춤
         single<StreakReminderPreferences> { DefaultStreakReminderPreferences(get()) }
         single {
