@@ -15,7 +15,8 @@ const types = new Set(['28/38/Bold', '22/30/Bold', '20/28/Bold', '22/28/Medium',
   '22/28/SemiBold']);
 // 값을 일부러 다르게 둔 자리: 기분 묶음 이름은 첫 얼굴 선에 맞춘 계산값, 글꼴·글자 크기 견본은 그 크기를 그대로 보임,
 // 체크 상자 모서리는 변의 25%(ChecklistMarks), 알림 그림의 앱 아이콘은 시스템 모양
-const intended = /^(묶음 이름|font-preview|reading|check-box|app-icon)$/;
+// 연속 기록 불 이모지는 글자가 아닌 그림 글자라 글자 스타일·색 변수 없음
+const intended = /^(묶음 이름|font-preview|reading|check-box|app-icon|불 이모지)$/;
 const skip = (n) => {
   for (let p = n; p && p.type !== 'PAGE'; p = p.parent) {
     if (/설명|로띠|보관|진행 현황|화면 흐름 지도|^mark\/|^status|^시스템/.test(p.name)) return true;
@@ -38,9 +39,10 @@ const report = (kind, n, value) => {
   if (found[kind].examples.length < 5) found[kind].examples.push(`${n.id} ${path(n)} ${value}`);
 };
 // 그림(SVG를 들여온 그룹 안 벡터, 기분 얼굴, 테마 화면의 작은 홈 그림)과 사진 견본 안은 색 변수를 쓰지 않음
+// 기념일 카드 그림은 자료 그림이라 칸 모서리 4(데이터 표시 규격)
 const art = (n) => {
   if ((n.type === 'VECTOR' || n.type === 'BOOLEAN_OPERATION') && n.parent && n.parent.type === 'GROUP') return true;
-  for (let p = n.parent; p && p.type !== 'PAGE'; p = p.parent) if (/^(photo|photo-grid|gallery|얼굴|모드 그림)$/.test(p.name)) return true;
+  for (let p = n.parent; p && p.type !== 'PAGE'; p = p.parent) if (/^(photo|photo-grid|gallery|얼굴|모드 그림)$/.test(p.name) || (p.name === '그림' && p.parent?.name === '기념일 카드')) return true;
   return false;
 };
 for (const n of page.findAll((x) => x.visible !== false && !skip(x) && !intended.test(x.name) && !art(x))) {
