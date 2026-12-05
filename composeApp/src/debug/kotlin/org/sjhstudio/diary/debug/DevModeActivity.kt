@@ -43,6 +43,7 @@ import org.sjhstudio.diary.core.designsystem.theme.DiaryTheme
 import org.sjhstudio.diary.core.model.AppSettings
 import org.sjhstudio.diary.core.model.FeatureIntro
 import org.sjhstudio.diary.core.model.Plan
+import org.sjhstudio.diary.core.model.ReminderText
 import org.sjhstudio.diary.core.model.ThemeChoice
 import org.sjhstudio.diary.core.model.ThemeMode
 import org.sjhstudio.diary.core.platform.AppFiles
@@ -50,6 +51,7 @@ import org.sjhstudio.diary.core.platform.BackupAlertPoster
 import org.sjhstudio.diary.core.ui.rememberThemeBrand
 import org.sjhstudio.diary.feature.welcome.title
 import org.sjhstudio.diary.helper.AlarmReceiver
+import org.sjhstudio.diary.helper.StreakReminderReceiver
 
 /**
  * 개발자 모드. 설정 맨 아래 줄로 들어오고 출시 빌드에는 없음
@@ -62,7 +64,7 @@ class DevModeActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // adb로 --ez crash true를 넘기면 비정상 종료 보고가 콘솔에 닿는지 시험
         if (intent.getBooleanExtra(EXTRA_CRASH, false)) crash()
-        // adb로 --es notify reminder|backup을 넘기면 실제 알림을 띄우고 닫음. 알림으로 열 때 화면이 쌓이는지 시험
+        // adb로 --es notify reminder|reminder_written|streak|backup을 넘기면 실제 알림을 띄우고 닫음. 알림으로 열 때 화면이 쌓이는지 시험
         intent.getStringExtra(EXTRA_NOTIFY)?.let {
             notify(it)
             finish()
@@ -191,7 +193,9 @@ class DevModeActivity : ComponentActivity() {
 
     private fun notify(kind: String) {
         when (kind) {
-            "reminder" -> AlarmReceiver().showReminder(this)
+            "reminder" -> AlarmReceiver().showReminder(this, written = false)
+            "reminder_written" -> AlarmReceiver().showReminder(this, written = true)
+            "streak" -> StreakReminderReceiver().show(this, ReminderText("🔥 오늘 쓰면 3일째예요", "작심삼일 고비, 오늘만 넘기면 돼요."))
             "backup" -> BackupAlertPoster(this, "백업").show("백업 알림 시험", "누르면 앱이 열려요")
         }
     }

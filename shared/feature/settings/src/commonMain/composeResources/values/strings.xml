@@ -68,15 +68,19 @@
 
     <!-- Daily reminder (R1) -->
     <string name="settings_group_notification_security">Notifications and security</string>
-    <string name="settings_reminder">Daily reminder</string>
+    <string name="settings_reminder">Notifications</string>
     <string name="reminder_value_off">Off</string>
     <string name="reminder_value_blocked">Notifications off</string>
     <string name="reminder_body">We'll remind you to write at the same time every day.</string>
     <string name="reminder_time">Reminder time</string>
     <string name="reminder_save">Save</string>
     <string name="reminder_permission_title">Notifications are off</string>
-    <string name="reminder_permission_body">Allow notifications for 1 Day 1 Diary in your device settings to get daily reminders.</string>
+    <string name="reminder_permission_body">Allow notifications for 1 Day 1 Diary in your device settings to get them.</string>
     <string name="reminder_permission_allow">Allow</string>
+    <string name="reminder_write">Daily reminder</string>
+    <string name="reminder_streak">Streak reminder</string>
+    <string name="reminder_streak_body">We'll let you know before your streak ends.</string>
+    <string name="reminder_streak_time">If you haven't written today, it arrives around %1$s.</string>
 
     <!-- Font (G1). Font names are proper nouns and stay in Latin letters. %1$s in font_download is a size such as 7.2MB, in font_downloading a percent such as 42%. -->
     <string name="settings_font">Font</string>
@@ -229,4 +233,17 @@
     <string name="licenses_group_data">Data</string>
     <string name="licenses_weather_source">Weather data: MET Norway</string>
     <string name="licenses_weather_license">CC BY 4.0</string>
+    <!-- 연속 알림 문구(스펙 016 FR-008). 숫자만, 일기 내용 없음 -->
+    <plurals name="streak_notify_title">
+        <item quantity="one">🔥 Write today to reach day %1$s</item>
+        <item quantity="other">🔥 Write today to reach day %1$s</item>
+    </plurals>
+    <string name="streak_notify_first">Today’s moments are most vivid when you write them down today.</string>
+    <string name="streak_notify_hurdle">Day 3 is the hardest. Just get through today.</string>
+    <string name="streak_notify_week">One day left until a full week.</string>
+    <plurals name="streak_notify_milestone">
+        <item quantity="one">One day left until %1$s day.</item>
+        <item quantity="other">One day left until %1$s days.</item>
+    </plurals>
+    <string name="streak_notify_keep">Too good a streak to stop now.</string>
 </resources>

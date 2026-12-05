@@ -71,6 +71,7 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
                 ),
             askLocationAgain = this[Keys.ASK_LOCATION_AGAIN] ?: true,
             reminderEnabled = this[Keys.REMINDER_ENABLED] ?: false,
+            streakReminderEnabled = this[Keys.STREAK_REMINDER] ?: true,
             autoFill = toAutoFill(),
             reminderMinuteOfDay =
                 this[Keys.REMINDER_MINUTE_OF_DAY]?.takeIf { it in MINUTES_OF_DAY }
@@ -117,6 +118,8 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
         setOrRemove(Keys.SHAPE_STICKER, settings.moodLook.shapeSticker)
         this[Keys.ASK_LOCATION_AGAIN] = settings.askLocationAgain
         this[Keys.REMINDER_ENABLED] = settings.reminderEnabled
+        // 연속 알림은 기본값(켬)이면 키를 두지 않음
+        setOrRemove(Keys.STREAK_REMINDER, settings.streakReminderEnabled.takeUnless { it })
         // 자동 입력은 기본값(꺼짐)이면 키를 두지 않음. 기분 테마 키와 같음
         setOrRemove(Keys.AUTO_WEATHER, settings.autoFill.weather.takeIf { it })
         setOrRemove(Keys.AUTO_PLACE, settings.autoFill.place.takeIf { it })
@@ -148,6 +151,7 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val ASK_LOCATION_AGAIN = booleanPreferencesKey("ask_location_again")
         val REMINDER_ENABLED = booleanPreferencesKey("reminder_enabled")
+        val STREAK_REMINDER = booleanPreferencesKey("streak_reminder")
         val AUTO_WEATHER = booleanPreferencesKey("auto_weather")
         val AUTO_PLACE = booleanPreferencesKey("auto_place")
         val AUTO_FILL_EVER_ON = booleanPreferencesKey("auto_fill_ever_on")

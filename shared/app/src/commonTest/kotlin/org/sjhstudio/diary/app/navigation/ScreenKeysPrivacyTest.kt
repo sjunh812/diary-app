@@ -19,7 +19,8 @@ class ScreenKeysPrivacyTest {
             WriteKey(secret, secret),
             FontLicenseKey(secret),
             LibraryLicenseKey(secret),
-            RestorePreviewKey(secret)
+            RestorePreviewKey(secret),
+            StreakShareKey(1000, start = "2024-01-01")
         )
 
     /** `Screen` 아래 모든 키의 이름. 키를 추가하면 저절로 여기 들어옴 */

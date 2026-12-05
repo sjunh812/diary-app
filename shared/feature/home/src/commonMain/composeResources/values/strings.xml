@@ -50,4 +50,46 @@
     <string name="update_card_downloaded_title">The new version is ready</string>
     <string name="update_card_downloaded_body">Restart to switch to the new version.</string>
     <string name="update_card_restart">Restart</string>
+    <!-- 연속 기록(스펙 016) -->
+    <plurals name="streak_chip">
+        <item quantity="one">Day %1$s</item>
+        <item quantity="other">Day %1$s</item>
+    </plurals>
+    <plurals name="streak_chip_description">
+        <item quantity="one">You've written every day for %1$s day. Show streak</item>
+        <item quantity="other">You've written every day for %1$s days. Show streak</item>
+    </plurals>
+    <plurals name="streak_chip_description_not_yet">
+        <item quantity="one">You've written every day for %1$s day. Not written yet today. Show streak</item>
+        <item quantity="other">You've written every day for %1$s days. Not written yet today. Show streak</item>
+    </plurals>
+    <string name="streak_every_day">of writing every day</string>
+    <string name="streak_started">Started on %1$s</string>
+    <string name="streak_today">Today</string>
+    <string name="streak_longest">Best streak</string>
+    <string name="streak_days_written">Days written</string>
+    <plurals name="streak_days">
+        <item quantity="one">%1$s day</item>
+        <item quantity="other">%1$s days</item>
+    </plurals>
+    <!-- 연속 기록 공유 화면(스펙 016) -->
+    <string name="streak_share_title">Share</string>
+    <string name="streak_share_background">Background</string>
+    <string name="streak_share_ratio">Ratio</string>
+    <string name="streak_share_lavender">Lavender</string>
+    <string name="streak_share_paper">Paper</string>
+    <string name="streak_share_apricot">Apricot</string>
+    <string name="streak_share_blossom">Blossom</string>
+    <string name="streak_share_sage">Sage</string>
+    <string name="streak_share_mist">Mist</string>
+    <string name="streak_share_night">Night</string>
+    <string name="streak_share_story">9:16</string>
+    <string name="streak_share_square">1:1</string>
+    <string name="streak_share_button">Share</string>
+    <string name="streak_share_failed">Couldn’t create the image. Please tap again.</string>
+    <string name="streak_share_reward_title">Watch a short ad to share</string>
+    <string name="streak_share_reward_body">You can share as soon as the ad ends.</string>
+    <string name="streak_share_reward_cancel">Cancel</string>
+    <string name="streak_share_reward_watch">Watch ad</string>
+    <string name="streak_share_remove_ads">Remove ads</string>
 </resources>

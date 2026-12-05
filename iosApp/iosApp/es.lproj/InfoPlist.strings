@@ -4,3 +4,4 @@
 "NSLocationWhenInUseUsageDescription" = "Tu ubicación solo se consulta para agregar el clima y el lugar a las entradas nuevas. No se guarda.";
 "NSCameraUsageDescription" = "La cámara solo se usa para agregar a tu diario una foto que tomes.";
 "NSUserTrackingUsageDescription" = "Si lo permites, verás anuncios acordes a tus intereses. Tus entradas nunca se usan para anuncios.";
+"NSPhotoLibraryAddUsageDescription" = "Solo se usa para guardar la imagen de tu racha en Fotos.";

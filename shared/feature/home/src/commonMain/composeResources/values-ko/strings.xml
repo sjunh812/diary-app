@@ -50,4 +50,46 @@
     <string name="update_card_downloaded_title">새 버전을 받았어요</string>
     <string name="update_card_downloaded_body">다시 시작하면 새 버전으로 바뀌어요.</string>
     <string name="update_card_restart">다시 시작하기</string>
+    <!-- 연속 기록(스펙 016) -->
+    <plurals name="streak_chip">
+        <item quantity="one">%1$s일째</item>
+        <item quantity="other">%1$s일째</item>
+    </plurals>
+    <plurals name="streak_chip_description">
+        <item quantity="one">%1$s일째 매일 쓰고 있어요. 기록 보기</item>
+        <item quantity="other">%1$s일째 매일 쓰고 있어요. 기록 보기</item>
+    </plurals>
+    <plurals name="streak_chip_description_not_yet">
+        <item quantity="one">%1$s일째 매일 쓰고 있어요. 오늘은 아직 안 썼어요. 기록 보기</item>
+        <item quantity="other">%1$s일째 매일 쓰고 있어요. 오늘은 아직 안 썼어요. 기록 보기</item>
+    </plurals>
+    <string name="streak_every_day">매일 쓰고 있어요</string>
+    <string name="streak_started">%1$s에 시작했어요</string>
+    <string name="streak_today">오늘</string>
+    <string name="streak_longest">최고 기록</string>
+    <string name="streak_days_written">지금까지 쓴 날</string>
+    <plurals name="streak_days">
+        <item quantity="one">%1$s일</item>
+        <item quantity="other">%1$s일</item>
+    </plurals>
+    <!-- 연속 기록 공유 화면(스펙 016) -->
+    <string name="streak_share_title">공유하기</string>
+    <string name="streak_share_background">배경</string>
+    <string name="streak_share_ratio">비율</string>
+    <string name="streak_share_lavender">라벤더</string>
+    <string name="streak_share_paper">종이</string>
+    <string name="streak_share_apricot">살구</string>
+    <string name="streak_share_blossom">벚꽃</string>
+    <string name="streak_share_sage">세이지</string>
+    <string name="streak_share_mist">안개</string>
+    <string name="streak_share_night">밤</string>
+    <string name="streak_share_story">9:16</string>
+    <string name="streak_share_square">1:1</string>
+    <string name="streak_share_button">공유하기</string>
+    <string name="streak_share_failed">이미지를 만들지 못했어요. 다시 눌러주세요.</string>
+    <string name="streak_share_reward_title">짧은 광고를 보면 공유할 수 있어요</string>
+    <string name="streak_share_reward_body">광고가 끝나면 바로 공유할 수 있어요.</string>
+    <string name="streak_share_reward_cancel">취소</string>
+    <string name="streak_share_reward_watch">광고 보기</string>
+    <string name="streak_share_remove_ads">광고 없애기</string>
 </resources>

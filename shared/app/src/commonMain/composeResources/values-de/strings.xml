@@ -26,4 +26,12 @@
     <string name="ad_notice_body">Sie erscheint kurz und nur, nachdem du einen Eintrag gespeichert hast.</string>
     <string name="ad_notice_ok">OK</string>
     <string name="write_failed">Speichern fehlgeschlagen. Versuch es gleich noch einmal.</string>
+    <!-- 연속 기록 저장 토스트(스펙 016) -->
+    <string name="streak_toast_two">🔥 2 Tage in Folge geschrieben</string>
+    <string name="streak_toast_three">🔥 Tag 3: Die ersten drei Tage sind geschafft</string>
+    <plurals name="streak_toast">
+        <item quantity="one">🔥 %1$s Tag in Folge geschrieben</item>
+        <item quantity="other">🔥 %1$s Tage in Folge geschrieben</item>
+    </plurals>
+    <string name="streak_toast_action">Serie ansehen</string>
 </resources>

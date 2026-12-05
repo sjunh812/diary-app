@@ -240,6 +240,33 @@ private suspend fun <T> onceStarted(failed: T, block: suspend () -> T): T =
     orElseOnFailure(failed) { withContext(NonCancellable) { block() } }
 
 /**
+ * 연속 기록 공유 앞 보상 영상(스펙 016 FR-007)
+ * 보상은 그 공유 한 번이라 하루 광고 없음은 적지 않음. 전면 광고 횟수와도 따로
+ */
+interface ShareRewards {
+    /** 광고 없는 사용자이거나 받지 못하면 null이고 바로 공유. 받는 동안 화면을 떠나면 취소 */
+    suspend fun load(): ReadyReward?
+
+    /** 끝까지 봤으면 참 */
+    suspend fun watch(reward: ReadyReward): Boolean
+
+    /** 광고를 보지 않는 사용자(Plus·광고 제거·하루 광고 없음). 광고 제거를 산 뒤 바로 공유할지 */
+    suspend fun adFree(): Boolean
+}
+
+class ShareRewardAds(private val ads: AdRepository, private val player: AdPlayer) : ShareRewards {
+    override suspend fun load(): ReadyReward? = orElseOnFailure(null) {
+        if (!ads.showAds.first()) null else player.loadRewarded()
+    }
+
+    override suspend fun watch(reward: ReadyReward): Boolean = orElseOnFailure(false) {
+        withContext(NonCancellable) { reward.watch {} } != RewardResult.NotEarned
+    }
+
+    override suspend fun adFree(): Boolean = orElseOnFailure(false) { !ads.showAds.first() }
+}
+
+/**
  * 보상 영상 결과
  * [EarnedNotSaved]는 받았지만 공간이 차 기기에 못 적음. 이번 실행 동안은 광고 없음
  */

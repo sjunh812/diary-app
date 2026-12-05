@@ -31,6 +31,7 @@ import org.sjhstudio.diary.core.testing.FakeContextTips
 import org.sjhstudio.diary.core.testing.FakeEntryRepository
 import org.sjhstudio.diary.core.testing.FakePlanRepository
 import org.sjhstudio.diary.core.testing.FakeSettingsRepository
+import org.sjhstudio.diary.core.testing.FakeStreakRepository
 import org.sjhstudio.diary.core.testing.fakeEntryRow
 import org.sjhstudio.diary.feature.home.resources.Res
 import org.sjhstudio.diary.feature.home.resources.detail_favorite
@@ -66,7 +67,8 @@ class EntryMenuUiTest {
                             NoFonts,
                             FakePlanRepository(),
                             FakeContextTips(),
-                            HomeMonths(entries, MainScope())
+                            HomeMonths(entries, MainScope()),
+                            FakeStreakRepository()
                         )
                     }
                 }

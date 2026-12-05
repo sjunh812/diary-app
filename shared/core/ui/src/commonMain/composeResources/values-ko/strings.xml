@@ -44,4 +44,37 @@
     <string name="mood_group_mind">마음이 힘들었어요</string>
     <string name="mood_group_body">몸이 힘들었어요</string>
     <string name="mood_group_neutral">덤덤했어요</string>
+    <!-- 연속 기록 기념일 카드·공유 이미지(스펙 016) -->
+    <plurals name="anniversary_streak_title">
+        <item quantity="one">%1$s일째 일기를 썼어요</item>
+        <item quantity="other">%1$s일째 일기를 썼어요</item>
+    </plurals>
+    <string name="anniversary_week_line">일주일 동안 하루도 빠지지 않았어요.</string>
+    <string name="anniversary_since_line">%1$s부터 하루도 빠지지 않았어요.</string>
+    <plurals name="anniversary_years_line">
+        <item quantity="one">%1$s년 넘게 매일 썼어요. 첫날은 %2$s이에요.</item>
+        <item quantity="other">%1$s년 넘게 매일 썼어요. 첫날은 %2$s이에요.</item>
+    </plurals>
+    <plurals name="anniversary_written_title">
+        <item quantity="one">지금까지 일기를 %1$s일 썼어요</item>
+        <item quantity="other">지금까지 일기를 %1$s일 썼어요</item>
+    </plurals>
+    <string name="anniversary_written_line">쉬어 간 날이 있어도 여기까지 왔어요.</string>
+    <string name="anniversary_share">공유하기</string>
+    <string name="anniversary_confirm">확인</string>
+    <plurals name="streak_art_days">
+        <item quantity="one">%1$s일</item>
+        <item quantity="other">%1$s일</item>
+    </plurals>
+    <plurals name="share_image_streak">
+        <item quantity="one">%1$s일째</item>
+        <item quantity="other">%1$s일째</item>
+    </plurals>
+    <string name="share_image_streak_title">매일 일기를 썼어요</string>
+    <plurals name="share_image_written">
+        <item quantity="one">%1$s일</item>
+        <item quantity="other">%1$s일</item>
+    </plurals>
+    <string name="share_image_written_title">지금까지 일기를 썼어요</string>
+    <string name="share_app_name">1일 1일기</string>
 </resources>

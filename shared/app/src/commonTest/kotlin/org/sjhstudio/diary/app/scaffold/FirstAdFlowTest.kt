@@ -25,6 +25,7 @@ import org.sjhstudio.diary.core.datastore.AdStore
 import org.sjhstudio.diary.core.model.Plan
 import org.sjhstudio.diary.core.testing.FakeEntryRepository
 import org.sjhstudio.diary.core.testing.FakePlanRepository
+import org.sjhstudio.diary.core.testing.FakeStreakRepository
 import org.sjhstudio.diary.core.testing.InMemoryDataStore
 
 // 첫 전면 광고 안내부터 광고까지 실제 광고 규칙(AdRepository)으로 따라감
@@ -83,6 +84,7 @@ class FirstAdFlowTest {
             },
             removal = removal,
             locked = flowOf(false),
+            streaks = FakeStreakRepository(),
             askReview = {}
         ) {}
     }

@@ -60,15 +60,19 @@
     <string name="lock_value_cold_start">Al reiniciar</string>
 
     <string name="settings_group_notification_security">Notificaciones y seguridad</string>
-    <string name="settings_reminder">Recordatorio diario</string>
+    <string name="settings_reminder">Notificaciones</string>
     <string name="reminder_value_off">Desactivado</string>
     <string name="reminder_value_blocked">Notificaciones desactivadas</string>
     <string name="reminder_body">Te recordaremos escribir a la misma hora todos los días.</string>
     <string name="reminder_time">Hora del recordatorio</string>
     <string name="reminder_save">Guardar</string>
     <string name="reminder_permission_title">Notificaciones desactivadas</string>
-    <string name="reminder_permission_body">Permite las notificaciones de 1 Day 1 Diary en los ajustes del dispositivo para recibir recordatorios diarios.</string>
+    <string name="reminder_permission_body">Permite las notificaciones en los ajustes del dispositivo para recibirlas.</string>
     <string name="reminder_permission_allow">Permitir</string>
+    <string name="reminder_write">Recordatorio diario</string>
+    <string name="reminder_streak">Aviso de racha</string>
+    <string name="reminder_streak_body">Te avisaremos antes de que se corte tu racha.</string>
+    <string name="reminder_streak_time">Si hoy no has escrito, llegará hacia las %1$s.</string>
 
     <string name="settings_font">Fuente</string>
     <string name="font_name_system">Fuente del sistema</string>
@@ -218,4 +222,17 @@
     <string name="licenses_group_data">Datos</string>
     <string name="licenses_weather_source">Datos meteorológicos: MET Norway</string>
     <string name="licenses_weather_license">CC BY 4.0</string>
+    <!-- 연속 알림 문구(스펙 016 FR-008). 숫자만, 일기 내용 없음 -->
+    <plurals name="streak_notify_title">
+        <item quantity="one">🔥 Si escribes hoy, llevarás %1$s día</item>
+        <item quantity="other">🔥 Si escribes hoy, llevarás %1$s días</item>
+    </plurals>
+    <string name="streak_notify_first">Lo de hoy se recuerda mejor si lo escribes hoy.</string>
+    <string name="streak_notify_hurdle">El tercer día es el más difícil. Solo te queda hoy.</string>
+    <string name="streak_notify_week">Te falta un día para completar una semana.</string>
+    <plurals name="streak_notify_milestone">
+        <item quantity="one">Te falta un día para llegar a %1$s día.</item>
+        <item quantity="other">Te falta un día para llegar a %1$s días.</item>
+    </plurals>
+    <string name="streak_notify_keep">Sería una pena parar ahora.</string>
 </resources>

@@ -1,3 +1,6 @@
 /* 쓰기 알림 문구. Android composeApp reminder_body와 같음(스펙 001 FR-022) */
 "reminder_title" = "1일 1일기";
 "reminder_body" = "오늘 하루는 어땠나요? ✍️ 한 줄만 남겨보세요.";
+/* 오늘 이미 쓴 날의 쓰기 알림. Android composeApp reminder_written_*와 같음(스펙 016 FR-009) */
+"reminder_written_title" = "오늘 일기는 이미 썼어요";
+"reminder_written_body" = "내일 같은 시간에 또 알려드릴게요.";

@@ -61,17 +61,21 @@
     <!-- 개발 빌드에만 있는 줄 -->
 
 
-    <!-- 쓰기 알림(R1) -->
+    <!-- 알림(쓰기 알림, 연속 기록 알림) -->
     <string name="settings_group_notification_security">알림과 보안</string>
-    <string name="settings_reminder">쓰기 알림</string>
+    <string name="settings_reminder">알림</string>
     <string name="reminder_value_off">꺼짐</string>
     <string name="reminder_value_blocked">알림 꺼짐</string>
     <string name="reminder_body">매일 정한 시각에 일기 쓸 시간을 알려드려요.</string>
     <string name="reminder_time">알림 시각</string>
     <string name="reminder_save">저장</string>
     <string name="reminder_permission_title">알림이 꺼져 있어요</string>
-    <string name="reminder_permission_body">기기 설정에서 1일 1일기 알림을 허용해야 쓰기 알림이 와요.</string>
+    <string name="reminder_permission_body">알림을 받으려면 기기 설정에서 허용해 주세요.</string>
     <string name="reminder_permission_allow">허용하기</string>
+    <string name="reminder_write">쓰기 알림</string>
+    <string name="reminder_streak">연속 기록 알림</string>
+    <string name="reminder_streak_body">매일 써온 기록이 끊기기 전에 알려요.</string>
+    <string name="reminder_streak_time">오늘 일기가 없으면 %1$s쯤 와요.</string>
 
     <!-- 글꼴(G1) -->
     <string name="settings_font">글꼴</string>
@@ -223,4 +227,17 @@
     <string name="licenses_group_data">데이터</string>
     <string name="licenses_weather_source">날씨 정보 제공: MET Norway</string>
     <string name="licenses_weather_license">CC BY 4.0</string>
+    <!-- 연속 알림 문구(스펙 016 FR-008). 숫자만, 일기 내용 없음 -->
+    <plurals name="streak_notify_title">
+        <item quantity="one">🔥 오늘 쓰면 %1$s일째예요</item>
+        <item quantity="other">🔥 오늘 쓰면 %1$s일째예요</item>
+    </plurals>
+    <string name="streak_notify_first">오늘 일은 오늘 적어야 가장 생생해요.</string>
+    <string name="streak_notify_hurdle">작심삼일 고비, 오늘만 넘기면 돼요.</string>
+    <string name="streak_notify_week">일주일까지 하루 남았어요.</string>
+    <plurals name="streak_notify_milestone">
+        <item quantity="one">%1$s일까지 하루 남았어요.</item>
+        <item quantity="other">%1$s일까지 하루 남았어요.</item>
+    </plurals>
+    <string name="streak_notify_keep">여기서 멈추기엔 아까워요.</string>
 </resources>

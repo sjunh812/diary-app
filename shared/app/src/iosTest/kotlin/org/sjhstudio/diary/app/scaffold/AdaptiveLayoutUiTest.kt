@@ -81,6 +81,7 @@ import org.sjhstudio.diary.core.testing.FakePlanRepository
 import org.sjhstudio.diary.core.testing.FakeRestoreRepository
 import org.sjhstudio.diary.core.testing.FakeSettingsRepository
 import org.sjhstudio.diary.core.testing.FakeStoreUpdates
+import org.sjhstudio.diary.core.testing.FakeStreakRepository
 import org.sjhstudio.diary.core.testing.InMemoryDataStore
 import org.sjhstudio.diary.core.testing.fakeEntryRow
 import org.sjhstudio.diary.feature.backup.backupFeatureModule
@@ -110,6 +111,7 @@ class AdaptiveLayoutUiTest {
             modules(
                 backupFeatureModule,
                 appShellModule,
+                fakeStreakModule,
                 module {
                     single { AppLaunch() }
                     // 광고 없애기 시트가 잠금을 봄. 시험은 잠그지 않음
@@ -156,7 +158,8 @@ class AdaptiveLayoutUiTest {
                             NoAdaptiveFonts,
                             FakePlanRepository(),
                             FakeContextTips(),
-                            HomeMonths(get(), MainScope())
+                            HomeMonths(get(), MainScope()),
+                            FakeStreakRepository()
                         )
                     }
                     viewModel { CalendarViewModel(get(), FakeSettingsRepository(), NoAdaptiveFonts, saved = SavedStateHandle()) }

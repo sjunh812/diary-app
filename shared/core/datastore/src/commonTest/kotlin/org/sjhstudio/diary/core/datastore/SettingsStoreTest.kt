@@ -1,5 +1,6 @@
 package org.sjhstudio.diary.core.datastore
 
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -70,6 +71,24 @@ class SettingsStoreTest {
                 raw.keys
             )
             assertEquals("ownglyph_wiseelist", raw["font"])
+        }
+    }
+
+    /** 연속 알림은 키가 없으면 켬. 끄면 false만 적고, 다시 켜면 키를 지움(스펙 016) */
+    @Test
+    fun streak_reminder_defaults_on_and_stores_only_off() = runTest {
+        TestDataStores().use { stores ->
+            val dataStore = stores.factory.settings()
+            val store = SettingsStore(dataStore)
+            val key = booleanPreferencesKey("streak_reminder")
+
+            store.update { it.copy(streakReminderEnabled = false) }
+            assertEquals(false, store.settings.first().streakReminderEnabled)
+            assertEquals(false, dataStore.data.first()[key])
+
+            store.update { it.copy(streakReminderEnabled = true) }
+            assertEquals(true, store.settings.first().streakReminderEnabled)
+            assertEquals(null, dataStore.data.first()[key])
         }
     }
 

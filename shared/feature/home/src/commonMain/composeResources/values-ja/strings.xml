@@ -50,4 +50,46 @@
     <string name="update_card_downloaded_title">新しいバージョンの準備ができました</string>
     <string name="update_card_downloaded_body">再起動すると新しいバージョンに切り替わります。</string>
     <string name="update_card_restart">再起動する</string>
+    <!-- 연속 기록(스펙 016) -->
+    <plurals name="streak_chip">
+        <item quantity="one">%1$s日目</item>
+        <item quantity="other">%1$s日目</item>
+    </plurals>
+    <plurals name="streak_chip_description">
+        <item quantity="one">毎日書いて%1$s日目です。記録を見る</item>
+        <item quantity="other">毎日書いて%1$s日目です。記録を見る</item>
+    </plurals>
+    <plurals name="streak_chip_description_not_yet">
+        <item quantity="one">毎日書いて%1$s日目です。今日はまだ書いていません。記録を見る</item>
+        <item quantity="other">毎日書いて%1$s日目です。今日はまだ書いていません。記録を見る</item>
+    </plurals>
+    <string name="streak_every_day">毎日書いています</string>
+    <string name="streak_started">%1$sから始めました</string>
+    <string name="streak_today">今日</string>
+    <string name="streak_longest">最高記録</string>
+    <string name="streak_days_written">これまで書いた日</string>
+    <plurals name="streak_days">
+        <item quantity="one">%1$s日</item>
+        <item quantity="other">%1$s日</item>
+    </plurals>
+    <!-- 연속 기록 공유 화면(스펙 016) -->
+    <string name="streak_share_title">共有する</string>
+    <string name="streak_share_background">背景</string>
+    <string name="streak_share_ratio">比率</string>
+    <string name="streak_share_lavender">ラベンダー</string>
+    <string name="streak_share_paper">紙</string>
+    <string name="streak_share_apricot">アプリコット</string>
+    <string name="streak_share_blossom">桜</string>
+    <string name="streak_share_sage">セージ</string>
+    <string name="streak_share_mist">霧</string>
+    <string name="streak_share_night">夜</string>
+    <string name="streak_share_story">9:16</string>
+    <string name="streak_share_square">1:1</string>
+    <string name="streak_share_button">共有する</string>
+    <string name="streak_share_failed">画像を作成できませんでした。もう一度タップしてください。</string>
+    <string name="streak_share_reward_title">短い広告を見ると共有できます</string>
+    <string name="streak_share_reward_body">広告が終わるとすぐに共有できます。</string>
+    <string name="streak_share_reward_cancel">キャンセル</string>
+    <string name="streak_share_reward_watch">広告を見る</string>
+    <string name="streak_share_remove_ads">広告を削除</string>
 </resources>

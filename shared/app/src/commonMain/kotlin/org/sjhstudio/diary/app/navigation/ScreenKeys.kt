@@ -3,9 +3,12 @@ package org.sjhstudio.diary.app.navigation
 import androidx.navigation3.runtime.NavKey
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
+import org.sjhstudio.diary.core.model.Anniversary
+import org.sjhstudio.diary.feature.home.StreakShareTarget
 import org.sjhstudio.diary.feature.plus.PlusBenefit
 
 /**
@@ -161,6 +164,28 @@ data class PlusKey(val from: PlusBenefit? = null) : Screen {
 
 @Serializable
 data object AdvancedStatsKey : Screen
+
+/**
+ * 연속 기록 공유(스펙 016 FR-007)
+ * 기록 시트에서 오면 [days]만, 기념일 카드에서 오면 [of]로
+ * [start]는 연속 첫날 `yyyy-MM-dd`, [written]이면 지금까지 쓴 날
+ */
+@Serializable
+data class StreakShareKey(val days: Int, val start: String? = null, val written: Boolean = false) : Screen {
+    val target: StreakShareTarget get() = StreakShareTarget(days, start?.let(LocalDate::parse), written)
+
+    /** 화면 모델을 가르는 키. [toString]은 날짜를 담지 않음 */
+    val contentKey: String get() = "share:$days:$start:$written"
+
+    override fun toString(): String = "StreakShareKey"
+
+    companion object {
+        fun of(anniversary: Anniversary): StreakShareKey = when (anniversary) {
+            is Anniversary.StreakDays -> StreakShareKey(anniversary.days, start = anniversary.start.toString())
+            is Anniversary.WrittenDays -> StreakShareKey(anniversary.days, written = true)
+        }
+    }
+}
 
 @Serializable
 data object LetterKey : Screen

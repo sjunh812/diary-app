@@ -1,0 +1,386 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>연속 기록 · 쓰기 알림 기획 시안</title><style>
+:root{--brand:#6550B9;--brand-weak:#EFEBFA;--ink:#1B1C20;--ink2:#5B5E66;--ink3:#9A9DA5;--line:#E8E9EC;--bg:#F6F6F8;--card:#fff;--chipbg:#F1F1F4;--chipink:#4A4D55;
+--m1:#F6C445;--m2:#8BC88A;--m3:#9BB7E8;--m4:#C9A7E8;--m5:#F2A07B;--good:#3E8E5E}
+.dark{--ink:#ECECEF;--ink2:#A9ABB3;--ink3:#7A7D86;--line:#2E2F36;--bg:#1F2026;--card:#16171B;--chipbg:#26272E;--chipink:#C3C5CC;--brand-weak:#2C2742}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#F6F6F8;color:#1B1C20;line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:24px;margin:0 0 6px}.lead{color:#5B5E66;font-size:15px;margin:0 0 14px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}nav a{font-size:13px;color:#6550B9;background:#EFEBFA;padding:5px 11px;border-radius:999px;text-decoration:none}
+h2{font-size:19px;margin:40px 0 4px}.sub{color:#5B5E66;font-size:14px;margin:0 0 14px}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.note{flex:1;min-width:min(260px,100%);font-size:14px;color:#5B5E66}.note ul{padding-left:18px;margin:6px 0}.note li{margin:5px 0}.note b{color:#1B1C20}
+.tbd{display:inline-block;font-size:11px;font-weight:700;color:#8A6D1F;background:#FFF4D6;padding:1px 7px;border-radius:6px;margin-left:4px}
+.phone{width:260px;flex:none;background:var(--card);color:var(--ink);border-radius:32px;border:8px solid #22232A;overflow:hidden;position:relative;height:500px}
+.cap{font-size:12px;color:#9A9DA5;text-align:center;margin-top:6px;width:260px}
+.status{height:26px;display:flex;justify-content:space-between;align-items:center;padding:0 16px;font-size:11px;font-weight:600}
+.bar{display:flex;align-items:center;gap:8px;padding:6px 12px 8px}
+.bar .t{font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{min-height:38px}.bar.coll{border-bottom:1px solid var(--line)}.bar .st{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.big{display:flex;align-items:center;gap:8px;padding:2px 14px 0}.big .t{font-size:22px;font-weight:800;white-space:nowrap}.big .caret{font-size:10px;color:var(--ink3)}.bk{font-size:11px;color:var(--ink3);padding:2px 14px 6px}
+.bar .caret{font-size:10px;color:var(--ink3);margin-left:-4px}.bar .sp{flex:1}
+.ico{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink3);opacity:.6;flex:none}
+.chip{font-size:12px;font-weight:700;color:var(--chipink);background:var(--chipbg);padding:4px 10px;border-radius:999px;flex:none;white-space:nowrap}
+.hl{outline:2px dashed #6550B9;outline-offset:2px}
+.card{margin:2px 12px 10px;padding:12px;border-radius:14px;background:var(--brand-weak);font-size:12px}
+.card b{display:block;font-size:13px;margin-bottom:2px}.card .a{color:#6550B9;font-weight:700;margin-top:6px}
+.mh{padding:8px 16px 4px;font-size:13px;font-weight:700}
+.entry{margin:0 12px 8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;display:flex;gap:10px}
+.entry .d{font-size:10px;color:var(--ink3)}.entry .b{font-size:12px}
+.face{width:20px;height:20px;border-radius:50%;position:relative;flex:none;display:inline-block}
+.face::before,.face::after{content:"";position:absolute;top:32%;width:12%;height:16%;border-radius:2px;background:#2b2b2b}
+.face::before{left:28%}.face::after{right:28%}
+.face i{position:absolute;left:28%;right:28%;bottom:24%;height:14%;border-bottom:1.5px solid #2b2b2b;border-radius:0 0 6px 6px}
+.f1{background:var(--m1)}.f2{background:var(--m2)}.f3{background:var(--m3)}.f4{background:var(--m4)}.f5{background:var(--m5)}
+.fab{position:absolute;right:16px;bottom:66px;width:48px;height:48px;border-radius:16px;background:#6550B9;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center}
+.tabbar{display:flex;justify-content:space-around;border-top:1px solid var(--line);padding:9px 0 12px;font-size:10px;color:var(--ink3);position:absolute;bottom:0;left:0;right:0;background:var(--card)}
+.tabbar .on{color:#6550B9;font-weight:700}
+.scrim{position:absolute;inset:0;background:rgba(20,20,25,.35)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:22px 22px 0 0;padding:10px 20px 24px}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 16px}
+.sh-k{font-size:13px;color:var(--ink2);font-weight:600}
+.sh-n{font-size:34px;font-weight:800;line-height:1.15;margin:2px 0 14px}.sh-n small{font-size:16px;font-weight:700;margin-left:2px}
+.sh-row{display:flex;border-top:1px solid var(--line)}
+.sh-row div{flex:1;padding:12px 0;font-size:12px;color:var(--ink2)}.sh-row div+div{border-left:1px solid var(--line);padding-left:14px}
+.sh-row b{display:block;font-size:17px;color:var(--ink)}
+.toast{position:absolute;left:12px;right:12px;bottom:62px;background:#2A2B31;color:#fff;border-radius:14px;padding:11px 14px;font-size:12px;display:flex;justify-content:space-between;align-items:center}
+.toast a{color:#C9BEF5;font-weight:700}
+.big-font .bar .st{font-size:18px}.big-font .big .t{font-size:28px}.big-font .chip{font-size:15px}.big-font .entry .b{font-size:15px}
+.tbl{background:#fff;border:1px solid #E8E9EC;border-radius:16px;overflow-x:auto}
+.tbl table{width:100%;min-width:560px;border-collapse:collapse;font-size:13px}.tbl td,.tbl th{padding:9px 12px;border-bottom:1px solid #E8E9EC;text-align:left;vertical-align:top}.tbl th{background:#F6F6F8;color:#5B5E66;font-size:12px}
+.on-y{color:#3E8E5E;font-weight:700}.on-n{color:#9A9DA5;font-weight:700}
+/* 기념일 사다리 */
+.ladder{display:flex;flex-direction:column;gap:10px}
+.lrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lrow .lab{width:150px;font-size:13px;font-weight:700;flex:none}
+.lrow .chips{display:flex;gap:6px;flex-wrap:wrap}
+.lc{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#EFEBFA;color:#6550B9}
+.lc.t{background:#F1F1F3;color:#5B5E66}
+/* 기념일 카드 */
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.pill{border:1px solid #E8E9EC;background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+.pill.on{background:#6550B9;color:#fff;border-color:#6550B9}.pill .lock{font-size:10px;margin-left:3px;opacity:.8}
+.mphone{width:300px;height:600px;flex:none;border-radius:36px;border:8px solid #22232A;overflow:hidden;position:relative;background:#fff}
+.dim{position:absolute;inset:0;background:rgba(18,16,30,.55)}
+.mcard{position:absolute;left:16px;right:16px;top:60px;background:#fff;border-radius:28px;padding:22px 18px 16px;text-align:center;overflow:hidden}
+.glow{position:absolute;left:50%;top:-80px;width:340px;height:240px;transform:translateX(-50%);background:radial-gradient(closest-side,#E6DFFB,rgba(255,255,255,0))}
+.stage{position:relative;height:150px}
+.stage .f{position:absolute;margin:0}
+.num{position:relative;font-size:52px;font-weight:900;color:#6550B9;line-height:1;letter-spacing:-1px}.num small{font-size:19px;font-weight:800;margin-left:2px}
+.mk{position:relative;font-size:12px;font-weight:700;color:#5B5E66;margin-top:10px}
+.mt{position:relative;font-size:18px;font-weight:800;margin:2px 0 2px}
+.ms{word-break:keep-all;position:relative;font-size:13px;color:#5B5E66;margin:0 0 14px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:12px;font-size:15px;font-weight:700;background:#6550B9;color:#fff;margin-top:8px;font-family:inherit}
+.btn.ghost{background:#F6F6F8;color:#1B1C20}
+.replay{font-size:12px;color:#6550B9;background:#fff;border:1px solid #6550B9;border-radius:999px;padding:5px 12px;cursor:pointer;margin-top:10px;font-family:inherit}
+.pop{opacity:0;transform:scale(.3);animation:pop .38s cubic-bezier(.2,.9,.3,1.3) forwards}
+@keyframes pop{to{opacity:1;transform:scale(1)}}
+.stripes{display:flex;flex-direction:column}.srow{display:flex;align-items:center;gap:6px}.yl{width:30px;font-size:9px;font-weight:700;text-align:right;opacity:.6;flex:none;line-height:1}.track{flex:1;position:relative;height:100%}.bar2{position:absolute;top:0;bottom:0;display:flex;overflow:hidden}
+.grow{transform:scaleX(0);transform-origin:left;animation:grow .5s ease-out forwards}@keyframes grow{to{transform:none}}
+.rise{opacity:0;transform:translateY(8px);animation:rise .4s ease-out forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pop,.rise,.grow{animation:none;opacity:1;transform:none}}
+.share{flex:none;border-radius:18px;overflow:hidden;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.10);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 22px}
+.s916{width:225px;height:400px}.s11{width:300px;height:300px}
+.share .k{font-size:12px;font-weight:700;opacity:.75}
+.share .c,.mt{word-break:keep-all}.share .n{white-space:nowrap;font-size:60px;font-weight:900;line-height:1;margin:6px 0 4px;letter-spacing:-1.5px}.share .n small{font-size:21px}
+.share .c{font-size:14px;font-weight:700;margin-bottom:14px}
+.share .grid{display:grid;justify-content:center;margin:4px 0 14px}
+.share .dotc{border-radius:50%}
+.share .brand{position:absolute;bottom:14px;left:0;right:0;font-size:11px;font-weight:700;opacity:.7}
+.t-lav{background:linear-gradient(160deg,#F4F0FF 0%,#E3DAFB 100%);color:#3B2E7A}
+.t-paper{background:#FBF7EE;color:#3A3226;background-image:repeating-linear-gradient(0deg,transparent 0 22px,rgba(120,100,60,.08) 22px 23px)}
+.t-night{background:linear-gradient(170deg,#25204A 0%,#121022 100%);color:#F1EDFF}
+.t-mood{background:linear-gradient(160deg,#FFF6D9 0%,#FFE1EC 55%,#E5E9FF 100%);color:#3B2E4A}
+.toggles{display:flex;flex-direction:column;gap:8px;font-size:13px;color:#5B5E66;margin-bottom:6px}
+.toggles label{display:flex;gap:8px;align-items:center;cursor:pointer}
+/* 알림 */
+.lock{width:280px;flex:none;border-radius:34px;border:8px solid #22232A;background:linear-gradient(160deg,#5b4ea8,#2c2a4a);padding:36px 12px 28px;color:#fff}
+.clock{text-align:center;font-size:50px;font-weight:300}.date{text-align:center;font-size:13px;opacity:.85;margin-bottom:22px}
+.noti{background:rgba(255,255,255,.9);color:#1B1C20;border-radius:18px;padding:10px 12px;font-size:13px;display:flex;gap:10px}
+.noti .ap{width:30px;height:30px;border-radius:8px;background:#6550B9;flex:none}
+.noti .h{display:flex;justify-content:space-between;font-size:12px;color:#5B5E66}.noti .m{font-weight:600}
+.tl{display:grid;grid-template-columns:80px 1fr;font-size:13px;background:#fff;border:1px solid #E8E9EC;border-radius:14px;overflow:hidden}
+.tl div{padding:10px;border-bottom:1px solid #E8E9EC}.tl .k{color:#5B5E66;font-weight:600;background:#FAFAFB}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;margin-right:6px;font-weight:700}
+.tag.s{background:#E6F3EA;color:#3E8E5E}.tag.n{background:#EFEBFA;color:#6550B9}.tag.q{background:#F1F1F3;color:#5B5E66}
+.q{background:#fff;border-radius:14px;padding:12px 16px;border:1px solid #E8E9EC;margin-bottom:8px;font-size:14px}
+.q .rec{display:inline-block;margin-left:6px;font-size:12px;color:#6550B9;background:#EFEBFA;padding:2px 8px;border-radius:8px}
+.q.done{opacity:.7}.q.done::before{content:"✓ ";color:#3E8E5E;font-weight:800}
+footer{margin-top:40px;font-size:12px;color:#9A9DA5}
+</style></head><body><div class="wrap">
+<h1>연속 기록 · 쓰기 알림 기획 시안</h1>
+<p class="lead">홈에 줄을 더하지 않는다. 상단바 칩 하나, 저장할 때 한 줄, 기념일 카드. 모두 무료, 저장 형식은 그대로. 원문은 docs/streak-plan.md.</p>
+<nav><a href="#chip">① 상단바 칩</a><a href="#when">② 칩이 보이는 때</a><a href="#toast">③ 저장 토스트 · 기록 시트</a><a href="#ladder">④ 기념일 규칙</a><a href="#card">⑤ 기념일 카드 · 공유</a><a href="#noti">⑥ 쓰기 알림</a><a href="#streaknoti">⑦ 연속 알림</a><a href="#decide">정할 것</a></nav>
+<p style="font-size:12px;color:#9A9DA5;margin:0">시안은 흐름과 배치용이다. <span class="tbd">디자인에서</span> 표시는 모양 · 아이콘 · 낱말을 Figma 디자인 단계에서 정한다는 뜻.</p>
+
+<h2 id="chip">① 홈 상단바 칩</h2>
+<p class="sub">맨 위 상단바(검색 · 즐겨찾기 단추 줄)의 단추 왼쪽에 칩 하나. 그 아래 큰 날짜 제목과 백업 줄은 그대로라 목록이 밀리지 않고, 목록 위 카드 자리(백업 · 업데이트 · 의견 · 팁)와도 겹치지 않는다.</p>
+<div class="row">
+<div><div class="phone "><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar"><span class="sp"></span><span class="chip hl">6일 연속</span><span class="ico"></span><span class="ico"></span></div><div class="big"><span class="t">2026년 12월</span><span class="caret">▾</span></div><div class="bk">어제 백업함</div><div class="mh">12월</div><div class="entry"><span class="face f2"><i></i></span><div><div class="d">12월 6일 토요일</div><div class="b">눈이 왔다. 올해 첫눈.</div></div></div><div class="entry"><span class="face f1"><i></i></span><div><div class="d">12월 5일 금요일</div><div class="b">퇴근길에 붕어빵 샀다.</div></div></div><div class="entry"><span class="face f3"><i></i></span><div><div class="d">12월 4일 목요일</div><div class="b">평범한 하루.</div></div></div><div class="fab">+</div><div class="tabbar"><span class="on">일기</span><span>달력</span><span>돌아보기</span><span>설정</span></div></div><div class="cap">기본</div></div>
+<div><div class="phone "><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar coll"><span class="st">2026년 12월</span><span class="sp"></span><span class="chip hl">6일 연속</span><span class="ico"></span><span class="ico"></span></div><div class="mh">12월</div><div class="entry"><span class="face f2"><i></i></span><div><div class="d">12월 6일 토요일</div><div class="b">눈이 왔다. 올해 첫눈.</div></div></div><div class="entry"><span class="face f1"><i></i></span><div><div class="d">12월 5일 금요일</div><div class="b">퇴근길에 붕어빵 샀다.</div></div></div><div class="entry"><span class="face f3"><i></i></span><div><div class="d">12월 4일 목요일</div><div class="b">평범한 하루.</div></div></div><div class="fab">+</div><div class="tabbar"><span class="on">일기</span><span>달력</span><span>돌아보기</span><span>설정</span></div></div><div class="cap">스크롤해 큰 제목이 접힌 때: 작은 제목 옆에 그대로</div></div>
+<div><div class="phone "><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar"><span class="sp"></span><span class="chip hl">6일 연속</span><span class="ico"></span><span class="ico"></span></div><div class="big"><span class="t">2026년 12월</span><span class="caret">▾</span></div><div class="bk">어제 백업함</div><div class="card"><b>2.5.0 새 기능</b>기분 테마가 새로 생겼어요.<div class="a">보기 ›</div></div><div class="mh">12월</div><div class="entry"><span class="face f2"><i></i></span><div><div class="d">12월 6일 토요일</div><div class="b">눈이 왔다. 올해 첫눈.</div></div></div><div class="entry"><span class="face f1"><i></i></span><div><div class="d">12월 5일 금요일</div><div class="b">퇴근길에 붕어빵 샀다.</div></div></div><div class="entry"><span class="face f3"><i></i></span><div><div class="d">12월 4일 목요일</div><div class="b">평범한 하루.</div></div></div><div class="fab">+</div><div class="tabbar"><span class="on">일기</span><span>달력</span><span>돌아보기</span><span>설정</span></div></div><div class="cap">업데이트 카드가 떠 있어도 따로</div></div>
+<div class="note"><ul>
+<li><b>숫자만 두지 않는다.</b> "6일 연속"처럼 무엇의 숫자인지 읽히게. 정확한 낱말은 <span class="tbd">디자인에서</span> 문구 검사와 함께.</li>
+<li><b>아이콘은 미정.</b> 방향: 평소엔 차분하게, 아이콘 하나만 오늘 썼는지를 보여 줌(아직이면 옅게, 쓰면 채움, 모양으로도 구분). 숫자가 오를 때만 짧게 움직임. 모양은 레퍼런스를 모아 <span class="tbd">디자인에서</span>.</li>
+<li><b>중립색 칩.</b> 홈의 강조는 쓰기 버튼(+) 하나로 둔다.</li>
+<li>큰 제목이 접히면 상단바에 작은 제목(과 백업 경고)이 나타나는데, 칩은 단추 쪽에 붙어 있어 자리가 바뀌지 않는다.</li><li>누르면 ③ 기록 시트.</li>
+<li>돌아보기와 홈 카드 자리에는 넣지 않는다(광고·내용이 밀리지 않게).</li>
+</ul></div>
+</div>
+
+<h2 id="when">② 칩이 보이는 때</h2>
+<div class="row">
+<div><div class="phone "><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar"><span class="sp"></span><span class="ico"></span><span class="ico"></span></div><div class="big"><span class="t">2026년 12월</span><span class="caret">▾</span></div><div class="bk">어제 백업함</div><div class="mh">12월</div><div class="entry"><span class="face f2"><i></i></span><div><div class="d">12월 6일 토요일</div><div class="b">눈이 왔다. 올해 첫눈.</div></div></div><div class="entry"><span class="face f1"><i></i></span><div><div class="d">12월 5일 금요일</div><div class="b">퇴근길에 붕어빵 샀다.</div></div></div><div class="entry"><span class="face f3"><i></i></span><div><div class="d">12월 4일 목요일</div><div class="b">평범한 하루.</div></div></div><div class="fab">+</div><div class="tabbar"><span class="on">일기</span><span>달력</span><span>돌아보기</span><span>설정</span></div></div><div class="cap">숨김: 1 · 2일째 · 끊긴 날 · 일기 없음</div></div>
+<div><div class="phone dark"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar"><span class="sp"></span><span class="chip ">6일 연속</span><span class="ico"></span><span class="ico"></span></div><div class="big"><span class="t">2026년 12월</span><span class="caret">▾</span></div><div class="bk">어제 백업함</div><div class="mh">12월</div><div class="entry"><span class="face f2"><i></i></span><div><div class="d">12월 6일 토요일</div><div class="b">눈이 왔다. 올해 첫눈.</div></div></div><div class="entry"><span class="face f1"><i></i></span><div><div class="d">12월 5일 금요일</div><div class="b">퇴근길에 붕어빵 샀다.</div></div></div><div class="entry"><span class="face f3"><i></i></span><div><div class="d">12월 4일 목요일</div><div class="b">평범한 하루.</div></div></div><div class="fab">+</div><div class="tabbar"><span class="on">일기</span><span>달력</span><span>돌아보기</span><span>설정</span></div></div><div class="cap">다크</div></div>
+<div><div class="phone big-font"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar coll"><span class="st">2026년 12월</span><span class="sp"></span><span class="chip ">128일 연속</span><span class="ico"></span><span class="ico"></span></div><div class="mh">12월</div><div class="entry"><span class="face f2"><i></i></span><div><div class="d">12월 6일 토요일</div><div class="b">눈이 왔다. 올해 첫눈.</div></div></div><div class="entry"><span class="face f1"><i></i></span><div><div class="d">12월 5일 금요일</div><div class="b">퇴근길에 붕어빵 샀다.</div></div></div><div class="entry"><span class="face f3"><i></i></span><div><div class="d">12월 4일 목요일</div><div class="b">평범한 하루.</div></div></div><div class="fab">+</div><div class="tabbar"><span class="on">일기</span><span>달력</span><span>돌아보기</span><span>설정</span></div></div><div class="cap">큰 글자 · 접힌 때: 작은 제목이 먼저 말줄임</div></div>
+</div>
+<div class="tbl" style="margin-top:14px"><table>
+<tr><th>상황</th><th>칩</th><th>까닭 · 메모</th></tr>
+<tr><td>연속 3일 이상</td><td><span class="on-y">보임</span></td><td>오늘 아직 안 썼어도 어제까지 이어졌으면 그대로 보임(숫자는 어제까지). 3일째 저장 토스트와 같은 날 처음 나타남</td></tr>
+
+<tr><td>연속 1 · 2일</td><td><span class="on-n">숨김</span></td><td>이때는 ⑦ 연속 알림이 다음 날 쓰기를 이끈다</td></tr>
+<tr><td>어제를 비워 끊김</td><td><span class="on-n">숨김</span></td><td>0이나 "끊겼어요"를 보이지 않음</td></tr>
+<tr><td>일기 없음(첫 실행, 모두 지움)</td><td><span class="on-n">숨김</span></td><td></td></tr>
+<tr><td>즐겨찾기만 보기</td><td><span class="on-y">보임</span></td><td>연속은 모든 일기 기준</td></tr>
+<tr><td>앱을 켜 둔 채 자정</td><td>다시 셈</td><td>어제를 비웠으면 자정에 사라짐</td></tr>
+<tr><td>지난 날짜로 빈 날을 메움</td><td>다시 셈</td><td>메운 뒤 연속이 3일 이상이면 나타남. 메워서 기념일에 닿으면 그 저장에서 카드</td></tr>
+<tr><td>미래 날짜 일기</td><td>그날부터 셈</td><td>오늘보다 뒤 날짜는 세지 않음. 미리 써 둔 날이 오면 그때부터 쓴 날</td></tr>
+<tr><td>태블릿 두 칸</td><td><span class="on-y">보임</span></td><td>목록 칸 상단바, 폰과 같은 규칙</td></tr>
+<tr><td>글자 아주 크게 · 긴 언어</td><td><span class="on-y">보임</span></td><td>펼친 때는 상단바 왼쪽이 비어 있어 넉넉함. 접힌 때는 작은 제목이 먼저 말줄임. 그래도 모자라면 칩 꼴을 <span class="tbd">디자인에서</span></td></tr>
+<tr><td>처음 나타날 때</td><td>-</td><td>안내 팁 없음(카드 자리를 안 씀). 누르면 시트에서 뜻이 보임</td></tr>
+</table></div>
+
+<h2 id="toast">③ 저장 토스트 · 기록 시트</h2>
+<div class="row">
+<div><div class="phone "><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar"><span class="sp"></span><span class="chip ">6일 연속</span><span class="ico"></span><span class="ico"></span></div><div class="big"><span class="t">2026년 12월</span><span class="caret">▾</span></div><div class="bk">어제 백업함</div><div class="mh">12월</div><div class="entry"><span class="face f2"><i></i></span><div><div class="d">12월 6일 토요일</div><div class="b">눈이 왔다. 올해 첫눈.</div></div></div><div class="entry"><span class="face f1"><i></i></span><div><div class="d">12월 5일 금요일</div><div class="b">퇴근길에 붕어빵 샀다.</div></div></div><div class="entry"><span class="face f3"><i></i></span><div><div class="d">12월 4일 목요일</div><div class="b">평범한 하루.</div></div></div><div class="fab">+</div><div class="toast hl"><span>6일 연속으로 썼어요</span><a>기록 보기</a></div><div class="tabbar"><span class="on">일기</span><span>달력</span><span>돌아보기</span><span>설정</span></div></div><div class="cap">저장하고 돌아온 순간 3초</div></div>
+<div><div class="phone "><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar"><span class="sp"></span><span class="chip ">6일 연속</span><span class="ico"></span><span class="ico"></span></div><div class="big"><span class="t">2026년 12월</span><span class="caret">▾</span></div><div class="bk">어제 백업함</div><div class="mh">12월</div><div class="entry"><span class="face f2"><i></i></span><div><div class="d">12월 6일 토요일</div><div class="b">눈이 왔다. 올해 첫눈.</div></div></div><div class="entry"><span class="face f1"><i></i></span><div><div class="d">12월 5일 금요일</div><div class="b">퇴근길에 붕어빵 샀다.</div></div></div><div class="entry"><span class="face f3"><i></i></span><div><div class="d">12월 4일 목요일</div><div class="b">평범한 하루.</div></div></div><div class="fab">+</div><div class="scrim"></div><div class="sheet"><div class="grab"></div><div class="sh-k">연속 기록</div><div class="sh-n">6<small>일 연속</small></div><div class="sh-row"><div><b>14일</b>최장 연속</div><div><b>128일</b>지금까지 쓴 날</div></div></div><div class="tabbar"><span class="on">일기</span><span>달력</span><span>돌아보기</span><span>설정</span></div></div><div class="cap">칩이나 [기록 보기] → 기록 시트</div></div>
+<div class="note"><ul>
+<li><b>저장 토스트:</b> 연속 2일째부터("이틀 연속으로 썼어요", "사흘 연속으로 썼어요", "6일 연속으로 썼어요"). 1일째 · 끊긴 뒤에는 없음. 기념일엔 토스트 대신 카드.</li>
+<li>전면 광고 · 리뷰 창과 같이 떠도 되고(화면을 막지 않음), 광고가 닫힌 뒤에 띄운다.</li>
+<li><b>기록 시트:</b> 지금 연속 · 최장 연속 · 지금까지 쓴 날, 숫자 셋만. 안내 문구 없음. 모양은 <span class="tbd">디자인에서</span> 다듬는다.</li>
+</ul></div>
+</div>
+
+<h2 id="ladder">④ 기념일 규칙</h2>
+<p class="sub">초반은 촘촘하게, 갈수록 드물게. 365일 같은 달력 기념일은 두지 않고 숫자로만.</p>
+<div class="ladder">
+<div class="lrow"><span class="lab">처음</span><span class="chips"><span class="lc t">3일 · 토스트만</span><span class="lc">7일</span><span class="lc">30일</span><span class="lc">50일</span></span></div>
+<div class="lrow"><span class="lab">~1000일 · 100일마다</span><span class="chips"><span class="lc">100</span><span class="lc">200</span><span class="lc">300</span><span class="lc">…</span><span class="lc">900</span><span class="lc">1000</span></span></div>
+<div class="lrow"><span class="lab">~10000일 · 500일마다</span><span class="chips"><span class="lc">1500</span><span class="lc">2000</span><span class="lc">2500</span><span class="lc">…</span><span class="lc">9500</span><span class="lc">10000</span></span></div>
+<div class="lrow"><span class="lab">10000일부터 · 만 단위</span><span class="chips"><span class="lc">20000</span><span class="lc">30000</span><span class="lc">…</span></span></div>
+</div>
+<div class="note" style="margin-top:12px"><ul>
+<li><b>14일은 뺐다.</b> 7일과 30일 사이에 하나 더 두면 축하가 잦아 가벼워진다.</li>
+<li><b>지금까지 쓴 날</b>도 같은 사다리(50, 100, 200 … 1000, 1500 …). 자주 끊기는 사람도 축하받게. 3 · 7 · 30일은 연속에만.</li>
+<li>한 번 저장에 카드 하나. 둘이 겹치면 연속 쪽.</li>
+</ul></div>
+
+<h2 id="card">⑤ 기념일 카드 · 공유 이미지</h2>
+<p class="sub">방향: 연속 기록이 그 사람의 <b>기분 얼굴로 만들어진다.</b> 모양 · 움직임 · 아이콘은 <span class="tbd">디자인에서</span>.</p>
+<div class="pills" id="msPills"></div>
+<div class="row">
+<div><div class="mphone"><div class="dim"></div><div class="mcard"><div class="glow"></div><div class="stage" id="stage"></div>
+<div class="num rise" id="num" style="animation-delay:1.1s">7<small>일</small></div>
+<div class="mk rise" id="mk" style="animation-delay:1.2s">연속 기록</div>
+<div class="mt rise" id="mt" style="animation-delay:1.25s">일주일 내내 썼어요</div>
+<p class="ms rise" id="ms" style="animation-delay:1.35s">하루 한 줄이 일주일이 됐어요.</p>
+<button class="btn">확인</button><button class="btn ghost">이미지로 공유</button><div style="position:relative;font-size:11px;color:#9A9DA5;margin-top:6px">무료: 광고 보고 공유(보상형) · Plus: 바로 공유</div></div></div>
+<button class="replay" onclick="render()">움직임 다시 보기</button></div>
+<div class="note"><ul>
+<li><b>지난 날짜로 메워 기념일에 닿아도</b> 그 저장에서 띄운다. 같은 연속에서 띄운 기념일은 다시 안 띄움.</li><li><b>뜨는 때:</b> 저장 → (오늘 첫 전면 광고가 있으면) 광고가 닫힌 뒤 → 기념일 카드. 같은 저장에 리뷰 창 차례가 오면 리뷰 창은 다음으로 미룬다.</li><li><b>순서(약 1.5초):</b> 그림이 차오름 → 숫자 → 제목 · 한 줄. 탭하면 바로 끝 화면.</li>
+<li><b>숫자에 따라 그림이 바뀐다.</b>
+<br>· 7일: 기분 얼굴 일곱 개(하루 하나, 얼굴이 또렷이 보이는 크기)
+<br>· 30 · 50일: 하루 하나 작은 얼굴, 7칸씩
+<br>· 100일: 작은 얼굴 10×10<br>· 200~365일: 얼굴은 너무 작아져 <b>기분 색 점</b>만
+<br>· 1년 넘게(1000 · 1500 … 10000일 이상): <b>한 줄이 한 해(달력 연도)인 띠.</b> 띠 길이는 그해 쓴 날만큼이라 첫해와 올해는 짧고, 띠 안은 그해 기분 비율. 10000일이어도 28줄이라 한 장에 다 들어간다. 띠가 한 해씩 차오르는 움직임이 임팩트</li>
+<li><b>지금까지 쓴 날은 그림을 달리한다: 해마다 쓴 날 막대.</b> 첫 일기를 쓴 해부터 올해까지 한 줄에 한 해. 옅은 바탕 칸이 그해 전체(365일)이고, 그해 쓴 날만큼 왼쪽부터 채운다. 오른쪽에 "212일"처럼 쓴 날 수. 채운 막대 안은 그해 기분 비율. 날마다 칠하면 바코드처럼 눈이 아파 한 해를 한 덩어리로 모은다. 연속(달력 위치 그대로, 숫자 없음)과 달리 해마다 얼마나 썼는지가 보인다.
+<br>· 뜨는 때: 100 · 200 … 1000 · 1500 … (연속 사다리에서 7 · 30 · 50을 뺀 것)
+<br>· <b>한 번이라도 끊긴 적 있는 사람에게만.</b> 한 번도 안 끊겼으면 쓴 날과 연속이 늘 같아 같은 날 두 카드가 겹치므로, 그때는 연속 카드만 띄운다
+<br>· 연속 기념일과 같은 저장에 닿으면 연속 카드 하나만. 쓴 날 카드는 다음 기념일까지 기다린다</li>
+<li>얼굴 · 색은 사용자가 고른 <b>기분 테마</b> 그대로 쓴다.</li>
+<li>기분을 안 고른 날도 쓴 날로 채운다(연한 보라).</li>
+<li>성공 햅틱 한 번, 소리 없음. 동작 줄이기면 끝 화면만.</li>
+</ul></div>
+</div>
+<h3 style="font-size:16px;margin:26px 0 8px">공유 이미지</h3>
+<div class="pills" id="themePills"></div>
+<div class="row">
+<div><div class="share s916" id="sh1"></div><div class="cap" style="width:225px">스토리 9:16</div></div>
+<div><div class="share s11" id="sh2"></div><div class="cap" style="width:300px">피드 · 메신저 1:1</div></div>
+<div class="note"><div class="toggles"><label><input type="checkbox" id="optMood" checked onchange="renderShare()"> 기분 색 넣기 (끄면 같은 자리를 한 색으로)</label></div><ul>
+<li>숫자, 한 줄, 쓴 날 그림, 앱 이름만. <b>일기 내용 · 사진 · 장소는 넣지 않는다.</b></li>
+<li>운영체제 공유 창으로. 서버 없음.</li>
+<li>배경 라벤더 · 종이 · 밤. 얼굴 · 색은 고른 기분 테마. 이미지 안에는 광고 없음.</li><li><b>무료는 보상형 광고를 보고 공유</b>, Plus는 바로. 전면 광고(저장 뒤 하루 1번) 횟수와 따로 센다. 광고를 못 받아 오면(오프라인 · 광고 없음) 그냥 공유하게 둔다.</li>
+</ul></div>
+</div>
+
+<h2 id="noti">⑥ 쓰기 알림</h2>
+<p class="sub">정한 시각에 매일 그대로 보낸다(오늘 이미 써도). 문구는 돌려 쓰고, 오래 안 쓰면 줄인다.</p>
+<div class="row">
+<div class="lock"><div class="clock">21:30</div><div class="date">12월 6일 토요일</div>
+<div class="noti"><div class="ap"></div><div style="flex:1"><div class="h"><span>1일 1일기</span><span>지금</span></div><div class="m">6일 연속으로 쓰고 있어요</div>오늘도 한 줄 남겨 볼까요?</div></div></div>
+<div class="note" style="min-width:300px">
+<div class="tl">
+<div class="k">월</div><div><span class="tag n">21:30</span>저녁 8시에 이미 씀 → "오늘도 썼어요. 내일도 이어가요"</div>
+<div class="k">화</div><div><span class="tag n">21:30</span>"오늘 하루를 한 줄로 남겨보세요"</div>
+<div class="k">목</div><div><span class="tag n">21:30</span>"6일 연속으로 쓰고 있어요…"</div>
+<div class="k">14일 쉼</div><div><span class="tag q">사흘마다</span>매일 → 사흘마다로 줄임</div>
+<div class="k">다시 씀</div><div><span class="tag n">매일로</span>끄지는 않음(사용자가 켠 알림)</div>
+</div>
+<ul>
+<li>보내는 방식은 지금 그대로(매일 반복). 바뀌는 것은 문구뿐.</li>
+<li>넣지 않는 것: 일기 내용 · 기분, "끊겨요" 같은 겁주는 말, Plus 홍보.</li>
+</ul></div>
+</div>
+
+<h2 id="streaknoti">⑦ 연속 알림 <span style="font-size:13px;color:#5B5E66;font-weight:600">새로, 쓰기 알림과 따로</span></h2>
+<p class="sub">쓰기 알림은 내가 정한 시각에 매일. 연속 알림은 어제 썼는데 오늘 아직일 때만, 시각은 앱이 정한다. 둘은 서로 상관없이 따로 보내 많아야 하루 두 번.</p>
+<div class="row">
+<div class="lock"><div class="clock">23:00</div><div class="date">12월 7일 일요일</div>
+<div class="noti"><div class="ap"></div><div style="flex:1"><div class="h"><span>1일 1일기</span><span>지금</span></div><div class="m">오늘 쓰면 3일째예요</div>작심삼일 고비, 한 줄이면 넘길 수 있어요.</div></div></div>
+<div class="note" style="min-width:300px">
+<div class="tl">
+<div class="k">보내는 때</div><div>어제 썼고(연속 1일 이상) 오늘 아직. 끊기면 안 보냄</div>
+<div class="k">시각</div><div>평소 쓰는 시각 + 1시간, 늦어도 밤 11시. 모두 기기의 지금 시간대 기준. <b>사용자가 고르지 않음</b></div>
+<div class="k">평소 시각</div><div>최근 30편 중 그날 쓴 일기의 저장 시각에서 가장 많은 1시간 구간. 5편 미만이면 밤 9시. 기기 안에서만</div>
+<div class="k">쓰기 알림과</div><div>상관없이 따로. 쓰기 알림은 정한 시각에 그대로 온다. 많아야 하루 두 번</div>
+<div class="k">기본값</div><div>연속 기록에서 끄는 것은 이것 하나. 켬. 알림 권한이 없으면 첫 일기를 저장한 뒤 한 번 묻는다</div>
+</div>
+<div class="tbl" style="margin-top:12px"><table style="min-width:0">
+<tr><th>설정 &gt; 알림</th><th></th></tr>
+<tr><td><b>쓰기 알림</b><br><span style="color:#9A9DA5">매일 밤 9:30</span></td><td>켬</td></tr>
+<tr><td><b>연속 알림</b><br><span style="color:#9A9DA5">보통 쓰는 시간이 지나면 알려요 · 지금은 밤 10시쯤</span></td><td>켬</td></tr>
+</table></div>
+<div class="tbl" style="margin-top:12px"><table style="min-width:0">
+<tr><th>연속(어제까지)</th><th>제목</th><th>본문</th></tr>
+<tr><td>1일</td><td>오늘도 이어 써볼까요?</td><td>어제에 이어 오늘 하루도 한 줄 남겨보세요.</td></tr>
+<tr><td>2일</td><td>오늘 쓰면 3일째예요</td><td>작심삼일 고비, 한 줄이면 넘길 수 있어요.</td></tr>
+<tr><td>기념일 하루 전</td><td>오늘 쓰면 일주일이에요</td><td>7일 내내 쓴 기록이 생겨요. (30일 · 100일 … 같은 꼴)</td></tr>
+<tr><td>그 밖</td><td>6일째 이어 쓰고 있어요</td><td>돌려 씀: 오늘 하루는 어땠나요? / 짧게 한 줄이어도 괜찮아요.</td></tr>
+</table></div>
+<ul><li>시각을 고르게 하면 쓰기 알림과 같은 기능이 둘이 된다. 정한 시각이 필요하면 쓰기 알림.</li>
+<li>만드는 법: 저장할 때마다 내일 그 시각에 하나만 건다. 내일도 안 쓰면 모레는 끊겨서 걸 것이 없다.</li></ul>
+</div></div>
+
+<h2 id="decide">정할 것</h2>
+<div class="q done">기념일 카드는 전면 광고가 닫힌 뒤에 뜬다</div>
+<div class="q done">연속 알림: 쓰기 알림과 따로, 기본 켬, 기기 시간대 기준</div><div class="q done">칩은 3일째부터</div><div class="q done">공유: 무료는 보상형 광고 보고, Plus는 바로</div><div class="q done">지금까지 쓴 날 기념일: 해마다 쓴 날 막대 + 일수, 끊긴 적 있는 사람에게만. 모양은 디자인에서</div>
+<div class="q done">기념일: 3(토스트) · 7 · 30 · 50, 1000까지 100마다, 10000까지 500마다, 그 뒤 만 단위. 14 · 365 없음</div>
+<div class="q done">자리: 홈 상단바 칩 + 저장 토스트 + 기념일 카드. 돌아보기 · 홈 카드 자리에는 넣지 않음</div>
+<div class="q done">쉬는 날(프리즈) 없음, 주 단위 연속 1차 제외</div>
+<div class="q">칩 낱말 · 아이콘, 기록 시트 · 기념일 카드 모양<span class="rec" style="background:#FFF4D6;color:#8A6D1F">디자인에서</span></div>
+<footer>docs/streak-plan.md를 그린 시안. Figma 디자인 시스템 값과 같지 않다.</footer>
+</div>
+<script>
+const END=new Date(2026,11,6);
+const MS={7:'run',30:'run',50:'run',100:'run',1000:'run',3000:'run',10000:'run','t500':'total','t2000':'total'};
+let cur=7, theme='lav';
+const moods=['f2','f1','f3','f2','f5','f4','f2','f1','f2','f3','f5','f2','f1','f4'];
+function mood(i){return (i*7)%11===3?null:moods[(i*5+i%3)%moods.length];}
+function count(){return typeof cur==='string'?+cur.slice(1):cur;}
+const KN=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열'];
+function books(n){const b=Math.floor(n/100);return b<=10?KN[b]+' 권':b+'권';}
+function fmt(n){return n.toLocaleString('ko-KR');}
+function startOf(n){const d=new Date(END);d.setDate(d.getDate()-n+1);return d;}
+function kdate(d){return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일';}
+function fullYears(a,b){let y=b.getFullYear()-a.getFullYear();if(b.getMonth()<a.getMonth()||(b.getMonth()===a.getMonth()&&b.getDate()<a.getDate()))y--;return y;}
+// 기념일 문구: [위 작은 글, 제목, 한 줄]
+function copy(n,kind){
+ if(kind==='total')return['지금까지 쓴 날','지금까지 '+fmt(n)+'일 썼어요',kdate(firstOf(n))+'에 처음 쓰고, 쉬어 간 날이 있어도 여기까지 왔어요.'];
+ const s=startOf(n),t=fmt(n)+'일 연속으로 썼어요';
+ if(n===7)return['연속 기록','일주일 내내 썼어요','지난 7일이 하루도 빠짐없이 남았어요.'];
+ if(n===30)return['연속 기록',t,'한 번도 거르지 않고 매일 남겼어요.'];
+ if(n===50)return['연속 기록',t,'매일 쓴 한 줄이 벌써 50일이 됐어요.'];
+ if(n<1000)return['연속 기록',t,kdate(s)+'부터 하루도 빠짐없이 썼어요.'];
+ return['연속 기록',t,fullYears(s,END)+'년 넘게 매일 썼어요. 첫날은 '+kdate(s)+'이에요.'];
+}
+function pills(){
+ const p=document.getElementById('msPills');p.innerHTML='';
+ [['7','7일'],['30','30일'],['50','50일'],['100','100일'],['1000','1000일'],['3000','3000일'],['10000','10000일'],['t500','쓴 날 500일'],['t2000','쓴 날 2000일']].forEach(([k,l])=>{const b=document.createElement('button');b.className='pill'+(String(cur)===k?' on':'');b.textContent=l;b.onclick=()=>{cur=isNaN(k)?k:+k;pills();render();renderShare();};p.appendChild(b);});
+ const t=document.getElementById('themePills');t.innerHTML='';
+ [['lav','라벤더'],['paper','종이'],['night','밤']].forEach(([k,l])=>{const b=document.createElement('button');b.className='pill'+(theme===k?' on':'');b.textContent=l;b.onclick=()=>{theme=k;pills();renderShare();};t.appendChild(b);});
+}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v);}
+// 1년이 넘으면 한 줄이 한 해(달력 연도). 줄 길이는 그해 쓴 날만큼, 안은 그해 기분 비율
+function stripes(n,w,h,withMood,anim){
+ const s=startOf(n),y0=s.getFullYear(),y1=END.getFullYear(),rows=y1-y0+1;
+ const bh=Math.max(2,Math.min(12,Math.floor(h/rows)-3)),gap=bh>=6?3:1,lab=bh>=8;
+ let o='<div class="stripes" style="gap:'+gap+'px;width:'+w+'px">';
+ for(let y=y0;y<=y1;y++){
+  const a=new Date(y,0,1),z=new Date(y,11,31),days=(z-a)/864e5+1;
+  const from=y===y0?(s-a)/864e5:0,to=y===y1?(END-a)/864e5+1:days;
+  const left=from/days*100,width=(to-from)/days*100;
+  let seg='';
+  if(withMood){const wts=[5,3,2,1.2,0.8].map((v,i)=>v*(1+0.5*Math.sin(y*1.7+i*2.3)));const sum=wts.reduce((p,c)=>p+c,0);
+   wts.forEach((v,i)=>seg+='<span style="flex:'+(v/sum)+';background:'+css('--m'+(i+1))+'"></span>');}
+  else seg='<span style="flex:1;background:currentColor;opacity:.4"></span>';
+  const show=lab||y===y0||y===y1;
+  o+='<div class="srow" style="height:'+bh+'px"><span class="yl">'+(show?y:'')+'</span><span class="track"><span class="bar2'+(anim?' grow':'')+'" style="left:'+left+'%;width:'+width+'%;border-radius:'+(bh>=6?3:1)+'px;animation-delay:'+((y-y0)/rows*900)+'ms">'+seg+'</span></span></div>';
+ }
+ return o+'</div>';
+}
+function wrote(i){return ((i*2654435761)>>>0)%100<68;}
+function firstOf(n){let c=0,i=0;while(c<n){if(wrote(i))c++;i++;}const d=new Date(END);d.setDate(d.getDate()-i+1);return d;}
+// 쓴 날 모음: 한 줄이 한 해, 쓴 날만 칠하고 쉰 날은 비움
+function gaps(n,w,h,withMood,anim){
+ const f=firstOf(n),y0=f.getFullYear(),y1=END.getFullYear(),rows=y1-y0+1;
+ const bh=Math.max(3,Math.min(14,Math.floor(h/rows)-4)),lab=bh>=8;
+ let o='<div class="stripes" style="gap:'+(bh>=6?4:2)+'px;width:'+w+'px">';
+ for(let y=y0;y<=y1;y++){
+  const a=new Date(y,0,1),days=(new Date(y,11,31)-a)/864e5+1,cnt=[0,0,0,0,0];let c=0;
+  for(let d=0;d<days;d++){const day=new Date(y,0,1+d),back=Math.round((END-day)/864e5);
+   if(day>=f&&day<=END&&wrote(back)){c++;cnt[+moods[back%moods.length][1]-1]++;}}
+  let seg='';
+  if(withMood)cnt.forEach((v,i)=>{if(v)seg+='<span style="flex:'+v+';background:'+css('--m'+(i+1))+'"></span>';});
+  else seg='<span style="flex:1;background:currentColor;opacity:.45"></span>';
+  const r=(bh>=6?3:1)+'px';
+  o+='<div class="srow" style="height:'+bh+'px"><span class="yl">'+(lab||y===y0||y===y1?y:'')+'</span><span class="track" style="background:rgba(101,80,185,.08);border-radius:'+r+'"><span class="bar2'+(anim?' grow':'')+'" style="left:0;width:'+(c/days*100)+'%;border-radius:'+r+';animation-delay:'+((y-y0)/rows*900)+'ms">'+seg+'</span></span>'+(lab?'<span class="yl" style="width:34px;text-align:left">'+c+'일</span>':'')+'</div>';}
+ return o+'</div>';
+}
+function shelf(n,w,h,withMood,anim){
+ const b=Math.floor(n/100),per=Math.min(10,b),rows=Math.ceil(b/per);
+ const bh=Math.max(10,Math.min(46,Math.floor(h/rows)-8)),bw=Math.max(5,Math.min(16,Math.floor((w*0.8)/per)-3));
+ let o='<div style="display:flex;flex-direction:column;gap:6px;align-items:center">';
+ for(let r=0;r<rows;r++){o+='<div style="display:flex;align-items:flex-end;gap:3px;padding:0 6px;border-bottom:2px solid rgba(101,80,185,.35)">';
+  for(let i=r*per;i<Math.min(b,(r+1)*per);i++){const md=moods[(i*3+1)%moods.length],hh=bh-(i%3)*Math.round(bh*.08);
+   o+='<span class="'+(anim?'pop':'')+'" style="display:block;width:'+bw+'px;height:'+hh+'px;border-radius:2px 2px 1px 1px;background:'+(withMood?css('--m'+md[1]):'currentColor')+';opacity:'+(withMood?1:.45)+';animation-delay:'+(i/b*900)+'ms;box-shadow:inset -2px 0 0 rgba(0,0,0,.08)"></span>';}
+  o+='</div>';}
+ return o+'</div>';
+}
+function spec(n){if(n<=7)return{cols:0,size:30};if(n<=50)return{cols:7,size:n<=31?16:13};if(n<=100)return{cols:10,size:11};const cols=Math.ceil(Math.sqrt(n*2.2));return{cols,size:Math.max(4,Math.min(8,Math.floor(Math.min(250/cols,150/Math.ceil(n/cols)))-3))};}
+function render(){
+ const n=count(),m=copy(n,MS[cur]),st=document.getElementById('stage');st.innerHTML='';
+ const W=st.clientWidth||264,H=150;
+if(MS[cur]==='total'){st.innerHTML='<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">'+gaps(n,W-10,H,true,true)+'</div>';}
+ else if(n>365){st.innerHTML='<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">'+stripes(n,W-10,H,true,true)+'</div>';}
+ else{const {cols,size}=spec(n),pts=[];
+  if(!cols){for(let i=0;i<n;i++){const a=Math.PI*(1.1+0.8*i/(n-1));pts.push({x:W/2+Math.cos(a)*105,y:H*0.98+Math.sin(a)*105});}}
+  else{const gap=size+(n<=50?5:3),rows=Math.ceil(n/cols);for(let i=0;i<n;i++)pts.push({x:W/2+((i%cols)-(cols-1)/2)*gap,y:H/2+(Math.floor(i/cols)-(rows-1)/2)*gap});}
+  pts.forEach((p,i)=>{const md=mood(i);const el=document.createElement('span');
+   if(n<=100){el.className='face f pop '+(md||'');if(md)el.innerHTML='<i></i>';else el.style.background='#D9D1F5';}
+   else{el.className='f pop';el.style.borderRadius='50%';el.style.background=md?css('--m'+md[1]):'#D9D1F5';}
+   el.style.width=el.style.height=size+'px';el.style.left=(p.x-size/2)+'px';el.style.top=(p.y-size/2)+'px';el.style.animationDelay=(i/n*(n<=7?700:900))+'ms';st.appendChild(el);});}
+ document.getElementById('num').innerHTML=fmt(n)+'<small>일</small>';
+ document.getElementById('mk').textContent=m[0];document.getElementById('mt').textContent=m[1];document.getElementById('ms').textContent=m[2];
+ ['num','mk','mt','ms'].forEach(id=>{const e=document.getElementById(id);e.classList.remove('rise');void e.offsetWidth;e.classList.add('rise');});
+}
+function gridHTML(n,maxW,maxH,withMood){
+ if(MS[cur]==='total')return gaps(n,maxW,maxH,withMood,false);
+ if(n>365)return stripes(n,maxW,maxH,withMood,false);
+ let cols=n<=50?7:n<=100?10:Math.ceil(Math.sqrt(n*2.2)),size=n<=7?22:n<=50?14:n<=100?11:6;
+ const rows=Math.ceil(n/cols);while(size>3&&(cols*(size+3)>maxW||rows*(size+3)>maxH))size--;
+ const gap=size>8?4:2;let h='<div class="grid" style="grid-template-columns:repeat('+cols+','+size+'px);gap:'+gap+'px">';
+ for(let i=0;i<n;i++){const md=mood(i);
+  if(withMood&&md&&n<=100&&size>=9)h+='<span class="face '+md+'" style="width:'+size+'px;height:'+size+'px"><i></i></span>';
+  else h+='<span class="dotc" style="width:'+size+'px;height:'+size+'px;background:'+(withMood&&md?'var(--m'+md[1]+')':'currentColor')+';opacity:'+(withMood&&md?1:.35)+'"></span>';}
+ return h+'</div>';
+}
+function renderShare(){
+ const n=count(),m=copy(n,MS[cur]),wm=document.getElementById('optMood').checked;
+ [['sh1',180,150],['sh2',250,95]].forEach(([id,w,hh])=>{const s=document.getElementById(id);s.className='share '+(id==='sh1'?'s916':'s11')+' t-'+theme;
+  s.innerHTML='<div class="k">'+m[0]+'</div><div class="n"'+(id==='sh1'&&n>=1000?' style="font-size:'+(n>=10000?38:46)+'px"':'')+'>'+fmt(n)+'<small>일</small></div><div class="c">'+m[1]+'</div>'+gridHTML(n,w,hh,wm)+'<div class="brand">1일 1일기</div>';});
+}
+if(location.hash.startsWith('#ms')){const h=location.hash.slice(3);cur=isNaN(h)?h:+h;}
+pills();render();renderShare();
+</script></body></html>

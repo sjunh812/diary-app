@@ -1,4 +1,4 @@
-package org.sjhstudio.diary.core.ui
+package org.sjhstudio.diary.core.model
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

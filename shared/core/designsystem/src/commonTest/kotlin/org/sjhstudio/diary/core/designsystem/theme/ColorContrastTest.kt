@@ -48,4 +48,14 @@ class ColorContrastTest {
             assertReadable(mode, "toastAction/toast", c.toastAction, c.toast)
         }
     }
+
+    // 공유 이미지: 글자는 배경 위, 기분 없는 날 체크는 원 위
+    @Test
+    fun share_backgrounds_are_readable() {
+        for (share in DiaryShareBackground.entries) {
+            assertReadable("공유", "${share.id} text", share.text, share.background)
+            assertReadable("공유", "${share.id} textSecondary", share.textSecondary, share.background)
+            assertReadable("공유", "${share.id} check/noMood", share.check, share.noMood)
+        }
+    }
 }

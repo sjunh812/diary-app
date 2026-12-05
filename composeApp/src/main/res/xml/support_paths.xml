@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 복구 문의 묶음만 내보낸다. 일기 DB와 사진 폴더는 넘기지 않는다. -->
+<!-- 복구 문의 묶음과 연속 기록 공유 그림만 내보낸다. 일기 DB와 사진 폴더는 넘기지 않는다. -->
 <paths>
     <files-path name="support" path="migration/support/" />
+    <cache-path name="share" path="share/" />
 </paths>

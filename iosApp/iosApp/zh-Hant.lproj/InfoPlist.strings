@@ -4,3 +4,4 @@
 "NSLocationWhenInUseUsageDescription" = "只有在為新日記填入天氣和地點時才會確認位置，位置資訊不會被儲存。";
 "NSCameraUsageDescription" = "只有在將拍攝的照片加入日記時才會使用相機。";
 "NSUserTrackingUsageDescription" = "允許後，你會看到符合興趣的廣告。日記內容絕不會用於廣告。";
+"NSPhotoLibraryAddUsageDescription" = "只有在將連續紀錄圖片儲存到照片時才會使用。";

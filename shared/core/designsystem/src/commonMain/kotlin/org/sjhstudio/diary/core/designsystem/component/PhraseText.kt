@@ -1,6 +1,7 @@
 package org.sjhstudio.diary.core.designsystem.component
 
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -18,6 +19,7 @@ import androidx.compose.ui.text.style.TextOverflow
  * 그릴 때만 한글 글자 사이에 붙임 글자를 넣어 낱말 단위로 줄을 바꾸고, 화면 읽기와 시험에는 원래 글을 줌
  * 사용자가 쓴 일기 글에는 쓰지 않음(안내 문구 전용)
  * 화면 읽기 정보를 이 글로 바꿔 써서 제목·알림 같은 의미 정보는 [modifier] 대신 [semantics]로 줌
+ * [autoSize]는 자리가 정해진 한 줄 글이 넘칠 때 글자를 줄임
  */
 @Composable
 fun PhraseText(
@@ -28,8 +30,9 @@ fun PhraseText(
     minLines: Int = 1,
     overflow: TextOverflow = TextOverflow.Clip,
     semantics: SemanticsPropertyReceiver.() -> Unit = {},
-    onTextLayout: ((TextLayoutResult) -> Unit)? = null
-) = PhraseText(AnnotatedString(text), style, modifier, maxLines, minLines, overflow, semantics, onTextLayout)
+    onTextLayout: ((TextLayoutResult) -> Unit)? = null,
+    autoSize: TextAutoSize? = null
+) = PhraseText(AnnotatedString(text), style, modifier, maxLines, minLines, overflow, semantics, onTextLayout, autoSize)
 
 /** 강조한 낱말이 있는 [PhraseText]. 글자 꾸밈과 문단 꾸밈만 옮김 */
 @Composable
@@ -41,7 +44,8 @@ fun PhraseText(
     minLines: Int = 1,
     overflow: TextOverflow = TextOverflow.Clip,
     semantics: SemanticsPropertyReceiver.() -> Unit = {},
-    onTextLayout: ((TextLayoutResult) -> Unit)? = null
+    onTextLayout: ((TextLayoutResult) -> Unit)? = null,
+    autoSize: TextAutoSize? = null
 ) {
     BasicText(
         remember(text) { keepWords(text) },
@@ -53,6 +57,7 @@ fun PhraseText(
         onTextLayout = onTextLayout,
         overflow = overflow,
         maxLines = maxLines,
-        minLines = minLines
+        minLines = minLines,
+        autoSize = autoSize
     )
 }

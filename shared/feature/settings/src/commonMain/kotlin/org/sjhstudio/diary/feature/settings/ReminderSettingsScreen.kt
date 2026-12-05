@@ -45,21 +45,27 @@ import org.sjhstudio.diary.feature.settings.resources.reminder_permission_allow
 import org.sjhstudio.diary.feature.settings.resources.reminder_permission_body
 import org.sjhstudio.diary.feature.settings.resources.reminder_permission_title
 import org.sjhstudio.diary.feature.settings.resources.reminder_save
+import org.sjhstudio.diary.feature.settings.resources.reminder_streak
+import org.sjhstudio.diary.feature.settings.resources.reminder_streak_body
+import org.sjhstudio.diary.feature.settings.resources.reminder_streak_time
 import org.sjhstudio.diary.feature.settings.resources.reminder_time
+import org.sjhstudio.diary.feature.settings.resources.reminder_write
 import org.sjhstudio.diary.feature.settings.resources.settings_reminder
 
 /**
- * 매일 알림(Figma "매일 알림", "매일 알림 상태")
- * 설정 > 매일 알림
- * 켜면 알림 시각 줄이 생기고, 그 줄을 누르면 바텀 시트의 휠로 고름
- * 알림을 끄면 시각 줄을 숨김
- * 켜 두었는데 기기에서 알림이 허용되지 않았으면 허용 안내를 보임
+ * 알림(Figma "매일 알림", "매일 알림 상태", 스펙 016 G1)
+ * 설정 > 알림
+ * 쓰기 알림을 켜면 알림 시각 줄이 생기고, 그 줄을 누르면 바텀 시트의 휠로 고름. 끄면 시각 줄을 숨김
+ * 연속 기록 알림을 켜면 설명 아래 줄에 올 시각을 보임(평소 쓰는 시각+1시간, 고르지 않음)
+ * 하나라도 켜 두었는데 기기에서 알림이 허용되지 않았으면 허용 안내를 보임
  */
 @Composable
 fun ReminderSettingsScreen(
     state: ReminderUiState,
     timeLabel: String,
+    streakTimeLabel: String?,
     onEnabledChange: (Boolean) -> Unit,
+    onStreakEnabledChange: (Boolean) -> Unit,
     onTime: () -> Unit,
     onAllow: () -> Unit,
     onBack: () -> Unit,
@@ -68,14 +74,26 @@ fun ReminderSettingsScreen(
     val colors = DiaryTheme.colors
     Column(modifier.fillMaxSize().background(colors.canvas).systemBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         DiaryTopBar(title = stringResource(Res.string.settings_reminder), onBack = onBack)
+        if (!state.loaded) return@Column
         Column(Modifier.widthIn(max = DiaryWriteSize.settingsMax).fillMaxWidth().verticalScroll(rememberScrollState())) {
             DiarySettingsSwitchRow(
-                stringResource(Res.string.settings_reminder),
+                stringResource(Res.string.reminder_write),
                 checked = state.enabled,
                 onCheckedChange = onEnabledChange,
                 description = stringResource(Res.string.reminder_body)
             )
             if (state.enabled) DiarySettingsRow(stringResource(Res.string.reminder_time), onClick = onTime, value = timeLabel)
+            val streakBody = stringResource(Res.string.reminder_streak_body)
+            DiarySettingsSwitchRow(
+                stringResource(Res.string.reminder_streak),
+                checked = state.streakEnabled,
+                onCheckedChange = onStreakEnabledChange,
+                description =
+                    streakTimeLabel
+                        ?.takeIf { state.streakEnabled }
+                        ?.let { "$streakBody\n${stringResource(Res.string.reminder_streak_time, it)}" }
+                        ?: streakBody
+            )
             if (state.showsPermissionNotice) {
                 DiaryStatusBox(
                     DiaryIcons.Bell,
@@ -129,10 +147,15 @@ fun ReminderSettingsRoute(onBack: () -> Unit) {
     ReminderSettingsScreen(
         state = state,
         timeLabel = format.time(LocalTime(state.minuteOfDay / 60, state.minuteOfDay % 60)),
+        streakTimeLabel = state.streakHour?.let { format.time(LocalTime(it, 0)) },
         onEnabledChange = { enabled ->
             viewModel.setEnabled(enabled)
             // 켤 때 아직 허용되지 않았으면 시스템 창으로 물음
             // 거절해도 켜 둔 채 안내를 보임
+            if (enabled && state.notificationsAllowed != true) access.request { viewModel.refreshPermission() }
+        },
+        onStreakEnabledChange = { enabled ->
+            viewModel.setStreakEnabled(enabled)
             if (enabled && state.notificationsAllowed != true) access.request { viewModel.refreshPermission() }
         },
         onTime = { picking = true },

@@ -30,6 +30,8 @@ class DataStoreFactory(private val directory: String, private val scope: Corouti
 
     fun prompt(): DataStore<Preferences> = create(PROMPT_FILE, ReplaceFileCorruptionHandler { emptyPreferences() })
 
+    fun streak(): DataStore<Preferences> = create(STREAK_FILE, ReplaceFileCorruptionHandler { emptyPreferences() })
+
     private fun create(fileName: String, corruptionHandler: ReplaceFileCorruptionHandler<Preferences>): DataStore<Preferences> =
         PreferenceDataStoreFactory.createWithPath(
             corruptionHandler = corruptionHandler,
@@ -44,5 +46,6 @@ class DataStoreFactory(private val directory: String, private val scope: Corouti
         const val WELCOME_FILE = "welcome.preferences_pb"
         const val ADS_FILE = "ads.preferences_pb"
         const val PROMPT_FILE = "prompt.preferences_pb"
+        const val STREAK_FILE = "streak.preferences_pb"
     }
 }

@@ -14,6 +14,7 @@ import okio.SYSTEM
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.core.scope.Scope
+import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.sjhstudio.diary.app.Startup
 import org.sjhstudio.diary.app.StartupWork
@@ -57,6 +58,9 @@ import org.sjhstudio.diary.core.data.PlanRepository
 import org.sjhstudio.diary.core.data.PromptRepository
 import org.sjhstudio.diary.core.data.RestoreRepository
 import org.sjhstudio.diary.core.data.SettingsRepository
+import org.sjhstudio.diary.core.data.ShareRewardAds
+import org.sjhstudio.diary.core.data.ShareRewards
+import org.sjhstudio.diary.core.data.Today
 import org.sjhstudio.diary.core.data.WelcomeRepository
 import org.sjhstudio.diary.core.data.autofill.AutoFill
 import org.sjhstudio.diary.core.data.autofill.AutoFillPreferences
@@ -78,6 +82,12 @@ import org.sjhstudio.diary.core.data.photo.ThumbnailEncoder
 import org.sjhstudio.diary.core.data.photo.ThumbnailRepository
 import org.sjhstudio.diary.core.data.reminder.NotificationAllowance
 import org.sjhstudio.diary.core.data.reminder.ReminderRepository
+import org.sjhstudio.diary.core.data.reminder.Reminders
+import org.sjhstudio.diary.core.data.streak.DefaultStreakReminderPreferences
+import org.sjhstudio.diary.core.data.streak.DefaultStreakRepository
+import org.sjhstudio.diary.core.data.streak.StreakReminderPreferences
+import org.sjhstudio.diary.core.data.streak.StreakReminderRepository
+import org.sjhstudio.diary.core.data.streak.StreakRepository
 import org.sjhstudio.diary.core.database.DatabaseFactory
 import org.sjhstudio.diary.core.database.DiaryDatabase
 import org.sjhstudio.diary.core.datastore.AdStore
@@ -86,6 +96,7 @@ import org.sjhstudio.diary.core.datastore.DataStoreFactory
 import org.sjhstudio.diary.core.datastore.LockStore
 import org.sjhstudio.diary.core.datastore.PromptStore
 import org.sjhstudio.diary.core.datastore.SettingsStore
+import org.sjhstudio.diary.core.datastore.StreakStore
 import org.sjhstudio.diary.core.datastore.WelcomeStore
 import org.sjhstudio.diary.core.drive.DriveApi
 import org.sjhstudio.diary.core.drive.createDriveApi
@@ -120,6 +131,7 @@ import org.sjhstudio.diary.feature.migration.migrationFeatureModule
 import org.sjhstudio.diary.feature.plus.plusFeatureModule
 import org.sjhstudio.diary.feature.search.searchFeatureModule
 import org.sjhstudio.diary.feature.settings.settingsFeatureModule
+import org.sjhstudio.diary.feature.settings.streakReminderText
 import org.sjhstudio.diary.feature.trash.trashFeatureModule
 import org.sjhstudio.diary.feature.welcome.welcomeFeatureModule
 import org.sjhstudio.diary.feature.write.WriteMediaPath
@@ -163,6 +175,7 @@ internal fun appModules(isDebug: Boolean): List<Module> = listOf(
     appShellModule,
     coreModule(isDebug),
     diaryDataModule,
+    streakModule,
     backupModule,
     autoFillModule
 )
@@ -184,9 +197,10 @@ private fun coreModule(isDebug: Boolean) = module {
     // 잠금 확인값은 기기 키로 만듦
     single<LockRepository> { DefaultLockRepository(get(), devicePinKeyStore()) }
     single { LockController(get(), get(APP_SCOPE)) }
-    // 매일 알림
+    // 쓰기 알림
     // 앱을 열 때와 알림 수신기가 다시 예약
-    single { ReminderRepository(get(), get()) }
+    // 쉬어 간 날을 셀 일기 DB는 이전을 마친 뒤에만 엶
+    single { ReminderRepository(get(), get(), lastWritten = { readyLastWritten() }) }
     single { NotificationAllowance(get()) }
     single { ChosenFontDownload(get(), get(), get(APP_SCOPE)) }
     single { AppLaunch() }
@@ -246,6 +260,32 @@ private fun coreModule(isDebug: Boolean) = module {
     single { HomeMonths(get(), get(APP_SCOPE)) }
     single { AdRemoval(get(APP_SCOPE), get<LockController>().appLocked, get<AdRepository>()::watchReward) }
 }
+
+/** 연속 기록(스펙 016): 칩·기록 시트, 기념일, 공유 보상 영상 */
+private val streakModule =
+    module {
+        // 띄운 기념일과 알림 권한 물음. 연속 숫자는 일기 DB에서 처음 셀 때 엶
+        single { StreakStore(get<DataStoreFactory>().streak()) }
+        single { Today() }
+        single<StreakRepository> { DefaultStreakRepository(lazy { get<DiaryDatabase>() }, get(), today = get()) }
+        single { ShareRewardAds(get(), get()) } bind ShareRewards::class
+        // 연속 알림. 저장 뒤·앱을 열 때 Reminders가 쓰기 알림과 함께 다시 맞춤
+        single<StreakReminderPreferences> { DefaultStreakReminderPreferences(get()) }
+        single {
+            StreakReminderRepository(
+                preferences = get(),
+                streaks = get(),
+                scheduler = get(),
+                permission = get(),
+                text = { streakReminderText(it) },
+                dataReady = { !get<LegacyMigration>().needsMigration() }
+            )
+        }
+        single { Reminders(get(), get()) }
+    }
+
+// 이전 전에는 일기 DB를 열지 않아 모름(null)
+private suspend fun Scope.readyLastWritten() = if (get<LegacyMigration>().needsMigration()) null else get<StreakRepository>().lastWritten()
 
 /** 일기 DB와 일기·사진·임시 저장·휴지통 저장소. DB는 이전 관문을 지난 뒤 처음 쓸 때 열림 */
 private val diaryDataModule =

@@ -18,6 +18,7 @@ import org.sjhstudio.diary.core.data.BackupRepository
 import org.sjhstudio.diary.core.data.RemoteValues
 import org.sjhstudio.diary.core.platform.IosDriveBridge
 import org.sjhstudio.diary.core.platform.IosReminderScheduler
+import org.sjhstudio.diary.core.platform.IosStreakReminderScheduler
 import org.sjhstudio.diary.core.platform.NoTelemetrySink
 import org.sjhstudio.diary.core.platform.SystemPrompt
 import org.sjhstudio.diary.core.platform.TelemetrySink
@@ -156,10 +157,12 @@ fun systemPromptEnded() = SystemPrompt.ended()
 
 /**
  * 사용자가 알림을 누름
- * 매일 알림이면 쓰기 화면 열기. 잠겨 있으면 잠금을 푼 뒤에 열림
+ * 쓰기 알림·연속 알림이면 쓰기 화면 열기. 잠겨 있으면 잠금을 푼 뒤에 열림
  */
 fun onNotificationTapped(identifier: String) {
-    if (identifier == IosReminderScheduler.REQUEST_ID) KoinPlatform.getKoin().get<AppLaunch>().requestWrite()
+    if (IosReminderScheduler.isWriteReminder(identifier) || identifier == IosStreakReminderScheduler.REQUEST_ID) {
+        KoinPlatform.getKoin().get<AppLaunch>().requestWrite()
+    }
 }
 
 /** 시스템의 남은 시간이 끝날 때 Swift가 멈출 수 있게 돌려줌 */

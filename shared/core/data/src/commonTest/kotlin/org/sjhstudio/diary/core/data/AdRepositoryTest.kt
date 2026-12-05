@@ -4,6 +4,8 @@ import androidx.datastore.preferences.core.emptyPreferences
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
@@ -238,6 +240,42 @@ class AdRepositoryTest {
         runCurrent()
         assertEquals(0, player.rewardedShown)
         assertTrue(repo.showAds.first())
+    }
+
+    /** 연속 기록 공유 영상은 그 공유 한 번만. 하루 광고 없음을 주지 않음 */
+    @Test
+    fun a_share_reward_opens_one_share_without_a_day_off() = runTest {
+        val repo = repo()
+        val share = ShareRewardAds(repo, player)
+        val reward = assertNotNull(share.load())
+
+        assertTrue(share.watch(reward))
+        assertEquals(1, player.rewardedShown)
+        assertTrue(repo.showAds.first())
+    }
+
+    @Test
+    fun a_closed_share_reward_does_not_share() = runTest {
+        player.reward = false
+        val share = ShareRewardAds(repo(), player)
+
+        assertFalse(share.watch(assertNotNull(share.load())))
+    }
+
+    /** 광고 없는 사용자는 영상 없이 바로 공유 */
+    @Test
+    fun paid_plans_share_without_a_video() = runTest {
+        plans.plan.value = Plan.AD_FREE
+
+        val share = ShareRewardAds(repo(), player)
+        assertNull(share.load())
+        assertTrue(share.adFree())
+        assertEquals(0, player.rewardedShown)
+    }
+
+    @Test
+    fun free_plan_is_not_ad_free_for_sharing() = runTest {
+        assertFalse(ShareRewardAds(repo(), player).adFree())
     }
 
     @Test

@@ -60,15 +60,19 @@
     <string name="lock_value_cold_start">Au redémarrage</string>
 
     <string name="settings_group_notification_security">Notifications et sécurité</string>
-    <string name="settings_reminder">Rappel quotidien</string>
+    <string name="settings_reminder">Notifications</string>
     <string name="reminder_value_off">Désactivé</string>
     <string name="reminder_value_blocked">Notifications désactivées</string>
     <string name="reminder_body">Nous vous rappellerons d’écrire chaque jour à la même heure.</string>
     <string name="reminder_time">Heure du rappel</string>
     <string name="reminder_save">Enregistrer</string>
     <string name="reminder_permission_title">Les notifications sont désactivées</string>
-    <string name="reminder_permission_body">Autorisez les notifications de 1 Day 1 Diary dans les réglages de l’appareil pour recevoir les rappels quotidiens.</string>
+    <string name="reminder_permission_body">Autorisez les notifications dans les réglages de l’appareil pour les recevoir.</string>
     <string name="reminder_permission_allow">Autoriser</string>
+    <string name="reminder_write">Rappel quotidien</string>
+    <string name="reminder_streak">Rappel de série</string>
+    <string name="reminder_streak_body">Nous vous préviendrons avant que votre série ne s’interrompe.</string>
+    <string name="reminder_streak_time">Si vous n’avez pas encore écrit aujourd’hui, il arrive vers %1$s.</string>
 
     <string name="settings_font">Police</string>
     <string name="font_name_system">Police du système</string>
@@ -218,4 +222,17 @@
     <string name="licenses_group_data">Données</string>
     <string name="licenses_weather_source">Données météo : MET Norway</string>
     <string name="licenses_weather_license">CC BY 4.0</string>
+    <!-- 연속 알림 문구(스펙 016 FR-008). 숫자만, 일기 내용 없음 -->
+    <plurals name="streak_notify_title">
+        <item quantity="one">🔥 Écrivez aujourd’hui pour atteindre %1$s jour</item>
+        <item quantity="other">🔥 Écrivez aujourd’hui pour atteindre %1$s jours</item>
+    </plurals>
+    <string name="streak_notify_first">Ce qui s’est passé aujourd’hui reste plus vivant si vous l’écrivez aujourd’hui.</string>
+    <string name="streak_notify_hurdle">Le troisième jour est le plus dur. Il ne reste qu’aujourd’hui.</string>
+    <string name="streak_notify_week">Plus qu’un jour avant une semaine complète.</string>
+    <plurals name="streak_notify_milestone">
+        <item quantity="one">Plus qu’un jour avant %1$s jour.</item>
+        <item quantity="other">Plus qu’un jour avant %1$s jours.</item>
+    </plurals>
+    <string name="streak_notify_keep">Ce serait dommage de s’arrêter maintenant.</string>
 </resources>

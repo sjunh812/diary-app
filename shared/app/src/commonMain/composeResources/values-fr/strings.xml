@@ -26,4 +26,12 @@
     <string name="ad_notice_body">Elle s’affiche brièvement, seulement après l’enregistrement d’une entrée.</string>
     <string name="ad_notice_ok">OK</string>
     <string name="write_failed">Enregistrement impossible. Réessayez dans un instant.</string>
+    <!-- 연속 기록 저장 토스트(스펙 016) -->
+    <string name="streak_toast_two">🔥 2 jours d’écriture d’affilée</string>
+    <string name="streak_toast_three">🔥 Jour 3 : le cap des trois jours est passé</string>
+    <plurals name="streak_toast">
+        <item quantity="one">🔥 %1$s jour d’écriture d’affilée</item>
+        <item quantity="other">🔥 %1$s jours d’écriture d’affilée</item>
+    </plurals>
+    <string name="streak_toast_action">Voir la série</string>
 </resources>

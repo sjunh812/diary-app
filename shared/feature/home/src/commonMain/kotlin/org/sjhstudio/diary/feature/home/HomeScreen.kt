@@ -128,9 +128,11 @@ fun HomeRoute(
     // 목록을 다 읽었는지 받음. 다 읽은 뒤 정해진 카드는 목록을 밀고 끼어들지 않게 자리를 열며 들어옴
     listTop: @Composable (listRead: Boolean) -> Unit = {},
     adSlot: @Composable (Int, Modifier) -> Unit = { _, _ -> },
-    onListStyle: (() -> Unit)? = null
+    onListStyle: (() -> Unit)? = null,
+    onStreakChip: () -> Unit = {}
 ) {
     val viewModel = koinViewModel<HomeViewModel>()
+    val chip by viewModel.chip.collectAsStateWithLifecycle()
     val rows = viewModel.rows.collectAsLazyPagingItems()
     val favoritesOnly by viewModel.favoritesOnly.collectAsStateWithLifecycle()
     // 첫 목록을 읽어야 다 그려진 것(시작 시간 측정 기준)
@@ -199,6 +201,7 @@ fun HomeRoute(
         backupLine = backupLine,
         backupAlert = backupAlert,
         header = header,
+        streakChip = chip?.let { shown -> { HomeStreakChip(shown, onClick = onStreakChip, onShow = viewModel::chipShown) } },
         listTop = {
             val listRead = rows.loadState.refresh !is LoadState.Loading
             listTop(listRead)
@@ -295,6 +298,7 @@ internal fun HomeScreen(
     backupLine: @Composable () -> Unit = {},
     backupAlert: @Composable () -> Unit = {},
     header: DiaryCollapsingHeaderState = rememberDiaryCollapsingHeaderState(),
+    streakChip: (@Composable () -> Unit)? = null,
     listTop: @Composable () -> Unit = {},
     adSlot: @Composable (Int, Modifier) -> Unit = { _, _ -> }
 ) {
@@ -313,6 +317,7 @@ internal fun HomeScreen(
                 collapsed = { titleCollapse((-header.offset).toInt(), titleHeight) },
                 onTitleClick = pickMonth,
                 accessory = backupAlert,
+                leading = streakChip,
                 actions = { TopActions(favoritesOnly, onToggleFavorites, onSearch) }
             )
             DiaryCollapsingHeader(header) {

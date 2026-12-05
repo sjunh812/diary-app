@@ -63,15 +63,19 @@
 
     <!-- 毎日のリマインダー(R1) -->
     <string name="settings_group_notification_security">通知とセキュリティ</string>
-    <string name="settings_reminder">毎日のリマインダー</string>
+    <string name="settings_reminder">通知</string>
     <string name="reminder_value_off">オフ</string>
     <string name="reminder_value_blocked">通知オフ</string>
     <string name="reminder_body">毎日決まった時刻に、日記を書くタイミングをお知らせします。</string>
     <string name="reminder_time">リマインダーの時刻</string>
     <string name="reminder_save">保存</string>
     <string name="reminder_permission_title">通知がオフになっています</string>
-    <string name="reminder_permission_body">デバイスの設定で1日1日記の通知を許可すると、毎日リマインダーが届きます。</string>
+    <string name="reminder_permission_body">通知を受け取るには、デバイスの設定で許可してください。</string>
     <string name="reminder_permission_allow">許可する</string>
+    <string name="reminder_write">毎日のリマインダー</string>
+    <string name="reminder_streak">連続記録の通知</string>
+    <string name="reminder_streak_body">毎日続けてきた記録が途切れる前にお知らせします。</string>
+    <string name="reminder_streak_time">今日の日記がなければ、%1$sごろに届きます。</string>
 
     <!-- フォント(G1)。フォント名は固有名詞なのでローマ字のまま -->
     <string name="settings_font">フォント</string>
@@ -223,4 +227,17 @@
     <string name="licenses_group_data">データ</string>
     <string name="licenses_weather_source">天気情報の提供: MET Norway</string>
     <string name="licenses_weather_license">CC BY 4.0</string>
+    <!-- 연속 알림 문구(스펙 016 FR-008). 숫자만, 일기 내용 없음 -->
+    <plurals name="streak_notify_title">
+        <item quantity="one">🔥 今日書けば%1$s日目です</item>
+        <item quantity="other">🔥 今日書けば%1$s日目です</item>
+    </plurals>
+    <string name="streak_notify_first">今日のことは今日書くのがいちばん鮮明です。</string>
+    <string name="streak_notify_hurdle">三日坊主の壁、今日さえ越えれば大丈夫です。</string>
+    <string name="streak_notify_week">1週間まであと1日です。</string>
+    <plurals name="streak_notify_milestone">
+        <item quantity="one">%1$s日まであと1日です。</item>
+        <item quantity="other">%1$s日まであと1日です。</item>
+    </plurals>
+    <string name="streak_notify_keep">ここでやめるのはもったいないです。</string>
 </resources>

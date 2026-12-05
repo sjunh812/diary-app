@@ -44,4 +44,37 @@
     <string name="mood_group_mind">Pesou no coração</string>
     <string name="mood_group_body">Pesou no corpo</string>
     <string name="mood_group_neutral">Sem grandes emoções</string>
+    <!-- 연속 기록 기념일 카드·공유 이미지(스펙 016) -->
+    <plurals name="anniversary_streak_title">
+        <item quantity="one">Dia %1$s escrevendo todo dia</item>
+        <item quantity="other">Dia %1$s escrevendo todo dia</item>
+    </plurals>
+    <string name="anniversary_week_line">Uma semana inteira sem pular nenhum dia.</string>
+    <string name="anniversary_since_line">Você não pulou nenhum dia desde %1$s.</string>
+    <plurals name="anniversary_years_line">
+        <item quantity="one">Mais de %1$s ano escrevendo todo dia. O primeiro dia foi %2$s.</item>
+        <item quantity="other">Mais de %1$s anos escrevendo todo dia. O primeiro dia foi %2$s.</item>
+    </plurals>
+    <plurals name="anniversary_written_title">
+        <item quantity="one">Você já escreveu em %1$s dia</item>
+        <item quantity="other">Você já escreveu em %1$s dias</item>
+    </plurals>
+    <string name="anniversary_written_line">Mesmo com dias de pausa, olha até onde você chegou.</string>
+    <string name="anniversary_share">Compartilhar</string>
+    <string name="anniversary_confirm">OK</string>
+    <plurals name="streak_art_days">
+        <item quantity="one">%1$s dia</item>
+        <item quantity="other">%1$s dias</item>
+    </plurals>
+    <plurals name="share_image_streak">
+        <item quantity="one">Dia %1$s</item>
+        <item quantity="other">Dia %1$s</item>
+    </plurals>
+    <string name="share_image_streak_title">escrevendo todo dia</string>
+    <plurals name="share_image_written">
+        <item quantity="one">%1$s dia</item>
+        <item quantity="other">%1$s dias</item>
+    </plurals>
+    <string name="share_image_written_title">escrevendo até agora</string>
+    <string name="share_app_name">1 Day 1 Diary</string>
 </resources>

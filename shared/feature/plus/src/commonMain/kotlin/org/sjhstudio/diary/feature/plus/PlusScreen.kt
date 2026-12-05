@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -714,11 +715,11 @@ private fun PlanCard(
                 .padding(start = DiarySpacing.x4, top = topPadding, end = DiarySpacing.x4, bottom = DiarySpacing.x4)
         ) {
             PlanLines(
-                name = { PhraseText(name, style = typography.label.copy(color = colors.textSecondary)) },
+                name = { PlanLine(name, typography.label.copy(color = colors.textSecondary)) },
                 mark = { PlanMark(selected) },
-                price = { PhraseText(price, style = typography.headline.copy(color = colors.textPrimary)) },
+                price = { PlanLine(price, typography.headline.copy(color = colors.textPrimary)) },
                 // 한 달 값이 없어도 빈 줄로 자리를 지켜 칸 높이가 같음
-                detail = { PhraseText(detail ?: EMPTY_LINE, style = typography.caption.copy(color = colors.textSecondary)) }
+                detail = { PlanLine(detail ?: EMPTY_LINE, typography.caption.copy(color = colors.textSecondary)) }
             )
         }
         tag?.let {
@@ -737,6 +738,18 @@ private fun PlanCard(
         }
     }
 }
+
+/**
+ * 요금제 칸의 한 줄. 자리 칸과 높이가 같게 늘 한 줄
+ * 큰 글자와 긴 언어에서 넘치면 접지 않고 글자를 줄임
+ */
+@Composable
+private fun PlanLine(text: String, style: TextStyle) = PhraseText(
+    text,
+    style = style,
+    maxLines = 1,
+    autoSize = TextAutoSize.StepBased(minFontSize = DiaryTheme.typography.micro.fontSize, maxFontSize = style.fontSize)
+)
 
 /**
  * 요금제 칸 두 개의 자리(`docs/design.md` 스켈레톤)

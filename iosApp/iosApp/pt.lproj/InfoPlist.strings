@@ -4,3 +4,4 @@
 "NSLocationWhenInUseUsageDescription" = "Sua localização só é verificada para adicionar o clima e o local às novas entradas. Ela não é armazenada.";
 "NSCameraUsageDescription" = "A câmera é usada só para adicionar ao diário uma foto que você tirar.";
 "NSUserTrackingUsageDescription" = "Se você permitir, verá anúncios de acordo com seus interesses. Suas entradas do diário nunca são usadas para anúncios.";
+"NSPhotoLibraryAddUsageDescription" = "Usado só para salvar a imagem da sua sequência em Fotos.";

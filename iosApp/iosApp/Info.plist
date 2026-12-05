@@ -72,6 +72,8 @@
 	<string>Use Face ID to unlock your diary.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Your location is checked only to add weather and place to new entries. It is not stored.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Used only to save your streak image to Photos.</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>If you allow, you'll see ads that match your interests. Your diary entries are never used for ads.</string>
 	<key>RevenueCatKey</key>
