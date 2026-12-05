@@ -1,6 +1,7 @@
 package org.sjhstudio.diary.core.testing
 
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.datetime.LocalDate
 import org.sjhstudio.diary.core.data.streak.StreakRepository
 import org.sjhstudio.diary.core.model.Anniversary
 import org.sjhstudio.diary.core.model.RecentDay
@@ -11,7 +12,8 @@ class FakeStreakRepository(
     streak: Streak = Streak.NONE,
     recent: List<RecentDay> = emptyList(),
     var nextAnniversary: Anniversary? = null,
-    var hour: Int = DEFAULT_HOUR
+    var hour: Int = DEFAULT_HOUR,
+    var last: LocalDate? = null
 ) : StreakRepository {
     override val streak = MutableStateFlow(streak)
     override val recentDays = MutableStateFlow(recent)
@@ -26,6 +28,8 @@ class FakeStreakRepository(
     }
 
     override suspend fun reminderHour(): Int = hour
+
+    override suspend fun lastWritten(): LocalDate? = last
 
     override suspend fun wasNotificationAsked(): Boolean = notificationAsked
 

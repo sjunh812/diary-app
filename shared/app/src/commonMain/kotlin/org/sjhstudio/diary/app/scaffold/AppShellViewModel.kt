@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -31,6 +33,8 @@ import org.sjhstudio.diary.core.data.PlanRepository
 import org.sjhstudio.diary.core.data.PlusLookReset
 import org.sjhstudio.diary.core.data.PromptRepository
 import org.sjhstudio.diary.core.data.diary.EntryRepository
+import org.sjhstudio.diary.core.data.reminder.Reminders
+import org.sjhstudio.diary.core.data.streak.StreakReminderRepository
 import org.sjhstudio.diary.core.data.streak.StreakRepository
 import org.sjhstudio.diary.core.model.Anniversary
 import org.sjhstudio.diary.core.model.Plan
@@ -55,6 +59,9 @@ sealed interface StreakNews {
     data class Toast(val days: Int) : StreakNews
 
     data class Card(val anniversary: Anniversary) : StreakNews
+
+    /** 토스트나 카드가 닫힌 뒤 알림 허용을 한 번 물음(스펙 016 FR-008) */
+    data object AskNotification : StreakNews
 }
 
 /** 저장 토스트는 2일째부터(스펙 016 FR-004) */
@@ -88,6 +95,10 @@ class AppShellViewModel(
     private val streaks: StreakRepository,
     private val askTracking: () -> Unit = {},
     private val askReview: suspend () -> Unit,
+    /** 쓰기 알림·연속 알림 다시 맞추기 */
+    private val refreshReminders: suspend () -> Unit = {},
+    /** 알림 허용을 물을 차례면 참. 한 번 참이면 다음부터 거짓 */
+    private val notificationAskDue: suspend () -> Boolean = { false },
     private val screen: (String) -> Unit
 ) : ViewModel() {
     /** 일기가 있는지. 읽기 전에는 null(그동안 홈 쓰기 버튼을 숨김) */
@@ -111,6 +122,11 @@ class AppShellViewModel(
                 review?.cancel()
                 _adNotice.value = AdNotice.None
             }
+        }
+        // 기록 이전을 지난 뒤에만 만들어지는 화면 모델이라 여기서 일기를 봄
+        // 첫 값으로 앱을 열 때, 그 뒤로 저장·삭제·복원마다 알림 문구와 시각을 맞춤
+        viewModelScope.launchSafely {
+            streaks.streak.distinctUntilChanged().collectLatest { refreshReminders() }
         }
     }
 
@@ -177,12 +193,21 @@ class AppShellViewModel(
         if (anniversary != null) {
             streaks.markShown(anniversary)
             _streakNews.send(StreakNews.Card(anniversary))
+            askNotificationAfterNews()
             return
         }
         val streak = streaks.streak.first()
-        if (streak.writtenToday && streak.current >= TOAST_FROM) _streakNews.send(StreakNews.Toast(streak.current))
+        if (streak.writtenToday && streak.current >= TOAST_FROM) {
+            _streakNews.send(StreakNews.Toast(streak.current))
+            askNotificationAfterNews()
+        }
         // 잠기거나 저장한 일기를 떠나면 거둠
         if (!hadAdTurn && savedEntry != null) review = viewModelScope.launchSafely { askReview() }
+    }
+
+    // 소식은 차례로 띄우므로 앞 토스트·카드가 닫힌 뒤에 물음
+    private suspend fun askNotificationAfterNews() {
+        if (notificationAskDue()) _streakNews.send(StreakNews.AskNotification)
     }
 
     /** 휴지통으로 옮긴 일기 되돌리기 */
@@ -252,6 +277,11 @@ val appShellModule =
                     override suspend fun noticeAnswered() = ads.interstitialNoticeAnswered()
                 },
                 askReview = get<PromptRepository>()::askReviewIfDue,
+                refreshReminders = get<Reminders>()::refresh,
+                notificationAskDue = {
+                    val reminders = get<StreakReminderRepository>()
+                    reminders.shouldAskNotificationAfterSave().also { due -> if (due) reminders.markNotificationAsked() }
+                },
                 screen = get<Telemetry>()::screen
             )
         }

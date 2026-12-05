@@ -73,6 +73,7 @@ R1 출시 때 버전 1이다. 002는 `draft`, `draft_media`를, 003은 백업 �
 | `theme_mode` | String | `system` | `system`·`light`·`dark` |
 | `ask_location_again` | Boolean | true | 레거시 `ask_location` |
 | `reminder_enabled` | Boolean | false | 매일 알림 |
+| `streak_reminder` | Boolean | 없음(켬) | 연속 알림(스펙 016). 끈 때만 false로 적는다. 기기에만, 백업 안 함 |
 | `auto_weather`, `auto_place` | Boolean | 없음(꺼짐) | 날씨·장소 자동 입력(스펙 012). 기기에만, 백업 안 함 |
 | `auto_fill_ever_on`, `location_asked` | Boolean | 없음 | 한 번이라도 켰는지(처음 알리기 팁), 위치 권한을 물은 적 있는지 |
 | `location_tip_day` | String? | 없음 | 권한 꺼짐 팁을 마지막으로 보인 날(하루 한 번) |

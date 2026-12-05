@@ -218,4 +218,17 @@
     <string name="licenses_group_data">資料</string>
     <string name="licenses_weather_source">天氣資料提供: MET Norway</string>
     <string name="licenses_weather_license">CC BY 4.0</string>
+    <!-- 연속 알림 문구(스펙 016 FR-008). 숫자만, 일기 내용 없음 -->
+    <plurals name="streak_notify_title">
+        <item quantity="one">🔥 今天寫就是第%1$s天</item>
+        <item quantity="other">🔥 今天寫就是第%1$s天</item>
+    </plurals>
+    <string name="streak_notify_first">今天的事今天寫下，記得最清楚。</string>
+    <string name="streak_notify_hurdle">三分鐘熱度的關卡，撐過今天就好。</string>
+    <string name="streak_notify_week">距離一週只剩一天。</string>
+    <plurals name="streak_notify_milestone">
+        <item quantity="one">距離%1$s天只剩一天。</item>
+        <item quantity="other">距離%1$s天只剩一天。</item>
+    </plurals>
+    <string name="streak_notify_keep">在這裡停下太可惜了。</string>
 </resources>

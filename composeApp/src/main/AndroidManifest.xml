@@ -90,6 +90,17 @@
                 <action android:name="android.intent.action.TIME_SET" />
             </intent-filter>
         </receiver>
+        <!-- 연속 알림 수신기(스펙 016). 쓰기 알림과 예약을 나눠 서로 덮지 않는다. 부팅 뒤 사라진 예약을 다시 건다. -->
+        <receiver
+            android:name=".helper.StreakReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+        </receiver>
         <!-- 작업 관리자는 DiaryApplication의 설정으로 처음 쓸 때 연다(공간이 차도 앱이 꺼지지 않게). -->
         <provider
             android:name="androidx.startup.InitializationProvider"

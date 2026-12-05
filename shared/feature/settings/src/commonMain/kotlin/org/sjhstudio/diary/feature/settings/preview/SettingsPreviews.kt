@@ -69,24 +69,38 @@ private fun TextSizeDark() = TextSize(dark = true)
 
 @Composable
 private fun Reminder(dark: Boolean, state: ReminderUiState) = DiaryTheme(darkTheme = dark) {
-    ReminderSettingsScreen(state, timeLabel = "오후 10:00", onEnabledChange = {}, onTime = {}, onAllow = {}, onBack = {})
+    ReminderSettingsScreen(
+        state,
+        timeLabel = "오후 10:00",
+        streakTimeLabel = "오후 10:00",
+        onEnabledChange = {},
+        onStreakEnabledChange = {},
+        onTime = {},
+        onAllow = {},
+        onBack = {}
+    )
 }
 
 @Preview(name = "R1 매일 알림 · 라이트", locale = "ko", widthDp = 390, heightDp = 844)
 @Composable
-private fun ReminderLight() = Reminder(dark = false, ReminderUiState(enabled = true, notificationsAllowed = true))
+private fun ReminderLight() = Reminder(dark = false, ReminderUiState(enabled = true, notificationsAllowed = true, loaded = true))
 
 @Preview(name = "R1 매일 알림 · 다크", locale = "ko", widthDp = 390, heightDp = 844)
 @Composable
-private fun ReminderDark() = Reminder(dark = true, ReminderUiState(enabled = true, notificationsAllowed = true))
+private fun ReminderDark() = Reminder(dark = true, ReminderUiState(enabled = true, notificationsAllowed = true, loaded = true))
 
 @Preview(name = "R1 매일 알림 · 허용 필요", locale = "ko", widthDp = 390, heightDp = 844)
 @Composable
-private fun ReminderNeedsPermission() = Reminder(dark = false, ReminderUiState(enabled = true, notificationsAllowed = false))
+private fun ReminderNeedsPermission() = Reminder(dark = false, ReminderUiState(enabled = true, notificationsAllowed = false, loaded = true))
 
 @Preview(name = "R1 매일 알림 · 끔", locale = "ko", widthDp = 390, heightDp = 844)
 @Composable
-private fun ReminderOff() = Reminder(dark = false, ReminderUiState(enabled = false))
+private fun ReminderOff() = Reminder(dark = false, ReminderUiState(enabled = false, streakEnabled = false, loaded = true))
+
+@Preview(name = "R1 매일 알림 · 연속 알림만 켬", locale = "ko", widthDp = 390, heightDp = 844)
+@Composable
+private fun ReminderStreakOnly() =
+    Reminder(dark = false, ReminderUiState(enabled = false, streakEnabled = true, notificationsAllowed = true, loaded = true))
 
 private val fontSample = FontUiState(settings = AppSettings(font = DiaryFont.NANUM_CHEER))
 

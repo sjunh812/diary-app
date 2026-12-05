@@ -85,9 +85,21 @@ class AppShellViewModelTest {
         entries: EntryRepository = FakeEntryRepository(),
         ads: AfterSaveAds = Ads(),
         screens: MutableList<String> = mutableListOf()
-    ) = AppShellViewModel(entries, FakePlanRepository(), ads, removal, locked, streaks = streaks, askReview = {
-        reviews++
-    }) { screens += it }
+    ) = AppShellViewModel(
+        entries,
+        FakePlanRepository(),
+        ads,
+        removal,
+        locked,
+        streaks = streaks,
+        askReview = { reviews++ },
+        refreshReminders = { refreshed++ },
+        notificationAskDue = { askDue.also { askDue = false } }
+    ) { screens += it }
+
+    private var refreshed = 0
+
+    private var askDue = false
 
     private fun TestScope.savedWith(ads: AfterSaveAds): AppShellViewModel {
         val shell = shell(ads = ads)
@@ -196,6 +208,48 @@ class AppShellViewModelTest {
         advanceUntilIdle()
         assertTrue(news.isEmpty())
         assertEquals(1, reviews)
+    }
+
+    /** 앱을 열 때와 연속 기록이 바뀔 때마다 알림을 다시 맞춤. 같은 값이면 다시 하지 않음 */
+    @Test
+    fun reminders_follow_the_streak() = runTest(dispatcher) {
+        streaks.streak.value = streakOf(1)
+        shell()
+        advanceUntilIdle()
+        assertEquals(1, refreshed)
+        streaks.streak.value = streakOf(2)
+        advanceUntilIdle()
+        assertEquals(2, refreshed)
+        streaks.streak.value = streakOf(2)
+        advanceUntilIdle()
+        assertEquals(2, refreshed)
+    }
+
+    /** 토스트가 닫힌 뒤 알림 허용을 한 번만 물음 */
+    @Test
+    fun notification_is_asked_once_after_the_toast() = runTest(dispatcher) {
+        streaks.streak.value = streakOf(3)
+        askDue = true
+        val shell = shell(ads = Ads(due = false))
+        val news = newsOf(shell)
+        shell.saved("e1")
+        advanceUntilIdle()
+        shell.saved("e1")
+        advanceUntilIdle()
+        assertEquals(listOf(StreakNews.Toast(3), StreakNews.AskNotification, StreakNews.Toast(3)), news)
+    }
+
+    /** 연속이 없는 첫날에는 묻지 않음. 연속 알림이 쓸모 있는 때에 물음 */
+    @Test
+    fun notification_is_not_asked_without_a_streak() = runTest(dispatcher) {
+        streaks.streak.value = streakOf(1)
+        askDue = true
+        val shell = shell(ads = Ads(due = false))
+        val news = newsOf(shell)
+        shell.saved("e1")
+        advanceUntilIdle()
+        assertTrue(news.isEmpty())
+        assertTrue(askDue)
     }
 
     /** 첫 광고 안내에 답한 뒤 광고, 그 뒤 토스트 */

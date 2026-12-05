@@ -113,6 +113,14 @@ class DefaultStreakRepository(
         return streakReminderHour(usualHour(latest, timeZone()))
     }
 
+    /** 쓰기 알림을 줄일지 볼 마지막으로 쓴 날 */
+    override suspend fun lastWritten(): LocalDate? = orElseOnFailure(null) {
+        withContext(compute) {
+            val day = currentDate(clock, timeZone())
+            entries.writtenDates(day.toString()).first().toDates().lastOrNull()
+        }
+    }
+
     /** 알림 권한을 이미 물었는지. 읽지 못하면 물은 것으로 봄 */
     override suspend fun wasNotificationAsked(): Boolean = orElseOnFailure(true) { store.current().notificationAsked }
 

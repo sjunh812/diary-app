@@ -3,5 +3,9 @@
     <string name="app_name">1日1日記</string>
     <string name="reminder_channel">每日提醒</string>
     <string name="reminder_body">今天過得如何？✍️ 寫一行就好。</string>
+    <!-- 오늘 이미 쓴 날의 쓰기 알림(스펙 016 FR-009) -->
+    <string name="reminder_written_title">今天的日記已經寫好了</string>
+    <string name="reminder_written_body">明天同一時間再提醒你。</string>
+    <string name="streak_reminder_channel">連續紀錄提醒</string>
     <string name="font_module_title">日記字型</string>
 </resources>

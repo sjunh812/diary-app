@@ -1,2 +1,5 @@
 "reminder_title" = "1 Day 1 Diary";
 "reminder_body" = "¿Qué tal tu día? ✍️ Escribe solo una línea.";
+/* 오늘 이미 쓴 날의 쓰기 알림. Android composeApp reminder_written_*와 같음(스펙 016 FR-009) */
+"reminder_written_title" = "Ya has escrito hoy";
+"reminder_written_body" = "Mañana te avisamos a la misma hora.";

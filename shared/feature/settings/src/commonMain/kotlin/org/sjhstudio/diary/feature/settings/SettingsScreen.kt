@@ -256,20 +256,25 @@ fun SettingsScreen(
                 value = if (state.loaded) listValue(state.settings.list) else null
             )
             DiarySettingsHeader(stringResource(Res.string.settings_group_notification_security), gapAbove = true)
+            // 연속 알림만 켜 두면 시각을 고르지 않아 값을 비움
             val reminderValue =
-                if (state.reminderBlocked == true) {
-                    stringResource(Res.string.reminder_value_blocked)
-                } else if (state.settings.reminderEnabled) {
-                    val minute = state.settings.reminderMinuteOfDay
-                    rememberDiaryDateFormat().time(LocalTime(minute / 60, minute % 60))
-                } else {
-                    stringResource(Res.string.reminder_value_off)
+                when {
+                    state.reminderBlocked == true -> stringResource(Res.string.reminder_value_blocked)
+
+                    state.settings.reminderEnabled -> {
+                        val minute = state.settings.reminderMinuteOfDay
+                        rememberDiaryDateFormat().time(LocalTime(minute / 60, minute % 60))
+                    }
+
+                    state.settings.streakReminderEnabled -> null
+
+                    else -> stringResource(Res.string.reminder_value_off)
                 }
             DiarySettingsRow(
                 stringResource(Res.string.settings_reminder),
                 onClick = onReminder,
                 selected = selected == SettingsPane.REMINDER,
-                value = reminderValue.takeIf { state.loaded && state.reminderBlocked != null }
+                value = reminderValue?.takeIf { state.loaded && state.reminderBlocked != null }
             )
             DiarySettingsRow(
                 stringResource(Res.string.settings_lock),

@@ -79,7 +79,11 @@ import org.sjhstudio.diary.core.data.photo.ThumbnailEncoder
 import org.sjhstudio.diary.core.data.photo.ThumbnailRepository
 import org.sjhstudio.diary.core.data.reminder.NotificationAllowance
 import org.sjhstudio.diary.core.data.reminder.ReminderRepository
+import org.sjhstudio.diary.core.data.reminder.Reminders
+import org.sjhstudio.diary.core.data.streak.DefaultStreakReminderPreferences
 import org.sjhstudio.diary.core.data.streak.DefaultStreakRepository
+import org.sjhstudio.diary.core.data.streak.StreakReminderPreferences
+import org.sjhstudio.diary.core.data.streak.StreakReminderRepository
 import org.sjhstudio.diary.core.data.streak.StreakRepository
 import org.sjhstudio.diary.core.database.DatabaseFactory
 import org.sjhstudio.diary.core.database.DiaryDatabase
@@ -124,6 +128,7 @@ import org.sjhstudio.diary.feature.migration.migrationFeatureModule
 import org.sjhstudio.diary.feature.plus.plusFeatureModule
 import org.sjhstudio.diary.feature.search.searchFeatureModule
 import org.sjhstudio.diary.feature.settings.settingsFeatureModule
+import org.sjhstudio.diary.feature.settings.streakReminderText
 import org.sjhstudio.diary.feature.trash.trashFeatureModule
 import org.sjhstudio.diary.feature.welcome.welcomeFeatureModule
 import org.sjhstudio.diary.feature.write.WriteMediaPath
@@ -189,9 +194,10 @@ private fun coreModule(isDebug: Boolean) = module {
     // 잠금 확인값은 기기 키로 만듦
     single<LockRepository> { DefaultLockRepository(get(), devicePinKeyStore()) }
     single { LockController(get(), get(APP_SCOPE)) }
-    // 매일 알림
+    // 쓰기 알림
     // 앱을 열 때와 알림 수신기가 다시 예약
-    single { ReminderRepository(get(), get()) }
+    // 쉬어 간 날을 셀 일기 DB는 이전을 마친 뒤에만 엶
+    single { ReminderRepository(get(), get(), lastWritten = { readyLastWritten() }) }
     single { NotificationAllowance(get()) }
     single { ChosenFontDownload(get(), get(), get(APP_SCOPE)) }
     single { AppLaunch() }
@@ -259,7 +265,23 @@ private val streakModule =
         single { StreakStore(get<DataStoreFactory>().streak()) }
         single<StreakRepository> { DefaultStreakRepository(lazy { get<DiaryDatabase>() }, get()) }
         single { ShareRewardAds(get(), get()) }
+        // 연속 알림. 저장 뒤·앱을 열 때 Reminders가 쓰기 알림과 함께 다시 맞춤
+        single<StreakReminderPreferences> { DefaultStreakReminderPreferences(get()) }
+        single {
+            StreakReminderRepository(
+                preferences = get(),
+                streaks = get(),
+                scheduler = get(),
+                permission = get(),
+                text = { streakReminderText(it) },
+                dataReady = { !get<LegacyMigration>().needsMigration() }
+            )
+        }
+        single { Reminders(get(), get()) }
     }
+
+// 이전 전에는 일기 DB를 열지 않아 모름(null)
+private suspend fun Scope.readyLastWritten() = if (get<LegacyMigration>().needsMigration()) null else get<StreakRepository>().lastWritten()
 
 /** 일기 DB와 일기·사진·임시 저장·휴지통 저장소. DB는 이전 관문을 지난 뒤 처음 쓸 때 열림 */
 private val diaryDataModule =

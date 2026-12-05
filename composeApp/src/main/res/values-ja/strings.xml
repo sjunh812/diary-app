@@ -3,6 +3,10 @@
     <string name="app_name">1日1日記</string>
     <string name="reminder_channel">毎日のリマインダー</string>
     <string name="reminder_body">今日はどんな一日でしたか？✍️ 一行だけ残してみましょう。</string>
+    <!-- 오늘 이미 쓴 날의 쓰기 알림(스펙 016 FR-009) -->
+    <string name="reminder_written_title">今日の日記はもう書きました</string>
+    <string name="reminder_written_body">明日も同じ時間にお知らせします。</string>
+    <string name="streak_reminder_channel">連続記録の通知</string>
     <!-- 고를 때 받는 글꼴 모듈 이름. Play가 받는 중에 보일 수 있다. -->
     <string name="font_module_title">日記のフォント</string>
 </resources>

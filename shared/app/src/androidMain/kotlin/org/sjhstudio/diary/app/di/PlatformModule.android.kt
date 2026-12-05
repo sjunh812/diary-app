@@ -69,6 +69,7 @@ import org.sjhstudio.diary.core.platform.AndroidNetworkState
 import org.sjhstudio.diary.core.platform.AndroidNotificationPermission
 import org.sjhstudio.diary.core.platform.AndroidPlaceFinder
 import org.sjhstudio.diary.core.platform.AndroidReminderScheduler
+import org.sjhstudio.diary.core.platform.AndroidStreakReminderScheduler
 import org.sjhstudio.diary.core.platform.AppFiles
 import org.sjhstudio.diary.core.platform.BackupNotifier
 import org.sjhstudio.diary.core.platform.BackupScheduler
@@ -82,6 +83,7 @@ import org.sjhstudio.diary.core.platform.NetworkState
 import org.sjhstudio.diary.core.platform.NotificationPermission
 import org.sjhstudio.diary.core.platform.PlaceFinder
 import org.sjhstudio.diary.core.platform.ReminderScheduler
+import org.sjhstudio.diary.core.platform.StreakReminderScheduler
 import org.sjhstudio.diary.core.platform.Telemetry
 import org.sjhstudio.diary.core.platform.TelemetrySink
 import org.sjhstudio.diary.core.ui.AndroidFontWarmup
@@ -108,6 +110,7 @@ internal actual val platformModule: Module =
         single<PurchaseRepository> { get<Billing>().purchases }
         single<TelemetrySink> { telemetrySink(androidContext()) }
         single<ReminderScheduler> { AndroidReminderScheduler(androidContext()) }
+        single<StreakReminderScheduler> { AndroidStreakReminderScheduler(androidContext()) }
         single<NotificationPermission> { AndroidNotificationPermission(androidContext()) }
         single<PlaceFinder> { AndroidPlaceFinder(androidContext(), get()) }
         single<LocationState> { AndroidLocationState(androidContext()) }

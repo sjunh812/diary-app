@@ -12,14 +12,16 @@ import org.sjhstudio.diary.app.resources.streak_toast_two
 import org.sjhstudio.diary.core.designsystem.component.DiaryToastResult
 import org.sjhstudio.diary.core.designsystem.component.DiaryToastState
 import org.sjhstudio.diary.core.ui.grouped
+import org.sjhstudio.diary.core.ui.rememberNotificationAccess
 
 /**
  * 저장 뒤 연속 기록 소식(스펙 016 FR-004)
- * 토스트의 [기록 보기]는 기록 시트를 엶
+ * 토스트의 [기록 보기]는 기록 시트를 엶. 소식이 끝나면 알림 허용을 한 번 물음
  */
 @Composable
 internal fun StreakNewsHost(shell: AppShellViewModel, toast: DiaryToastState, onOpenSheet: () -> Unit) {
-    LaunchedEffect(shell, toast) {
+    val notifications = rememberNotificationAccess()
+    LaunchedEffect(shell, toast, notifications) {
         shell.streakNews.collect { news ->
             when (news) {
                 is StreakNews.Toast -> {
@@ -33,6 +35,8 @@ internal fun StreakNewsHost(shell: AppShellViewModel, toast: DiaryToastState, on
                 }
 
                 is StreakNews.Card -> Unit
+
+                StreakNews.AskNotification -> notifications.askInContext()
             }
         }
     }

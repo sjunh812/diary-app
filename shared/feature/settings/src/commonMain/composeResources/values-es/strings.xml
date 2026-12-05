@@ -222,4 +222,17 @@
     <string name="licenses_group_data">Datos</string>
     <string name="licenses_weather_source">Datos meteorológicos: MET Norway</string>
     <string name="licenses_weather_license">CC BY 4.0</string>
+    <!-- 연속 알림 문구(스펙 016 FR-008). 숫자만, 일기 내용 없음 -->
+    <plurals name="streak_notify_title">
+        <item quantity="one">🔥 Si escribes hoy, llevarás %1$s día</item>
+        <item quantity="other">🔥 Si escribes hoy, llevarás %1$s días</item>
+    </plurals>
+    <string name="streak_notify_first">Lo de hoy se recuerda mejor si lo escribes hoy.</string>
+    <string name="streak_notify_hurdle">El tercer día es el más difícil. Solo te queda hoy.</string>
+    <string name="streak_notify_week">Te falta un día para completar una semana.</string>
+    <plurals name="streak_notify_milestone">
+        <item quantity="one">Te falta un día para llegar a %1$s día.</item>
+        <item quantity="other">Te falta un día para llegar a %1$s días.</item>
+    </plurals>
+    <string name="streak_notify_keep">Sería una pena parar ahora.</string>
 </resources>

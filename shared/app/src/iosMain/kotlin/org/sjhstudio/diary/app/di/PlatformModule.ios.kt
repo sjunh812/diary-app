@@ -48,12 +48,14 @@ import org.sjhstudio.diary.core.platform.IosNetworkState
 import org.sjhstudio.diary.core.platform.IosNotificationPermission
 import org.sjhstudio.diary.core.platform.IosPlaceFinder
 import org.sjhstudio.diary.core.platform.IosReminderScheduler
+import org.sjhstudio.diary.core.platform.IosStreakReminderScheduler
 import org.sjhstudio.diary.core.platform.LocationState
 import org.sjhstudio.diary.core.platform.NetworkState
 import org.sjhstudio.diary.core.platform.NoBackupScheduler
 import org.sjhstudio.diary.core.platform.NotificationPermission
 import org.sjhstudio.diary.core.platform.PlaceFinder
 import org.sjhstudio.diary.core.platform.ReminderScheduler
+import org.sjhstudio.diary.core.platform.StreakReminderScheduler
 import org.sjhstudio.diary.core.platform.Telemetry
 import org.sjhstudio.diary.core.platform.TelemetrySink
 import platform.Foundation.NSBundle
@@ -78,6 +80,7 @@ internal actual val platformModule: Module =
         // 날마다 되풀이하는 달력 알림 하나
         single<TelemetrySink> { IosTelemetry.sink }
         single<ReminderScheduler> { IosReminderScheduler() }
+        single<StreakReminderScheduler> { IosStreakReminderScheduler() }
         single<NotificationPermission> { IosNotificationPermission() }
         single<PlaceFinder> { IosPlaceFinder(get()) }
         single<LocationState> { IosLocationState() }

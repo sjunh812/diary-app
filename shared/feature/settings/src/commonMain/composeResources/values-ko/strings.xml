@@ -227,4 +227,17 @@
     <string name="licenses_group_data">데이터</string>
     <string name="licenses_weather_source">날씨 정보 제공: MET Norway</string>
     <string name="licenses_weather_license">CC BY 4.0</string>
+    <!-- 연속 알림 문구(스펙 016 FR-008). 숫자만, 일기 내용 없음 -->
+    <plurals name="streak_notify_title">
+        <item quantity="one">🔥 오늘 쓰면 %1$s일째예요</item>
+        <item quantity="other">🔥 오늘 쓰면 %1$s일째예요</item>
+    </plurals>
+    <string name="streak_notify_first">오늘 일은 오늘 적어야 가장 생생해요.</string>
+    <string name="streak_notify_hurdle">작심삼일 고비, 오늘만 넘기면 돼요.</string>
+    <string name="streak_notify_week">일주일까지 하루 남았어요.</string>
+    <plurals name="streak_notify_milestone">
+        <item quantity="one">%1$s일까지 하루 남았어요.</item>
+        <item quantity="other">%1$s일까지 하루 남았어요.</item>
+    </plurals>
+    <string name="streak_notify_keep">여기서 멈추기엔 아까워요.</string>
 </resources>

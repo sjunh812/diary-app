@@ -227,4 +227,17 @@
     <string name="licenses_group_data">データ</string>
     <string name="licenses_weather_source">天気情報の提供: MET Norway</string>
     <string name="licenses_weather_license">CC BY 4.0</string>
+    <!-- 연속 알림 문구(스펙 016 FR-008). 숫자만, 일기 내용 없음 -->
+    <plurals name="streak_notify_title">
+        <item quantity="one">🔥 今日書けば%1$s日目です</item>
+        <item quantity="other">🔥 今日書けば%1$s日目です</item>
+    </plurals>
+    <string name="streak_notify_first">今日のことは今日書くのがいちばん鮮明です。</string>
+    <string name="streak_notify_hurdle">三日坊主の壁、今日さえ越えれば大丈夫です。</string>
+    <string name="streak_notify_week">1週間まであと1日です。</string>
+    <plurals name="streak_notify_milestone">
+        <item quantity="one">%1$s日まであと1日です。</item>
+        <item quantity="other">%1$s日まであと1日です。</item>
+    </plurals>
+    <string name="streak_notify_keep">ここでやめるのはもったいないです。</string>
 </resources>

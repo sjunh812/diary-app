@@ -3,5 +3,9 @@
     <string name="app_name">1 Day 1 Diary</string>
     <string name="reminder_channel">Recordatorio diario</string>
     <string name="reminder_body">¿Qué tal tu día? ✍️ Escribe solo una línea.</string>
+    <!-- 오늘 이미 쓴 날의 쓰기 알림(스펙 016 FR-009) -->
+    <string name="reminder_written_title">Ya has escrito hoy</string>
+    <string name="reminder_written_body">Mañana te avisamos a la misma hora.</string>
+    <string name="streak_reminder_channel">Aviso de racha</string>
     <string name="font_module_title">Fuente del diario</string>
 </resources>
