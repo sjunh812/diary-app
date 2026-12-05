@@ -791,7 +791,7 @@ Google Play:https://play.google.com/store/apps/details?id=org.sjhstudio.diary&hl
 | --- | --- |
 | 2026-12-03 | 일기·글쓰기 앱 추천을 구한 @9ahee.l22(앱 이름·링크, 구글 드라이브 백업), 앱 알리기가 어렵다는 1인 개발자 @yongjae.builds(링크 없이 경험 공유), 앱 소개 품앗이 계정 @app.zip_(앱 이름·링크, 소개 부탁) |
 | 2026-12-03 (2차) | 일기 결심 @love.self_all.ways(앱 이름만, 링크 뺌), 3월부터 백지라는 @chmxchmxchm(앱 이름·링크), 다이어리 20년 @horanghorang450, 버린 일기를 아까워한 @reindeer.log, 꾸준함의 이유 @eulji_____(셋 다 링크 없이 공감). 1인 개발자 교류 @dramalab_chapter, @dadot.app, @byeolter, @hey._.miiiii, @moonmate.dev, 인디 프로젝트 소개 계정 @dreamboat.official(앱 이름, 등록해도 되는지 물음) |
-| 2026-12-05 (팔로우 정리) | 맞팔이 아닌 4명 @gonggam.planterior, @designerleee, @kozub_jihan, @ucu072 팔로우 취소. 팔로잉 120 → 116, 팔로워 131 그대로 |
+| 2026-12-05 (팔로우 정리) | 맞팔이 아닌 4명 @gonggam.planterior, @designerleee, @kozub_jihan, @ucu072 팔로우 취소. 팔로잉 120 → 116, 팔로워 131 그대로. 사용자 요청으로 @kozub_jihan은 다시 팔로우(117) |
 
 ## 점검 기록
 
