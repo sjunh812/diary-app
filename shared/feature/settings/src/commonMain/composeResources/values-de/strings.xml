@@ -63,15 +63,19 @@
 
     <!-- Daily reminder (R1) -->
     <string name="settings_group_notification_security">Mitteilungen und Sicherheit</string>
-    <string name="settings_reminder">Tägliche Erinnerung</string>
+    <string name="settings_reminder">Mitteilungen</string>
     <string name="reminder_value_off">Aus</string>
     <string name="reminder_value_blocked">Mitteilungen aus</string>
     <string name="reminder_body">Wir erinnern dich jeden Tag zur selben Zeit ans Schreiben.</string>
     <string name="reminder_time">Uhrzeit</string>
     <string name="reminder_save">Speichern</string>
     <string name="reminder_permission_title">Mitteilungen sind aus</string>
-    <string name="reminder_permission_body">Erlaube in den Geräteeinstellungen Mitteilungen für 1 Day 1 Diary, um tägliche Erinnerungen zu erhalten.</string>
+    <string name="reminder_permission_body">Erlaube Mitteilungen in den Geräteeinstellungen, um sie zu erhalten.</string>
     <string name="reminder_permission_allow">Erlauben</string>
+    <string name="reminder_write">Tägliche Erinnerung</string>
+    <string name="reminder_streak">Serien-Erinnerung</string>
+    <string name="reminder_streak_body">Wir erinnern dich, bevor deine Serie reißt.</string>
+    <string name="reminder_streak_time">Wenn du heute noch nicht geschrieben hast, kommt sie gegen %1$s.</string>
 
     <!-- Font (G1). 글꼴 이름은 고유명사라 라틴 글자로 둔다. -->
     <string name="settings_font">Schrift</string>

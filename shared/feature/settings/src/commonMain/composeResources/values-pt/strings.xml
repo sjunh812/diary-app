@@ -60,15 +60,19 @@
     <string name="lock_value_cold_start">Ao reiniciar</string>
 
     <string name="settings_group_notification_security">Notificações e segurança</string>
-    <string name="settings_reminder">Lembrete diário</string>
+    <string name="settings_reminder">Notificações</string>
     <string name="reminder_value_off">Desativado</string>
     <string name="reminder_value_blocked">Notificações desativadas</string>
     <string name="reminder_body">Vamos lembrar você de escrever no mesmo horário todos os dias.</string>
     <string name="reminder_time">Horário do lembrete</string>
     <string name="reminder_save">Salvar</string>
     <string name="reminder_permission_title">Notificações desativadas</string>
-    <string name="reminder_permission_body">Permita as notificações do 1 Day 1 Diary nas configurações do dispositivo para receber lembretes diários.</string>
+    <string name="reminder_permission_body">Permita as notificações nas configurações do dispositivo para recebê-las.</string>
     <string name="reminder_permission_allow">Permitir</string>
+    <string name="reminder_write">Lembrete diário</string>
+    <string name="reminder_streak">Aviso de sequência</string>
+    <string name="reminder_streak_body">Vamos avisar antes que sua sequência seja interrompida.</string>
+    <string name="reminder_streak_time">Se você ainda não escreveu hoje, chega por volta das %1$s.</string>
 
     <string name="settings_font">Fonte</string>
     <string name="font_name_system">Fonte do sistema</string>

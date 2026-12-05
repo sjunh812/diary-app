@@ -57,15 +57,19 @@
     <string name="lock_value_cold_start">重新啟動時</string>
 
     <string name="settings_group_notification_security">通知與安全性</string>
-    <string name="settings_reminder">每日提醒</string>
+    <string name="settings_reminder">通知</string>
     <string name="reminder_value_off">關閉</string>
     <string name="reminder_value_blocked">通知已關閉</string>
     <string name="reminder_body">每天在同一時間提醒你寫日記。</string>
     <string name="reminder_time">提醒時間</string>
     <string name="reminder_save">儲存</string>
     <string name="reminder_permission_title">通知已關閉</string>
-    <string name="reminder_permission_body">請在裝置設定中允許1日1日記傳送通知，才能收到每日提醒。</string>
+    <string name="reminder_permission_body">請在裝置設定中允許通知，才能收到提醒。</string>
     <string name="reminder_permission_allow">允許</string>
+    <string name="reminder_write">每日提醒</string>
+    <string name="reminder_streak">連續紀錄提醒</string>
+    <string name="reminder_streak_body">在連續紀錄中斷前提醒你。</string>
+    <string name="reminder_streak_time">如果今天還沒寫日記，大約%1$s會收到。</string>
 
     <string name="settings_font">字型</string>
     <string name="font_name_system">系統字型</string>

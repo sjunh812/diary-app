@@ -60,15 +60,19 @@
     <string name="lock_value_cold_start">Al reiniciar</string>
 
     <string name="settings_group_notification_security">Notificaciones y seguridad</string>
-    <string name="settings_reminder">Recordatorio diario</string>
+    <string name="settings_reminder">Notificaciones</string>
     <string name="reminder_value_off">Desactivado</string>
     <string name="reminder_value_blocked">Notificaciones desactivadas</string>
     <string name="reminder_body">Te recordaremos escribir a la misma hora todos los días.</string>
     <string name="reminder_time">Hora del recordatorio</string>
     <string name="reminder_save">Guardar</string>
     <string name="reminder_permission_title">Notificaciones desactivadas</string>
-    <string name="reminder_permission_body">Permite las notificaciones de 1 Day 1 Diary en los ajustes del dispositivo para recibir recordatorios diarios.</string>
+    <string name="reminder_permission_body">Permite las notificaciones en los ajustes del dispositivo para recibirlas.</string>
     <string name="reminder_permission_allow">Permitir</string>
+    <string name="reminder_write">Recordatorio diario</string>
+    <string name="reminder_streak">Aviso de racha</string>
+    <string name="reminder_streak_body">Te avisaremos antes de que se corte tu racha.</string>
+    <string name="reminder_streak_time">Si hoy no has escrito, llegará hacia las %1$s.</string>
 
     <string name="settings_font">Fuente</string>
     <string name="font_name_system">Fuente del sistema</string>

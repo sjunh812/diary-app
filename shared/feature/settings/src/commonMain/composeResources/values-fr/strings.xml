@@ -60,15 +60,19 @@
     <string name="lock_value_cold_start">Au redémarrage</string>
 
     <string name="settings_group_notification_security">Notifications et sécurité</string>
-    <string name="settings_reminder">Rappel quotidien</string>
+    <string name="settings_reminder">Notifications</string>
     <string name="reminder_value_off">Désactivé</string>
     <string name="reminder_value_blocked">Notifications désactivées</string>
     <string name="reminder_body">Nous vous rappellerons d’écrire chaque jour à la même heure.</string>
     <string name="reminder_time">Heure du rappel</string>
     <string name="reminder_save">Enregistrer</string>
     <string name="reminder_permission_title">Les notifications sont désactivées</string>
-    <string name="reminder_permission_body">Autorisez les notifications de 1 Day 1 Diary dans les réglages de l’appareil pour recevoir les rappels quotidiens.</string>
+    <string name="reminder_permission_body">Autorisez les notifications dans les réglages de l’appareil pour les recevoir.</string>
     <string name="reminder_permission_allow">Autoriser</string>
+    <string name="reminder_write">Rappel quotidien</string>
+    <string name="reminder_streak">Rappel de série</string>
+    <string name="reminder_streak_body">Nous vous préviendrons avant que votre série ne s’interrompe.</string>
+    <string name="reminder_streak_time">Si vous n’avez pas encore écrit aujourd’hui, il arrive vers %1$s.</string>
 
     <string name="settings_font">Police</string>
     <string name="font_name_system">Police du système</string>

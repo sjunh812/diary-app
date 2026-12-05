@@ -46,6 +46,7 @@ import org.sjhstudio.diary.feature.settings.resources.reminder_permission_body
 import org.sjhstudio.diary.feature.settings.resources.reminder_permission_title
 import org.sjhstudio.diary.feature.settings.resources.reminder_save
 import org.sjhstudio.diary.feature.settings.resources.reminder_time
+import org.sjhstudio.diary.feature.settings.resources.reminder_write
 import org.sjhstudio.diary.feature.settings.resources.settings_reminder
 
 /**
@@ -70,7 +71,7 @@ fun ReminderSettingsScreen(
         DiaryTopBar(title = stringResource(Res.string.settings_reminder), onBack = onBack)
         Column(Modifier.widthIn(max = DiaryWriteSize.settingsMax).fillMaxWidth().verticalScroll(rememberScrollState())) {
             DiarySettingsSwitchRow(
-                stringResource(Res.string.settings_reminder),
+                stringResource(Res.string.reminder_write),
                 checked = state.enabled,
                 onCheckedChange = onEnabledChange,
                 description = stringResource(Res.string.reminder_body)
