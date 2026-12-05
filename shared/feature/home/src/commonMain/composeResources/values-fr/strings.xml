@@ -50,4 +50,26 @@
     <string name="update_card_downloaded_title">La nouvelle version est prête</string>
     <string name="update_card_downloaded_body">Redémarrez pour passer à la nouvelle version.</string>
     <string name="update_card_restart">Redémarrer</string>
+    <!-- 연속 기록(스펙 016) -->
+    <plurals name="streak_chip">
+        <item quantity="one">Jour %1$s</item>
+        <item quantity="other">Jour %1$s</item>
+    </plurals>
+    <plurals name="streak_chip_description">
+        <item quantity="one">Vous écrivez chaque jour depuis %1$s jour. Voir la série</item>
+        <item quantity="other">Vous écrivez chaque jour depuis %1$s jours. Voir la série</item>
+    </plurals>
+    <plurals name="streak_chip_description_not_yet">
+        <item quantity="one">Vous écrivez chaque jour depuis %1$s jour. Pas encore écrit aujourd’hui. Voir la série</item>
+        <item quantity="other">Vous écrivez chaque jour depuis %1$s jours. Pas encore écrit aujourd’hui. Voir la série</item>
+    </plurals>
+    <string name="streak_every_day">à écrire chaque jour</string>
+    <string name="streak_started">Commencé le %1$s</string>
+    <string name="streak_today">Auj.</string>
+    <string name="streak_longest">Record</string>
+    <string name="streak_days_written">Jours écrits</string>
+    <plurals name="streak_days">
+        <item quantity="one">%1$s jour</item>
+        <item quantity="other">%1$s jours</item>
+    </plurals>
 </resources>

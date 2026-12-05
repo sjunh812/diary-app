@@ -81,6 +81,7 @@ import org.sjhstudio.diary.core.testing.FakePlanRepository
 import org.sjhstudio.diary.core.testing.FakeRestoreRepository
 import org.sjhstudio.diary.core.testing.FakeSettingsRepository
 import org.sjhstudio.diary.core.testing.FakeStoreUpdates
+import org.sjhstudio.diary.core.testing.FakeStreakRepository
 import org.sjhstudio.diary.core.testing.InMemoryDataStore
 import org.sjhstudio.diary.core.testing.fakeEntryRow
 import org.sjhstudio.diary.feature.backup.backupFeatureModule
@@ -156,7 +157,8 @@ class AdaptiveLayoutUiTest {
                             NoAdaptiveFonts,
                             FakePlanRepository(),
                             FakeContextTips(),
-                            HomeMonths(get(), MainScope())
+                            HomeMonths(get(), MainScope()),
+                            FakeStreakRepository()
                         )
                     }
                     viewModel { CalendarViewModel(get(), FakeSettingsRepository(), NoAdaptiveFonts, saved = SavedStateHandle()) }

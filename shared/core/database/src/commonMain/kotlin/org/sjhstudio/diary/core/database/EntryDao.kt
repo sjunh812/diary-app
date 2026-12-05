@@ -61,6 +61,9 @@ data class MoodCountRow(val mood: String?, val count: Int)
 /** 달(`yyyy-MM`)별 일기 수 */
 data class MonthCountRow(val month: String, val count: Int)
 
+/** 일기 날짜와 저장 시각. 평소 쓰는 시각을 셀 때 씀 */
+data class WrittenAtRow(val date: String, @ColumnInfo(name = "created_at") val createdAt: Long)
+
 @Dao
 interface EntryDao {
     /**
@@ -144,6 +147,14 @@ interface EntryDao {
             "ORDER BY date, time, created_at"
     )
     fun dayMoods(from: String, to: String): Flow<List<DayMoodRow>>
+
+    /** 연속 기록: [today]까지 일기를 쓴 날. 앞날짜 일기는 그날이 와야 셈 */
+    @Query("SELECT DISTINCT date FROM entry WHERE deleted_at IS NULL AND date <= :today ORDER BY date")
+    fun writtenDates(today: String): Flow<List<String>>
+
+    /** 최근에 저장한 일기부터 [limit]편 */
+    @Query("SELECT date, created_at FROM entry WHERE deleted_at IS NULL ORDER BY created_at DESC LIMIT :limit")
+    suspend fun latestWrittenAt(limit: Int): List<WrittenAtRow>
 
     @Query(
         "SELECT date, time, mood, weather, place_name, LENGTH(plain_text) AS length, " +

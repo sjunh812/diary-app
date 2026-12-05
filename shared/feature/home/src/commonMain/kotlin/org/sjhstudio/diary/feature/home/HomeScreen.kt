@@ -128,9 +128,12 @@ fun HomeRoute(
     // 목록을 다 읽었는지 받음. 다 읽은 뒤 정해진 카드는 목록을 밀고 끼어들지 않게 자리를 열며 들어옴
     listTop: @Composable (listRead: Boolean) -> Unit = {},
     adSlot: @Composable (Int, Modifier) -> Unit = { _, _ -> },
-    onListStyle: (() -> Unit)? = null
+    onListStyle: (() -> Unit)? = null,
+    onShareStreak: (days: Int) -> Unit = {}
 ) {
     val viewModel = koinViewModel<HomeViewModel>()
+    val chip by viewModel.chip.collectAsStateWithLifecycle()
+    var streakSheet by rememberSaveable { mutableStateOf(false) }
     val rows = viewModel.rows.collectAsLazyPagingItems()
     val favoritesOnly by viewModel.favoritesOnly.collectAsStateWithLifecycle()
     // 첫 목록을 읽어야 다 그려진 것(시작 시간 측정 기준)
@@ -199,6 +202,7 @@ fun HomeRoute(
         backupLine = backupLine,
         backupAlert = backupAlert,
         header = header,
+        streakChip = chip?.let { shown -> { HomeStreakChip(shown, onClick = { streakSheet = true }, onShow = viewModel::chipShown) } },
         listTop = {
             val listRead = rows.loadState.refresh !is LoadState.Loading
             listTop(listRead)
@@ -238,6 +242,18 @@ fun HomeRoute(
         )
     }
     EntryMenuEvents(viewModel.menu, onTrashed)
+    if (streakSheet) {
+        val streak by viewModel.streak.collectAsStateWithLifecycle()
+        val recent by viewModel.recentDays.collectAsStateWithLifecycle()
+        StreakSheet(
+            StreakSheetState(streak, recent, today),
+            onShare = {
+                streakSheet = false
+                onShareStreak(streak.current)
+            },
+            onDismiss = { streakSheet = false }
+        )
+    }
     LaunchedEffect(viewModel, style) {
         viewModel.jumps.collect { position ->
             val index = position + LIST_TOP_ITEMS
@@ -295,6 +311,7 @@ internal fun HomeScreen(
     backupLine: @Composable () -> Unit = {},
     backupAlert: @Composable () -> Unit = {},
     header: DiaryCollapsingHeaderState = rememberDiaryCollapsingHeaderState(),
+    streakChip: (@Composable () -> Unit)? = null,
     listTop: @Composable () -> Unit = {},
     adSlot: @Composable (Int, Modifier) -> Unit = { _, _ -> }
 ) {
@@ -313,6 +330,7 @@ internal fun HomeScreen(
                 collapsed = { titleCollapse((-header.offset).toInt(), titleHeight) },
                 onTitleClick = pickMonth,
                 accessory = backupAlert,
+                leading = streakChip,
                 actions = { TopActions(favoritesOnly, onToggleFavorites, onSearch) }
             )
             DiaryCollapsingHeader(header) {

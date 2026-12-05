@@ -50,4 +50,26 @@
     <string name="update_card_downloaded_title">La nueva versión está lista</string>
     <string name="update_card_downloaded_body">Reinicia la app para usar la nueva versión.</string>
     <string name="update_card_restart">Reiniciar</string>
+    <!-- 연속 기록(스펙 016) -->
+    <plurals name="streak_chip">
+        <item quantity="one">Día %1$s</item>
+        <item quantity="other">Día %1$s</item>
+    </plurals>
+    <plurals name="streak_chip_description">
+        <item quantity="one">Llevas %1$s día escribiendo cada día. Ver racha</item>
+        <item quantity="other">Llevas %1$s días escribiendo cada día. Ver racha</item>
+    </plurals>
+    <plurals name="streak_chip_description_not_yet">
+        <item quantity="one">Llevas %1$s día escribiendo cada día. Hoy aún no has escrito. Ver racha</item>
+        <item quantity="other">Llevas %1$s días escribiendo cada día. Hoy aún no has escrito. Ver racha</item>
+    </plurals>
+    <string name="streak_every_day">escribiendo cada día</string>
+    <string name="streak_started">Empezaste el %1$s</string>
+    <string name="streak_today">Hoy</string>
+    <string name="streak_longest">Mejor racha</string>
+    <string name="streak_days_written">Días escritos</string>
+    <plurals name="streak_days">
+        <item quantity="one">%1$s día</item>
+        <item quantity="other">%1$s días</item>
+    </plurals>
 </resources>

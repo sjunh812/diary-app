@@ -50,4 +50,26 @@
     <string name="update_card_downloaded_title">新版本已準備好</string>
     <string name="update_card_downloaded_body">重新啟動後就會換成新版本。</string>
     <string name="update_card_restart">重新啟動</string>
+    <!-- 연속 기록(스펙 016) -->
+    <plurals name="streak_chip">
+        <item quantity="one">第%1$s天</item>
+        <item quantity="other">第%1$s天</item>
+    </plurals>
+    <plurals name="streak_chip_description">
+        <item quantity="one">已連續每天寫了%1$s天。查看紀錄</item>
+        <item quantity="other">已連續每天寫了%1$s天。查看紀錄</item>
+    </plurals>
+    <plurals name="streak_chip_description_not_yet">
+        <item quantity="one">已連續每天寫了%1$s天。今天還沒寫。查看紀錄</item>
+        <item quantity="other">已連續每天寫了%1$s天。今天還沒寫。查看紀錄</item>
+    </plurals>
+    <string name="streak_every_day">每天都在寫</string>
+    <string name="streak_started">從%1$s開始</string>
+    <string name="streak_today">今天</string>
+    <string name="streak_longest">最高紀錄</string>
+    <string name="streak_days_written">至今寫過的天數</string>
+    <plurals name="streak_days">
+        <item quantity="one">%1$s天</item>
+        <item quantity="other">%1$s天</item>
+    </plurals>
 </resources>

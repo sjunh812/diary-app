@@ -259,3 +259,15 @@ object DiaryWriteSize {
     /** 두 칸으로 나누는 폭 */
     val twoPaneMin: Dp = 840.dp
 }
+
+/** 연속 기록 크기(Figma "연속 기록 · 칩과 기록 시트 (S1-d)") */
+object DiaryStreakSize {
+    /** 기록 시트 최근 7일 얼굴 */
+    val face: Dp = 28.dp
+
+    /** 오늘 아직 안 쓴 칸의 빈 원 테두리 */
+    val todayRing: Dp = 1.5.dp
+
+    /** 머리 숫자와 뒤 문구 사이 */
+    val headGap: Dp = DiarySpacing.x1_5
+}

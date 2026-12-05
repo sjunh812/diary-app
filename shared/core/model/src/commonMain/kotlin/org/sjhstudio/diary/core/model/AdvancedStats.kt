@@ -5,7 +5,6 @@ import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
-import kotlinx.datetime.plus
 
 /** 쓴 시간대. 새벽 0~5시, 아침 6~11시, 낮 12~17시, 저녁 18~23시 */
 enum class DayPart { DAWN, MORNING, AFTERNOON, EVENING }
@@ -269,17 +268,6 @@ private fun habit(rows: List<StatsEntry>): RecordHabit {
         photos = rows.sumOf { it.photos },
         topPart = rows.map { dayPart(it.hour) }.mostCommon()
     )
-}
-
-/** 하루도 빠짐없이 이어 쓴 가장 긴 날수. [days]는 겹치지 않고 정렬된 상태 */
-private fun longestRun(days: List<LocalDate>): Int {
-    var longest = 0
-    var run = 0
-    days.forEachIndexed { index, day ->
-        run = if (index > 0 && days[index - 1].plus(DatePeriod(days = 1)) == day) run + 1 else 1
-        longest = maxOf(longest, run)
-    }
-    return longest
 }
 
 private fun dayPart(hour: Int): DayPart = when (hour) {

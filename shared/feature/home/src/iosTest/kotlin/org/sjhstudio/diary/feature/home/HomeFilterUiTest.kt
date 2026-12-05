@@ -40,6 +40,7 @@ import org.sjhstudio.diary.core.testing.FakeContextTips
 import org.sjhstudio.diary.core.testing.FakeEntryRepository
 import org.sjhstudio.diary.core.testing.FakePlanRepository
 import org.sjhstudio.diary.core.testing.FakeSettingsRepository
+import org.sjhstudio.diary.core.testing.FakeStreakRepository
 import org.sjhstudio.diary.core.testing.fakeEntryRow
 import org.sjhstudio.diary.feature.home.resources.Res
 import org.sjhstudio.diary.feature.home.resources.home_empty_title
@@ -88,7 +89,8 @@ class HomeFilterUiTest {
                             NoFilterFonts,
                             FakePlanRepository(),
                             FakeContextTips(),
-                            HomeMonths(entries, MainScope())
+                            HomeMonths(entries, MainScope()),
+                            FakeStreakRepository()
                         )
                     }
                 }

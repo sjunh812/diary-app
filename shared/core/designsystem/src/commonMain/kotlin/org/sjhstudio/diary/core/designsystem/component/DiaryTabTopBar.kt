@@ -60,6 +60,7 @@ import org.sjhstudio.diary.core.designsystem.theme.LocalScreenGutter
  * 스크롤마다 바뀌는 값이라 그리기 단계에서만 읽고, 반을 넘었는지와 다 접혔는지가 바뀔 때만 다시 구성
  * [onTitleClick]이 있으면 작은 제목도 큰 제목처럼 눌러 고를 수 있음(홈의 달 고르기)
  * [accessory]는 접혔을 때만 작은 제목 옆에 붙음(홈의 백업 경고)
+ * [leading]은 큰 제목이 보일 때 왼쪽 자리에 두고, 반쯤 접힐 때까지 흐려져 사라짐(홈의 연속 기록 칩)
  * [contentMaxWidth]는 넓은 화면에서 글과 단추를 아래 내용 칸에 맞추는 폭
  */
 @Composable
@@ -70,6 +71,7 @@ fun DiaryTabTopBar(
     contentMaxWidth: Dp = Dp.Unspecified,
     onTitleClick: (() -> Unit)? = null,
     accessory: @Composable () -> Unit = {},
+    leading: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     val colors = DiaryTheme.colors
@@ -86,25 +88,49 @@ fun DiaryTabTopBar(
                 .padding(start = LocalScreenGutter.current, end = DiarySpacing.x2),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                // 반투명은 이 칸 크기의 판에 그려 합침
-                // 칸을 바 높이 전체로 둬, 넓힌 누르는 곳까지 판 안에 들어가 천천히 스크롤해도 위아래가 잘리지 않음
-                // 색마다 투명도를 곱하는 방식은 iOS에서 먹지 않아 맨 위에서도 작은 제목이 보였음
-                Modifier.weight(1f).fillMaxHeight().graphicsLayer {
-                    // 큰 제목이 반 넘게 가려진 뒤부터 나타나 두 제목이 겹쳐 보이지 않음(iOS 큰 제목과 같음)
-                    // 처음부터 따라 나타나면 너무 빨리 생기는 느낌
-                    alpha = ((progress() - HALF) / HALF).coerceIn(0f, 1f)
-                },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x2)
-            ) {
-                // 반쯤 들어가기 전에는 큰 제목이 읽히고 있어 화면 읽기와 누르기에서 뺌
-                if (half) SmallTitle(title, onTitleClick) else SmallTitle(title, null, Modifier.clearAndSetSemantics {})
-                if (half) accessory()
+            Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
+                SmallTitleRow(title, onTitleClick, half, progress, accessory)
+                if (leading != null && !half) {
+                    // 작은 제목과 반대로 반까지 흐려지고, 반을 넘으면 빠져 화면 읽기와 누르기에서도 사라짐
+                    Box(
+                        Modifier.fillMaxHeight().graphicsLayer {
+                            alpha = (1f - progress() / HALF).coerceIn(0f, 1f)
+                        },
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        leading()
+                    }
+                }
             }
             actions()
         }
         Box(Modifier.fillMaxWidth().height(DiarySpacing.hairline).alpha(if (full) 1f else 0f).background(colors.line))
+    }
+}
+
+@Composable
+private fun SmallTitleRow(
+    title: String,
+    onTitleClick: (() -> Unit)?,
+    half: Boolean,
+    progress: () -> Float,
+    accessory: @Composable () -> Unit
+) {
+    Row(
+        // 반투명은 이 칸 크기의 판에 그려 합침
+        // 칸을 바 높이 전체로 둬, 넓힌 누르는 곳까지 판 안에 들어가 천천히 스크롤해도 위아래가 잘리지 않음
+        // 색마다 투명도를 곱하는 방식은 iOS에서 먹지 않아 맨 위에서도 작은 제목이 보였음
+        Modifier.fillMaxWidth().fillMaxHeight().graphicsLayer {
+            // 큰 제목이 반 넘게 가려진 뒤부터 나타나 두 제목이 겹쳐 보이지 않음(iOS 큰 제목과 같음)
+            // 처음부터 따라 나타나면 너무 빨리 생기는 느낌
+            alpha = ((progress() - HALF) / HALF).coerceIn(0f, 1f)
+        },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x2)
+    ) {
+        // 반쯤 들어가기 전에는 큰 제목이 읽히고 있어 화면 읽기와 누르기에서 뺌
+        if (half) SmallTitle(title, onTitleClick) else SmallTitle(title, null, Modifier.clearAndSetSemantics {})
+        if (half) accessory()
     }
 }
 

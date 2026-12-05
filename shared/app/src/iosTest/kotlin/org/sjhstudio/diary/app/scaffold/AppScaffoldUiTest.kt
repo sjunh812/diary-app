@@ -85,6 +85,7 @@ import org.sjhstudio.diary.core.testing.FakePlanRepository
 import org.sjhstudio.diary.core.testing.FakeRestoreRepository
 import org.sjhstudio.diary.core.testing.FakeSettingsRepository
 import org.sjhstudio.diary.core.testing.FakeStoreUpdates
+import org.sjhstudio.diary.core.testing.FakeStreakRepository
 import org.sjhstudio.diary.core.testing.InMemoryDataStore
 import org.sjhstudio.diary.core.testing.fakeEntryRow
 import org.sjhstudio.diary.feature.backup.backupFeatureModule
@@ -151,7 +152,8 @@ class AppScaffoldUiTest {
                             NoFonts,
                             FakePlanRepository(),
                             FakeContextTips(),
-                            HomeMonths(get(), MainScope())
+                            HomeMonths(get(), MainScope()),
+                            FakeStreakRepository()
                         ).also {
                             homeModels +=
                                 it

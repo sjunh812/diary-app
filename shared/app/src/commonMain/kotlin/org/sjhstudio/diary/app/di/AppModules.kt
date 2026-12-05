@@ -57,6 +57,7 @@ import org.sjhstudio.diary.core.data.PlanRepository
 import org.sjhstudio.diary.core.data.PromptRepository
 import org.sjhstudio.diary.core.data.RestoreRepository
 import org.sjhstudio.diary.core.data.SettingsRepository
+import org.sjhstudio.diary.core.data.ShareRewardAds
 import org.sjhstudio.diary.core.data.WelcomeRepository
 import org.sjhstudio.diary.core.data.autofill.AutoFill
 import org.sjhstudio.diary.core.data.autofill.AutoFillPreferences
@@ -78,6 +79,8 @@ import org.sjhstudio.diary.core.data.photo.ThumbnailEncoder
 import org.sjhstudio.diary.core.data.photo.ThumbnailRepository
 import org.sjhstudio.diary.core.data.reminder.NotificationAllowance
 import org.sjhstudio.diary.core.data.reminder.ReminderRepository
+import org.sjhstudio.diary.core.data.streak.DefaultStreakRepository
+import org.sjhstudio.diary.core.data.streak.StreakRepository
 import org.sjhstudio.diary.core.database.DatabaseFactory
 import org.sjhstudio.diary.core.database.DiaryDatabase
 import org.sjhstudio.diary.core.datastore.AdStore
@@ -86,6 +89,7 @@ import org.sjhstudio.diary.core.datastore.DataStoreFactory
 import org.sjhstudio.diary.core.datastore.LockStore
 import org.sjhstudio.diary.core.datastore.PromptStore
 import org.sjhstudio.diary.core.datastore.SettingsStore
+import org.sjhstudio.diary.core.datastore.StreakStore
 import org.sjhstudio.diary.core.datastore.WelcomeStore
 import org.sjhstudio.diary.core.drive.DriveApi
 import org.sjhstudio.diary.core.drive.createDriveApi
@@ -163,6 +167,7 @@ internal fun appModules(isDebug: Boolean): List<Module> = listOf(
     appShellModule,
     coreModule(isDebug),
     diaryDataModule,
+    streakModule,
     backupModule,
     autoFillModule
 )
@@ -246,6 +251,15 @@ private fun coreModule(isDebug: Boolean) = module {
     single { HomeMonths(get(), get(APP_SCOPE)) }
     single { AdRemoval(get(APP_SCOPE), get<LockController>().appLocked, get<AdRepository>()::watchReward) }
 }
+
+/** 연속 기록(스펙 016): 칩·기록 시트, 기념일, 공유 보상 영상 */
+private val streakModule =
+    module {
+        // 띄운 기념일과 알림 권한 물음. 연속 숫자는 일기 DB에서 처음 셀 때 엶
+        single { StreakStore(get<DataStoreFactory>().streak()) }
+        single<StreakRepository> { DefaultStreakRepository(lazy { get<DiaryDatabase>() }, get()) }
+        single { ShareRewardAds(get(), get()) }
+    }
 
 /** 일기 DB와 일기·사진·임시 저장·휴지통 저장소. DB는 이전 관문을 지난 뒤 처음 쓸 때 열림 */
 private val diaryDataModule =

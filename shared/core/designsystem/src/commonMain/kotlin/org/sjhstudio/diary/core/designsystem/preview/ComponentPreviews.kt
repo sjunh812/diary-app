@@ -35,6 +35,7 @@ import org.sjhstudio.diary.core.designsystem.component.DiaryPlusChip
 import org.sjhstudio.diary.core.designsystem.component.DiaryResultHeader
 import org.sjhstudio.diary.core.designsystem.component.DiarySettingsSwitchRow
 import org.sjhstudio.diary.core.designsystem.component.DiarySheetChoiceRow
+import org.sjhstudio.diary.core.designsystem.component.DiaryStreakChip
 import org.sjhstudio.diary.core.designsystem.component.DiaryThemeModeOption
 import org.sjhstudio.diary.core.designsystem.component.DiaryThemeSwatch
 import org.sjhstudio.diary.core.designsystem.component.DiaryTopBarTextButton
@@ -334,3 +335,18 @@ private fun ThemeModeLight() = PreviewCanvas(dark = false) { ThemeModeRow() }
 @Preview(name = "화면 모드 그림 · 피드·카드·격자 · 다크", locale = "ko", widthDp = 400)
 @Composable
 private fun ThemeModeDark() = PreviewCanvas(dark = true) { ThemeModeRow() }
+
+@Composable
+private fun StreakChipRows() = Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    DiaryStreakChip("6일째", "6", writtenToday = false, contentDescription = "", onClick = {})
+    DiaryStreakChip("7일째", "7", writtenToday = true, contentDescription = "", onClick = {})
+    DiaryStreakChip("1,243일째", "1,243", writtenToday = true, contentDescription = "", onClick = {})
+}
+
+@Preview(name = "연속 기록 칩 · 라이트", locale = "ko", widthDp = 390)
+@Composable
+private fun StreakChipLight() = PreviewCanvas(dark = false) { StreakChipRows() }
+
+@Preview(name = "연속 기록 칩 · 다크", locale = "ko", widthDp = 390)
+@Composable
+private fun StreakChipDark() = PreviewCanvas(dark = true) { StreakChipRows() }
