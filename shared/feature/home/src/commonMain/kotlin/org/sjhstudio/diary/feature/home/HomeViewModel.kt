@@ -15,9 +15,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import org.sjhstudio.diary.core.data.ContextTips
 import org.sjhstudio.diary.core.data.PlanRepository
@@ -28,8 +28,6 @@ import org.sjhstudio.diary.core.model.ListStyle
 import org.sjhstudio.diary.core.model.MonthCount
 import org.sjhstudio.diary.core.model.PreviewLength
 import org.sjhstudio.diary.core.model.PreviewMode
-import org.sjhstudio.diary.core.model.RecentDay
-import org.sjhstudio.diary.core.model.Streak
 import org.sjhstudio.diary.core.platform.FontInstaller
 import org.sjhstudio.diary.core.ui.BodyLook
 import org.sjhstudio.diary.core.ui.EntryMenuWork
@@ -122,28 +120,19 @@ class HomeViewModel(
     /** 칩이 움직임을 마친 숫자. 이보다 오르면 칩이 보일 때 한 번 움직임 */
     private val seen = MutableStateFlow<Int?>(null)
 
-    /** 기록 시트 숫자. 읽기 전에는 연속 없음 */
-    val streak: StateFlow<Streak> = streaks.streak.stateInSafely(viewModelScope, SharingStarted.Eagerly, Streak.NONE)
-
-    val recentDays: StateFlow<List<RecentDay>> =
-        streaks.recentDays.stateInSafely(viewModelScope, SharingStarted.WhileSubscribed(STOP_MILLIS), emptyList())
-
     /**
      * 홈 칩. 3일째부터
      * 처음 읽은 숫자는 움직이지 않고, 켜 둔 동안 오른 숫자만 [StreakChip.previous]로 움직임
      */
     val chip: StateFlow<StreakChip?> =
-        combine(streak, seen) { now, before ->
+        combine(
+            // 처음 센 숫자, 그리고 줄었을 때(지우기·자정)는 움직이지 않고 그 숫자를 본 것으로 둠
+            streaks.streak.onEach { now -> seen.update { before -> before?.coerceAtMost(now.current) ?: now.current } },
+            seen
+        ) { now, before ->
             StreakChip(now.current, now.writtenToday, previous = before?.takeIf { it < now.current }).takeIf { now.current >= CHIP_FROM }
         }.distinctUntilChanged()
             .stateInSafely(viewModelScope, SharingStarted.Eagerly, null)
-
-    init {
-        // 처음 센 숫자, 그리고 줄었을 때(지우기·자정)는 움직이지 않고 그 숫자를 본 것으로 둠
-        viewModelScope.launchSafely {
-            streaks.streak.collect { now -> seen.update { before -> if (before == null || now.current < before) now.current else before } }
-        }
-    }
 
     /** 칩 움직임이 끝남 */
     fun chipShown(count: Int) {
@@ -170,12 +159,8 @@ class HomeViewModel(
     }
 }
 
-/** 기록 시트에 보일 것 */
-data class StreakSheetState(val streak: Streak, val recent: List<RecentDay>, val today: LocalDate)
-
 /** 홈 칩. [previous]가 있으면 그 숫자에서 [count]로 한 번 움직임 */
 data class StreakChip(val count: Int, val writtenToday: Boolean, val previous: Int? = null)
 
 /** 칩은 3일째부터(스펙 016 FR-002) */
 private const val CHIP_FROM = 3
-private const val STOP_MILLIS = 5_000L

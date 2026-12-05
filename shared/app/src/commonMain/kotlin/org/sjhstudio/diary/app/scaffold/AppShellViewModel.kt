@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation3.runtime.NavKey
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import org.sjhstudio.diary.app.AppRootViewModel
@@ -29,6 +31,8 @@ import org.sjhstudio.diary.core.data.PlanRepository
 import org.sjhstudio.diary.core.data.PlusLookReset
 import org.sjhstudio.diary.core.data.PromptRepository
 import org.sjhstudio.diary.core.data.diary.EntryRepository
+import org.sjhstudio.diary.core.data.streak.StreakRepository
+import org.sjhstudio.diary.core.model.Anniversary
 import org.sjhstudio.diary.core.model.Plan
 import org.sjhstudio.diary.core.platform.Telemetry
 import org.sjhstudio.diary.core.ui.WhileUiSubscribed
@@ -44,6 +48,17 @@ enum class AdNotice {
     /** [광고 없애기]로 연 시트가 닫히길 기다림. 닫히면 광고 차례를 이음 */
     AwaitingRemoval
 }
+
+/** 저장 뒤 광고 차례가 끝나고 앱 틀이 띄울 연속 기록 소식 */
+sealed interface StreakNews {
+    /** "🔥 N일째 일기를 썼어요" */
+    data class Toast(val days: Int) : StreakNews
+
+    data class Card(val anniversary: Anniversary) : StreakNews
+}
+
+/** 저장 토스트는 2일째부터(스펙 016 FR-004) */
+private const val TOAST_FROM = 2
 
 /** 저장 뒤 전면 광고 준비·띄우기. 하루 한 번은 [org.sjhstudio.diary.core.data.AdRepository]가 봄 */
 interface AfterSaveAds {
@@ -70,6 +85,7 @@ class AppShellViewModel(
     private val removal: AdRemovalFlow,
     locked: Flow<Boolean>,
     showAds: Flow<Boolean> = flowOf(false),
+    private val streaks: StreakRepository,
     private val askTracking: () -> Unit = {},
     private val askReview: suspend () -> Unit,
     private val screen: (String) -> Unit
@@ -116,6 +132,11 @@ class AppShellViewModel(
     /** 첫 전면 광고 앞 안내(`docs/business.md` 광고 자리) */
     val adNotice: StateFlow<AdNotice> = _adNotice.asStateFlow()
 
+    private val _streakNews = Channel<StreakNews>(Channel.BUFFERED)
+
+    /** 저장 뒤 광고 차례가 끝나고 띄울 연속 기록 토스트·기념일 카드 */
+    val streakNews: Flow<StreakNews> = _streakNews.receiveAsFlow()
+
     /** 보는 화면이 바뀜. 통계에는 화면 키 이름만 */
     fun screenShown(top: NavKey) {
         screen(top.toString())
@@ -130,24 +151,38 @@ class AppShellViewModel(
 
     /**
      * 일기를 저장해 작성 화면이 닫히고 [entryId] 상세가 열림. 새 일기와 수정 모두
-     * 오늘 차례면 전면 광고, 아니면 리뷰 창
+     * 오늘 차례면 전면 광고. 그 뒤 연속 기록 카드나 토스트, 광고가 없었으면 리뷰 창
      */
     fun saved(entryId: String) {
         savedEntry = EntryDetailKey(entryId)
         adTurn =
             viewModelScope.launchSafely {
                 // 안내를 띄울지 읽는 동안 잠기면 띄우지 않음. 답하지 않았으니 다음 저장에 다시 뜸
-                val due =
-                    if (ads.noticeDue()) {
-                        _adNotice.value = AdNotice.Showing
-                        true
-                    } else {
-                        // 띄우기 시작한 광고는 저장소가 끝까지 감(AdRepository.showAfterSave)
-                        ads.show()
-                    }
-                // 광고 차례의 자식이라 잠기면 함께 거둠. 저장한 일기를 떠나면 이것만 거둠
-                if (!due && savedEntry != null) review = launchSafely { askReview() }
+                // 안내가 뜨면 답한 뒤 광고와 그 뒤 차례를 이음(confirmAdNotice, removeAdsFirst)
+                if (ads.noticeDue()) {
+                    _adNotice.value = AdNotice.Showing
+                    return@launchSafely
+                }
+                // 띄우기 시작한 광고는 저장소가 끝까지 감(AdRepository.showAfterSave)
+                afterAdTurn(hadAdTurn = ads.show())
             }
+    }
+
+    /**
+     * 광고 차례가 끝난 뒤(광고가 없었거나 닫힘). 기념일이면 카드, 아니면 2일째부터 토스트
+     * 카드를 띄우면 리뷰 창은 다음으로 미룸. 광고 차례였던 저장([hadAdTurn])도 리뷰를 묻지 않음
+     */
+    private suspend fun afterAdTurn(hadAdTurn: Boolean) {
+        val anniversary = streaks.anniversary()
+        if (anniversary != null) {
+            streaks.markShown(anniversary)
+            _streakNews.send(StreakNews.Card(anniversary))
+            return
+        }
+        val streak = streaks.streak.first()
+        if (streak.writtenToday && streak.current >= TOAST_FROM) _streakNews.send(StreakNews.Toast(streak.current))
+        // 잠기거나 저장한 일기를 떠나면 거둠
+        if (!hadAdTurn && savedEntry != null) review = viewModelScope.launchSafely { askReview() }
     }
 
     /** 휴지통으로 옮긴 일기 되돌리기 */
@@ -158,7 +193,11 @@ class AppShellViewModel(
     /** 안내에서 [확인]이나 바깥. 광고를 띄움 */
     fun confirmAdNotice() {
         if (!answerNotice(next = AdNotice.None)) return
-        viewModelScope.launchSafely { ads.show() }
+        adTurn =
+            viewModelScope.launchSafely {
+                ads.show()
+                afterAdTurn(hadAdTurn = true)
+            }
     }
 
     /**
@@ -173,6 +212,7 @@ class AppShellViewModel(
                 removal.state.first { it.idle }
                 _adNotice.value = AdNotice.None
                 ads.show()
+                afterAdTurn(hadAdTurn = true)
             }
     }
 
@@ -200,6 +240,7 @@ val appShellModule =
                 removal = get<AdRemoval>(),
                 locked = get<LockController>().appLocked,
                 showAds = ads.showAds,
+                streaks = get(),
                 askTracking = ads::askTracking,
                 ads = object : AfterSaveAds {
                     override suspend fun prepare() = ads.prepareAfterSave()

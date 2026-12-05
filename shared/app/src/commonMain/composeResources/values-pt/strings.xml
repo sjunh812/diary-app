@@ -26,4 +26,12 @@
     <string name="ad_notice_body">Eles aparecem rapidinho só depois que você salva uma entrada.</string>
     <string name="ad_notice_ok">OK</string>
     <string name="write_failed">Não foi possível salvar. Tente de novo daqui a pouco.</string>
+    <!-- 연속 기록 저장 토스트(스펙 016) -->
+    <string name="streak_toast_two">🔥 2 dias seguidos escrevendo</string>
+    <string name="streak_toast_three">🔥 Dia 3: você passou dos três primeiros dias</string>
+    <plurals name="streak_toast">
+        <item quantity="one">🔥 %1$s dia seguido escrevendo</item>
+        <item quantity="other">🔥 %1$s dias seguidos escrevendo</item>
+    </plurals>
+    <string name="streak_toast_action">Ver sequência</string>
 </resources>

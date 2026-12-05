@@ -26,4 +26,12 @@
     <string name="ad_notice_body">只會在你儲存日記後短暫顯示。</string>
     <string name="ad_notice_ok">確定</string>
     <string name="write_failed">無法儲存，請稍後再試一次。</string>
+    <!-- 연속 기록 저장 토스트(스펙 016) -->
+    <string name="streak_toast_two">🔥 連續第2天寫日記</string>
+    <string name="streak_toast_three">🔥 第3天，撐過三分鐘熱度了</string>
+    <plurals name="streak_toast">
+        <item quantity="one">🔥 連續第%1$s天寫日記</item>
+        <item quantity="other">🔥 連續第%1$s天寫日記</item>
+    </plurals>
+    <string name="streak_toast_action">查看紀錄</string>
 </resources>

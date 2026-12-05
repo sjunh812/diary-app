@@ -27,4 +27,12 @@
     <string name="ad_notice_body">일기를 저장한 뒤에만 잠깐 나와요.</string>
     <string name="ad_notice_ok">확인</string>
     <string name="write_failed">저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.</string>
+    <!-- 연속 기록 저장 토스트(스펙 016) -->
+    <string name="streak_toast_two">🔥 이틀째 일기를 썼어요</string>
+    <string name="streak_toast_three">🔥 3일째, 작심삼일을 넘겼어요</string>
+    <plurals name="streak_toast">
+        <item quantity="one">🔥 %1$s일째 일기를 썼어요</item>
+        <item quantity="other">🔥 %1$s일째 일기를 썼어요</item>
+    </plurals>
+    <string name="streak_toast_action">기록 보기</string>
 </resources>

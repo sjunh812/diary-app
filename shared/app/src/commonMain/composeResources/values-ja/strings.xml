@@ -27,4 +27,12 @@
     <string name="ad_notice_body">日記を保存した後にだけ、少しの間表示されます。</string>
     <string name="ad_notice_ok">OK</string>
     <string name="write_failed">保存できませんでした。しばらくしてからもう一度お試しください。</string>
+    <!-- 연속 기록 저장 토스트(스펙 016) -->
+    <string name="streak_toast_two">🔥 2日続けて日記を書きました</string>
+    <string name="streak_toast_three">🔥 3日目、三日坊主を乗り越えました</string>
+    <plurals name="streak_toast">
+        <item quantity="one">🔥 %1$s日目の日記を書きました</item>
+        <item quantity="other">🔥 %1$s日目の日記を書きました</item>
+    </plurals>
+    <string name="streak_toast_action">記録を見る</string>
 </resources>

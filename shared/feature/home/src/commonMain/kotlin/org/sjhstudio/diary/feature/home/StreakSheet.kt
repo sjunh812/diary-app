@@ -52,7 +52,7 @@ import org.sjhstudio.diary.feature.home.resources.streak_today
  * 오늘 아직이면 숫자는 어제까지, "오늘" 칸은 빈 원
  */
 @Composable
-fun StreakSheet(state: StreakSheetState, onShare: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun StreakSheet(state: StreakSheetState, today: LocalDate, onShare: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val colors = DiaryTheme.colors
     val type = DiaryTheme.typography
     val streak = state.streak
@@ -70,13 +70,14 @@ fun StreakSheet(state: StreakSheetState, onShare: () -> Unit, onDismiss: () -> U
                 style = type.body.copy(color = colors.textSecondary)
             )
         }
-        streak.start?.let { start -> StartedLine(start, state.today) }
+        streak.start?.let { start -> StartedLine(start, today) }
         RecentDays(state.recent)
         Row(Modifier.fillMaxWidth().padding(top = DiarySpacing.x1), horizontalArrangement = Arrangement.spacedBy(DiarySpacing.x2)) {
             Stat(stringResource(Res.string.streak_longest), streak.longest, Modifier.weight(1f))
             Stat(stringResource(Res.string.streak_days_written), streak.daysWritten, Modifier.weight(1f))
         }
-        DiarySheetTextButton(stringResource(Res.string.detail_share), onShare)
+        // 다른 시트 끝 버튼처럼 폭을 채워 가운데. 누르는 곳도 줄 전체
+        if (state.shareable) DiarySheetTextButton(stringResource(Res.string.detail_share), onShare, Modifier.fillMaxWidth())
     }
 }
 
@@ -88,7 +89,7 @@ private fun StartedLine(start: LocalDate, today: LocalDate) {
     val date = if (start.year == today.year) dates.monthDay(start) else dates.fullDate(start)
     val line = stringResource(Res.string.streak_started, date)
     val text =
-        remember(line, date) {
+        remember(line, date, colors.textPrimary) {
             buildAnnotatedString {
                 val at = line.indexOf(date)
                 if (at < 0) {

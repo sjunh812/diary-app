@@ -129,11 +129,10 @@ fun HomeRoute(
     listTop: @Composable (listRead: Boolean) -> Unit = {},
     adSlot: @Composable (Int, Modifier) -> Unit = { _, _ -> },
     onListStyle: (() -> Unit)? = null,
-    onShareStreak: (days: Int) -> Unit = {}
+    onStreakChip: () -> Unit = {}
 ) {
     val viewModel = koinViewModel<HomeViewModel>()
     val chip by viewModel.chip.collectAsStateWithLifecycle()
-    var streakSheet by rememberSaveable { mutableStateOf(false) }
     val rows = viewModel.rows.collectAsLazyPagingItems()
     val favoritesOnly by viewModel.favoritesOnly.collectAsStateWithLifecycle()
     // 첫 목록을 읽어야 다 그려진 것(시작 시간 측정 기준)
@@ -202,7 +201,7 @@ fun HomeRoute(
         backupLine = backupLine,
         backupAlert = backupAlert,
         header = header,
-        streakChip = chip?.let { shown -> { HomeStreakChip(shown, onClick = { streakSheet = true }, onShow = viewModel::chipShown) } },
+        streakChip = chip?.let { shown -> { HomeStreakChip(shown, onClick = onStreakChip, onShow = viewModel::chipShown) } },
         listTop = {
             val listRead = rows.loadState.refresh !is LoadState.Loading
             listTop(listRead)
@@ -242,18 +241,6 @@ fun HomeRoute(
         )
     }
     EntryMenuEvents(viewModel.menu, onTrashed)
-    if (streakSheet) {
-        val streak by viewModel.streak.collectAsStateWithLifecycle()
-        val recent by viewModel.recentDays.collectAsStateWithLifecycle()
-        StreakSheet(
-            StreakSheetState(streak, recent, today),
-            onShare = {
-                streakSheet = false
-                onShareStreak(streak.current)
-            },
-            onDismiss = { streakSheet = false }
-        )
-    }
     LaunchedEffect(viewModel, style) {
         viewModel.jumps.collect { position ->
             val index = position + LIST_TOP_ITEMS

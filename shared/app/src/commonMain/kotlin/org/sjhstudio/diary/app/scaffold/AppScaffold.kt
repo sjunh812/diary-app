@@ -33,6 +33,7 @@ import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -177,6 +178,7 @@ import org.sjhstudio.diary.feature.calendar.CalendarRoute
 import org.sjhstudio.diary.feature.home.EntryDetailRoute
 import org.sjhstudio.diary.feature.home.HomeRoute
 import org.sjhstudio.diary.feature.home.PhotoViewerRoute
+import org.sjhstudio.diary.feature.home.StreakSheetRoute
 import org.sjhstudio.diary.feature.insight.AdvancedStatsRoute
 import org.sjhstudio.diary.feature.insight.InsightRoute
 import org.sjhstudio.diary.feature.search.SearchRoute
@@ -225,11 +227,17 @@ fun AppScaffold(startTab: TabScreen = HomeKey) {
     val shell = koinViewModel<AppShellViewModel>()
     val adRemoval = koinViewModel<AdRemovalViewModel>()
     RewardNotSavedNotice(adRemoval, toast)
+    // 홈 칩과 저장 토스트가 함께 엶. 상세가 앞에 있어도 열려 앱 틀에 둠
+    var streakSheet by rememberSaveable { mutableStateOf(false) }
     val actions = remember(shell, adRemoval) {
-        ShellActions(shell.plan, shell.showAds, shell::screenShown, shell::saved, shell::restoreTrashed, adRemoval::open)
+        ShellActions(shell.plan, shell.showAds, shell::screenShown, shell::saved, shell::restoreTrashed, adRemoval::open) {
+            streakSheet = true
+        }
     }
     AdRemovalSheets(adRemoval)
     FirstAdNotice(shell)
+    StreakNewsHost(shell, toast) { streakSheet = true }
+    if (streakSheet) StreakSheetRoute(onShare = { streakSheet = false }, onDismiss = { streakSheet = false })
     val adNotice by shell.adNotice.collectAsStateWithLifecycle()
     val removalState by adRemoval.state.collectAsStateWithLifecycle()
     val homeTop by koinInject<HomeTopState>().top.collectAsStateWithLifecycle()
@@ -451,7 +459,8 @@ private class ShellActions(
     val onScreen: (NavKey) -> Unit,
     val onSaved: (entryId: String) -> Unit,
     val onRestore: (String) -> Unit,
-    val onAdClose: () -> Unit
+    val onAdClose: () -> Unit,
+    val onStreak: () -> Unit
 )
 
 /** 화면을 닫고 나서 앱 틀이 띄우는 알림 */
@@ -570,6 +579,7 @@ private fun Content(
                 entry<HomeKey>(metadata = ListPane + tabRoot(HomeKey)) {
                     val top by koinInject<HomeTopState>().top.collectAsStateWithLifecycle()
                     HomeRoute(
+                        onStreakChip = shell.onStreak,
                         backupLine = {
                             BackupStatusLine(onOpen = {
                                 nav.openTab(SettingsKey)

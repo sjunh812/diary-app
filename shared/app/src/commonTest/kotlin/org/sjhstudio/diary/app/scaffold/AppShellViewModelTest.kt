@@ -11,9 +11,11 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -25,10 +27,13 @@ import org.sjhstudio.diary.app.navigation.HomeKey
 import org.sjhstudio.diary.app.navigation.SettingsKey
 import org.sjhstudio.diary.app.navigation.WriteKey
 import org.sjhstudio.diary.core.data.diary.EntryRepository
+import org.sjhstudio.diary.core.model.Anniversary
 import org.sjhstudio.diary.core.model.DayMood
 import org.sjhstudio.diary.core.model.Mood
+import org.sjhstudio.diary.core.model.Streak
 import org.sjhstudio.diary.core.testing.FakeEntryRepository
 import org.sjhstudio.diary.core.testing.FakePlanRepository
+import org.sjhstudio.diary.core.testing.FakeStreakRepository
 
 // 앱 틀 규칙: 저장 뒤 광고 차례, 화면 통계, 휴지통 되돌리기, 홈 쓰기 버튼
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -72,6 +77,7 @@ class AppShellViewModelTest {
     private val oneEntry = mapOf(LocalDate(2026, 11, 10) to DayMood(LocalDate(2026, 11, 10), Mood.GOOD, 1))
 
     private var reviews = 0
+    private val streaks = FakeStreakRepository()
     private val locked = MutableStateFlow(false)
     private val removal = FakeAdRemoval()
 
@@ -79,7 +85,9 @@ class AppShellViewModelTest {
         entries: EntryRepository = FakeEntryRepository(),
         ads: AfterSaveAds = Ads(),
         screens: MutableList<String> = mutableListOf()
-    ) = AppShellViewModel(entries, FakePlanRepository(), ads, removal, locked, askReview = { reviews++ }) { screens += it }
+    ) = AppShellViewModel(entries, FakePlanRepository(), ads, removal, locked, streaks = streaks, askReview = {
+        reviews++
+    }) { screens += it }
 
     private fun TestScope.savedWith(ads: AfterSaveAds): AppShellViewModel {
         val shell = shell(ads = ads)
@@ -92,7 +100,9 @@ class AppShellViewModelTest {
     fun ad_visibility_is_known_before_an_ad_slot_reads_it() = runTest(dispatcher) {
         // 광고 자리는 화면에 돌아올 때마다 새로 그려짐. 처음 값이 거짓이면 자리가 비었다 생겨 스크롤이 맨 위로 감
         val showAds = MutableStateFlow(true)
-        val shell = AppShellViewModel(FakeEntryRepository(), FakePlanRepository(), Ads(), removal, locked, showAds, askReview = {}) {}
+        val shell =
+            AppShellViewModel(FakeEntryRepository(), FakePlanRepository(), Ads(), removal, locked, showAds, streaks = streaks, askReview = {
+            }) {}
         advanceUntilIdle()
         assertTrue(shell.showAds.value)
         showAds.value = false
@@ -136,6 +146,73 @@ class AppShellViewModelTest {
         assertEquals(1, reviews)
     }
 
+    private fun streakOf(days: Int) =
+        Streak(days, writtenToday = true, start = LocalDate(2026, 12, 1), longest = days, daysWritten = days, brokenBefore = false)
+
+    private fun TestScope.newsOf(shell: AppShellViewModel): List<StreakNews> {
+        val news = mutableListOf<StreakNews>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { shell.streakNews.toList(news) }
+        return news
+    }
+
+    /** 광고가 닫힌 뒤 토스트. 광고 차례였으니 리뷰는 묻지 않음 */
+    @Test
+    fun streak_toast_comes_after_the_ad() = runTest(dispatcher) {
+        streaks.streak.value = streakOf(3)
+        val ads = Ads(due = true)
+        val shell = shell(ads = ads)
+        val news = newsOf(shell)
+        shell.saved("e1")
+        advanceUntilIdle()
+        assertEquals(1, ads.shown)
+        assertEquals(listOf<StreakNews>(StreakNews.Toast(3)), news)
+        assertEquals(0, reviews)
+    }
+
+    /** 기념일이면 토스트 대신 카드, 리뷰 창은 다음으로 */
+    @Test
+    fun anniversary_card_replaces_the_toast_and_defers_the_review() = runTest(dispatcher) {
+        streaks.streak.value = streakOf(7)
+        val card = Anniversary.StreakDays(7, LocalDate(2026, 12, 1))
+        streaks.nextAnniversary = card
+        val shell = shell(ads = Ads(due = false))
+        val news = newsOf(shell)
+        shell.saved("e1")
+        shell.screenShown(EntryDetailKey("e1"))
+        advanceUntilIdle()
+        assertEquals(listOf<StreakNews>(StreakNews.Card(card)), news)
+        assertEquals(listOf<Anniversary>(card), streaks.shown)
+        assertEquals(0, reviews)
+    }
+
+    /** 1일째와 끊긴 뒤에는 토스트 없이 리뷰 차례 그대로 */
+    @Test
+    fun no_streak_toast_on_the_first_day() = runTest(dispatcher) {
+        streaks.streak.value = streakOf(1)
+        val shell = shell(ads = Ads(due = false))
+        val news = newsOf(shell)
+        shell.saved("e1")
+        shell.screenShown(EntryDetailKey("e1"))
+        advanceUntilIdle()
+        assertTrue(news.isEmpty())
+        assertEquals(1, reviews)
+    }
+
+    /** 첫 광고 안내에 답한 뒤 광고, 그 뒤 토스트 */
+    @Test
+    fun streak_toast_waits_for_the_first_ad_notice() = runTest(dispatcher) {
+        streaks.streak.value = streakOf(2)
+        val ads = Ads(notice = true)
+        val shell = shell(ads = ads)
+        val news = newsOf(shell)
+        shell.saved("e1")
+        advanceUntilIdle()
+        assertTrue(news.isEmpty())
+        shell.confirmAdNotice()
+        advanceUntilIdle()
+        assertEquals(listOf<StreakNews>(StreakNews.Toast(2)), news)
+    }
+
     @Test
     fun moving_on_right_after_saving_still_shows_the_ad() = runTest(dispatcher) {
         val gate = CompletableDeferred<Unit>()
@@ -163,10 +240,21 @@ class AppShellViewModelTest {
     @Test
     fun leaving_the_saved_entry_withdraws_a_pending_review() = runTest(dispatcher) {
         val gate = CompletableDeferred<Unit>()
-        val shell = AppShellViewModel(FakeEntryRepository(), FakePlanRepository(), Ads(due = false), removal, locked, askReview = {
-            gate.await()
-            reviews++
-        }) {}
+        val shell =
+            AppShellViewModel(
+                FakeEntryRepository(),
+                FakePlanRepository(),
+                Ads(
+                    due = false
+                ),
+                removal,
+                locked,
+                streaks = streaks,
+                askReview = {
+                    gate.await()
+                    reviews++
+                }
+            ) {}
         shell.saved("e1")
         shell.screenShown(EntryDetailKey("e1"))
         advanceUntilIdle()
@@ -180,10 +268,21 @@ class AppShellViewModelTest {
     @Test
     fun staying_on_the_saved_entry_keeps_the_review() = runTest(dispatcher) {
         val gate = CompletableDeferred<Unit>()
-        val shell = AppShellViewModel(FakeEntryRepository(), FakePlanRepository(), Ads(due = false), removal, locked, askReview = {
-            gate.await()
-            reviews++
-        }) {}
+        val shell =
+            AppShellViewModel(
+                FakeEntryRepository(),
+                FakePlanRepository(),
+                Ads(
+                    due = false
+                ),
+                removal,
+                locked,
+                streaks = streaks,
+                askReview = {
+                    gate.await()
+                    reviews++
+                }
+            ) {}
         shell.saved("e1")
         shell.screenShown(EntryDetailKey("e1"))
         gate.complete(Unit)
@@ -377,7 +476,7 @@ class AppShellViewModelTest {
     fun `asks for tracking only when the home says it is ready`() {
         var asked = 0
         val shell =
-            AppShellViewModel(FakeEntryRepository(), FakePlanRepository(), Ads(), removal, locked, askTracking = {
+            AppShellViewModel(FakeEntryRepository(), FakePlanRepository(), Ads(), removal, locked, streaks = streaks, askTracking = {
                 asked++
             }, askReview = {}) {}
 

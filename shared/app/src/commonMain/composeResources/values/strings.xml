@@ -27,4 +27,12 @@
     <string name="ad_notice_body">They show briefly only after you save an entry.</string>
     <string name="ad_notice_ok">OK</string>
     <string name="write_failed">Couldn't save. Try again in a moment.</string>
+    <!-- 연속 기록 저장 토스트(스펙 016) -->
+    <string name="streak_toast_two">🔥 2 days in a row</string>
+    <string name="streak_toast_three">🔥 Day 3. You made it past the first three days</string>
+    <plurals name="streak_toast">
+        <item quantity="one">🔥 %1$s day in a row</item>
+        <item quantity="other">🔥 %1$s days in a row</item>
+    </plurals>
+    <string name="streak_toast_action">Show streak</string>
 </resources>
